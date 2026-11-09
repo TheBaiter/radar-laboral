@@ -21,7 +21,7 @@ Current evidence:
 - Branches: 100% (36/36).
 - Functions: 100% (11/11).
 - Lines: 100% (34/34).
-- Last verified: `2026-11-09` at commit `c44bead`.
+- Last verified: `2026-11-09` at commit `368de0f`.
 - Commands: `npm test`, `npm run test:coverage`, `npm run lint`, `npm run typecheck`, `npm run build`, `npm run demo:validate`.
 
 This is 100% of the current coverage gate, not a claim that every React component, connector network call, Supabase branch, or browser flow is fully covered.
@@ -97,7 +97,7 @@ Use `Agent/review-template.md` and record:
 ## Latest development review
 
 - Date: `2026-11-09`
-- Commit: `c0ad7f2`
+- Commit: `368de0f`
 - Intended outcome: make modularity, scalability, function/component intent, testing, and subagent review mandatory and auditable.
 - Changed scope: `AGENTS.md`, `Agent/`, `test_case.md`, and exact test names.
 - Owner: repository contract and Agent documentation layer.
