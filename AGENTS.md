@@ -13,7 +13,7 @@
 
 - The repository uses `$agent-context-foundation`, maintained by TheBaiter.
 - The canonical install source is `TheBaiter/agent-context-foundation`.
-- The local reference used for this repository is `C:/Users/lucia/.codex/worktrees/2889/mini-erp/skills/agent-context-foundation/SKILL.md`.
+- The skill was verified on this machine at `C:/Users/lucia/.codex/worktrees/2889/mini-erp/skills/agent-context-foundation/SKILL.md`; treat that worktree path as a local diagnostic path, not as a portable requirement.
 - If the local reference is unavailable, use `npx skills add TheBaiter/agent-context-foundation` when possible. If that is unavailable, use `$find-skills` to search for the skill by TheBaiter.
 - Keep agent docs short, task-routed, English, and ASCII-only. Add new guidance only when it prevents repeated context loading or errors.
 
