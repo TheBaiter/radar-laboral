@@ -43,7 +43,7 @@ Radar Laboral is a private Next.js 16 App Router dashboard for reviewing normali
 
 ## Test contract
 
-Husky is part of the repository workflow. Pre-commit runs lint, typecheck, and unit tests. Pre-push runs coverage, build, and demo validation. Read `test_case.md` for the current test inventory, evidence records, and known gaps.
+Husky is part of the repository workflow. Pre-commit runs convention validation, lint, typecheck, and unit tests. Pre-push runs convention validation, coverage, build, and demo validation. Read `test_case.md` for the current test inventory, evidence records, and known gaps.
 
 ## Error memory
 

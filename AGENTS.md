@@ -101,6 +101,7 @@ Record the command, result, date, commit, and intentionally skipped checks in `t
 npm run lint
 npm run typecheck
 npm test
+npm run validate:conventions
 npm run test:coverage
 npm run build
 npm run demo:validate

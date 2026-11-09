@@ -24,7 +24,7 @@ Current evidence:
 - Branches: 100% (83/83).
 - Functions: 100% (20/20).
 - Lines: 100% (88/88).
-- Last verified: `2026-11-09` at commit `f942903`.
+- Last verified: `2026-11-09` at commit `4e0eb7a`.
 - Commands: `npm run validate:conventions`, `npm test`, `npm run test:coverage`, `npm run lint`, `npm run typecheck`, `npm run build`, `npm run demo:validate`.
 
 This is 100% of the current coverage gate, not a claim that every React component, connector network call, Supabase branch, or browser flow is fully covered.
@@ -68,7 +68,7 @@ npm run demo:validate
 ```
 
 - `pre-commit`: convention validation, lint, typecheck, unit tests.
-- `pre-push`: coverage, build, demo validation.
+- `pre-push`: convention validation, coverage, build, demo validation.
 - Husky is configured by the `prepare` script.
 - Production dependency audit is clean; development audit advisories are documented in `Agent/core/env-scripts-quality.md`.
 
@@ -129,7 +129,7 @@ Use `Agent/review-template.md` and record:
 ## Latest development review: conventions, feedback, and compact controls
 
 - Date: `2026-11-09`
-- Commit: `f942903`
+- Commit: `4e0eb7a`
 - Intended outcome: enforce Radix-only Tooltip usage, warning/error-only `nextjs-toast-notify`, structured diagnostics, and reviewable compact controls without changing the lightweight cards-first product shape.
 - Existing capability check: inspected local `src/components/ui.tsx`, existing icon-only controls, installed dependencies, and current card/search/filter ownership. Added one local Radix wrapper and one notification wrapper; no DataTable or second Tooltip owner was introduced.
 - Result presentation: cards remain the appropriate current owner for the small demo dataset. A DataTable is deferred until density, stable columns, bulk actions, or pagination become real requirements.
