@@ -26,7 +26,7 @@ Unread required sources: NONE for the governing skills; no claim of delegated pa
 - Patrón principal: resultados como una fila/tarjeta con un único enlace primario al detalle; las acciones independientes (guardar) tienen su propio nombre accesible y no compiten con la navegación.
 - Estado de búsqueda: búsqueda, fuente, orden y vista guardados son estado derivado del componente; la persistencia local de guardados se identifica como preferencia del navegador, no como persistencia de Supabase.
 - Alcance visual: la home es el producto principal; el contenido se presenta como un tablero de lectura con un único hero, métricas compactas, cards flotantes, búsqueda y filtros/tag chips. No se agrega complejidad de workflow al frontend porque la ingesta y el procesamiento quedan a cargo de agentes.
-- Procedencia: `fixture` se muestra como aviso de disponibilidad de datos con instrucciones de conexión; no se presenta como actividad real de producción.
+- Procedencia/modo: `demo` se muestra como aviso explícito del snapshot local procesado por agentes; `fallback` se reserva para una caída de Supabase; ninguno se presenta como actividad real de producción.
 - Estado ausente: ejecuciones no se inventan; se muestran como “aún no disponible” hasta que exista `source_runs` persistido.
 - Validación requerida: lint, typecheck, tests, build, servidor local, smoke de búsqueda/filtro y capturas de home. El viewport exacto solicitado es 1366×768; también se inspecciona 390×844. Las rutas secundarias se comprueban como soporte sin desplazar el foco de la home.
 
@@ -36,6 +36,8 @@ Unread required sources: NONE for the governing skills; no claim of delegated pa
 - Integridad externa: `mapRow` valida el contrato completo con Zod y descarta filas cuya URL externa no cumple el esquema.
 - Ownership de resultado: el explorador conserva un solo enlace primario al detalle por oferta; guardar es la única acción independiente.
 - Copy de conectores: “Disponible para el colector local” evita prometer una búsqueda iniciada desde esta vista.
+- Demo operativo: la fuente canónica de datos demo es `data/demo/jobs.json`; `npm run demo:ingest` es el único camino de importación, con validación Zod, descarte de inválidos y deduplicación.
+- Ownership de carga: `/runs#demo` explica el último snapshot, cantidad de ofertas/fuentes, fecha del lote y el comando de ingestión; la home solo consume y filtra ese resultado.
 - Responsive: la navegación móvil se revisa con seis destinos a 390px; se mantiene legible y con focus visible.
 
 ## Gate de implementación

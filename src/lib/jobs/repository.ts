@@ -1,10 +1,12 @@
 import { createClient } from "@supabase/supabase-js";
-import { fixtureJobs } from "./fixtures";
+import { demoJobs } from "./demo";
 import { jobSchema, type DataOrigin, type Job } from "./types";
 
 export const hasSupabaseConfig = Boolean(
   process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY,
 );
+
+export const dataMode = process.env.RADAR_DATA_MODE === "supabase" ? "supabase" : "demo";
 
 export type JobsResult = { jobs: Job[]; origin: DataOrigin };
 
@@ -32,7 +34,7 @@ function mapRow(row: Record<string, unknown>): Job | null {
 }
 
 export async function getJobsWithOrigin(): Promise<JobsResult> {
-  if (!hasSupabaseConfig) return { jobs: fixtureJobs, origin: "fixture" };
+  if (dataMode === "demo" || !hasSupabaseConfig) return { jobs: demoJobs, origin: "demo" };
 
   const client = createClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -40,7 +42,7 @@ export async function getJobsWithOrigin(): Promise<JobsResult> {
     { auth: { persistSession: false, autoRefreshToken: false } },
   );
   const { data, error } = await client.from("jobs").select("*").order("published_at", { ascending: false }).limit(100);
-  if (error || !data) return { jobs: fixtureJobs, origin: "fallback" };
+  if (error || !data) return { jobs: demoJobs, origin: "fallback" };
   return { jobs: data.flatMap((row) => { const job = mapRow(row as Record<string, unknown>); return job ? [job] : []; }), origin: "supabase" };
 }
 
@@ -54,5 +56,5 @@ export async function getJobById(id: string): Promise<Job | undefined> {
 }
 
 export function getDataOrigin(): DataOrigin {
-  return hasSupabaseConfig ? "supabase" : "fixture";
+  return dataMode === "supabase" && hasSupabaseConfig ? "supabase" : "demo";
 }

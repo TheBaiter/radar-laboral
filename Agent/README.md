@@ -10,7 +10,8 @@ Radar Laboral es una herramienta privada para encontrar oportunidades de desarro
 - Supabase se integra solo desde servidor/procesos; la service role key nunca llega al navegador.
 - Remotive, Jobicy y Remote OK tienen conectores independientes con validación Zod.
 - Apify está reservado como extensión futura y permanece deshabilitado.
-- Los fixtures están marcados en la interfaz como modo de desarrollo; no se presentan como ofertas reales.
+- El modo demo es explícito por defecto (`RADAR_DATA_MODE=demo`) y lee `data/demo/jobs.json`; los registros se marcan como demo, no como ofertas reales.
+- Los agentes pueden importar lotes procesados con `npm run demo:ingest -- ruta/al/lote.json`; el contrato se valida con Zod y se deduplica antes de reemplazar el snapshot local.
 
 ## Validaciones
 
@@ -23,6 +24,8 @@ Radar Laboral es una herramienta privada para encontrar oportunidades de desarro
 - Validación de frontend ampliada 2026-11-09: lint, typecheck, tests (2 archivos/5 tests), build y QA visual final pasaron después de normalizar shell móvil, aviso de procedencia, frame compartido y tablero principal.
 - QA visual final 2026-11-09: home casi estática validada con capturas a 1366×768 y 390×844; se revisaron aviso de fixtures, buscador, filtros `Todas/Nuevas/Remotas`, tags, métricas y cards flotantes. Smoke: buscar `React` devuelve 2 ofertas y activar `Nuevas` deja 1 resultado.
 - Supabase CLI y Vercel CLI no estaban instalados; no afirmar migración Supabase ejecutada ni persistencia real.
+- Modo demo 2026-11-09: `npm run demo:validate` confirma el snapshot local y `npm test` cubre carga del dataset, contrato mínimo de agente y rechazo de URL inválida.
+- QA demo final 2026-11-09: capturas a 1366×768 de home y `/runs#demo`, 390×844 de home; se comprobó que el aviso, el estado `Demo`, el resumen del lote y el comando de ingestión son visibles, sin errores de consola.
 
 ## Errores y prevención
 
@@ -74,3 +77,17 @@ Radar Laboral es una herramienta privada para encontrar oportunidades de desarro
 - Causa: el ciclo delegado terminó en estado `shutdown` antes de persistir la salida.
 - Corrección: no se declaró cobertura delegada; se completó revisión secuencial propia de las fuentes activas y se acotaron las afirmaciones de QA a evidencia realmente obtenida.
 - Prevención: persistir la recepción de cada auditoría antes de cerrarla y tratar la ausencia de salida como cobertura reducida, no como aprobación.
+
+### 2026-11-09 — parche compuesto con operaciones solapadas
+
+- Fallo: un `apply_patch` que borraba y recreaba `src/lib/jobs/fixtures.ts` en la misma operación fue rechazado por el aplicador.
+- Causa: el parche contenía dos operaciones sobre el mismo path.
+- Corrección: separar el borrado y la creación en operaciones trazables; no se perdió código.
+- Prevención: no combinar `Delete File` y `Add File` para el mismo archivo en un único parche.
+
+### 2026-11-09 — handle de viewport inválido durante QA
+
+- Fallo: la primera captura intentó usar un objeto de viewport que no exponía `set()` en la sesión de navegador actual.
+- Causa: se reutilizó un handle de una sesión anterior después de que el tab fuera liberado.
+- Corrección: leer la documentación de la capability, obtener el handle actual y crear un tab fresco antes de capturar.
+- Prevención: tratar tabs y capabilities como recursos de sesión; reobtenerlos después de un cierre o cambio de turno.

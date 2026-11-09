@@ -11,7 +11,9 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
-    "collect": "tsx scripts/collect.ts"
+    "collect": "tsx scripts/collect.ts",
+    "demo:validate": "tsx scripts/demo.ts validate",
+    "demo:ingest": "tsx scripts/demo.ts ingest"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.119.0",

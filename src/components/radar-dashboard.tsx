@@ -29,6 +29,7 @@ export function RadarDashboard({ jobs, origin }: { jobs: Job[]; origin: DataOrig
   const [tag, setTag] = useState<string | null>(null);
   const tags = [...new Set(jobs.flatMap((job) => job.tags))].slice(0, 10);
   const sourceGroups = [...new Map(jobs.map((job) => [job.source, { label: job.sourceLabel, count: jobs.filter((item) => item.source === job.source).length }])).values()];
+  const status = origin === "demo" ? { value: "Demo", note: "snapshot local validado", accent: "#9e6fb0", label: "Modo demo activo" } : origin === "fallback" ? { value: "Respaldo", note: "revisá Supabase", accent: "#c27b7b", label: "Datos de respaldo" } : { value: "Listo", note: "datos de Supabase", accent: "#51b98d", label: "Datos conectados" };
   const filteredJobs = useMemo(() => jobs.filter((job) => {
     const normalizedQuery = query.trim().toLowerCase();
     const haystack = `${job.title} ${job.company} ${job.location} ${job.tags.join(" ")}`.toLowerCase();
@@ -39,7 +40,7 @@ export function RadarDashboard({ jobs, origin }: { jobs: Job[]; origin: DataOrig
   }).sort((a, b) => b.matchScore - a.matchScore), [filter, jobs, query, tag]);
 
   return <>
-    <PageTopbar eyebrow="Oportunidades" action={<span className="hidden items-center gap-2 rounded-full bg-[var(--signal-soft)] px-2.5 py-1 text-[10px] font-bold text-[var(--signal-dark)] sm:inline-flex"><span className="h-1.5 w-1.5 rounded-full bg-[#51b98d]" /> Datos listos para revisar</span>} />
+    <PageTopbar eyebrow="Oportunidades" action={<span className="hidden items-center gap-2 rounded-full bg-[var(--signal-soft)] px-2.5 py-1 text-[10px] font-bold text-[var(--signal-dark)] sm:inline-flex"><span className="h-1.5 w-1.5 rounded-full bg-[#51b98d]" /> {status.label}</span>} />
     <PageFrame wide>
       <DataOriginNotice origin={origin} />
       <section className="dashboard-hero signal-grid p-6 sm:p-8">
@@ -52,7 +53,7 @@ export function RadarDashboard({ jobs, origin }: { jobs: Job[]; origin: DataOrig
         </div>
       </section>
 
-      <section className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4" aria-label="Resumen de oportunidades"><Metric label="Ofertas" value={String(jobs.length).padStart(2, "0")} note="procesadas por tus agentes" accent="var(--signal)" /><Metric label="Nuevas" value={String(jobs.filter((job) => job.isNew).length).padStart(2, "0")} note="para revisar primero" accent="var(--warm)" /><Metric label="Fuentes" value={String(new Set(jobs.map((job) => job.source)).size).padStart(2, "0")} note="con resultados disponibles" accent="#6e8dc9" /><Metric label="Estado" value="Listo" note="sin acciones pendientes" accent="#9e6fb0" /></section>
+      <section className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4" aria-label="Resumen de oportunidades"><Metric label="Ofertas" value={String(jobs.length).padStart(2, "0")} note="procesadas por tus agentes" accent="var(--signal)" /><Metric label="Nuevas" value={String(jobs.filter((job) => job.isNew).length).padStart(2, "0")} note="para revisar primero" accent="var(--warm)" /><Metric label="Fuentes" value={String(new Set(jobs.map((job) => job.source)).size).padStart(2, "0")} note="con resultados disponibles" accent="#6e8dc9" /><Metric label="Estado" value={status.value} note={status.note} accent={status.accent} /></section>
 
       <section className="mt-6 grid gap-5 xl:grid-cols-[minmax(0,1.45fr)_minmax(280px,.55fr)]" id="oportunidades">
         <div>

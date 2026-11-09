@@ -7,6 +7,7 @@ MVP privado para descubrir ofertas de desarrollo de software en Argentina, LATAM
 - Next.js App Router + TypeScript estricto + Tailwind CSS.
 - Dashboard, explorador con búsqueda y filtros, detalle de oferta, proveedores, ejecuciones y configuración.
 - Home casi estática de una sola página con buscador, filtros rápidos, tags, métricas y cards flotantes para revisar ofertas procesadas por agentes.
+- Modo demo explícito por defecto con snapshot versionado en `data/demo/jobs.json` e importador validado para lotes procesados por agentes.
 - Contrato Zod y normalización común para conectores.
 - Conectores públicos preparados para Remotive, Jobicy y Remote OK.
 - Deduplicación por proveedor/ID externo y URL canónica.
@@ -22,7 +23,47 @@ Copy-Item .env.example .env.local
 npm run dev
 ```
 
-Si no hay credenciales Supabase, la UI usa fixtures marcados como `Modo de desarrollo`. Para datos reales, completar `.env.local` con una instancia local o Cloud y configurar el acceso de servidor.
+Si no hay credenciales Supabase, la UI usa el modo demo local. Para datos reales, completar `.env.local` con una instancia local o Cloud y cambiar `RADAR_DATA_MODE=supabase`.
+
+## Modo demo para agentes
+
+El modo demo evita llamadas externas y sirve para validar el recorrido `lote procesado → Zod → deduplicación → snapshot local → UI`. Está activo por defecto con `RADAR_DATA_MODE=demo`.
+
+Para validar el snapshot actual:
+
+```bash
+npm run demo:validate
+```
+
+Para cargar un lote procesado por un agente, usar un JSON con esta forma mínima:
+
+```json
+{
+  "jobs": [
+    {
+      "externalId": "agent-001",
+      "source": "greenhouse",
+      "sourceLabel": "Greenhouse",
+      "title": "Frontend Engineer",
+      "company": "Example Co",
+      "location": "Remote",
+      "workMode": "Remoto",
+      "url": "https://example.com/jobs/agent-001",
+      "description": "Construcción de interfaces web.",
+      "tags": ["React", "TypeScript"],
+      "matchScore": 87,
+      "isNew": true
+    }
+  ]
+}
+```
+
+```bash
+npm run demo:ingest -- ruta/al/lote-procesado.json
+npm run demo:validate
+```
+
+El importador completa valores opcionales, valida URLs y fechas con Zod, marca el lote como demo, deduplica por fuente/ID y reemplaza `data/demo/jobs.json`. En desarrollo se recarga la página; en producción se ejecuta un nuevo build.
 
 ## Supabase local
 

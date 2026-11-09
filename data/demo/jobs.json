@@ -1,0 +1,122 @@
+{
+  "version": 1,
+  "mode": "demo",
+  "generatedAt": "2026-11-09T10:30:00.000Z",
+  "jobs": [
+    {
+      "id": "fixture-1",
+      "externalId": "demo-remotive-1",
+      "source": "remotive",
+      "sourceLabel": "Remotive",
+      "title": "Senior Full Stack Engineer",
+      "company": "Northstar Systems",
+      "location": "Remote · LATAM",
+      "workMode": "Remoto",
+      "salary": "USD 65k — 85k",
+      "postedAt": "2026-11-08T15:00:00.000Z",
+      "discoveredAt": "2026-11-09T10:30:00.000Z",
+      "url": "https://remotive.com/",
+      "description": "Construí productos web con TypeScript, React y Node.js junto a un equipo distribuido.",
+      "tags": [
+        "TypeScript",
+        "React",
+        "Node.js"
+      ],
+      "matchScore": 94,
+      "isNew": true,
+      "isFixture": true
+    },
+    {
+      "id": "fixture-2",
+      "externalId": "demo-jobicy-2",
+      "source": "jobicy",
+      "sourceLabel": "Jobicy",
+      "title": ".NET Integration Developer",
+      "company": "Orbit Commerce",
+      "location": "Argentina · Remote",
+      "workMode": "Remoto",
+      "salary": "USD 45k — 60k",
+      "postedAt": "2026-11-07T13:00:00.000Z",
+      "discoveredAt": "2026-11-09T10:30:00.000Z",
+      "url": "https://jobicy.com/",
+      "description": "Diseñá integraciones robustas para plataformas de comercio y sistemas ERP.",
+      "tags": [
+        "C#",
+        ".NET",
+        "SQL"
+      ],
+      "matchScore": 88,
+      "isNew": true,
+      "isFixture": true
+    },
+    {
+      "id": "fixture-3",
+      "externalId": "demo-remoteok-3",
+      "source": "remoteok",
+      "sourceLabel": "Remote OK",
+      "title": "Backend Engineer · APIs",
+      "company": "Atlas Health",
+      "location": "Worldwide",
+      "workMode": "Remoto",
+      "salary": "USD 70k — 95k",
+      "postedAt": "2026-11-06T09:00:00.000Z",
+      "discoveredAt": "2026-11-09T10:30:00.000Z",
+      "url": "https://remoteok.com/",
+      "description": "Mantené APIs y automatizaciones que sostienen productos de salud digital.",
+      "tags": [
+        "Node.js",
+        "APIs",
+        "PostgreSQL"
+      ],
+      "matchScore": 84,
+      "isNew": false,
+      "isFixture": true
+    },
+    {
+      "id": "fixture-4",
+      "externalId": "demo-remotive-4",
+      "source": "remotive",
+      "sourceLabel": "Remotive",
+      "title": "React Product Engineer",
+      "company": "Mosaic Labs",
+      "location": "Remote · Americas",
+      "workMode": "Remoto",
+      "salary": null,
+      "postedAt": "2026-11-05T11:00:00.000Z",
+      "discoveredAt": "2026-11-09T10:30:00.000Z",
+      "url": "https://remotive.com/",
+      "description": "Convertí problemas de producto en interfaces claras, rápidas y accesibles.",
+      "tags": [
+        "React",
+        "Accessibility",
+        "UX"
+      ],
+      "matchScore": 81,
+      "isNew": false,
+      "isFixture": true
+    },
+    {
+      "id": "fixture-5",
+      "externalId": "demo-jobicy-5",
+      "source": "jobicy",
+      "sourceLabel": "Jobicy",
+      "title": "ERP Solutions Developer",
+      "company": "Nexa Industrial",
+      "location": "Córdoba · Híbrido",
+      "workMode": "Híbrido",
+      "salary": "A convenir",
+      "postedAt": "2026-11-04T16:00:00.000Z",
+      "discoveredAt": "2026-11-09T10:30:00.000Z",
+      "url": "https://jobicy.com/",
+      "description": "Acompañá la evolución de herramientas internas y automatizaciones de negocio.",
+      "tags": [
+        "ERP",
+        "C#",
+        "Integraciones"
+      ],
+      "matchScore": 76,
+      "isNew": false,
+      "isFixture": true
+    }
+  ]
+}
