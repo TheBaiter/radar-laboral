@@ -26,6 +26,7 @@ Radar Laboral es una herramienta privada para encontrar oportunidades de desarro
 - Supabase CLI y Vercel CLI no estaban instalados; no afirmar migración Supabase ejecutada ni persistencia real.
 - Modo demo 2026-11-09: `npm run demo:validate` confirma el snapshot local y `npm test` cubre carga del dataset, contrato mínimo de agente y rechazo de URL inválida.
 - QA demo final 2026-11-09: capturas a 1366×768 de home y `/runs#demo`, 390×844 de home; se comprobó que el aviso, el estado `Demo`, el resumen del lote y el comando de ingestión son visibles, sin errores de consola.
+- Smoke runtime 2026-11-09: `/api/health` respondió `ok: true` con `dataOrigin: demo`; `/api/jobs?q=React` devolvió 2 ofertas (`Senior Full Stack Engineer`, `React Product Engineer`).
 
 ## Errores y prevención
 
