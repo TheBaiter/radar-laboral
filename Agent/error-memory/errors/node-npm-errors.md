@@ -32,6 +32,38 @@ package.json, package-lock.json
 Last updated:
 2026-11-09
 
+## NPM003 - Development audit fix requires a breaking downgrade
+
+Category:
+Node and npm errors
+
+Keywords:
+npm audit, minimatch, eslint-config-next, breaking change, dev dependency
+
+Symptoms:
+The full dependency audit reports moderate advisories in the development lint chain, while the production-only audit is clean.
+
+Context:
+Running dependency audit after adding Husky and Vitest coverage tooling to a Next.js 16 project.
+
+Root cause:
+The available automatic fix would downgrade `eslint-config-next` to 15.x instead of preserving the Next.js 16 compatibility baseline.
+
+Fix:
+Keep the current dependency graph, document the dev-only advisory, and plan a coordinated framework/tooling upgrade before applying a force fix.
+
+Avoid:
+Do not run `npm audit fix --force` as a routine cleanup when it changes the framework major version.
+
+Affected tools or modules:
+npm audit, eslint-config-next, minimatch, Next.js
+
+Related files:
+package.json, package-lock.json, Agent/core/env-scripts-quality.md
+
+Last updated:
+2026-11-09
+
 ## NPM002 - Husky option treated as hook directory
 
 Category:

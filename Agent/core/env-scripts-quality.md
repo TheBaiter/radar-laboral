@@ -46,3 +46,9 @@ For runtime smoke, start the app, check `/api/health`, check `/api/jobs?q=React`
 ## Known verified baseline
 
 The current baseline has passing lint, typecheck, tests, build, demo validation, runtime health, and React search smoke. Supabase CLI and Vercel CLI are not assumed to be installed.
+
+## Dependency audit status
+
+- `npm audit --omit=dev --audit-level=high`: 0 production vulnerabilities.
+- The full audit currently reports 8 moderate `minimatch` advisories in the development ESLint and TypeScript chain.
+- `npm audit fix --force` proposes a breaking downgrade of `eslint-config-next` to 15.x, which is incompatible with the current Next.js 16 baseline. Do not apply it without a separate dependency upgrade plan.

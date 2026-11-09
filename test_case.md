@@ -56,6 +56,7 @@ npm run demo:validate
 - `pre-commit`: lint, typecheck, unit tests.
 - `pre-push`: coverage, build, demo validation.
 - Husky is configured by the `prepare` script.
+- Production dependency audit is clean; development audit advisories are documented in `Agent/core/env-scripts-quality.md`.
 
 ## Next coverage priorities
 
