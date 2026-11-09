@@ -1,0 +1,38 @@
+# Environment Scripts And Quality
+
+## Purpose
+
+This document routes commands and verification evidence.
+
+## When to read
+
+- changing scripts, package configuration, environment behavior, tests, builds, demo ingestion, or runtime validation;
+- diagnosing a command, build, API, or data-flow failure.
+
+## When not to read
+
+- a trivial known-file documentation edit with no command impact.
+
+## Standard checks
+
+```text
+npm run lint
+npm run typecheck
+npm test
+npm run build
+npm run demo:validate
+```
+
+For runtime smoke, start the app, check `/api/health`, check `/api/jobs?q=React`, and smoke the relevant UI path. Record actual results rather than intended results.
+
+## Environment rules
+
+- Copy `.env.example` to `.env.local` for local setup.
+- `RADAR_DATA_MODE=demo` is the safe default.
+- Supabase requires server-only variables and explicit mode selection.
+- Never expose a service role key to the browser.
+- Do not store env files or command output containing secrets in Git.
+
+## Known verified baseline
+
+The current baseline has passing lint, typecheck, tests, build, demo validation, runtime health, and React search smoke. Supabase CLI and Vercel CLI are not assumed to be installed.

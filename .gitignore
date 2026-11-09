@@ -12,6 +12,8 @@
 
 # testing
 /coverage
+/playwright-report/
+/test-results/
 
 # next.js
 /.next/
@@ -19,6 +21,7 @@
 
 # production
 /build
+/dist/
 
 # misc
 .DS_Store
@@ -29,6 +32,8 @@ npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
+*.log
+.eslintcache
 
 # env files (can opt-in for committing if needed)
 .env*
@@ -36,7 +41,24 @@ yarn-error.log*
 
 # vercel
 .vercel
+.netlify
+
+# tool caches
+.cache/
+.turbo/
+.parcel-cache/
 
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# local scratch and generated demo batches
+/tmp/
+/data/demo/*.input.json
+/data/demo/*.tmp.*
+
+# Windows and editor noise
+Thumbs.db
+Desktop.ini
+.idea/
+.vscode/*.log

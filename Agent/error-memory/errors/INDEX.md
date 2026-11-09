@@ -1,0 +1,76 @@
+# Error Memory Router Index
+
+Do not bulk-load this directory. Decide whether error memory is relevant, then select one category and search it.
+
+## Git errors
+
+File: `git-errors.md`
+
+Read when:
+
+- Git status, branches, remotes, commits, push, ignore rules, or tracked artifacts fail;
+- a repository integrity or secret-tracking check needs a known pattern.
+
+Do not read when:
+
+- the task has no Git or repository-state impact.
+
+Keywords: git, status, remote, branch, commit, push, ignore, tracked, secret, diff
+
+Priority: High for repository validation.
+
+Scope notes: Git state and tracked-file hygiene.
+
+## PowerShell and Windows command errors
+
+File: `powershell-errors.md`
+
+Read when:
+
+- a Windows command, path, quoting, shell, npm, node, or environment operation fails.
+
+Do not read when:
+
+- the task is unrelated to Windows command execution.
+
+Keywords: powershell, windows, path, quoting, npm, node, shell
+
+Priority: High for terminal work on Windows.
+
+Scope notes: Windows command execution and path handling.
+
+## Frontend and Next.js errors
+
+File: `frontend-errors.md`
+
+Read when:
+
+- a Next.js build, prerender, Suspense, hydration, route, or visible React behavior fails.
+
+Do not read when:
+
+- the task has no frontend or Next.js impact.
+
+Keywords: next, prerender, suspense, params, searchParams, hydration, react, build
+
+Priority: High for frontend changes.
+
+Scope notes: Next.js 16 App Router and rendered UI failures.
+
+## Node and npm errors
+
+File: `node-npm-errors.md`
+
+Read when:
+
+- dependency installation, peer resolution, test tooling, or npm scripts fail.
+
+Do not read when:
+
+- the task does not touch Node or npm.
+
+Keywords: npm, install, peer, vitest, node, package
+
+Priority: Medium for tooling changes.
+
+Scope notes: Node package and script failures.

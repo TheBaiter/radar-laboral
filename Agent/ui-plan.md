@@ -1,49 +1,62 @@
-# Plan de interfaz — Radar Laboral
+# UI Plan - Radar Laboral
 
-## Registro de cumplimiento
+## Purpose
 
-Problem: la interfaz MVP ya renderiza, pero mezclaba jerarquías entre rutas, repetía acciones en resultados, exponía estados de fixture como si fueran métricas operativas y dejaba controles sin comportamiento.
+This is the routed visual QA and interaction ownership document for the almost-static job board.
 
-Requested outcome: una home casi estática, minimalista y de una sola página para revisar oportunidades procesadas por agentes, con buscador, filtros, tags y cards flotantes; las rutas secundarias quedan como soporte honesto para detalle, fuentes, ejecuciones y preferencias.
+## When to read
 
-Task class: SURFACE_REDESIGN
-Skill entrypoint read: COMPLETE
-Router traversal: COMPLETE
-Coverage strategy: MIXED — auditoría delegada + revisión de fuente + QA renderizada
-Compact preflight: PASS
-Deep core required: YES
-Deep core: PASS (la revisión amplia de shell, estados, redundancia, procedencia, rutas y responsive es necesaria)
-Case packs: cross-page layout, shell/brand, component harmony, focus/tab ownership, placement/redundancy, mode/provenance, interface language, controls, state source, search/data display, forms/validation, viewport/contrast, shared ownership, validation/regressions, visual direction
-Route closure: COMPLETE — home principal y rutas secundarias revisadas con evidencia renderizada
-Delegated audit: REDUCED — las auditorías amplias de Kierkegaard y Carson fueron cerradas por el entorno sin informe utilizable. Una instancia fresca de revisión de fuente sí entregó hallazgos y se integró; la evidencia visual/runtime permanece bajo responsabilidad del agente principal.
-Unread required sources: NONE for the governing skills; no claim of delegated pack closure
+- before or after a visible frontend change;
+- when reviewing layout, copy, states, filters, tags, responsive behavior, accessibility, or screenshots.
 
-## Evidencia y decisiones
+## When not to read
 
-- Producto: Radar Laboral reduce el tiempo entre detectar una oferta y decidir si merece investigación.
-- Estilo derivado: “señal editorial”. Azul tinta para estructura, verde petróleo para acciones y estados positivos, arena para novedades, reglas finas y geometría contenida. El radar aparece como un único gesto visual en la marca/hero; no se agrega glassmorphism, gradientes ni tarjetas idénticas por defecto.
-- Frame canónico: sidebar de escritorio + barra superior de página + contenido con `max-width` y gutter compartidos. En móvil, navegación compacta bajo la barra superior.
-- Patrón principal: resultados como una fila/tarjeta con un único enlace primario al detalle; las acciones independientes (guardar) tienen su propio nombre accesible y no compiten con la navegación.
-- Estado de búsqueda: búsqueda, fuente, orden y vista guardados son estado derivado del componente; la persistencia local de guardados se identifica como preferencia del navegador, no como persistencia de Supabase.
-- Alcance visual: la home es el producto principal; el contenido se presenta como un tablero de lectura con un único hero, métricas compactas, cards flotantes, búsqueda y filtros/tag chips. No se agrega complejidad de workflow al frontend porque la ingesta y el procesamiento quedan a cargo de agentes.
-- Procedencia/modo: `demo` se muestra como aviso explícito del snapshot local procesado por agentes; `fallback` se reserva para una caída de Supabase; ninguno se presenta como actividad real de producción.
-- Estado ausente: el historial real de `source_runs` no se inventa; en modo demo se muestra únicamente el snapshot local y sus métricas, mientras que el historial operativo queda pendiente de persistencia.
-- Validación requerida: lint, typecheck, tests, build, servidor local, smoke de búsqueda/filtro y capturas de home. El viewport exacto solicitado es 1366×768; también se inspecciona 390×844. Las rutas secundarias se comprueban como soporte sin desplazar el foco de la home.
+- backend-only, data-only, or documentation-only work with no rendered impact;
+- a trivial known-file edit that cannot affect the UI.
 
-## Auditoría fresca integrada
+## Product shape
 
-- Origen de datos: proveedores y ejecuciones consumen el resultado real de `getJobsWithOrigin`, no infieren conexión solo por variables de entorno.
-- Integridad externa: `mapRow` valida el contrato completo con Zod y descarta filas cuya URL externa no cumple el esquema.
-- Ownership de resultado: el explorador conserva un solo enlace primario al detalle por oferta; guardar es la única acción independiente.
-- Copy de conectores: “Disponible para el colector local” evita prometer una búsqueda iniciada desde esta vista.
-- Demo operativo: la fuente canónica de datos demo es `data/demo/jobs.json`; `npm run demo:ingest` es el único camino de importación, con validación Zod, descarte de inválidos y deduplicación.
-- Ownership de carga: `/runs#demo` explica el último snapshot, cantidad de ofertas/fuentes, fecha del lote y el comando de ingestión; la home solo consume y filtra ese resultado.
-- Responsive: la navegación móvil se revisa con seis destinos a 390px; se mantiene legible y con focus visible.
+The home is the primary product surface: one page with a restrained editorial signal, compact metrics, search, quick filters, tags, and floating job cards. Agent processing happens upstream; the UI only presents the processed result and its provenance.
 
-## Gate de implementación
+## Visual decisions
 
-READY con QA:VISUAL REQUIRED y QA:SMOKE REQUIRED. No hay una decisión de producto bloqueante: el alcance se limita al frontend y a persistencia local honesta para las interacciones que todavía no tienen backend.
+- Ink blue provides structure.
+- Petrol green marks actions and positive states.
+- Sand highlights new items and lightweight rules.
+- The radar appears as one restrained brand or hero gesture.
+- Avoid gradients, glassmorphism, repeated identical cards, and decorative complexity.
 
-## Revisión
+## Layout frame
 
-Reabrir los packs de estados, ownership y layout después de cada cambio material o captura si aparecen solapamientos, acciones duplicadas, claims no derivados o diferencias de frame entre rutas.
+- Desktop: shared sidebar, topbar, content gutter, and constrained content width.
+- Mobile: compact navigation row below the topbar.
+- Search, source, sort, view, and save state remain local UI state unless persistence is verified.
+- Each result has one primary detail link; save has its own accessible name.
+
+## Data and provenance
+
+- Demo mode is explicit and points to the processed local snapshot.
+- Fallback mode is reserved for a Supabase failure.
+- Do not invent operational history when only the demo snapshot exists.
+- `/runs#demo` explains the snapshot, offer count, source count, batch date, and ingestion command.
+
+## Required QA
+
+- Run the `$intensive-ui-questioning` preflight and relevant packs.
+- Validate the home at 1366x768 and 390x844.
+- Check the demo notice, search, filters, tags, metrics, floating cards, focus states, and mobile navigation.
+- Smoke search `React` and the `Nuevas` filter.
+- Check for overlap, clipping, hidden text, stale images, irrelevant copy, duplicate actions, and browser console errors.
+- Check runtime `/api/health` and `/api/jobs?q=React` when data flow is part of the change.
+
+## Current evidence
+
+- Home QA passed at 1366x768 and 390x844.
+- `/runs#demo` passed at 1366x768.
+- Search `React` returned two demo offers.
+- The `Nuevas` filter returned one result.
+- The browser console had no errors in the recorded final smoke.
+
+## Reopen conditions
+
+Reopen layout, state ownership, provenance, and responsive checks after any material change to shell, card structure, data source, filters, or route framing.

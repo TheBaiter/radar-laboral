@@ -1,61 +1,78 @@
-# AGENTS.md — Radar Laboral
+# AGENTS.md - Radar Laboral
 
-## Reglas operativas
+## First-read contract
 
-- Leer este archivo y `/Agent` antes de cada sesión de trabajo importante.
-- Mantener Next.js App Router, TypeScript estricto, React y Tailwind.
-- No usar Apify: el conector futuro debe permanecer deshabilitado, sin token ni llamadas.
-- No commitear secretos, `.env.local`, currículums privados ni datos personales.
-- Las fuentes externas se validan con Zod, se normalizan y se deduplican antes de persistir.
-- Un proveedor fallido no debe frenar a los demás; los límites y respuestas 429 se deben respetar.
-- Usar `apply_patch` para editar archivos y mantener cambios pequeños y trazables.
-- Antes de entregar: leer `/Agent`, revisar diff, ejecutar lint, typecheck, tests y build; si se toca UI, abrirla y validar visualmente a 1366×768.
+- Read this file and `Agent/README.md` before any important task.
+- Treat this file as the canonical repository contract.
+- Use `Agent/INDEX.md` to route task-specific context; do not bulk-load `Agent/`.
+- Read `Agent/ui-plan.md` for UI, UX, accessibility, responsive, copy, or visual QA work.
+- Read `Agent/error-memory/errors/INDEX.md` first when known errors or command failures are relevant.
+- Record only reusable errors at the end of meaningful work. Store root cause and fix, never raw logs or secrets.
 
-## Cadena de contexto obligatoria
+## Agent context foundation
 
-Este archivo es la fuente canónica de instrucciones para Codex y los subagentes del repositorio. La carpeta `/Agent` contiene la memoria y la evidencia, no reemplaza estas reglas.
+- The repository uses `$agent-context-foundation`, maintained by TheBaiter.
+- The canonical install source is `TheBaiter/agent-context-foundation`.
+- The local reference used for this repository is `C:/Users/lucia/.codex/worktrees/2889/mini-erp/skills/agent-context-foundation/SKILL.md`.
+- If the local reference is unavailable, use `npx skills add TheBaiter/agent-context-foundation` when possible. If that is unavailable, use `$find-skills` to search for the skill by TheBaiter.
+- Keep agent docs short, task-routed, English, and ASCII-only. Add new guidance only when it prevents repeated context loading or errors.
 
-1. Leer `AGENTS.md` al comenzar una tarea importante.
-2. Leer `Agent/README.md` antes de inspeccionar, modificar o entregar código.
-3. Leer `Agent/ui-plan.md` cuando la tarea toque UI, UX, accesibilidad, responsive, copy o QA visual.
-4. Consultar la sección `Errores y prevención` de `Agent/README.md` antes de repetir una solución.
-5. Registrar en `Agent/README.md` cada error operativo o técnico relevante, junto con su causa, corrección y prevención.
-6. Actualizar `Agent/ui-plan.md` si cambia el alcance, el dueño de un estado o la evidencia visual requerida.
+## Permanent skills
 
-## Skills obligatorias y permanentes
+- `$agent-context-foundation` is required for agent documentation, routing, error memory, reusable tools, and Codex customization.
+- `$intensive-ui-questioning` is required for visible frontend changes or reviews. Read `C:/Users/lucia/.codex/skills/intensive-ui-questioning/SKILL.md` and run its preflight/router.
+- `$frontend-design` is required when creating or redesigning a visual surface. Read `C:/Users/lucia/.agents/skills/frontend-design/SKILL.md` before choosing visual direction.
+- `$vercel:verification` is required for end-to-end validation of server, API, data, environment, and rendered output.
+- `$vercel:react-best-practices` is required when creating or reviewing multiple TSX/React files.
+- If a required skill cannot be read, report `PARTIAL` or `BLOCKED`; do not recreate its rules from memory.
+- Subagents must use the session permissions already granted, work within their assigned scope, and return concrete evidence.
 
-Estas skills forman parte del protocolo del proyecto. No se deben omitir por familiaridad o por haberlas usado en una sesión anterior:
+## Project rules
 
-- `$intensive-ui-questioning` — obligatoria para cualquier cambio o revisión visible/perceptible de frontend. Leer completamente `C:\Users\lucia\.codex\skills\intensive-ui-questioning\SKILL.md`, ejecutar su preflight/router y activar los packs que correspondan.
-- `$frontend-design` — usar cuando se cree o rediseñe una superficie visual. Leer `C:\Users\lucia\.agents\skills\frontend-design\SKILL.md` antes de decidir estilo, layout, tipografía o copy visual.
-- `$vercel:verification` — usar para validar flujos completos, servidor, API, datos, entorno y respuesta renderizada. Leer `C:\Users\lucia\.codex\plugins\cache\openai-curated-remote\vercel\0.54.1\skills\verification\SKILL.md`.
-- `$vercel:react-best-practices` — usar al crear o revisar múltiples archivos TSX/React. Leer `C:\Users\lucia\.codex\plugins\cache\openai-curated-remote\vercel\0.54.1\skills\react-best-practices\SKILL.md`.
+- Keep Next.js App Router, strict TypeScript, React, and Tailwind.
+- This project uses Next.js 16. Read the relevant guide in `node_modules/next/dist/docs/` before changing Next.js behavior.
+- Do not use Apify. Keep the future connector disabled with no token or calls.
+- Never commit `.env.local`, secrets, private resumes, personal data, API keys, service-role keys, or credentials.
+- Validate external source data with Zod, normalize it, and deduplicate it before persistence.
+- A failed provider must not stop other providers; respect rate limits and 429 responses.
+- Use `apply_patch` for source and documentation edits. Keep changes small and traceable.
 
-Cuando una skill activa no pueda leerse, marcar el trabajo como `PARTIAL` o `BLOCKED`; no reconstruir sus reglas de memoria. Cuando se usen subagentes, asignarles un alcance disjunto, indicarles las skills y exigir evidencia concreta en su informe.
+## Demo and data contract
 
-## Regla de depuración
+- Demo mode is the default: `RADAR_DATA_MODE=demo`.
+- The canonical demo snapshot is `data/demo/jobs.json`.
+- Use `npm run demo:validate` to validate the snapshot.
+- Use `npm run demo:ingest -- path/to/processed-batch.json` to import an agent-processed batch through Zod validation and deduplication.
+- Do not claim that real offers are stored unless Supabase persistence was actually configured and verified.
+- Keep data provenance visible in the UI and in runtime validation.
 
-Cada flujo funcional debe poder inspeccionarse por capas: entrada/UI, request, handler/API, fuente de datos, validación/normalización, respuesta y render. Preferir comandos reproducibles (`npm run demo:validate`, `npm run demo:ingest`, `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`) y registrar las salidas relevantes en `/Agent`.
+## Debugging contract
 
-## Arquitectura actual
+Every functional flow must be inspectable by layer: UI input, request, handler/API, data source, validation/normalization, response, and render. Prefer reproducible commands and preserve evidence in the routed Agent document.
 
-- `src/app`: rutas App Router, dashboard, explorador, detalle, proveedores, ejecuciones y configuración.
-- `src/components`: shell y componentes interactivos de interfaz.
-- `src/lib/jobs`: contrato, snapshot demo validado, normalización y repositorio Supabase.
-- `src/lib/connectors`: contrato Zod y conectores Remotive, Jobicy y Remote OK.
-- `supabase/migrations`: esquema SQL versionado.
-- `scripts/collect.ts`: ejecución manual aislada; todavía no persiste hasta configurar Supabase.
+## Verification gate
 
-## Estado honesto
+Before delivery, read the relevant Agent documents, inspect the diff, and run the checks that match the change:
 
-La interfaz funciona en modo demo local por defecto (`RADAR_DATA_MODE=demo`) y cambia a Supabase solo cuando el modo se declara explícitamente. La migración está lista para ejecutarse con Supabase CLI/Docker; esos comandos deben registrarse con su resultado real. No afirmar que hay ofertas reales almacenadas si no se ejecutó la persistencia.
+```text
+npm run lint
+npm run typecheck
+npm test
+npm run build
+npm run demo:validate
+```
 
-<!-- BEGIN:nextjs-agent-rules -->
+When UI is changed, run the local server, smoke the relevant interaction, and perform visual QA at 1366x768 plus a mobile viewport. Check for overlap, clipping, stale images, hidden text, console errors, and false data claims.
 
-## This is NOT the Next.js you know
+## Current architecture
 
-This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+- `src/app`: App Router routes, dashboard, explorer, detail, providers, runs, and settings.
+- `src/components`: shell and interactive UI components.
+- `src/lib/jobs`: job contract, demo snapshot, normalization, and repository.
+- `src/lib/connectors`: Zod contracts and Remotive, Jobicy, and Remote OK connectors.
+- `supabase/migrations`: versioned database schema.
+- `scripts/collect.ts`: isolated manual collection; persistence requires explicit Supabase configuration.
 
-This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+## Honest status
 
-<!-- END:nextjs-agent-rules -->
+The interface works locally in explicit demo mode. Supabase persistence and scheduled collection are not to be described as active until their real commands and environment are verified. The demo snapshot is not a set of real offers.

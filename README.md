@@ -1,5 +1,7 @@
 # Radar Laboral
 
+> This `README.md` is aimed at human developers. If you are an LLM, read `Agent/README.md` before acting in this repo and load only task-relevant documents listed there.
+
 MVP privado para descubrir ofertas de desarrollo de software en Argentina, LATAM y remoto internacional, con un radar de coincidencia personalizable.
 
 ## Qué hay implementado

@@ -1,0 +1,46 @@
+# Agent Documentation Index
+
+Use this file as the router for `Agent/`. Do not read every document by default.
+
+## Global rules
+
+- Keep context small and task-routed.
+- Prefer source code over stale documentation when they conflict.
+- Do not load broad docs or error history for a trivial known-file change.
+- Keep new or updated agent documentation English and ASCII-only.
+- Add a new document only when it prevents repeated context loading or captures reusable knowledge.
+
+## Core documents
+
+| Task area | Read |
+| --- | --- |
+| Product scope, repo layout, source of truth | `core/project-overview.md` |
+| UI, routes, cards, search, filters, responsive behavior | `core/ui-and-forms.md` and `ui-plan.md` |
+| Env vars, scripts, tests, build, verification | `core/env-scripts-quality.md` |
+| Secrets, agent roles, connectors, deployment limits | `core/security-and-agent-roles.md` |
+
+## Specialized documents
+
+| Task area | Read |
+| --- | --- |
+| Manual Codex setup for another machine or profile | `recommended-codex-customization.md` |
+| Reusable scripts, generated files, encoding, fragile procedures | `tools/README.md` |
+| Compare this repository with the reusable foundation skill | `skill-coverage-checklist.md` |
+
+## Error memory
+
+Use error memory only when the task includes a known or likely failure category.
+
+1. Start with `error-memory/errors/INDEX.md`.
+2. Select one matching category.
+3. Search that file for exact keywords.
+4. Read only the smallest useful section.
+5. Update memory at the end of meaningful work and avoid duplicate entries.
+
+## Adding new guidance
+
+- Put broad reusable rules in `core/`.
+- Put narrow workflow guidance beside the relevant specialized document.
+- Put reusable procedures in `tools/README.md`.
+- Put error patterns in `error-memory/errors/` and update its index only when routing changes.
+- Keep each document short, English, ASCII-only, and explicit about when it should not be read.

@@ -1,0 +1,29 @@
+# Agent Tools Index
+
+Use this file for reusable local tools and procedures that prevent repeated fragile work.
+
+## When to read
+
+- the task involves generated files, encoding, bulk transformations, fragile commands, or a repeatable helper;
+- an existing script may already solve the task.
+
+## When not to read
+
+- a simple source edit in one known file;
+- a command is already explicit in the user request and has no reusable procedure angle.
+
+## Tooling rule
+
+For encoding repairs, bulk mechanical edits, repeated formatting, or fragile transformations:
+
+1. Create a script or tool instead of a manual one-off sequence.
+2. Run it against the intended target.
+3. Inspect the output.
+4. Fix the tool until it works.
+5. Keep or document it only if it is reusable.
+
+## Existing reusable procedures
+
+- `npm run demo:validate` validates the canonical demo snapshot.
+- `npm run demo:ingest -- path/to/batch.json` validates, normalizes, deduplicates, and replaces the demo snapshot.
+- `git check-ignore -v --no-index path` verifies an ignore rule without creating a file.
