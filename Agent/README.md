@@ -14,10 +14,13 @@ Radar Laboral es una herramienta privada para encontrar oportunidades de desarro
 
 ## Validaciones
 
-- Pendiente ejecutar tras la implementación: `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`.
-- Pendiente inspección visual del servidor a 1366×768.
-- Pendiente probar `npm run collect` con fuentes públicas y registrar resultados; con Supabase sin configurar solo debe reportar el conteo y no persistir.
-- Supabase CLI/Vercel CLI no estaban instalados al iniciar; no afirmar migración ni persistencia ejecutadas.
+- `npm run lint`: pasó sin errores.
+- `npm run typecheck`: pasó sin errores.
+- `npm test`: pasó, 2 archivos y 5 tests.
+- `npm run build`: pasó con Next.js 16.4.6; el detalle dinámico quedó como Partial Prerender.
+- `npm run collect`: consulta real de los 3 conectores; 62 ofertas recibidas, 62 únicas, 0 persistidas por falta de `SUPABASE_SERVICE_ROLE_KEY`.
+- Validación visual: el dashboard local cargó en el navegador integrado y mostró aviso demo, métricas, filtros y enlaces. El navegador integrado expuso 668×572; la validación exacta a 1366×768 no pudo completarse porque el control del Chrome del sistema fue detenido por la política de URL.
+- Supabase CLI y Vercel CLI no estaban instalados; no afirmar migración Supabase ejecutada ni persistencia real.
 
 ## Errores y prevención
 
@@ -27,6 +30,13 @@ Radar Laboral es una herramienta privada para encontrar oportunidades de desarro
 - Causa: se instaló Vitest sin revisar primero el rango de types del scaffold y la versión activa de Node.
 - Corrección: actualizar `@types/node` a `^24` y repetir la instalación.
 - Prevención: revisar peers de paquetes de tooling antes de fijar versiones; ejecutar typecheck inmediatamente después.
+
+### 2026-11-09 — prerender del detalle dinámico
+
+- Fallo: el primer `npm run build` falló al prerenderizar `/jobs/[id]` porque `params` y la consulta de datos eran runtime data con Cache Components.
+- Causa: el contenido dinámico estaba directamente en la página sin una frontera de streaming.
+- Corrección: la página quedó como shell síncrono y mueve `params`/consulta al componente servidor `JobDetail` dentro de `Suspense`.
+- Prevención: en Next.js 16 con Cache Components, envolver parámetros y lecturas no cacheadas en `Suspense`, o moverlas a una función `use cache` cuando corresponda.
 
 ### 2026-11-09 — primer intento de scaffold con carpeta inexistente
 
