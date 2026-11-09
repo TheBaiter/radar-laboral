@@ -24,4 +24,4 @@ export const jobSchema = z.object({
 
 export type Job = z.infer<typeof jobSchema>;
 
-export type DataOrigin = "supabase" | "fixture";
+export type DataOrigin = "supabase" | "fixture" | "fallback";

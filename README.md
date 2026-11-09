@@ -6,6 +6,7 @@ MVP privado para descubrir ofertas de desarrollo de software en Argentina, LATAM
 
 - Next.js App Router + TypeScript estricto + Tailwind CSS.
 - Dashboard, explorador con búsqueda y filtros, detalle de oferta, proveedores, ejecuciones y configuración.
+- Home casi estática de una sola página con buscador, filtros rápidos, tags, métricas y cards flotantes para revisar ofertas procesadas por agentes.
 - Contrato Zod y normalización común para conectores.
 - Conectores públicos preparados para Remotive, Jobicy y Remote OK.
 - Deduplicación por proveedor/ID externo y URL canónica.

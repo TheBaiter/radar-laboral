@@ -19,7 +19,9 @@ Radar Laboral es una herramienta privada para encontrar oportunidades de desarro
 - `npm test`: pasó, 2 archivos y 5 tests.
 - `npm run build`: pasó con Next.js 16.4.6; el detalle dinámico quedó como Partial Prerender.
 - `npm run collect`: consulta real de los 3 conectores; 62 ofertas recibidas, 62 únicas, 0 persistidas por falta de `SUPABASE_SERVICE_ROLE_KEY`.
-- Validación visual: el dashboard local cargó en el navegador integrado y mostró aviso demo, métricas, filtros y enlaces. El navegador integrado expuso 668×572; la validación exacta a 1366×768 no pudo completarse porque el control del Chrome del sistema fue detenido por la política de URL.
+- Histórico de QA 2026-11-09: la primera pasada del dashboard cargó en el navegador integrado y mostró aviso demo, métricas, filtros y enlaces; el control inicial expuso 668×572 y no permitió completar el viewport exacto por una política de URL.
+- Validación de frontend ampliada 2026-11-09: lint, typecheck, tests (2 archivos/5 tests), build y QA visual final pasaron después de normalizar shell móvil, aviso de procedencia, frame compartido y tablero principal.
+- QA visual final 2026-11-09: home casi estática validada con capturas a 1366×768 y 390×844; se revisaron aviso de fixtures, buscador, filtros `Todas/Nuevas/Remotas`, tags, métricas y cards flotantes. Smoke: buscar `React` devuelve 2 ofertas y activar `Nuevas` deja 1 resultado.
 - Supabase CLI y Vercel CLI no estaban instalados; no afirmar migración Supabase ejecutada ni persistencia real.
 
 ## Errores y prevención
@@ -44,3 +46,31 @@ Radar Laboral es una herramienta privada para encontrar oportunidades de desarro
 - Causa: se usó como `workdir` sin crear el directorio.
 - Corrección: crear explícitamente la carpeta y relanzar el scaffold.
 - Prevención: comprobar `Test-Path` y crear el destino antes de usarlo como directorio de proceso.
+
+### 2026-11-09 — valor dinámico durante el prerender de Next 16
+
+- Fallo: `npm run build` falló al prerenderizar `/_not-found` porque `PageTopbar` ejecutaba `new Date()` durante la generación estática.
+- Causa: Next.js 16 con Cache Components rechaza valores de tiempo no estables en una ruta prerenderizada.
+- Corrección: se eliminó la fecha decorativa del topbar y se dejó el contexto estable `Sesión local`.
+- Prevención: no usar `Date`, `Math.random` ni valores de entorno dinámicos en componentes compartidos estáticos; si el dato es funcional, moverlo a una frontera dinámica o cliente y validarlo con build.
+
+### 2026-11-09 — `searchParams` leído fuera de Suspense en Next 16
+
+- Fallo: el servidor de desarrollo mostró el warning de Next.js sobre datos de URL usados durante el prerender de `/jobs`.
+- Causa: la página esperaba `searchParams` directamente en el componente raíz, sin una frontera de streaming.
+- Corrección: `/jobs` ahora deja el shell estable en la página raíz y mueve `searchParams` y la consulta al contenido async dentro de `Suspense`.
+- Prevención: en Next.js 16, tratar `searchParams`, `params`, cookies y headers como datos dinámicos y encerrarlos en `Suspense` cuando la ruta use Cache Components.
+
+### 2026-11-09 — ruta inicial incorrecta para una skill
+
+- Fallo: la primera lectura buscó `C:\Users\lucia\.agents\skills\intensive-ui-questioning\SKILL.md`, pero la skill disponible estaba bajo `.codex\skills`.
+- Causa: se confundió la raíz `r0` con la raíz `r1` del catálogo de skills.
+- Corrección: se resolvió la ruta desde el catálogo disponible y se leyó la skill completa.
+- Prevención: verificar la raíz asignada antes de abrir una skill y registrar el estado `BLOCKED` solo si la ruta corregida tampoco existe.
+
+### 2026-11-09 — auditoría delegada sin informe utilizable
+
+- Fallo: dos instancias de auditoría fueron cerradas por el entorno sin devolver los informes por pack solicitados.
+- Causa: el ciclo delegado terminó en estado `shutdown` antes de persistir la salida.
+- Corrección: no se declaró cobertura delegada; se completó revisión secuencial propia de las fuentes activas y se acotaron las afirmaciones de QA a evidencia realmente obtenida.
+- Prevención: persistir la recepción de cada auditoría antes de cerrarla y tratar la ausencia de salida como cobertura reducida, no como aprobación.

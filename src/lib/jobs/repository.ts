@@ -1,13 +1,15 @@
 import { createClient } from "@supabase/supabase-js";
 import { fixtureJobs } from "./fixtures";
-import type { DataOrigin, Job } from "./types";
+import { jobSchema, type DataOrigin, type Job } from "./types";
 
 export const hasSupabaseConfig = Boolean(
   process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY,
 );
 
-function mapRow(row: Record<string, unknown>): Job {
-  return {
+export type JobsResult = { jobs: Job[]; origin: DataOrigin };
+
+function mapRow(row: Record<string, unknown>): Job | null {
+  const parsed = jobSchema.safeParse({
     id: String(row.id),
     externalId: String(row.external_id ?? ""),
     source: String(row.source ?? "unknown"),
@@ -17,19 +19,20 @@ function mapRow(row: Record<string, unknown>): Job {
     location: String(row.location_text ?? "No informado"),
     workMode: (row.work_mode as Job["workMode"]) ?? "No informado",
     salary: row.salary_text ? String(row.salary_text) : null,
-    postedAt: String(row.published_at ?? row.discovered_at ?? new Date().toISOString()),
-    discoveredAt: String(row.discovered_at ?? new Date().toISOString()),
-    url: String(row.canonical_url ?? row.original_url),
+    postedAt: String(row.published_at ?? row.discovered_at ?? "1970-01-01T00:00:00.000Z"),
+    discoveredAt: String(row.discovered_at ?? "1970-01-01T00:00:00.000Z"),
+    url: String(row.canonical_url ?? row.original_url ?? ""),
     description: String(row.description_text ?? ""),
     tags: Array.isArray(row.tags) ? row.tags.map(String) : [],
     matchScore: Number(row.match_score ?? 0),
     isNew: Boolean(row.is_new),
     isFixture: false,
-  };
+  });
+  return parsed.success ? parsed.data : null;
 }
 
-export async function getJobs(): Promise<Job[]> {
-  if (!hasSupabaseConfig) return fixtureJobs;
+export async function getJobsWithOrigin(): Promise<JobsResult> {
+  if (!hasSupabaseConfig) return { jobs: fixtureJobs, origin: "fixture" };
 
   const client = createClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -37,8 +40,12 @@ export async function getJobs(): Promise<Job[]> {
     { auth: { persistSession: false, autoRefreshToken: false } },
   );
   const { data, error } = await client.from("jobs").select("*").order("published_at", { ascending: false }).limit(100);
-  if (error || !data) return fixtureJobs;
-  return data.map((row) => mapRow(row as Record<string, unknown>));
+  if (error || !data) return { jobs: fixtureJobs, origin: "fallback" };
+  return { jobs: data.flatMap((row) => { const job = mapRow(row as Record<string, unknown>); return job ? [job] : []; }), origin: "supabase" };
+}
+
+export async function getJobs(): Promise<Job[]> {
+  return (await getJobsWithOrigin()).jobs;
 }
 
 export async function getJobById(id: string): Promise<Job | undefined> {

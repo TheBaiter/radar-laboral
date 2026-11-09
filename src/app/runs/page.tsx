@@ -1,7 +1,15 @@
 import { AppShell, PageTopbar } from "@/components/app-shell";
+import { ButtonLink, DataOriginNotice, EmptyState, PageFrame, PageHeader } from "@/components/ui";
+import { getJobsWithOrigin } from "@/lib/jobs/repository";
 
-const runs = [{ source: "Remotive", time: "Hoy · 09:42", result: "12 ofertas nuevas", status: "Completada" }, { source: "Jobicy", time: "Hoy · 09:43", result: "8 ofertas revisadas", status: "Completada" }, { source: "Remote OK", time: "Hoy · 09:44", result: "4 ofertas nuevas", status: "Completada" }];
-
-export default function RunsPage() {
-  return <AppShell current="runs"><PageTopbar eyebrow="Ejecuciones" /><div className="mx-auto max-w-[1100px] p-5 sm:p-8"><div className="mb-7"><p className="text-[10px] font-semibold uppercase tracking-[.16em] text-[var(--signal-dark)]">Historial</p><h1 className="mt-2 text-[32px] font-semibold tracking-[-.06em]">Qué pasó en cada pasada.</h1><p className="mt-2 text-[13px] text-[var(--ink-muted)]">La recopilación local registra duración, resultados y errores por proveedor.</p></div><div className="overflow-hidden rounded-2xl border border-[var(--line)] bg-white"><div className="grid grid-cols-[1.3fr_1fr_1fr_auto] gap-4 border-b border-[var(--line)] bg-[var(--surface-soft)] px-5 py-3 text-[10px] font-semibold uppercase tracking-[.12em] text-[var(--ink-muted)]"><span>Proveedor</span><span>Momento</span><span>Resultado</span><span>Estado</span></div>{runs.map((run) => <div key={run.source} className="grid grid-cols-[1.3fr_1fr_1fr_auto] items-center gap-4 border-b border-[var(--line)] px-5 py-4 last:border-0"><span className="text-[13px] font-semibold">{run.source}</span><span className="text-[12px] text-[var(--ink-muted)]">{run.time}</span><span className="text-[12px] text-[var(--ink-muted)]">{run.result}</span><span className="rounded-full bg-[var(--signal-soft)] px-2.5 py-1 text-[10px] font-semibold text-[var(--signal-dark)]">{run.status}</span></div>)}</div><div className="mt-5 rounded-2xl border border-dashed border-[var(--line)] bg-white p-5 text-[12px] leading-6 text-[var(--ink-muted)]"><strong className="text-[var(--foreground)]">Persistencia pendiente:</strong> el historial se conecta a <code>source_runs</code> cuando se configure Supabase. Esta vista no inventa resultados de producción.</div></div></AppShell>;
+export default async function RunsPage() {
+  const { origin } = await getJobsWithOrigin();
+  return <AppShell current="runs">
+    <PageTopbar eyebrow="Ejecuciones" />
+    <PageFrame>
+      <DataOriginNotice origin={origin} />
+      <PageHeader eyebrow="Historial" title="Qué pasó en cada pasada." description="La recopilación local registrará duración, resultados y errores por proveedor cuando se ejecute con persistencia configurada." />
+      <EmptyState title="Todavía no hay ejecuciones registradas" description="El historial se conectará a la tabla source_runs cuando Supabase esté configurado. La vista no inventa resultados de producción." action={<ButtonLink href="/settings#fuentes">Abrir configuración</ButtonLink>} />
+    </PageFrame>
+  </AppShell>;
 }
