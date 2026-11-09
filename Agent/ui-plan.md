@@ -84,15 +84,15 @@ Keep floating cards as the canonical result view for the current demo: the datas
 
 ## Current evidence
 
-Last verified against commit `c44bead` on `2026-11-09`. The capture artifact is retained in the Codex QA session and is not committed to the repository.
+Last verified against commit `f942903` on `2026-11-09`. The capture artifact is retained in the Codex QA session and is not committed to the repository.
 
 | URL | Viewport | Result | Console |
 | --- | --- | --- | --- |
-| `/` | 1366x768 | PASS: demo notice, metrics, search, filters, tags, and cards visible | No errors |
-| `/` | 390x844 | PASS: compact navigation and content remain readable | No errors |
-| `/runs#demo` | 1366x768 | PASS: snapshot, source count, batch date, and ingest command visible | No errors |
+| `/jobs` | 918x563 available desktop capture | PASS: demo notice, search, source/sort filters, reset control, cards, and no overlap visible | No new errors after fix |
+| `/jobs` | keyboard focus | PASS: Radix Tooltip announced `Limpiar filtros`; focus stayed on the reset control before reset action | No new errors after fix |
+| `/jobs` | runtime smoke | PASS: `React` returned 2 offers; reset restored 5 offers and focused the search field | No new errors after fix |
 
-Smoke details: search `React` returned two demo offers and the `Nuevas` filter returned one result.
+Smoke details: `/api/health` returned demo origin; `/api/jobs?q=React` returned two offers. Exact 1366x768 and 390x844 captures were not available because the CUA session could not safely attach to the native Chrome window; reopen these two captures when a controllable viewport is available.
 
 ## Reopen conditions
 

@@ -32,6 +32,32 @@ test_case.md, AGENTS.md
 Last updated:
 2026-11-09
 
+## AG004 - Native Chrome capture blocked by browser URL-confidence policy
+
+Category:
+Visual QA environment limitations
+
+Keywords:
+Chrome, native browser, screenshot, URL confidence, CUA
+
+Symptoms:
+The native Chrome window could not be captured because the computer-use layer could not determine its current URL with enough confidence.
+
+Root cause:
+The browser inventory exposed the in-app browser but did not expose a controllable full-size Chrome browser session.
+
+Fix:
+Use the available in-app browser for verified DOM, focus, interaction, and screenshot evidence; report its actual capture dimensions and do not claim unavailable viewport dimensions.
+
+Avoid:
+Do not force native window control or claim 1366x768 evidence without a measured capture.
+
+Affected tools or modules:
+CUA browser QA
+
+Last updated:
+2026-11-09
+
 ## AG003 - Radix Tooltip provider identity split by import specifier
 
 Category:
