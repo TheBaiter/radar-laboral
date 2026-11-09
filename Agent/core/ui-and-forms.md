@@ -27,6 +27,15 @@ This document routes frontend behavior, visible state, and interaction ownership
 - Prefer natural language, compact hierarchy, comfortable interaction, and restrained modern patterns. Do not introduce unusual UI or UX patterns without a documented reason.
 - Use `review-template.md` and one or two subagents to review intent, hierarchy, readability, redundancy, ambiguity, failure states, and unusual patterns before closing visible work.
 
+## Reuse and compact controls
+
+- Search existing local components and installed dependencies before creating a new component.
+- Prefer a fitting shadcn/ui, Radix UI, Lucide, or local primitive when it owns meaningful accessibility, focus, keyboard, positioning, or state behavior.
+- Reuse or wrap before adding a second owner. Do not copy a component without checking its full dependency closure and maintenance cost.
+- For secondary or familiar controls, evaluate icon-only presentation before showing icon plus text. Keep an accessible name and use a concise Tooltip when explanation is needed.
+- Do not show labels that merely repeat a widely understood icon and context, but keep labels for ambiguity, primary actions, destructive actions, or important consequences.
+- Borders, persistent backgrounds, shadows, and full hover rectangles require a semantic or design-system reason. Keep the interaction target usable while keeping painted chrome compact.
+
 ## Validation
 
 Read `ui-plan.md` for the current visual decisions and evidence. Run the UI skill preflight, test at 1366x768 and a mobile viewport, inspect focus and overflow, and check browser console output.

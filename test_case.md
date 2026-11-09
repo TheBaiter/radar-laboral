@@ -69,6 +69,7 @@ These areas are intentionally outside the current 100% gate and should be added 
 3. Provider adapters: Remotive, Jobicy, and Remote OK response mapping with mocked `fetch` and no network.
 4. `src/components/local-preferences.ts`: local storage parsing, corrupted values, and save/remove behavior using a browser test environment.
 5. Browser-level checks for search, filters, responsive navigation, focus, and data provenance.
+6. Compact-control checks for icon-only decisions, accessible names, Tooltips, focus-visible state, hit targets, and justified borders/backgrounds/shadows.
 
 ## Review rule
 
@@ -80,6 +81,8 @@ Before closing every code or visible product development, one or two read-only s
 4. Whether the simplification is actually optimal or hides needed behavior.
 5. Readability and maintainability.
 6. The intent being communicated to the user or system.
+7. Existing owner or primitive reuse, including shadcn/ui, Radix UI, Lucide, and local wrappers.
+8. Icon-only versus text presentation, Tooltip/accessibility naming, hit target, and button chrome when controls are involved.
 
 The lead agent must also verify that the addition was not already present, repetitive, redundant, ambiguous, or unnecessary. A missing report is `PARTIAL`, not approval.
 

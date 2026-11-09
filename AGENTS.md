@@ -42,7 +42,11 @@
 - Design every feature as modular, testable, and scalable from the first change. Prefer small cohesive functions, explicit contracts, clear ownership, and composition over duplicated logic or premature abstractions.
 - Before adding a function, component, route, state, label, or visual pattern, verify that the capability does not already exist and that the addition is not repetitive, redundant, ambiguous, or owned by another module.
 - Every function and component must have a clear purpose, documented intent, test coverage, and validation evidence appropriate to its layer.
+- Before building UI from zero, inspect existing local components, installed dependencies, and approved primitives such as shadcn/ui, Radix UI, and Lucide icons. Reuse or wrap a suitable owner before creating a new one.
+- For any material UI primitive decision, record `REUSE`, `WRAP`, `COPY_AND_ADAPT`, `ADD_LIBRARY`, or `CUSTOM`, plus the existing owner, avoided work, maintenance owner, and accessibility/test impact.
 - Keep user-facing language natural and direct. Use a compact hierarchy, comfortable spacing, modern but restrained patterns, and no unusual UI or UX patterns without a documented reason.
+- For secondary, repetitive, and widely recognized actions, evaluate icon-only presentation first. Icon-only controls always keep an accessible name; use the active Tooltip primitive when visible explanation is needed.
+- Keep interaction-target size separate from painted chrome. Do not add borders, persistent backgrounds, shadows, or a full rectangular hover surface unless they communicate hierarchy, state, grouping, discoverability, or a real design-system rule.
 - Do not add AI slop: code, copy, components, or UI that exists only because it is easy to generate. Every addition must explain the user or system problem it solves.
 
 ## Mandatory subagent review

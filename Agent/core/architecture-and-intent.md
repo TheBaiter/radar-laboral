@@ -35,6 +35,32 @@ Before editing, write down:
 - Separate pure logic from network, filesystem, browser, and persistence effects so the pure core can reach the 100% coverage target.
 - Document every new or changed function and component with purpose, ownership, assumptions, contract, and test intent.
 
+## Primitive reuse and component sourcing
+
+Before implementing a shared UI responsibility manually:
+
+1. Inspect the active design system and project tokens.
+2. Inspect installed dependencies and existing local wrappers/components.
+3. Check whether a suitable shadcn/ui open-code component, Radix UI primitive, Lucide icon, or other approved source already exists or can be adopted.
+4. Name the existing owner and the generic work it removes.
+5. Choose one decision: `REUSE`, `WRAP`, `COPY_AND_ADAPT`, `ADD_LIBRARY`, or `CUSTOM`.
+6. Record accessibility, dependency, maintenance, test, and visual QA consequences.
+
+Do not add a second component ecosystem for a responsibility already solved well. Do not add a library only for a tooltip or trivial helper. A copied/open-code component still becomes local maintenance ownership and must be checked for dependency closure, tokens, responsive behavior, states, and accessibility.
+
+## Compact controls
+
+For every interactive control, decide:
+
+- `ICON_ONLY`, `ICON_PLUS_TEXT`, or `TEXT_ONLY`;
+- whether the action is clear from icon and context;
+- accessible name and Tooltip label when needed;
+- border, background, shadow, and animation purpose;
+- hit target versus painted-state geometry;
+- default, hover, focus-visible, pressed, disabled, loading, and mobile states.
+
+Prefer icon-only for secondary, repetitive, and familiar actions such as search, filter, refresh, close, expand, and collapse when context keeps them clear. Keep text for ambiguous, destructive, rare, primary, or consequential actions. An icon-only control must remain keyboard-focusable and usable; a larger hit target does not justify painting a full rectangle by default.
+
 ## Scalability criteria
 
 - UI components do not own persistence or provider-specific normalization.

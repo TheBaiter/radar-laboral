@@ -22,6 +22,22 @@ Use this template for every code, behavior, architecture, data-flow, or visible 
 - Why the addition is not repetitive, redundant, ambiguous, or ownerless:
 - Alternative rejected and reason:
 - Non-goals:
+- Existing local owner or primitive inspected:
+- Candidate source: `LOCAL | SHADCN | RADIX | LUCIDE | OTHER | NONE`
+- Reuse decision: `REUSE | WRAP | COPY_AND_ADAPT | ADD_LIBRARY | CUSTOM`
+- Generic work avoided:
+- Maintenance owner:
+- Dependency and accessibility impact:
+
+## Control presentation, when applicable
+
+- Presentation: `ICON_ONLY | ICON_PLUS_TEXT | TEXT_ONLY`
+- Action clarity from icon and context:
+- Accessible name:
+- Tooltip label, if needed:
+- Hit target size:
+- Painted border/background/shadow purpose:
+- Hover, focus-visible, pressed, disabled, loading, and mobile behavior:
 
 ## Reviewer assignment
 

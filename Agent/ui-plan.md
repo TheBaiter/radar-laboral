@@ -33,6 +33,13 @@ The home is the primary product surface: one page with a restrained editorial si
 - Search, source, sort, view, and save state remain local UI state unless persistence is verified.
 - Each result has one primary detail link; save has its own accessible name.
 
+## Primitive and control rules
+
+- Before creating UI from zero, inspect local components, installed dependencies, shadcn/ui, Radix UI, Lucide icons, and approved sources.
+- Reuse or wrap an existing owner before adding a new component ecosystem. Record the reuse decision and maintenance owner.
+- For secondary or familiar actions, evaluate icon-only presentation first. Keep accessible names and use a concise Tooltip when visible explanation is needed.
+- Keep hit targets usable but avoid painting full borders, backgrounds, shadows, or hover rectangles unless they communicate state, hierarchy, grouping, or discoverability.
+
 ## Data and provenance
 
 - Demo mode is explicit and points to the processed local snapshot.

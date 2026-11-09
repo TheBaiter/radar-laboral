@@ -74,3 +74,21 @@ Keywords: npm, install, peer, vitest, node, package
 Priority: Medium for tooling changes.
 
 Scope notes: Node package and script failures.
+
+## Agent delegation errors
+
+File: `agent-errors.md`
+
+Read when:
+
+- subagent creation, delegation, review coverage, or thread capacity fails.
+
+Do not read when:
+
+- the task has no delegated review or agent orchestration impact.
+
+Keywords: subagent, delegation, thread limit, review coverage, partial, blocked
+
+Priority: Medium for mandatory review workflows.
+
+Scope notes: Agent orchestration and honest review status.

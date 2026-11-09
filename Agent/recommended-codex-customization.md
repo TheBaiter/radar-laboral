@@ -21,9 +21,12 @@ Architecture and intent:
 
 - Design every development as modular, testable, scalable, and readable.
 - Before adding anything, state the problem it solves and verify that the capability is not already present, repetitive, redundant, ambiguous, or ownerless.
+- Before building UI from zero, inspect local components, installed dependencies, shadcn/ui, Radix UI, Lucide icons, and approved sources. Prefer reuse or a thin wrapper.
+- Record `REUSE`, `WRAP`, `COPY_AND_ADAPT`, `ADD_LIBRARY`, or `CUSTOM` and explain ownership, avoided work, dependency cost, accessibility, testing, and maintenance.
 - Document the purpose and test intent of every new or changed function and component.
 - Documentation alone cannot replace an automated test. If automation is impossible, record a waiver with reason, owner, follow-up case, and expiration; status remains `PARTIAL`.
 - For every code, behavior, architecture, data-flow, or UI development, use one or two read-only subagents before delivery.
 - Ask reviewers to find failures, gaps, deficiencies, non-optimal simplification, readability problems, and mismatches between the intended outcome and what the user sees.
 - Create a review record with scope, owner, reviewer count, findings, disposition, commands, evidence, and final status `PASS`, `PARTIAL`, or `BLOCKED`.
 - Keep user-facing language natural, hierarchy compact, and UI modern but calm. Avoid unusual patterns and AI-generated filler.
+- For secondary and familiar actions, evaluate icon-only controls first. Keep an accessible name, add a concise Tooltip when needed, preserve the hit target, and do not paint borders/backgrounds/shadows without a semantic reason.
