@@ -11,6 +11,32 @@
 - Usar `apply_patch` para editar archivos y mantener cambios pequeños y trazables.
 - Antes de entregar: leer `/Agent`, revisar diff, ejecutar lint, typecheck, tests y build; si se toca UI, abrirla y validar visualmente a 1366×768.
 
+## Cadena de contexto obligatoria
+
+Este archivo es la fuente canónica de instrucciones para Codex y los subagentes del repositorio. La carpeta `/Agent` contiene la memoria y la evidencia, no reemplaza estas reglas.
+
+1. Leer `AGENTS.md` al comenzar una tarea importante.
+2. Leer `Agent/README.md` antes de inspeccionar, modificar o entregar código.
+3. Leer `Agent/ui-plan.md` cuando la tarea toque UI, UX, accesibilidad, responsive, copy o QA visual.
+4. Consultar la sección `Errores y prevención` de `Agent/README.md` antes de repetir una solución.
+5. Registrar en `Agent/README.md` cada error operativo o técnico relevante, junto con su causa, corrección y prevención.
+6. Actualizar `Agent/ui-plan.md` si cambia el alcance, el dueño de un estado o la evidencia visual requerida.
+
+## Skills obligatorias y permanentes
+
+Estas skills forman parte del protocolo del proyecto. No se deben omitir por familiaridad o por haberlas usado en una sesión anterior:
+
+- `$intensive-ui-questioning` — obligatoria para cualquier cambio o revisión visible/perceptible de frontend. Leer completamente `C:\Users\lucia\.codex\skills\intensive-ui-questioning\SKILL.md`, ejecutar su preflight/router y activar los packs que correspondan.
+- `$frontend-design` — usar cuando se cree o rediseñe una superficie visual. Leer `C:\Users\lucia\.agents\skills\frontend-design\SKILL.md` antes de decidir estilo, layout, tipografía o copy visual.
+- `$vercel:verification` — usar para validar flujos completos, servidor, API, datos, entorno y respuesta renderizada. Leer `C:\Users\lucia\.codex\plugins\cache\openai-curated-remote\vercel\0.54.1\skills\verification\SKILL.md`.
+- `$vercel:react-best-practices` — usar al crear o revisar múltiples archivos TSX/React. Leer `C:\Users\lucia\.codex\plugins\cache\openai-curated-remote\vercel\0.54.1\skills\react-best-practices\SKILL.md`.
+
+Cuando una skill activa no pueda leerse, marcar el trabajo como `PARTIAL` o `BLOCKED`; no reconstruir sus reglas de memoria. Cuando se usen subagentes, asignarles un alcance disjunto, indicarles las skills y exigir evidencia concreta en su informe.
+
+## Regla de depuración
+
+Cada flujo funcional debe poder inspeccionarse por capas: entrada/UI, request, handler/API, fuente de datos, validación/normalización, respuesta y render. Preferir comandos reproducibles (`npm run demo:validate`, `npm run demo:ingest`, `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`) y registrar las salidas relevantes en `/Agent`.
+
 ## Arquitectura actual
 
 - `src/app`: rutas App Router, dashboard, explorador, detalle, proveedores, ejecuciones y configuración.

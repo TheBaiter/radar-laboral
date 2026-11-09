@@ -1,5 +1,15 @@
 # Memoria operativa
 
+## Fuente de instrucciones
+
+`D:\Programas\radar-laboral\AGENTS.md` es el archivo canónico que Codex debe leer siempre. Esta carpeta conserva la memoria operativa y la evidencia que complementan esas reglas:
+
+- `Agent/README.md`: decisiones, validaciones, errores y prevención.
+- `Agent/ui-plan.md`: alcance visual, ownership de estados y evidencia de QA.
+- `data/demo/jobs.json`: snapshot local validado para el modo demo.
+
+Las skills obligatorias están registradas en `AGENTS.md`; para frontend se debe activar especialmente `$intensive-ui-questioning` y cumplir su router/preflight antes de implementar o aprobar cambios visibles.
+
 ## Objetivo
 
 Radar Laboral es una herramienta privada para encontrar oportunidades de desarrollo de software, normalizarlas, deduplicarlas y revisarlas en una interfaz Next.js.
@@ -92,3 +102,10 @@ Radar Laboral es una herramienta privada para encontrar oportunidades de desarro
 - Causa: se reutilizó un handle de una sesión anterior después de que el tab fuera liberado.
 - Corrección: leer la documentación de la capability, obtener el handle actual y crear un tab fresco antes de capturar.
 - Prevención: tratar tabs y capabilities como recursos de sesión; reobtenerlos después de un cierre o cambio de turno.
+
+### 2026-11-09 — escape duplicado en una ruta Windows de documentación
+
+- Fallo: una actualización de la memoria escribió separadores `\\` duplicados en la ruta canónica de `AGENTS.md`.
+- Causa: el texto fue escapado dos veces dentro del parche JavaScript.
+- Corrección: se reemplazó por la ruta literal `D:\\Programas\\radar-laboral\\AGENTS.md` y se verificó con `rg`.
+- Prevención: comprobar las rutas Windows renderizadas después de editar documentación desde una cadena escapada.
