@@ -84,7 +84,7 @@ Keep floating cards as the canonical result view for the current demo: the datas
 
 ## Current evidence
 
-Last verified against commit `f942903` on `2026-11-09`. The capture artifact is retained in the Codex QA session and is not committed to the repository.
+Last verified against commit `4e0eb7a` on `2026-11-09`. The capture artifact is retained in the Codex QA session and is not committed to the repository.
 
 | URL | Viewport | Result | Console |
 | --- | --- | --- | --- |
