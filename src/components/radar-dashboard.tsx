@@ -1,0 +1,43 @@
+"use client";
+
+import Link from "next/link";
+import { useMemo, useState } from "react";
+import type { DataOrigin, Job } from "@/lib/jobs/types";
+import { PageTopbar } from "./app-shell";
+
+const sourceColors: Record<string, string> = { remotive: "#0d8176", jobicy: "#eaa56b", remoteok: "#6e8dc9" };
+
+function Metric({ label, value, note, accent }: { label: string; value: string; note: string; accent: string }) {
+  return <article className="rounded-2xl border border-[var(--line)] bg-white p-4 shadow-[0_8px_24px_rgba(29,56,50,.035)]"><div className="mb-4 flex items-center justify-between"><span className="text-[12px] text-[var(--ink-muted)]">{label}</span><span className="h-2 w-2 rounded-full" style={{ backgroundColor: accent }} /></div><p className="text-[26px] font-semibold tracking-[-.05em]">{value}</p><p className="mt-1 text-[11px] text-[var(--ink-muted)]">{note}</p></article>;
+}
+
+function JobRow({ job }: { job: Job }) {
+  return <article className="group flex items-center gap-3 border-b border-[var(--line)] py-3.5 last:border-0">
+    <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[var(--surface-soft)] text-[12px] font-bold text-[var(--signal-dark)]">{job.company.slice(0, 2).toUpperCase()}</span>
+    <div className="min-w-0 flex-1"><div className="flex items-center gap-2"><Link href={`/jobs/${job.id}`} className="truncate text-[13px] font-semibold hover:text-[var(--signal-dark)]">{job.title}</Link>{job.isNew && <span className="rounded-full bg-[#fff1df] px-2 py-0.5 text-[9px] font-semibold text-[#a56129]">Nuevo</span>}</div><p className="mt-1 truncate text-[11px] text-[var(--ink-muted)]">{job.company} · {job.location}</p></div>
+    <div className="hidden text-right sm:block"><span className="block text-[12px] font-semibold text-[var(--signal-dark)]">{job.matchScore}%</span><span className="block text-[10px] text-[var(--ink-muted)]">coincidencia</span></div>
+    <Link href={`/jobs/${job.id}`} className="grid h-7 w-7 place-items-center rounded-lg text-[17px] text-[var(--ink-muted)] opacity-0 transition-opacity group-hover:opacity-100" aria-label={`Ver ${job.title}`}>↗</Link>
+  </article>;
+}
+
+export function RadarDashboard({ jobs, origin }: { jobs: Job[]; origin: DataOrigin }) {
+  const [query, setQuery] = useState("");
+  const [filter, setFilter] = useState<"Todos" | "Nuevos" | "Remoto">("Todos");
+  const filteredJobs = useMemo(() => jobs.filter((job) => {
+    const text = `${job.title} ${job.company} ${job.tags.join(" ")}`.toLowerCase();
+    return (!query || text.includes(query.toLowerCase())) && (filter === "Todos" || (filter === "Nuevos" ? job.isNew : job.workMode === "Remoto"));
+  }).slice(0, 5), [filter, jobs, query]);
+  const activeSources = new Set(jobs.map((job) => job.source)).size;
+
+  return <>
+    <PageTopbar eyebrow="Resumen" action={<span className="hidden rounded-full bg-[var(--signal-soft)] px-2.5 py-1 text-[10px] font-semibold text-[var(--signal-dark)] sm:inline-flex">● Sistema operativo</span>} />
+    <div className="mx-auto max-w-[1320px] p-5 sm:p-8">
+      {origin === "fixture" && <div className="mb-5 flex items-start gap-3 rounded-xl border border-[#f0d8b9] bg-[#fff8ef] px-4 py-3 text-[12px] text-[#82552c]"><span className="mt-0.5">i</span><p><strong>Modo de desarrollo:</strong> se muestran fixtures identificados como demo porque todavía no hay credenciales de Supabase. Configurá el entorno para conectar datos reales.</p></div>}
+      <section className="signal-grid relative overflow-hidden rounded-3xl border border-[#cce2db] bg-[#eef8f4] p-6 sm:p-8"><div className="relative z-10 max-w-[650px]"><p className="mb-3 text-[10px] font-semibold uppercase tracking-[.18em] text-[var(--signal-dark)]">Tu panel de oportunidades</p><h1 className="max-w-[620px] text-[clamp(26px,4vw,44px)] font-semibold leading-[1.03] tracking-[-.06em] text-[#153b39]">Tu próxima oportunidad puede estar en el siguiente radar.</h1><p className="mt-4 max-w-[500px] text-[13px] leading-6 text-[#53716c]">Un lugar para detectar roles que encajan con tu experiencia en TypeScript, .NET, integraciones y producto.</p><Link href="/jobs" className="mt-6 inline-flex items-center gap-2 rounded-xl bg-[var(--signal)] px-4 py-2.5 text-[12px] font-semibold text-white shadow-[0_8px_18px_rgba(13,129,118,.2)] transition-colors hover:bg-[var(--signal-dark)]">Explorar empleos <span aria-hidden="true">↗</span></Link></div><div className="absolute -right-12 -top-20 hidden h-64 w-64 rounded-full border border-[var(--signal)]/20 sm:block"><div className="absolute inset-8 rounded-full border border-[var(--signal)]/20" /><div className="absolute inset-16 rounded-full border border-[var(--signal)]/20" /><div className="absolute left-1/2 top-1/2 h-px w-1/2 origin-left rotate-[-28deg] bg-[var(--signal)]/50" /><span className="absolute left-[32%] top-[29%] h-2 w-2 rounded-full bg-[var(--warm)] shadow-[0_0_0_5px_rgba(234,165,107,.16)]" /><span className="absolute right-[19%] top-[57%] h-1.5 w-1.5 rounded-full bg-[var(--signal)]" /></div></section>
+
+      <section className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4"><Metric label="Ofertas detectadas" value={String(jobs.length).padStart(2, "0")} note="en tu espacio de trabajo" accent="var(--signal)" /><Metric label="Nuevas hoy" value={String(jobs.filter((job) => job.isNew).length).padStart(2, "0")} note="desde la última pasada" accent="var(--warm)" /><Metric label="Fuentes activas" value={String(activeSources).padStart(2, "0")} note="conectores sin errores" accent="#6e8dc9" /><Metric label="Última ejecución" value="09:42" note="hoy · 24 ofertas revisadas" accent="#9e6fb0" /></section>
+
+      <section className="mt-5 grid gap-5 xl:grid-cols-[minmax(0,1.5fr)_minmax(280px,.7fr)]"><div className="rounded-2xl border border-[var(--line)] bg-white px-5 py-4 shadow-[0_8px_24px_rgba(29,56,50,.035)]"><div className="mb-2 flex flex-wrap items-center justify-between gap-3"><div><h2 className="text-[16px] font-semibold tracking-[-.03em]">Mejores coincidencias</h2><p className="mt-1 text-[11px] text-[var(--ink-muted)]">Ordenadas por ajuste a tu perfil</p></div><Link href="/jobs" className="text-[11px] font-semibold text-[var(--signal-dark)] hover:underline">Ver todas</Link></div><div className="mb-2 mt-4 flex flex-wrap gap-2"><label className="flex min-w-[180px] flex-1 items-center gap-2 rounded-lg border border-[var(--line)] px-3 py-2 text-[12px] text-[var(--ink-muted)]"><span aria-hidden="true">⌕</span><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Buscar por rol, empresa o skill" className="min-w-0 flex-1 bg-transparent outline-none placeholder:text-[#a3b0ad]" /></label>{(["Todos", "Nuevos", "Remoto"] as const).map((item) => <button key={item} onClick={() => setFilter(item)} className={`rounded-lg px-3 py-2 text-[11px] font-medium ${filter === item ? "bg-[var(--signal-soft)] text-[var(--signal-dark)]" : "bg-[var(--surface-soft)] text-[var(--ink-muted)] hover:text-[var(--foreground)]"}`}>{item}</button>)}</div>{filteredJobs.length ? filteredJobs.map((job) => <JobRow key={job.id} job={job} />) : <p className="py-8 text-center text-[12px] text-[var(--ink-muted)]">No hay ofertas que coincidan con ese filtro.</p>}</div><aside className="rounded-2xl border border-[var(--line)] bg-[#1d3735] p-5 text-white"><div className="flex items-start justify-between"><div><p className="text-[10px] font-semibold uppercase tracking-[.16em] text-[#8bb7ae]">Señales del radar</p><h2 className="mt-2 text-[17px] font-semibold tracking-[-.03em]">Todo bajo control</h2></div><span className="grid h-8 w-8 place-items-center rounded-xl bg-white/10 text-[15px]">⌁</span></div><div className="mt-6 space-y-4">{[...new Set(jobs.map((job) => job.sourceLabel))].slice(0, 3).map((source) => <div key={source} className="flex items-center justify-between"><span className="flex items-center gap-2 text-[12px] text-[#d2e2de]"><span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: sourceColors[source.toLowerCase().replace(" ", "")] ?? "#8bb7ae" }} />{source}</span><span className="text-[10px] text-[#8bb7ae]">Activo</span></div>)}</div><div className="mt-7 border-t border-white/10 pt-4"><p className="text-[11px] leading-5 text-[#9bb9b3]">Próxima revisión automática</p><p className="mt-1 text-[18px] font-semibold">Mañana <span className="text-[12px] font-normal text-[#9bb9b3]">· 09:00</span></p></div><Link href="/runs" className="mt-5 block rounded-xl border border-white/15 px-3 py-2.5 text-center text-[11px] font-semibold text-[#d8ece6] transition-colors hover:bg-white/10">Ver historial de ejecuciones</Link></aside></section>
+    </div>
+  </>;
+}
