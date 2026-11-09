@@ -17,12 +17,12 @@ Radar Laboral es una herramienta privada para encontrar oportunidades de desarro
 
 - `npm run lint`: pasó sin errores.
 - `npm run typecheck`: pasó sin errores.
-- `npm test`: pasó, 2 archivos y 5 tests.
+- `npm test`: pasó, 3 archivos y 7 tests.
 - `npm run build`: pasó con Next.js 16.4.6; el detalle dinámico quedó como Partial Prerender.
 - `npm run collect`: consulta real de los 3 conectores; 62 ofertas recibidas, 62 únicas, 0 persistidas por falta de `SUPABASE_SERVICE_ROLE_KEY`.
 - Histórico de QA 2026-11-09: la primera pasada del dashboard cargó en el navegador integrado y mostró aviso demo, métricas, filtros y enlaces; el control inicial expuso 668×572 y no permitió completar el viewport exacto por una política de URL.
-- Validación de frontend ampliada 2026-11-09: lint, typecheck, tests (2 archivos/5 tests), build y QA visual final pasaron después de normalizar shell móvil, aviso de procedencia, frame compartido y tablero principal.
-- QA visual final 2026-11-09: home casi estática validada con capturas a 1366×768 y 390×844; se revisaron aviso de fixtures, buscador, filtros `Todas/Nuevas/Remotas`, tags, métricas y cards flotantes. Smoke: buscar `React` devuelve 2 ofertas y activar `Nuevas` deja 1 resultado.
+- Validación de frontend ampliada 2026-11-09: lint, typecheck, tests (3 archivos/7 tests), build y QA visual final pasaron después de normalizar shell móvil, aviso de procedencia, frame compartido y tablero principal.
+- QA visual final 2026-11-09: home casi estática validada con capturas a 1366×768 y 390×844; se revisaron aviso de modo demo, buscador, filtros `Todas/Nuevas/Remotas`, tags, métricas y cards flotantes. Smoke: buscar `React` devuelve 2 ofertas y activar `Nuevas` deja 1 resultado.
 - Supabase CLI y Vercel CLI no estaban instalados; no afirmar migración Supabase ejecutada ni persistencia real.
 - Modo demo 2026-11-09: `npm run demo:validate` confirma el snapshot local y `npm test` cubre carga del dataset, contrato mínimo de agente y rechazo de URL inválida.
 - QA demo final 2026-11-09: capturas a 1366×768 de home y `/runs#demo`, 390×844 de home; se comprobó que el aviso, el estado `Demo`, el resumen del lote y el comando de ingestión son visibles, sin errores de consola.

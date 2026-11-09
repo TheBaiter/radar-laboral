@@ -22,7 +22,7 @@
 
 ## Estado honesto
 
-La interfaz funciona en modo fixture hasta que existan variables de Supabase. La migración está lista para ejecutarse con Supabase CLI/Docker; esos comandos deben registrarse con su resultado real. No afirmar que hay ofertas reales almacenadas si no se ejecutó la persistencia.
+La interfaz funciona en modo demo local por defecto (`RADAR_DATA_MODE=demo`) y cambia a Supabase solo cuando el modo se declara explícitamente. La migración está lista para ejecutarse con Supabase CLI/Docker; esos comandos deben registrarse con su resultado real. No afirmar que hay ofertas reales almacenadas si no se ejecutó la persistencia.
 
 <!-- BEGIN:nextjs-agent-rules -->
 
