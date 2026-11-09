@@ -16,3 +16,14 @@ For error memory, start at `Agent/error-memory/errors/INDEX.md`, search only the
 For QA credentials, ask before writing any credential value. Store only approved local, demo, or test access information; otherwise document environment variable names and setup instructions.
 
 Read source code before editing. Use `apply_patch`. Before delivery, inspect the diff and run checks appropriate to the change. For UI work, use `$intensive-ui-questioning`, validate at 1366x768 and mobile, and inspect console errors, overlap, clipping, stale content, and data provenance.
+
+Architecture and intent:
+
+- Design every development as modular, testable, scalable, and readable.
+- Before adding anything, state the problem it solves and verify that the capability is not already present, repetitive, redundant, ambiguous, or ownerless.
+- Document the purpose and test intent of every new or changed function and component.
+- Documentation alone cannot replace an automated test. If automation is impossible, record a waiver with reason, owner, follow-up case, and expiration; status remains `PARTIAL`.
+- For every code, behavior, architecture, data-flow, or UI development, use one or two read-only subagents before delivery.
+- Ask reviewers to find failures, gaps, deficiencies, non-optimal simplification, readability problems, and mismatches between the intended outcome and what the user sees.
+- Create a review record with scope, owner, reviewer count, findings, disposition, commands, evidence, and final status `PASS`, `PARTIAL`, or `BLOCKED`.
+- Keep user-facing language natural, hierarchy compact, and UI modern but calm. Avoid unusual patterns and AI-generated filler.

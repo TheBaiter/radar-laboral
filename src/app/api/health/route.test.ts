@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { GET } from "./route";
 
 describe("GET /api/health", () => {
-  it("declara el servicio activo y el origen de datos actual", async () => {
+  it("TC-010 returns service status and current data origin", async () => {
     const response = GET();
     const body = await response.json();
 

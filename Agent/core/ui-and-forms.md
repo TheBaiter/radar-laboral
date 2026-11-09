@@ -23,6 +23,9 @@ This document routes frontend behavior, visible state, and interaction ownership
 - Demo or fallback provenance must remain explicit and derived from the repository result.
 - Search, source, sort, view, and saved state are component state unless a persistence layer is verified.
 - Do not add workflow complexity to the frontend for agent processing that happens upstream.
+- Every visible addition must have a stated user intent and must be checked for existing, repetitive, redundant, or ambiguous patterns before implementation.
+- Prefer natural language, compact hierarchy, comfortable interaction, and restrained modern patterns. Do not introduce unusual UI or UX patterns without a documented reason.
+- Use `review-template.md` and one or two subagents to review intent, hierarchy, readability, redundancy, ambiguity, failure states, and unusual patterns before closing visible work.
 
 ## Validation
 

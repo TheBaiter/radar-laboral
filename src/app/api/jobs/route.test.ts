@@ -7,7 +7,7 @@ async function readJobs(url: string) {
 }
 
 describe("GET /api/jobs", () => {
-  it("filtra por texto, fuente y modalidad", async () => {
+  it("TC-011 filters by query, source, and work mode", async () => {
     const byText = await readJobs("http://localhost/api/jobs?q=React");
     expect(byText.response.status).toBe(200);
     expect(byText.body.count).toBe(2);
@@ -21,13 +21,13 @@ describe("GET /api/jobs", () => {
     expect(byMode.body.jobs.every((job: { workMode: string }) => job.workMode === "Remoto")).toBe(true);
   });
 
-  it("devuelve el snapshot completo sin filtros", async () => {
+  it("TC-012 returns the full demo snapshot without filters", async () => {
     const result = await readJobs("http://localhost/api/jobs");
     expect(result.response.status).toBe(200);
     expect(result.body.count).toBe(5);
   });
 
-  it("rechaza parametros fuera del contrato", async () => {
+  it("TC-013 rejects query parameters outside the contract", async () => {
     const result = await readJobs(`http://localhost/api/jobs?q=${"x".repeat(101)}`);
     expect(result.response.status).toBe(400);
     expect(result.body.error).toBe("Parámetros inválidos");

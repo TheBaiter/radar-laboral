@@ -15,6 +15,7 @@ Use this file as the router for `Agent/`. Do not read every document by default.
 | Task area | Read |
 | --- | --- |
 | Product scope, repo layout, source of truth | `core/project-overview.md` |
+| Modular architecture, function/component intent, and scalability | `core/architecture-and-intent.md` |
 | UI, routes, cards, search, filters, responsive behavior | `core/ui-and-forms.md` and `ui-plan.md` |
 | Env vars, scripts, tests, build, verification | `core/env-scripts-quality.md` |
 | Secrets, agent roles, connectors, deployment limits | `core/security-and-agent-roles.md` |
@@ -24,6 +25,7 @@ Use this file as the router for `Agent/`. Do not read every document by default.
 | Task area | Read |
 | --- | --- |
 | Manual Codex setup for another machine or profile | `recommended-codex-customization.md` |
+| Mandatory development review record and subagent disposition | `review-template.md` |
 | Reusable scripts, generated files, encoding, fragile procedures | `tools/README.md` |
 | Test inventory, coverage scope, hooks, and open test gaps | `../test_case.md` and `core/env-scripts-quality.md` |
 | Compare this repository with the reusable foundation skill | `skill-coverage-checklist.md` |
@@ -41,6 +43,7 @@ Use error memory only when the task includes a known or likely failure category.
 ## Adding new guidance
 
 - Put broad reusable rules in `core/`.
+- Put modularity, scalability, ownership, and intent rules in `core/architecture-and-intent.md`.
 - Put narrow workflow guidance beside the relevant specialized document.
 - Put reusable procedures in `tools/README.md`.
 - Put error patterns in `error-memory/errors/` and update its index only when routing changes.

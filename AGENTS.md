@@ -37,14 +37,32 @@
 - A failed provider must not stop other providers; respect rate limits and 429 responses.
 - Use `apply_patch` for source and documentation edits. Keep changes small and traceable.
 
+## Modular, scalable, and intent-first design
+
+- Design every feature as modular, testable, and scalable from the first change. Prefer small cohesive functions, explicit contracts, clear ownership, and composition over duplicated logic or premature abstractions.
+- Before adding a function, component, route, state, label, or visual pattern, verify that the capability does not already exist and that the addition is not repetitive, redundant, ambiguous, or owned by another module.
+- Every function and component must have a clear purpose, documented intent, test coverage, and validation evidence appropriate to its layer.
+- Keep user-facing language natural and direct. Use a compact hierarchy, comfortable spacing, modern but restrained patterns, and no unusual UI or UX patterns without a documented reason.
+- Do not add AI slop: code, copy, components, or UI that exists only because it is easy to generate. Every addition must explain the user or system problem it solves.
+
+## Mandatory subagent review
+
+- Every code, behavior, architecture, data-flow, or UI development must be reviewed by one or two read-only subagents before delivery.
+- The review must explicitly search for: failures, gaps, deficiencies, non-optimal simplification, readability, and the intent being communicated.
+- The lead agent must first state the intended outcome and the reason the addition is needed, then ask reviewers to check that the solution is not already present, repetitive, redundant, or ambiguous.
+- Use disjoint scopes when two reviewers are used: one for architecture, tests, and code quality; one for product intent, language, hierarchy, and UI/UX clarity.
+- A missing subagent report is reduced coverage, not approval. Record `PARTIAL` when the review could not be completed.
+
 ## Test and Git hook contract
 
 - Husky is required for repository changes. Do not bypass hooks with `--no-verify` unless the user explicitly authorizes it and the reason is recorded.
 - `pre-commit` runs `npm run lint`, `npm run typecheck`, and `npm test`.
 - `pre-push` runs `npm run test:coverage`, `npm run build`, and `npm run demo:validate`.
 - Every new behavior must have a unit test or a documented reason why it requires an integration, browser, or external-system test.
+- Every new function or component must document its purpose and test intent in the nearest routed document or test case inventory.
 - Keep `test_case.md` updated with covered cases, commands, evidence, and the next coverage gaps.
 - The quality target is 100% coverage for every module included in the coverage gate. Expand that gate deliberately as new stable tests are added; never claim whole-repository 100% without evidence.
+- Documentation alone cannot replace an automated test. If automation is genuinely impossible, record a waiver with reason, owner, follow-up case, and expiration date; delivery remains `PARTIAL` until resolved.
 
 ## Demo and data contract
 
@@ -61,7 +79,15 @@ Every functional flow must be inspectable by layer: UI input, request, handler/A
 
 ## Verification gate
 
-Before delivery, read the relevant Agent documents, inspect the diff, and run the checks that match the change:
+Before delivery, read the relevant Agent documents, inspect the diff, create the review record from `Agent/review-template.md`, and run checks by change type:
+
+- Every repository change: lint, typecheck, and unit tests.
+- Source, API, repository, connector, or script change: coverage.
+- Build, dependency, configuration, or route change: build.
+- Demo data or ingestion change: demo validation.
+- Visible UI change: runtime smoke and visual QA at desktop and mobile sizes.
+
+Record the command, result, date, commit, and intentionally skipped checks in `test_case.md`. Previous evidence cannot be reused after source changes.
 
 ```text
 npm run lint

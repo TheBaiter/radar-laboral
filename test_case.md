@@ -21,6 +21,8 @@ Current evidence:
 - Branches: 100% (36/36).
 - Functions: 100% (11/11).
 - Lines: 100% (34/34).
+- Last verified: `2026-11-09` at commit `c44bead`.
+- Commands: `npm test`, `npm run test:coverage`, `npm run lint`, `npm run typecheck`, `npm run build`, `npm run demo:validate`.
 
 This is 100% of the current coverage gate, not a claim that every React component, connector network call, Supabase branch, or browser flow is fully covered.
 
@@ -28,19 +30,19 @@ This is 100% of the current coverage gate, not a claim that every React componen
 
 | ID | Area | Case | Test file |
 | --- | --- | --- | --- |
-| TC-001 | Normalization | Collapse whitespace and handle null values | `src/lib/jobs/normalize.test.ts` |
-| TC-002 | Normalization | Strip HTML and `&nbsp;` from descriptions | `src/lib/jobs/normalize.test.ts` |
-| TC-003 | URLs | Remove hash and trailing slash; preserve invalid input safely | `src/lib/jobs/normalize.test.ts` |
-| TC-004 | Deduplication | Deduplicate by provider and external ID or canonical URL | `src/lib/jobs/normalize.test.ts` |
-| TC-005 | Connector contract | Map hybrid, onsite, presencial, and remote work modes | `src/lib/connectors/contracts.test.ts` |
-| TC-006 | Connector contract | Create a normalized job with defaults and explicit mode | `src/lib/connectors/contracts.test.ts` |
-| TC-007 | Connector HTTP | Accept JSON responses and send safe request options | `src/lib/connectors/contracts.test.ts` |
-| TC-008 | Connector HTTP | Convert provider HTTP failures into a readable error | `src/lib/connectors/contracts.test.ts` |
-| TC-009 | Health API | Return service status, data origin, and timestamp | `src/app/api/health/route.test.ts` |
-| TC-010 | Jobs API | Filter by query text, source, and work mode | `src/app/api/jobs/route.test.ts` |
-| TC-011 | Jobs API | Return the full demo snapshot without filters | `src/app/api/jobs/route.test.ts` |
-| TC-012 | Jobs API | Reject query parameters outside the Zod contract | `src/app/api/jobs/route.test.ts` |
-| TC-013 | Demo and existing contracts | Validate snapshot, minimum agent payload, and connector normalization | existing tests under `src/lib/**` |
+| TC-001 | Normalization | Normalize whitespace, HTML, and null values | `src/lib/jobs/normalize.test.ts` - `TC-001 normalizes whitespace, HTML, and null values` |
+| TC-002 | URLs | Canonicalize URLs and preserve invalid input safely | `src/lib/jobs/normalize.test.ts` - `TC-002 canonicalizes URLs and safely preserves invalid input` |
+| TC-003 | Deduplication | Deduplicate by provider and external identity | `src/lib/jobs/normalize.test.ts` - `TC-003 deduplicates jobs by provider and external identity` |
+| TC-004 | Demo snapshot | Load a validated deterministic snapshot | `src/lib/jobs/demo.test.ts` - `TC-004 loads a validated deterministic snapshot` |
+| TC-005 | Demo contract | Accept the minimum agent payload and reject an invalid URL | `src/lib/jobs/demo.test.ts` - `TC-005 accepts the minimum agent payload and rejects an invalid URL` |
+| TC-006 | Connector contract | Map work modes to safe values | `src/lib/connectors/contracts.test.ts` - `TC-006 maps work modes to safe values` |
+| TC-007 | Connector contract | Create a normalized job with safe metadata | `src/lib/connectors/contracts.test.ts` - `TC-007 creates a normalized job with safe metadata` |
+| TC-008 | Connector HTTP | Preserve explicit mode and accept JSON responses | `src/lib/connectors/contracts.test.ts` - `TC-008 preserves explicit mode and accepts JSON responses` |
+| TC-009 | Connector HTTP | Report a readable provider HTTP error | `src/lib/connectors/contracts.test.ts` - `TC-009 reports a readable provider HTTP error` |
+| TC-010 | Health API | Return service status and current data origin | `src/app/api/health/route.test.ts` - `TC-010 returns service status and current data origin` |
+| TC-011 | Jobs API | Filter by query, source, and work mode | `src/app/api/jobs/route.test.ts` - `TC-011 filters by query, source, and work mode` |
+| TC-012 | Jobs API | Return the full demo snapshot without filters | `src/app/api/jobs/route.test.ts` - `TC-012 returns the full demo snapshot without filters` |
+| TC-013 | Jobs API | Reject query parameters outside the contract | `src/app/api/jobs/route.test.ts` - `TC-013 rejects query parameters outside the contract` |
 
 ## Commands and hook ownership
 
@@ -70,4 +72,40 @@ These areas are intentionally outside the current 100% gate and should be added 
 
 ## Review rule
 
-After each meaningful change, a subagent should review this inventory and identify missing edge cases or a higher-value test. The subagent must return concrete test suggestions and must not be treated as approval without evidence.
+Before closing every code or visible product development, one or two read-only subagents must review the change and this inventory. Their reports must explicitly check:
+
+1. Failures and error paths.
+2. Test and behavior gaps.
+3. Deficiencies in the implementation or contract.
+4. Whether the simplification is actually optimal or hides needed behavior.
+5. Readability and maintainability.
+6. The intent being communicated to the user or system.
+
+The lead agent must also verify that the addition was not already present, repetitive, redundant, ambiguous, or unnecessary. A missing report is `PARTIAL`, not approval.
+
+## Review record fields
+
+Use `Agent/review-template.md` and record:
+
+- intended outcome and user or system problem;
+- changed scope, owner, inputs, outputs, side effects, and contract;
+- existing capability search and rejected alternative;
+- reviewer count and assigned scope;
+- finding disposition and validation evidence;
+- final status: `PASS`, `PARTIAL`, or `BLOCKED`.
+
+## Latest development review
+
+- Date: `2026-11-09`
+- Commit: `pending until this documentation change is committed`
+- Intended outcome: make modularity, scalability, function/component intent, testing, and subagent review mandatory and auditable.
+- Changed scope: `AGENTS.md`, `Agent/`, `test_case.md`, and exact test names.
+- Owner: repository contract and Agent documentation layer.
+- Reviewer count: `2`
+- Reviewer A: `Plato` reviewed architecture, modularity, tests, ownership, failure paths, gaps, simplification, and readability.
+- Reviewer B: `Lovelace` reviewed user intent, natural language, hierarchy, redundancy, ambiguity, comfort, and UI/UX patterns.
+- Findings: both reviewers identified documentation ambiguity, missing ownership fields, weak evidence identity, incomplete UI state coverage, and duplicated policy wording.
+- Disposition: resolved through `Agent/review-template.md`, explicit scalability criteria, test IDs and names, UI state matrix, visual evidence metadata, and aligned policy wording.
+- Validation: `git diff --check`, ASCII documentation check, and the Husky quality gates are required before delivery.
+- Follow-up limitation: a third review attempt was not started because the subagent thread limit was reached; the two mandated reviews completed with concrete reports.
+- Final status: `PASS` for the two-review requirement; follow-up re-review coverage is `PARTIAL`.

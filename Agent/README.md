@@ -18,6 +18,11 @@ Do not read the whole `Agent/` folder by default. For a trivial known-file chang
 - Classify the task as trivial, narrow, or domain-specific.
 - Identify the source files likely to change.
 - Route only the matching core or specialized documents from `INDEX.md`.
+- State the user or system intent before adding code, copy, state, or UI.
+- Check whether the capability already exists and reject repetitive, redundant, ambiguous, or ownerless additions.
+- Keep functions and components modular, testable, documented, and easy to extend.
+- Assign one or two read-only subagents to review failures, gaps, deficiencies, simplification, readability, and communicated intent.
+- Create a review record using `review-template.md`; record findings, disposition, evidence, and `PASS`, `PARTIAL`, or `BLOCKED` status.
 - Decide whether error memory is relevant. If it is, start with `error-memory/errors/INDEX.md`.
 - Run checks that match the change before delivery.
 - Run the Husky-equivalent checks directly when hooks are unavailable in the current shell.
@@ -38,7 +43,7 @@ Radar Laboral is a private Next.js 16 App Router dashboard for reviewing normali
 
 ## Test contract
 
-Husky is part of the repository workflow. Pre-commit runs lint, typecheck, and unit tests. Pre-push runs coverage, build, and demo validation. Read `test_case.md` for the current test inventory and known gaps.
+Husky is part of the repository workflow. Pre-commit runs lint, typecheck, and unit tests. Pre-push runs coverage, build, and demo validation. Read `test_case.md` for the current test inventory, evidence records, and known gaps.
 
 ## Error memory
 

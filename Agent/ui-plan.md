@@ -49,13 +49,30 @@ The home is the primary product surface: one page with a restrained editorial si
 - Check for overlap, clipping, hidden text, stale images, irrelevant copy, duplicate actions, and browser console errors.
 - Check runtime `/api/health` and `/api/jobs?q=React` when data flow is part of the change.
 
+## State matrix
+
+| State | Owner | Current status | Required evidence |
+| --- | --- | --- | --- |
+| Loading | `src/app/loading.tsx` | PARTIAL | Browser check during route transition |
+| Error | `src/app/error.tsx` | PLANNED | Forced error and recovery check |
+| Empty dataset | `EmptyState` and repository result | PLANNED | Demo or mocked empty response |
+| No search results | `JobExplorer` | PLANNED | Query with zero matches |
+| Combined filters and reset | `JobExplorer` | PLANNED | Search plus source/mode and clear action |
+| Source failure and fallback | repository origin result | PLANNED | Mocked Supabase failure and visible provenance |
+| Saved and unsaved | `SaveJobButton` and local preferences | PLANNED | Browser storage and accessible state check |
+| Demo loaded | repository and dashboard | PASS | Runtime API and visual smoke |
+
 ## Current evidence
 
-- Home QA passed at 1366x768 and 390x844.
-- `/runs#demo` passed at 1366x768.
-- Search `React` returned two demo offers.
-- The `Nuevas` filter returned one result.
-- The browser console had no errors in the recorded final smoke.
+Last verified against commit `c44bead` on `2026-11-09`. The capture artifact is retained in the Codex QA session and is not committed to the repository.
+
+| URL | Viewport | Result | Console |
+| --- | --- | --- | --- |
+| `/` | 1366x768 | PASS: demo notice, metrics, search, filters, tags, and cards visible | No errors |
+| `/` | 390x844 | PASS: compact navigation and content remain readable | No errors |
+| `/runs#demo` | 1366x768 | PASS: snapshot, source count, batch date, and ingest command visible | No errors |
+
+Smoke details: search `React` returned two demo offers and the `Nuevas` filter returned one result.
 
 ## Reopen conditions
 

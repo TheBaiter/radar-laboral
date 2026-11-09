@@ -2,13 +2,13 @@ import { describe, expect, it } from "vitest";
 import { demoDataset, demoJobInputSchema } from "./demo";
 
 describe("demo dataset", () => {
-  it("loads a validated, deterministic snapshot", () => {
+  it("TC-004 loads a validated deterministic snapshot", () => {
     expect(demoDataset.mode).toBe("demo");
     expect(demoDataset.jobs).toHaveLength(5);
     expect(demoDataset.jobs.every((job) => job.isFixture)).toBe(true);
   });
 
-  it("accepts the minimum agent payload and rejects an invalid URL", () => {
+  it("TC-005 accepts the minimum agent payload and rejects an invalid URL", () => {
     const valid = demoJobInputSchema.safeParse({
       externalId: "agent-001",
       source: "greenhouse",
