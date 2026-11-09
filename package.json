@@ -12,14 +12,17 @@
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
     "test:watch": "vitest",
+    "validate:conventions": "tsx scripts/validate-conventions.ts",
     "collect": "tsx scripts/collect.ts",
     "demo:validate": "tsx scripts/demo.ts validate",
     "demo:ingest": "tsx scripts/demo.ts ingest",
     "prepare": "husky"
   },
   "dependencies": {
+    "@radix-ui/react-tooltip": "^1.4.1",
     "@supabase/supabase-js": "^2.119.0",
     "next": "16.4.6",
+    "nextjs-toast-notify": "^1.62.0",
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "zod": "^4.6.7"

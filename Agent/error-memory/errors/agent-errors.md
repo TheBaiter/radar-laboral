@@ -31,3 +31,55 @@ test_case.md, AGENTS.md
 
 Last updated:
 2026-11-09
+
+## AG003 - Radix Tooltip provider identity split by import specifier
+
+Category:
+UI primitive integration errors
+
+Keywords:
+Radix Tooltip, TooltipProvider, alias, relative import, Next.js client boundary
+
+Symptoms:
+The rendered page entered the error boundary with ``Tooltip must be used within TooltipProvider`` even though the root layout rendered a provider.
+
+Root cause:
+The shared client wrapper was imported through both the `@/components/tooltip` alias and relative `./tooltip` paths across server/client boundaries, which made the provider/consumer identity unreliable during the development build.
+
+Fix:
+Use the canonical `@/components/tooltip` import for every consumer and reserve the direct Radix import for the wrapper itself. The convention validator now accepts only that canonical local source.
+
+Avoid:
+Do not mix relative and alias imports for a context-owning client primitive.
+
+Affected tools or modules:
+Next.js App Router, Radix UI Tooltip
+
+Last updated:
+2026-11-09
+
+## AG002 - npm dev hostname argument parsed as project directory
+
+Category:
+Runtime smoke errors
+
+Keywords:
+next dev, npm run dev, hostname, local server
+
+Symptoms:
+`npm run dev -- --hostname 127.0.0.1` passed the hostname as the Next project directory.
+
+Root cause:
+The repository script is `dev: next dev`, and this npm invocation forwarded the argument in a form that was parsed as a positional directory by the local npm runtime.
+
+Fix:
+Use `npx next dev --hostname 127.0.0.1` for a controlled local smoke server, or use the repository script without a hostname override when the default binding is acceptable.
+
+Avoid:
+Do not assume npm argument forwarding preserves the intended Next CLI option form on this machine.
+
+Affected tools or modules:
+npm, Next.js dev server
+
+Last updated:
+2026-11-09

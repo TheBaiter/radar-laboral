@@ -6,23 +6,26 @@ This file is the maintained inventory of automated checks for Radar Laboral. Upd
 
 ## Current gate
 
-The current coverage gate includes four stable modules:
+The current coverage gate includes seven stable modules:
 
 - `src/lib/jobs/normalize.ts`
+- `src/lib/conventions.ts`
+- `src/lib/logging.ts`
+- `src/components/notifications.ts`
 - `src/lib/connectors/contracts.ts`
 - `src/app/api/health/route.ts`
 - `src/app/api/jobs/route.ts`
 
 Current evidence:
 
-- 5 test files passed.
-- 13 tests passed.
-- Statements: 100% (39/39).
-- Branches: 100% (36/36).
-- Functions: 100% (11/11).
-- Lines: 100% (34/34).
-- Last verified: `2026-11-09` at commit `368de0f`.
-- Commands: `npm test`, `npm run test:coverage`, `npm run lint`, `npm run typecheck`, `npm run build`, `npm run demo:validate`.
+- 8 test files passed.
+- 21 tests passed.
+- Statements: 100% (102/102).
+- Branches: 100% (83/83).
+- Functions: 100% (20/20).
+- Lines: 100% (88/88).
+- Last verified: `2026-11-09` in the current working tree; commit recorded after final validation.
+- Commands: `npm run validate:conventions`, `npm test`, `npm run test:coverage`, `npm run lint`, `npm run typecheck`, `npm run build`, `npm run demo:validate`.
 
 This is 100% of the current coverage gate, not a claim that every React component, connector network call, Supabase branch, or browser flow is fully covered.
 
@@ -43,10 +46,19 @@ This is 100% of the current coverage gate, not a claim that every React componen
 | TC-011 | Jobs API | Filter by query, source, and work mode | `src/app/api/jobs/route.test.ts` - `TC-011 filters by query, source, and work mode` |
 | TC-012 | Jobs API | Return the full demo snapshot without filters | `src/app/api/jobs/route.test.ts` - `TC-012 returns the full demo snapshot without filters` |
 | TC-013 | Jobs API | Reject query parameters outside the contract | `src/app/api/jobs/route.test.ts` - `TC-013 rejects query parameters outside the contract` |
+| TC-014 | Structured logging | Emit deterministic JSON info and warning events | `src/lib/logging.test.ts` - `TC-014 emits JSON info and warning events with context` |
+| TC-015 | Structured logging | Normalize Error and non-Error failures | `src/lib/logging.test.ts` - `TC-015 normalizes Error and non-Error failures` |
+| TC-016 | Repository conventions | Accept approved Tooltip, toast, and logging owners | `src/lib/conventions.test.ts` - `TC-016 accepts the approved primitive and logging owners` |
+| TC-017 | Repository conventions | Reject alternate Tooltip, success toast, and raw console output | `src/lib/conventions.test.ts` - `TC-017 rejects alternate tooltips, success toasts, and raw console output` |
+| TC-018 | Repository conventions | Report missing dependencies, wrappers, and malformed package data | `src/lib/conventions.test.ts` - `TC-018 reports missing dependencies, wrappers, and malformed package data` |
+| TC-019 | Notifications | Route warnings to nextjs-toast-notify | `src/components/notifications.test.ts` - `TC-019 routes recoverable warnings to the approved provider` |
+| TC-020 | Notifications | Route errors without a success channel | `src/components/notifications.test.ts` - `TC-020 routes errors to the approved provider without a success channel` |
+| TC-021 | Repository conventions | Detect an incomplete notification owner | `src/lib/conventions.test.ts` - `TC-021 detects an incomplete notification owner` |
 
 ## Commands and hook ownership
 
 ```text
+npm run validate:conventions
 npm test
 npm run test:coverage
 npm run lint
@@ -55,7 +67,7 @@ npm run build
 npm run demo:validate
 ```
 
-- `pre-commit`: lint, typecheck, unit tests.
+- `pre-commit`: convention validation, lint, typecheck, unit tests.
 - `pre-push`: coverage, build, demo validation.
 - Husky is configured by the `prepare` script.
 - Production dependency audit is clean; development audit advisories are documented in `Agent/core/env-scripts-quality.md`.
@@ -70,6 +82,7 @@ These areas are intentionally outside the current 100% gate and should be added 
 4. `src/components/local-preferences.ts`: local storage parsing, corrupted values, and save/remove behavior using a browser test environment.
 5. Browser-level checks for search, filters, responsive navigation, focus, and data provenance.
 6. Compact-control checks for icon-only decisions, accessible names, Tooltips, focus-visible state, hit targets, and justified borders/backgrounds/shadows.
+7. Browser-level Tooltip focus/hover/mobile behavior and global error-boundary notification recovery.
 
 ## Review rule
 
@@ -112,3 +125,16 @@ Use `Agent/review-template.md` and record:
 - Validation: `git diff --check`, ASCII documentation check, and the Husky quality gates are required before delivery.
 - Follow-up limitation: a third review attempt was not started because the subagent thread limit was reached; the two mandated reviews completed with concrete reports.
 - Final status: `PASS` for the two-review requirement; follow-up re-review coverage is `PARTIAL`.
+
+## Latest development review: conventions, feedback, and compact controls
+
+- Date: `2026-11-09`
+- Commit: pending final validation
+- Intended outcome: enforce Radix-only Tooltip usage, warning/error-only `nextjs-toast-notify`, structured diagnostics, and reviewable compact controls without changing the lightweight cards-first product shape.
+- Existing capability check: inspected local `src/components/ui.tsx`, existing icon-only controls, installed dependencies, and current card/search/filter ownership. Added one local Radix wrapper and one notification wrapper; no DataTable or second Tooltip owner was introduced.
+- Result presentation: cards remain the appropriate current owner for the small demo dataset. A DataTable is deferred until density, stable columns, bulk actions, or pagination become real requirements.
+- Reviewer count: `2` requested, `0` completed in this turn because the session reached its subagent thread limit. This is `PARTIAL`, not approval; local validation and the prior completed reviewer records remain evidence.
+- Explicit review scope: failures, gaps, deficiencies, simplification, readability, intent, redundancy, primitive reuse, Tooltip naming, toast ownership, and visual risks.
+- Findings: direct console calls and native title usage were replaced; convention checks and unit coverage were added. Browser Tooltip runtime and error-boundary recovery remain visual/runtime checks.
+- Validation: `npm run validate:conventions`, `npm test`, `npm run test:coverage`, `npm run lint`, `npm run typecheck`; build, demo validation, runtime smoke, and visual QA remain required before delivery.
+- Final status: `PARTIAL` until subagent capacity and rendered QA evidence are closed.

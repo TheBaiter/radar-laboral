@@ -28,6 +28,10 @@ Use this template for every code, behavior, architecture, data-flow, or visible 
 - Generic work avoided:
 - Maintenance owner:
 - Dependency and accessibility impact:
+- Tooltip primitive and source:
+- Toast policy and owner:
+- Structured logging owner and event names:
+- Result presentation decision (cards or table) and why:
 
 ## Control presentation, when applicable
 

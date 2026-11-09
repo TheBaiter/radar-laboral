@@ -4,6 +4,7 @@ import { z } from "zod";
 import { dedupeJobs } from "../src/lib/jobs/normalize";
 import { demoDatasetSchema, demoJobInputSchema, type DemoJobInput } from "../src/lib/jobs/demo";
 import { jobSchema, type Job } from "../src/lib/jobs/types";
+import { logError, logEvent } from "../src/lib/logging";
 
 const demoPath = resolve(process.cwd(), "data/demo/jobs.json");
 const inputEnvelopeSchema = z.object({ jobs: z.array(z.unknown()).min(1) });
@@ -15,12 +16,12 @@ async function readJson(path: string): Promise<unknown> {
 async function validateDemo() {
   const parsed = demoDatasetSchema.safeParse(await readJson(demoPath));
   if (!parsed.success) {
-    console.error(`Dataset demo inválido: ${parsed.error.message}`);
+    logError("demo.dataset_invalid", parsed.error, { path: "data/demo/jobs.json" });
     process.exitCode = 1;
     return;
   }
   const sources = new Set(parsed.data.jobs.map((job) => job.sourceLabel));
-  console.log(JSON.stringify({ mode: parsed.data.mode, generatedAt: parsed.data.generatedAt, jobs: parsed.data.jobs.length, sources: [...sources] }, null, 2));
+  logEvent("info", "demo.snapshot_validated", { mode: parsed.data.mode, generatedAt: parsed.data.generatedAt, jobs: parsed.data.jobs.length, sources: [...sources] });
 }
 
 async function ingestDemo(inputPath: string | undefined) {
@@ -36,11 +37,15 @@ async function ingestDemo(inputPath: string | undefined) {
   const unique = dedupeJobs(jobs);
   const output = { version: 1, mode: "demo" as const, generatedAt: new Date().toISOString(), jobs: unique };
   await writeFile(demoPath, `${JSON.stringify(output, null, 2)}\n`, "utf8");
-  console.log(JSON.stringify({ mode: output.mode, received: parsedInput.data.jobs.length, valid: jobs.length, discarded: parsedInput.data.jobs.length - jobs.length, duplicates: jobs.length - unique.length, output: "data/demo/jobs.json" }, null, 2));
+  logEvent("info", "demo.snapshot_ingested", { mode: output.mode, received: parsedInput.data.jobs.length, valid: jobs.length, discarded: parsedInput.data.jobs.length - jobs.length, duplicates: jobs.length - unique.length, output: "data/demo/jobs.json" });
 }
 
 const [command, inputPath] = process.argv.slice(2);
 
-if (command === "validate") await validateDemo();
-else if (command === "ingest") await ingestDemo(inputPath);
-else throw new Error("Comando inválido. Usá validate o ingest.");
+async function main() {
+  if (command === "validate") await validateDemo();
+  else if (command === "ingest") await ingestDemo(inputPath);
+  else throw new Error("Comando inválido. Usá validate o ingest.");
+}
+
+main().catch((error) => { logError("demo.failed", error, { command }); process.exitCode = 1; });

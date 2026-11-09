@@ -29,3 +29,10 @@ For encoding repairs, bulk mechanical edits, repeated formatting, or fragile tra
 - `npm run test:coverage` runs the Vitest coverage gate used by pre-push.
 - `npm run prepare` regenerates Husky's local hook runner after dependency setup.
 - `git check-ignore -v --no-index path` verifies an ignore rule without creating a file.
+
+## Structured logging
+
+- Use `src/lib/logging.ts` for browser and CLI diagnostics.
+- Emit a stable event name, level, timestamp, and small context object.
+- Prefer `logError(event, error, context)` for unknown failures so Error values are normalized.
+- Keep raw console calls inside the logging owner only; `npm run validate:conventions` enforces this boundary.

@@ -27,8 +27,9 @@ npm run demo:validate
 ## Husky workflow
 
 - `prepare` runs `husky` and configures Git hooks under `.husky/`.
-- `.husky/pre-commit` runs lint, typecheck, and unit tests.
-- `.husky/pre-push` runs coverage, build, and demo validation.
+- `.husky/pre-commit` runs convention validation, lint, typecheck, and unit tests.
+- `.husky/pre-push` runs convention validation, coverage, build, and demo validation.
+- `npm run validate:conventions` rejects non-Radix Tooltip imports, non-approved toast imports, success toasts, and direct console calls outside the structured logging owner.
 - Do not use `--no-verify` for routine work.
 
 Read `test_case.md` for the exact cases covered and the next test additions.

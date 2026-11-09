@@ -11,6 +11,9 @@ export default defineConfig({
       reportsDirectory: "./coverage",
       include: [
         "src/lib/jobs/normalize.ts",
+        "src/lib/conventions.ts",
+        "src/lib/logging.ts",
+        "src/components/notifications.ts",
         "src/lib/connectors/contracts.ts",
         "src/app/api/health/route.ts",
         "src/app/api/jobs/route.ts",

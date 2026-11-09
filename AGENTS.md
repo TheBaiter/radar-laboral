@@ -45,6 +45,9 @@
 - Before building UI from zero, inspect existing local components, installed dependencies, and approved primitives such as shadcn/ui, Radix UI, and Lucide icons. Reuse or wrap a suitable owner before creating a new one.
 - For any material UI primitive decision, record `REUSE`, `WRAP`, `COPY_AND_ADAPT`, `ADD_LIBRARY`, or `CUSTOM`, plus the existing owner, avoided work, maintenance owner, and accessibility/test impact.
 - Keep user-facing language natural and direct. Use a compact hierarchy, comfortable spacing, modern but restrained patterns, and no unusual UI or UX patterns without a documented reason.
+- Tooltips are Radix-only: use the local `src/components/tooltip.tsx` wrapper, keep the accessible name on the control, and never use another tooltip library or a native `title` as the interaction contract.
+- Toast notifications are warning/error-only through `nextjs-toast-notify`, isolated in `src/components/notifications.ts`. Do not add success toasts; successful state belongs inline or in the updated surface. Field validation remains contextual to its field and must not be duplicated by a toast.
+- Runtime and CLI diagnostics use structured events from `src/lib/logging.ts`. Do not add direct `console.log`, `console.warn`, `console.error`, `console.info`, or `console.debug` calls outside that owner.
 - For secondary, repetitive, and widely recognized actions, evaluate icon-only presentation first. Icon-only controls always keep an accessible name; use the active Tooltip primitive when visible explanation is needed.
 - Keep interaction-target size separate from painted chrome. Do not add borders, persistent backgrounds, shadows, or a full rectangular hover surface unless they communicate hierarchy, state, grouping, discoverability, or a real design-system rule.
 - Do not add AI slop: code, copy, components, or UI that exists only because it is easy to generate. Every addition must explain the user or system problem it solves.
@@ -60,8 +63,9 @@
 ## Test and Git hook contract
 
 - Husky is required for repository changes. Do not bypass hooks with `--no-verify` unless the user explicitly authorizes it and the reason is recorded.
-- `pre-commit` runs `npm run lint`, `npm run typecheck`, and `npm test`.
-- `pre-push` runs `npm run test:coverage`, `npm run build`, and `npm run demo:validate`.
+- `pre-commit` runs `npm run validate:conventions`, `npm run lint`, `npm run typecheck`, and `npm test`.
+- `pre-push` runs `npm run validate:conventions`, `npm run test:coverage`, `npm run build`, and `npm run demo:validate`.
+- `npm run validate:conventions` is a mandatory executable check for Radix-only Tooltip imports, the toast policy, and structured logging ownership.
 - Every new behavior must have a unit test or a documented reason why it requires an integration, browser, or external-system test.
 - Every new function or component must document its purpose and test intent in the nearest routed document or test case inventory.
 - Keep `test_case.md` updated with covered cases, commands, evidence, and the next coverage gaps.

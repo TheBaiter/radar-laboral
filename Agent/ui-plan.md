@@ -33,12 +33,25 @@ The home is the primary product surface: one page with a restrained editorial si
 - Search, source, sort, view, and save state remain local UI state unless persistence is verified.
 - Each result has one primary detail link; save has its own accessible name.
 
+## Result presentation decision
+
+Keep floating cards as the canonical result view for the current demo: the dataset is small, each offer has one primary detail link and one save action, and cards keep location, source, tags, match, and work mode scannable without a dense table. A DataTable is deferred until the product needs higher-density comparison, stable columns, bulk actions, or pagination. Search and filter state stays local and derives from the same result list.
+
 ## Primitive and control rules
 
 - Before creating UI from zero, inspect local components, installed dependencies, shadcn/ui, Radix UI, Lucide icons, and approved sources.
 - Reuse or wrap an existing owner before adding a new component ecosystem. Record the reuse decision and maintenance owner.
 - For secondary or familiar actions, evaluate icon-only presentation first. Keep accessible names and use a concise Tooltip when visible explanation is needed.
 - Keep hit targets usable but avoid painting full borders, backgrounds, shadows, or hover rectangles unless they communicate state, hierarchy, grouping, or discoverability.
+- Use only the local Radix Tooltip wrapper for concise explanations of icon-only controls. Accessible names remain on the controls.
+- Use `nextjs-toast-notify` only for warnings and errors. Routine success is represented by the updated inline state; field errors stay next to their fields.
+
+## Current primitive decision
+
+- Tooltip: `WRAP` the installed Radix primitive in `src/components/tooltip.tsx`; no second Tooltip owner exists.
+- Notifications: `WRAP` `nextjs-toast-notify` in `src/components/notifications.ts`; warning/error only, no success channel.
+- Diagnostics: `REUSE` the centralized structured logger in `src/lib/logging.ts` for scripts and the error boundary.
+- Convention enforcement: `CUSTOM` repository validator in `src/lib/conventions.ts`, covered by unit tests and Husky.
 
 ## Data and provenance
 

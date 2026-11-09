@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/tooltip";
 import { Icon, type IconName } from "./ui";
 
 export type Section = "dashboard" | "jobs" | "saved" | "providers" | "runs" | "settings";
@@ -75,7 +76,7 @@ export function PageTopbar({ eyebrow, action }: { eyebrow: string; action?: Reac
       <p className="page-breadcrumb"><span className="page-breadcrumb-product">Radar</span><span className="page-breadcrumb-separator">/</span>{eyebrow}</p>
       <div className="flex items-center gap-3">
         {action}
-        <Link href="/settings#ayuda" className="icon-button" aria-label="Abrir ayuda y configuración" title="Ayuda y configuración"><Icon name="help" size={16} /></Link>
+        <Tooltip><TooltipTrigger asChild><Link href="/settings#ayuda" className="icon-button" aria-label="Abrir ayuda y configuración"><Icon name="help" size={16} /></Link></TooltipTrigger><TooltipContent>Ayuda y configuración</TooltipContent></Tooltip>
         <span className="topbar-divider" aria-hidden="true" />
         <span className="topbar-date">Sesión local</span>
       </div>

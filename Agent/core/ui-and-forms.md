@@ -35,6 +35,8 @@ This document routes frontend behavior, visible state, and interaction ownership
 - For secondary or familiar controls, evaluate icon-only presentation before showing icon plus text. Keep an accessible name and use a concise Tooltip when explanation is needed.
 - Do not show labels that merely repeat a widely understood icon and context, but keep labels for ambiguity, primary actions, destructive actions, or important consequences.
 - Borders, persistent backgrounds, shadows, and full hover rectangles require a semantic or design-system reason. Keep the interaction target usable while keeping painted chrome compact.
+- Tooltip ownership is exclusive to the local Radix wrapper. Icon-only controls keep their own accessible name; Tooltip is only concise supplemental explanation, never the label or a container for interactive content.
+- Warning and error toasts use `nextjs-toast-notify` through `src/components/notifications.ts`. Never toast routine success; keep field validation inline and keep recovery actions visible near the failing surface.
 
 ## Validation
 
