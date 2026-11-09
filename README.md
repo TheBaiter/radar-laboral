@@ -98,6 +98,6 @@ El repositorio local debe permanecer en `main` y el remoto de GitHub debe ser pr
 ## Limitaciones actuales
 
 - La persistencia Supabase y la tarea programada de Windows dependen de configurar el entorno local.
-- Los fixtures no son ofertas reales y están rotulados como tales.
+- El snapshot demo no contiene ofertas reales y está rotulado como tal.
 - No hay postulaciones automáticas ni generación de CV.
 - Puppeteer no se incorpora hasta que exista una fuente autorizada que realmente necesite navegación dinámica.

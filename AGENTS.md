@@ -15,7 +15,7 @@
 
 - `src/app`: rutas App Router, dashboard, explorador, detalle, proveedores, ejecuciones y configuración.
 - `src/components`: shell y componentes interactivos de interfaz.
-- `src/lib/jobs`: contrato, fixtures identificados, normalización y repositorio Supabase.
+- `src/lib/jobs`: contrato, snapshot demo validado, normalización y repositorio Supabase.
 - `src/lib/connectors`: contrato Zod y conectores Remotive, Jobicy y Remote OK.
 - `supabase/migrations`: esquema SQL versionado.
 - `scripts/collect.ts`: ejecución manual aislada; todavía no persiste hasta configurar Supabase.

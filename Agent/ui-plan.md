@@ -27,7 +27,7 @@ Unread required sources: NONE for the governing skills; no claim of delegated pa
 - Estado de búsqueda: búsqueda, fuente, orden y vista guardados son estado derivado del componente; la persistencia local de guardados se identifica como preferencia del navegador, no como persistencia de Supabase.
 - Alcance visual: la home es el producto principal; el contenido se presenta como un tablero de lectura con un único hero, métricas compactas, cards flotantes, búsqueda y filtros/tag chips. No se agrega complejidad de workflow al frontend porque la ingesta y el procesamiento quedan a cargo de agentes.
 - Procedencia/modo: `demo` se muestra como aviso explícito del snapshot local procesado por agentes; `fallback` se reserva para una caída de Supabase; ninguno se presenta como actividad real de producción.
-- Estado ausente: ejecuciones no se inventan; se muestran como “aún no disponible” hasta que exista `source_runs` persistido.
+- Estado ausente: el historial real de `source_runs` no se inventa; en modo demo se muestra únicamente el snapshot local y sus métricas, mientras que el historial operativo queda pendiente de persistencia.
 - Validación requerida: lint, typecheck, tests, build, servidor local, smoke de búsqueda/filtro y capturas de home. El viewport exacto solicitado es 1366×768; también se inspecciona 390×844. Las rutas secundarias se comprueban como soporte sin desplazar el foco de la home.
 
 ## Auditoría fresca integrada
