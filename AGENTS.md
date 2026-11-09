@@ -37,6 +37,15 @@
 - A failed provider must not stop other providers; respect rate limits and 429 responses.
 - Use `apply_patch` for source and documentation edits. Keep changes small and traceable.
 
+## Test and Git hook contract
+
+- Husky is required for repository changes. Do not bypass hooks with `--no-verify` unless the user explicitly authorizes it and the reason is recorded.
+- `pre-commit` runs `npm run lint`, `npm run typecheck`, and `npm test`.
+- `pre-push` runs `npm run test:coverage`, `npm run build`, and `npm run demo:validate`.
+- Every new behavior must have a unit test or a documented reason why it requires an integration, browser, or external-system test.
+- Keep `test_case.md` updated with covered cases, commands, evidence, and the next coverage gaps.
+- The quality target is 100% coverage for every module included in the coverage gate. Expand that gate deliberately as new stable tests are added; never claim whole-repository 100% without evidence.
+
 ## Demo and data contract
 
 - Demo mode is the default: `RADAR_DATA_MODE=demo`.
@@ -58,6 +67,7 @@ Before delivery, read the relevant Agent documents, inspect the diff, and run th
 npm run lint
 npm run typecheck
 npm test
+npm run test:coverage
 npm run build
 npm run demo:validate
 ```

@@ -25,6 +25,7 @@ Use this file as the router for `Agent/`. Do not read every document by default.
 | --- | --- |
 | Manual Codex setup for another machine or profile | `recommended-codex-customization.md` |
 | Reusable scripts, generated files, encoding, fragile procedures | `tools/README.md` |
+| Test inventory, coverage scope, hooks, and open test gaps | `../test_case.md` and `core/env-scripts-quality.md` |
 | Compare this repository with the reusable foundation skill | `skill-coverage-checklist.md` |
 
 ## Error memory

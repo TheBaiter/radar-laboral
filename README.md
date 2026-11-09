@@ -10,6 +10,7 @@ MVP privado para descubrir ofertas de desarrollo de software en Argentina, LATAM
 - Dashboard, explorador con búsqueda y filtros, detalle de oferta, proveedores, ejecuciones y configuración.
 - Home casi estática de una sola página con buscador, filtros rápidos, tags, métricas y cards flotantes para revisar ofertas procesadas por agentes.
 - Modo demo explícito por defecto con snapshot versionado en `data/demo/jobs.json` e importador validado para lotes procesados por agentes.
+- Husky ejecuta lint, typecheck y tests en commit; cobertura, build y validación demo en push. Los casos están documentados en `test_case.md`.
 - Contrato Zod y normalización común para conectores.
 - Conectores públicos preparados para Remotive, Jobicy y Remote OK.
 - Deduplicación por proveedor/ID externo y URL canónica.

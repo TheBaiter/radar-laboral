@@ -10,10 +10,12 @@
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
     "test:watch": "vitest",
     "collect": "tsx scripts/collect.ts",
     "demo:validate": "tsx scripts/demo.ts validate",
-    "demo:ingest": "tsx scripts/demo.ts ingest"
+    "demo:ingest": "tsx scripts/demo.ts ingest",
+    "prepare": "husky"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.119.0",
@@ -27,8 +29,10 @@
     "@types/node": "^24.19.2",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@vitest/coverage-v8": "^5.1.0",
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
+    "husky": "^9.1.7",
     "tailwindcss": "4.3.3",
     "tsx": "^4.23.15",
     "typescript": "^5",

@@ -26,4 +26,6 @@ For encoding repairs, bulk mechanical edits, repeated formatting, or fragile tra
 
 - `npm run demo:validate` validates the canonical demo snapshot.
 - `npm run demo:ingest -- path/to/batch.json` validates, normalizes, deduplicates, and replaces the demo snapshot.
+- `npm run test:coverage` runs the Vitest coverage gate used by pre-push.
+- `npm run prepare` regenerates Husky's local hook runner after dependency setup.
 - `git check-ignore -v --no-index path` verifies an ignore rule without creating a file.

@@ -19,9 +19,19 @@ This document routes commands and verification evidence.
 npm run lint
 npm run typecheck
 npm test
+npm run test:coverage
 npm run build
 npm run demo:validate
 ```
+
+## Husky workflow
+
+- `prepare` runs `husky` and configures Git hooks under `.husky/`.
+- `.husky/pre-commit` runs lint, typecheck, and unit tests.
+- `.husky/pre-push` runs coverage, build, and demo validation.
+- Do not use `--no-verify` for routine work.
+
+Read `test_case.md` for the exact cases covered and the next test additions.
 
 For runtime smoke, start the app, check `/api/health`, check `/api/jobs?q=React`, and smoke the relevant UI path. Record actual results rather than intended results.
 

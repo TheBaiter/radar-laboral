@@ -20,6 +20,8 @@ Do not read the whole `Agent/` folder by default. For a trivial known-file chang
 - Route only the matching core or specialized documents from `INDEX.md`.
 - Decide whether error memory is relevant. If it is, start with `error-memory/errors/INDEX.md`.
 - Run checks that match the change before delivery.
+- Run the Husky-equivalent checks directly when hooks are unavailable in the current shell.
+- Update `test_case.md` when test coverage or test scope changes.
 - Update docs or error memory only when reusable knowledge changed.
 
 ## Documentation rules
@@ -33,6 +35,10 @@ Do not read the whole `Agent/` folder by default. For a trivial known-file chang
 ## Project snapshot
 
 Radar Laboral is a private Next.js 16 App Router dashboard for reviewing normalized software job opportunities. The interface defaults to a local demo snapshot. Agent-processed batches enter through `npm run demo:ingest`, which validates and deduplicates before replacing `data/demo/jobs.json`.
+
+## Test contract
+
+Husky is part of the repository workflow. Pre-commit runs lint, typecheck, and unit tests. Pre-push runs coverage, build, and demo validation. Read `test_case.md` for the current test inventory and known gaps.
 
 ## Error memory
 

@@ -2,6 +2,21 @@ import { defineConfig } from "vitest/config";
 import path from "node:path";
 
 export default defineConfig({
-  test: { environment: "node", include: ["src/**/*.test.ts"] },
+  test: {
+    environment: "node",
+    include: ["src/**/*.test.ts"],
+    coverage: {
+      provider: "v8",
+      reporter: ["text", "html", "json-summary"],
+      reportsDirectory: "./coverage",
+      include: [
+        "src/lib/jobs/normalize.ts",
+        "src/lib/connectors/contracts.ts",
+        "src/app/api/health/route.ts",
+        "src/app/api/jobs/route.ts",
+      ],
+      thresholds: { lines: 100, functions: 100, statements: 100, branches: 100 },
+    },
+  },
   resolve: { alias: { "@": path.resolve(import.meta.dirname, "src") } },
 });
