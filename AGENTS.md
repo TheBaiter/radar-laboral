@@ -80,7 +80,9 @@
 - Demo mode is the default: `RADAR_DATA_MODE=demo`.
 - The canonical demo snapshot is `data/demo/jobs.json`.
 - Use `npm run demo:validate` to validate the snapshot.
-- Use `npm run demo:ingest -- path/to/processed-batch.json` to import an agent-processed batch through Zod validation and deduplication.
+- Use `npm run collect` for direct manual collection, or `npm run collect -- --output data/agent-staging/<run-id>.json` to stage shared collector output for contextual agent review.
+- Use `npm run agent:ingest -- data/agent-staging/<run-id>.processed.json` for agent-reviewed ingestion through Zod validation, deduplication, optional Supabase persistence, and a local demo projection.
+- Use `npm run demo:ingest -- path/to/processed-batch.json` only for demo-only import; it does not claim database persistence.
 - Do not claim that real offers are stored unless Supabase persistence was actually configured and verified.
 - Keep data provenance visible in the UI and in runtime validation.
 - A user request such as `Revisa postulaciones para mi` starts the local agent workflow: use the authorized CV, history, skills, and preferences context; collect open opportunities through configured tools; validate, normalize, deduplicate, score, retain, or discard locally; then make the localhost view ready for review.

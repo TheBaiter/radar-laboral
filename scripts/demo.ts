@@ -1,13 +1,10 @@
 import { readFile, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
-import { z } from "zod";
-import { dedupeJobs } from "../src/lib/jobs/normalize";
-import { demoDatasetSchema, demoJobInputSchema, type DemoJobInput } from "../src/lib/jobs/demo";
-import { jobSchema, type Job } from "../src/lib/jobs/types";
+import { demoDatasetSchema, prepareJobBatch } from "../src/lib/jobs/demo";
+import { assertAgentProcessed } from "../src/lib/jobs/batch";
 import { logError, logEvent } from "../src/lib/logging";
 
 const demoPath = resolve(process.cwd(), "data/demo/jobs.json");
-const inputEnvelopeSchema = z.object({ jobs: z.array(z.unknown()).min(1) });
 
 async function readJson(path: string): Promise<unknown> {
   return JSON.parse(await readFile(path, "utf8")) as unknown;
@@ -26,18 +23,11 @@ async function validateDemo() {
 
 async function ingestDemo(inputPath: string | undefined) {
   if (!inputPath) throw new Error("Uso: npm run demo:ingest -- ruta/al/lote-procesado.json");
-  const parsedInput = inputEnvelopeSchema.safeParse(await readJson(resolve(process.cwd(), inputPath)));
-  if (!parsedInput.success) throw new Error(`Lote procesado inválido: ${parsedInput.error.message}`);
-
-  const validatedJobs = parsedInput.data.jobs.flatMap((candidate) => {
-    const parsed = demoJobInputSchema.safeParse(candidate);
-    return parsed.success ? [parsed.data] : [];
-  });
-  const jobs = validatedJobs.map((job: DemoJobInput, index): Job => jobSchema.parse({ ...job, id: job.id ?? `${job.source}:${job.externalId || index}`, isFixture: true }));
-  const unique = dedupeJobs(jobs);
-  const output = { version: 1, mode: "demo" as const, generatedAt: new Date().toISOString(), jobs: unique };
+  const prepared = prepareJobBatch(await readJson(resolve(process.cwd(), inputPath)));
+  assertAgentProcessed(prepared.mode);
+  const output = { version: 1, mode: "demo" as const, generatedAt: new Date().toISOString(), jobs: prepared.jobs };
   await writeFile(demoPath, `${JSON.stringify(output, null, 2)}\n`, "utf8");
-  logEvent("info", "demo.snapshot_ingested", { mode: output.mode, received: parsedInput.data.jobs.length, valid: jobs.length, discarded: parsedInput.data.jobs.length - jobs.length, duplicates: jobs.length - unique.length, output: "data/demo/jobs.json" });
+  logEvent("info", "demo.snapshot_ingested", { mode: output.mode, batchMode: prepared.mode, received: prepared.received, valid: prepared.valid, discarded: prepared.discarded, duplicates: prepared.duplicates, output: "data/demo/jobs.json" });
 }
 
 const [command, inputPath] = process.argv.slice(2);

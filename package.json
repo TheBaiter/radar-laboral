@@ -14,6 +14,7 @@
     "test:watch": "vitest",
     "validate:conventions": "tsx scripts/validate-conventions.ts",
     "collect": "tsx scripts/collect.ts",
+    "agent:ingest": "tsx scripts/agent-ingest.ts",
     "demo:validate": "tsx scripts/demo.ts validate",
     "demo:ingest": "tsx scripts/demo.ts ingest",
     "prepare": "husky"

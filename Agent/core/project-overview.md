@@ -36,7 +36,8 @@ Radar Laboral is a private local dashboard for reviewing normalized software job
 - `src/lib/connectors/`: provider contracts and connector implementations.
 - `supabase/migrations/`: versioned database schema.
 - `scripts/demo.ts`: demo validation and ingestion.
-- `scripts/collect.ts`: manual connector collection.
+- `scripts/collect.ts`: manual connector collection and agent staging.
+- `scripts/agent-ingest.ts`: validated agent-processed ingestion with optional Supabase persistence.
 
 ## Main routes
 
@@ -49,6 +50,6 @@ Radar Laboral is a private local dashboard for reviewing normalized software job
 
 ## Data flow
 
-`user request -> configured tools (including Apify when available) -> processed agent batch -> Zod validation -> normalization -> deduplication -> private DB or data/demo/jobs.json -> repository -> API/server components -> localhost UI`
+`manual collect or user request -> shared connector collection -> optional agent preprocessing -> Zod validation -> normalization -> deduplication -> private DB or data/demo/jobs.json -> repository -> API/server components -> localhost UI`
 
 Keep demo provenance visible. Do not describe the snapshot as live production data.

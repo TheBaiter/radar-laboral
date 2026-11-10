@@ -32,6 +32,35 @@ test_case.md, AGENTS.md
 Last updated:
 2026-11-09
 
+## AG005 - npm 11 consumes custom script flags as config
+
+Category:
+PowerShell and Node command errors
+
+Keywords:
+npm, script arguments, collect, output, npm_config
+
+Symptoms:
+`npm run collect -- --output path` emitted an npm unknown-config warning and the script received no positional arguments.
+
+Root cause:
+The installed npm 11 runtime converted the custom flag into `npm_config_output` instead of forwarding it in `process.argv`. Unknown flags can behave the same way.
+
+Fix:
+The collector accepts direct arguments, `npm_config_output`, and the explicit `RADAR_COLLECT_OUTPUT` environment variable. It validates the effective option before contacting providers.
+
+Avoid:
+Do not assume custom npm flags are present in `process.argv` on this Windows setup. Check the actual script output and preserve a no-network failure for invalid arguments.
+
+Affected tools or modules:
+npm 11, scripts/collect.ts, src/lib/jobs/collection-command.ts
+
+Related files:
+Agent/core/collection-and-agent-ingestion.md, test_case.md
+
+Last updated:
+2026-11-10
+
 ## AG004 - Native Chrome capture blocked by browser URL-confidence policy
 
 Category:

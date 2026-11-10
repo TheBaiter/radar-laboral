@@ -6,26 +6,29 @@ This file is the maintained inventory of automated checks for Radar Laboral. Upd
 
 ## Current gate
 
-The current coverage gate includes seven stable modules:
+The current coverage gate includes ten stable modules:
 
 - `src/lib/jobs/normalize.ts`
 - `src/lib/conventions.ts`
 - `src/lib/logging.ts`
 - `src/components/notifications.ts`
 - `src/lib/connectors/contracts.ts`
+- `src/lib/jobs/batch.ts`
+- `src/lib/jobs/collection.ts`
+- `src/lib/jobs/collection-command.ts`
 - `src/app/api/health/route.ts`
 - `src/app/api/jobs/route.ts`
 
 Current evidence:
 
-- 8 test files passed.
-- 21 tests passed.
-- Statements: 100% (102/102).
-- Branches: 100% (83/83).
-- Functions: 100% (20/20).
-- Lines: 100% (88/88).
-- Last verified: `2026-11-09` at commit `4e0eb7a`.
-- Commands: `npm run validate:conventions`, `npm test`, `npm run test:coverage`, `npm run lint`, `npm run typecheck`, `npm run build`, `npm run demo:validate`.
+- 11 test files passed.
+- 30 tests passed.
+- Statements: 100% (164/164).
+- Branches: 100% (132/132).
+- Functions: 100% (31/31).
+- Lines: 100% (143/143).
+- Last verified: `2026-11-10` at the current HEAD after the final validation commit.
+- Commands: `npm run validate:conventions`, `npm test`, `npm run test:coverage`, `npm run lint`, `npm run typecheck`, `npm run demo:validate`.
 
 This is 100% of the current coverage gate, not a claim that every React component, connector network call, Supabase branch, or browser flow is fully covered.
 
@@ -54,6 +57,15 @@ This is 100% of the current coverage gate, not a claim that every React componen
 | TC-019 | Notifications | Route warnings to nextjs-toast-notify | `src/components/notifications.test.ts` - `TC-019 routes recoverable warnings to the approved provider` |
 | TC-020 | Notifications | Route errors without a success channel | `src/components/notifications.test.ts` - `TC-020 routes errors to the approved provider without a success channel` |
 | TC-021 | Repository conventions | Detect an incomplete notification owner | `src/lib/conventions.test.ts` - `TC-021 detects an incomplete notification owner` |
+| TC-022 | Collection | Continue after provider failure and discard invalid and duplicate jobs | `src/lib/jobs/collection.test.ts` - `TC-022 continues after provider failures and removes invalid and duplicate jobs` |
+| TC-023 | Collection | Support empty providers and the default connector context | `src/lib/jobs/collection.test.ts` - `TC-023 supports an empty connector list and the default context` |
+| TC-024 | Batch contract | Create a versioned agent-input envelope and guard persistence mode | `src/lib/jobs/batch.test.ts` - `TC-024 creates a versioned agent input envelope` |
+| TC-025 | Batch contract | Validate defaults, explicit IDs, invalid rows, and duplicates | `src/lib/jobs/batch.test.ts` - `TC-025 validates, defaults, and deduplicates an agent-processed envelope` |
+| TC-026 | Batch compatibility | Accept the legacy jobs-only envelope with safe defaults | `src/lib/jobs/batch.test.ts` - `TC-026 keeps compatibility with the legacy jobs-only envelope` |
+| TC-027 | Batch errors | Reject malformed envelopes and batches without valid jobs | `src/lib/jobs/batch.test.ts` - `TC-027 rejects malformed envelopes and batches without valid jobs` |
+| TC-028 | Collection CLI | Parse direct, npm-forwarded, and environment staging output | `src/lib/jobs/collection-command.test.ts` - `TC-028 parses the optional staging output` |
+| TC-029 | Collection CLI | Reject unknown or incomplete arguments before provider calls | `src/lib/jobs/collection-command.test.ts` - `TC-029 rejects unknown or incomplete arguments` |
+| TC-030 | Collection CLI | Keep staging paths inside the repository | `src/lib/jobs/collection-command.test.ts` - `TC-030 keeps staging paths inside the project` |
 
 ## Commands and hook ownership
 
@@ -77,8 +89,8 @@ npm run demo:validate
 These areas are intentionally outside the current 100% gate and should be added incrementally with stable tests:
 
 1. `src/lib/jobs/repository.ts`: Supabase success, fallback, row validation, and missing ID branches using mocked clients.
-2. `scripts/demo.ts`: pure ingestion functions extracted from CLI side effects, including invalid rows and deduplication.
-3. Provider adapters: Remotive, Jobicy, and Remote OK response mapping with mocked `fetch` and no network.
+2. Provider adapters: Remotive, Jobicy, and Remote OK response mapping with mocked `fetch` and no network.
+3. `scripts/collect.ts` and `scripts/agent-ingest.ts`: filesystem, structured event, and configured Supabase integration checks without live provider calls.
 4. `src/components/local-preferences.ts`: local storage parsing, corrupted values, and save/remove behavior using a browser test environment.
 5. Browser-level checks for search, filters, responsive navigation, focus, and data provenance.
 6. Compact-control checks for icon-only decisions, accessible names, Tooltips, focus-visible state, hit targets, and justified borders/backgrounds/shadows.
@@ -139,3 +151,25 @@ Use `Agent/review-template.md` and record:
 - Validation: pre-commit and pre-push passed `npm run validate:conventions`, `npm run lint`, `npm run typecheck`, `npm test`, `npm run test:coverage`, `npm run build`, and `npm run demo:validate`. Runtime smoke passed `/api/health` and `/api/jobs?q=React`; browser smoke passed `/jobs`, search `React`, reset, and keyboard Tooltip focus.
 - Visual evidence: in-app browser capture of `/jobs` at the available 918x563 desktop surface showed no overlap or clipping; Tooltip text appeared on keyboard focus. A native 1366x768 capture was unavailable because CUA could not safely attach to Chrome, and no unsupported dimension is claimed.
 - Final status: `PARTIAL` because the two requested follow-up subagent reports and exact 1366x768/390x844 captures remain unavailable in this session.
+
+## Latest development review: shared manual and agent-assisted ingestion
+
+- Date: `2026-11-10`
+- Commit: current HEAD after the final validation amend
+- Intended outcome: provide two explicit data paths that share collection, validation, normalization, deduplication, and persistence contracts while reserving contextual relevance decisions for the agent.
+- User or system problem: the manual command and the `Revisa postulaciones para mi` workflow needed a repeatable hand-off without reimplementing provider calls or allowing unreviewed jobs into the local UI.
+- Changed scope: `src/lib/jobs/batch.ts`, `src/lib/jobs/collection.ts`, `src/lib/jobs/collection-command.ts`, `scripts/collect.ts`, `scripts/agent-ingest.ts`, `scripts/demo.ts`, package scripts, `.gitignore`, routed Agent docs, and this inventory.
+- Owner: collection and ingestion data-flow layer.
+- Reviewer count: `2` requested, `0` completed because the session reached its subagent thread limit (`AG001`). This is reduced coverage, not approval.
+- Reviewer A scope: architecture, modularity, tests, failures, gaps, deficiencies, simplification, and readability.
+- Reviewer B scope: intent, natural language, retention semantics, redundancy, ambiguity, and workflow clarity.
+- Local audit findings and disposition:
+  - `R-001`: collection logic was embedded in the CLI; fixed by extracting `collectJobs` with provider isolation and runtime Zod validation.
+  - `R-002`: raw agent-input could otherwise be passed to an ingestion entry point; fixed with `assertAgentProcessed` at persistence/demo entry points.
+  - `R-003`: npm 11 consumed custom flags as `npm_config_*`; fixed by reading `npm_config_output` and failing `npm_config_unknown` before provider calls. Recorded as `AG005`.
+  - `R-004`: private staging needed a repository boundary and Git hygiene; fixed with `resolveProjectPath` and ignored `data/agent-staging/` and `data/agent-runs/` paths.
+  - `R-005`: no live Supabase integration test was run because credentials and external database state are not part of the safe local fixture gate; deferred to an explicit local integration test with configured services.
+- Runtime evidence: `npm run collect -- --unknown` failed before provider calls after the parser fix; `npm run collect -- --output=data/agent-staging/qa-run.json` collected 62 records from 3 connectors, staged `mode=agent-input`, and did not persist. The staging file was inspected and removed.
+- Validation: `npm run validate:conventions`, `npm run lint`, `npm run typecheck`, `npm test`, `npm run test:coverage`, and `npm run demo:validate` passed. Coverage is 100% for the ten-module gate. No UI source changed, so intensive visual QA was `NOT_APPLICABLE` for this data/script change.
+- Known gaps: two subagent reports and live Supabase persistence remain unavailable; exact 1366x768 visual evidence is not relevant to this non-visual change.
+- Final status: `PARTIAL`.

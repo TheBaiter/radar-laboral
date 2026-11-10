@@ -32,7 +32,7 @@ When the user says `Revisa postulaciones para mi`, interpret it as an agent work
 
 ## Storage and retention
 
-- Processing may write to the private local database or replace `data/demo/jobs.json` through `npm run demo:ingest`.
+- Processing may write to the private local database or replace `data/demo/jobs.json` through `npm run agent:ingest` or the demo-only `npm run demo:ingest`.
 - Raw source payloads are temporary debugging material unless the local retention setting explicitly keeps them.
 - Normalized jobs must keep provenance and the original URL.
 - Local deletion is limited to invalid, duplicate, closed, stale, or low-confidence processing records. Saved items and user preferences are protected by default.

@@ -41,7 +41,7 @@ When the user says to read agent memory, start with `AGENTS.md`, this file, and 
 
 ## Project snapshot
 
-Radar Laboral is a private local Next.js 16 App Router dashboard for reviewing normalized software job opportunities. There is no account or public deployment scope. Agent-processed batches enter through `npm run demo:ingest`, which validates and deduplicates before replacing `data/demo/jobs.json`.
+Radar Laboral is a private local Next.js 16 App Router dashboard for reviewing normalized software job opportunities. There is no account or public deployment scope. Manual collection uses `npm run collect`; agent-processed batches enter through `npm run agent:ingest`, which validates and deduplicates before optional Supabase persistence and a local demo projection.
 
 ## Test contract
 

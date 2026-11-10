@@ -15,7 +15,8 @@ MVP privado y local para descubrir ofertas de desarrollo de software en Argentin
 - Conectores públicos preparados para Remotive, Jobicy y Remote OK.
 - Deduplicación por proveedor/ID externo y URL canónica.
 - Migración Supabase con `sources`, `source_runs`, `jobs`, `job_sources`, `job_raw_data`, `companies`, `search_profiles`, `saved_jobs` y `applications`.
-- `npm run collect` para ejecutar los conectores en paralelo y, cuando existe `SUPABASE_SERVICE_ROLE_KEY`, hacer upsert idempotente en `jobs` y `job_sources`.
+- Dos caminos de datos: `npm run collect` para recolección manual directa, o `npm run collect -- --output ...` para que el agente agregue el preprocesado contextual antes de `npm run agent:ingest -- ...`.
+- `npm run collect` ejecuta los conectores en paralelo y, cuando existe `SUPABASE_SERVICE_ROLE_KEY`, hace upsert idempotente en `jobs` y `job_sources`.
 - El agente puede usar Apify y otras herramientas configuradas cuando están disponibles y autorizadas; la app recibe el lote procesado, lo valida y lo muestra en localhost.
 
 ## Flujo principal con el agente
@@ -44,7 +45,7 @@ Para validar el snapshot actual:
 npm run demo:validate
 ```
 
-Para cargar un lote procesado por un agente, usar un JSON con esta forma mínima:
+Para cargar un lote procesado por un agente en modo demo, usar un JSON con esta forma mínima:
 
 ```json
 {
@@ -74,6 +75,25 @@ npm run demo:validate
 
 El importador completa valores opcionales, valida URLs y fechas con Zod, marca el lote como demo, deduplica por fuente/ID y reemplaza `data/demo/jobs.json`. En desarrollo se recarga la página; en producción se ejecuta un nuevo build.
 
+## Flujo manual y flujo asistido
+
+El flujo manual no inventa relevancia: recolecta, valida, normaliza, deduplica y persiste cuando Supabase esta configurado.
+
+```bash
+npm run collect
+```
+
+El flujo asistido reutiliza exactamente la misma recolección y deja el resultado en staging para que el agente use el contexto autorizado del usuario, descarte oportunidades cerradas o irrelevantes y agregue señales explicables:
+
+```bash
+npm run collect -- --output data/agent-staging/run.json
+# el agente escribe data/agent-staging/run.processed.json con mode=agent-processed
+npm run agent:ingest -- data/agent-staging/run.processed.json
+npm run demo:validate
+```
+
+El comando `agent:ingest` vuelve a validar y deduplicar, persiste en Supabase si esta configurado y mantiene una proyección demo local. El staging esta ignorado por Git y no debe contener CVs, credenciales ni datos privados sin transformar.
+
 ## Supabase local privado
 
 Instalar Supabase CLI y Docker, iniciar el stack y aplicar la migración:
@@ -91,7 +111,7 @@ Las migraciones están en `supabase/migrations`. No usar una service role key en
 npm run collect
 ```
 
-El comando consulta Remotive, Jobicy y Remote OK con límites acotados, valida las respuestas, descarta formatos inválidos y elimina duplicados en memoria. La escritura en Supabase queda como siguiente paso de integración una vez configuradas las variables y la política de acceso.
+El comando consulta Remotive, Jobicy y Remote OK con límites acotados, valida las respuestas, descarta formatos inválidos y elimina duplicados en memoria. Si Supabase esta configurado en el entorno local, hace el upsert; si no, informa que la persistencia fue omitida y no reemplaza el snapshot demo.
 
 ## Fuentes y reglas
 

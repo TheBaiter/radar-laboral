@@ -21,7 +21,7 @@ This document routes security, connector, and agent-process rules.
 - Use only the user's authorized CV, history, skills, and preferences context. Never write private profile data into Agent docs, logs, fixtures, or Git.
 - External data must be validated with Zod, normalized, deduplicated, and linked to its original source URL.
 - Provider failures are isolated. Respect rate limits and 429 responses.
-- Agent-processed batches enter through `npm run demo:ingest`; do not manually overwrite the snapshot with unvalidated data.
+- Raw collection output enters through the shared collector. Agent-reviewed output enters through `npm run agent:ingest`; demo-only work may use `npm run demo:ingest`. Do not manually overwrite the snapshot with unvalidated data.
 - Subagents stay within their assigned scope and use existing session permissions.
 - Do not claim real persistence, scheduled collection, or production coverage without command evidence.
 - Do not claim an external tool was queried when it was unavailable or not actually called.
