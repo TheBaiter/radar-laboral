@@ -507,3 +507,50 @@ This is the earlier remote-review snapshot. Its pending-validation statements ar
 
 - Mandatory read-only post-change architecture/test and product/UI reviews remain to be recorded before delivery. A missing report is `PARTIAL`, not approval.
 - Current delivery status: `PARTIAL` until the final read-only review, fresh exact viewport evidence, final demo validation, and issue comments are complete.
+
+## 2026-11-10 - Main branch reconciliation and final scope review
+
+### Change identity
+
+- Commit: `190576b` (`merge: integrate latest scope guidance from origin/main`), pushed to `main`.
+- Intended outcome: integrate the user's latest scope guidance from `origin/main` without reintroducing the obsolete agent-review or personal-evaluation workflow.
+- Owner: Radar Laboral. Reason: the merge updates the catalog responsibility gate and keeps collection, persistence, and display boundaries explicit.
+- Out-of-scope check: no CV, Gmail/Drive, personal scoring, application flow, recurring scheduler, GitHub Actions, or Apify use.
+
+### Existing capability and merge disposition
+
+- The remote update contained documentation-only scope corrections in `AGENTS.md`, `Agent/`, and `README.md`.
+- Conflicted documents were resolved into one catalog-only contract, preserving the current direct `collect -> Supabase -> Next.js` path, legacy data-safety notes, and the Next.js agent rules block.
+- The unauthorized `codex/system-audit` history was integrated with an explicit ours merge (`64b1a04`) because its implementation line contradicted the updated scope; its local and remote branch refs were deleted. No branch or pull request was created.
+
+### Reviewer assignment and disposition
+
+- Reviewer count: `1` requested for the final post-merge read-only audit of scope, data flow, and active forbidden paths.
+- Reviewer report: not received. The subagent remained running beyond two bounded waits and was shut down without a report. Earlier Einstein/Wegener reports were pre-reconciliation and are not counted as approval.
+- Status: `PARTIAL` for reduced review coverage, not an approval.
+
+### Findings and disposition
+
+| ID | Severity | Finding | Disposition | Evidence |
+| --- | --- | --- | --- | --- |
+| R-039 | P1 | Remote scope documentation conflicted with the already-reconciled catalog-only docs. | fixed | Resolved files in merge commit `190576b`; `rg` found no conflict markers; pre-commit passed. |
+| R-040 | P2 | Final independent post-merge subagent report was unavailable. | deferred honestly | `test_case.md`; reviewer request and bounded waits; no approval claimed. |
+| R-041 | P2 | Exact measured 1366x768 and mobile viewport evidence remains unavailable in the CUA surface. | deferred honestly | `Agent/ui-plan.md`; prior route smoke and screenshot evidence only. |
+
+### Validation evidence
+
+- `git status --short --branch` — PASS: clean `main`, aligned with `origin/main` after push.
+- `git ls-remote origin refs/heads/main refs/heads/codex/system-audit` — PASS: only `refs/heads/main` returned; extra branch absent.
+- `npm run validate:conventions` — PASS (`80` files).
+- `npm run lint` — PASS.
+- `npm run typecheck` — PASS.
+- `npm test` — PASS (`24` files, `94` tests).
+- `npm run test:coverage` — PASS (`100%`: `591/591` statements, `616/616` branches, `98/98` functions, `463/463` lines across `21` files).
+- `npm run build` — PASS on Next.js `16.4.6`.
+- `npm run demo:validate` — PASS (`5` jobs, `3` sources).
+- The earlier local evidence remains valid for the unchanged source path: Supabase reset and `verify:supabase` passed, two real manual collect runs persisted `15` records each, SQL readback showed deduplication/provenance and null legacy evaluation columns, and Next.js read from `origin=supabase`.
+- No Apify Actor, application, employer contact, cron, or GitHub Action was executed or added.
+
+### Final status
+
+`PARTIAL` — main is pushed and the requested branch cleanup is complete, but exact viewport measurements and a fresh post-merge subagent report remain unavailable. The real Supabase and provider evidence is recorded only where commands actually passed.
