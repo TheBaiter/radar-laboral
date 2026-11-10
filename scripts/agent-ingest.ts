@@ -1,5 +1,5 @@
 import { readFile } from "node:fs/promises";
-import { jobBatchSchema, assertAgentProcessed, prepareJobBatch } from "../src/lib/jobs/batch";
+import { jobBatchSchema, assertAgentProcessed, assertReviewedJobs, prepareJobBatch } from "../src/lib/jobs/batch";
 import { hasSupabaseAdminConfig, persistJobs } from "../src/lib/supabase/admin";
 import { resolveProjectPath } from "../src/lib/jobs/collection-command";
 import { logError, logEvent } from "../src/lib/logging";
@@ -24,6 +24,7 @@ async function main() {
   }
 
   const prepared = prepareJobBatch(envelope.data);
+  assertReviewedJobs(prepared.jobs);
   const persistence = await persistJobs(prepared.jobs);
   logEvent("info", "agent.ingest.completed", {
     batchMode: prepared.mode,
