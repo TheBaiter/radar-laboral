@@ -387,3 +387,13 @@ Use `Agent/review-template.md` and record:
 - Reusable error: recorded as `RUNTIME005` in `Agent/error-memory/errors/runtime-qa-errors.md`.
 - Reviewer assignment: `Pauli` completed a read-only shell/provenance audit and confirmed the old identity block is absent from the current source and fresh route output. A second visual/product audit was requested but timed out and was not counted as approval.
 - Review status: one reviewer completed, which satisfies the repository minimum; the second optional reviewer remains unavailable and is recorded honestly as reduced coverage.
+
+## 2026-11-10 - On-demand agent and persistence hardening (GitHub-only)
+
+- Scope: fixes malformed batch fallback, introduces optional evidence-based agent evaluations, preserves multi-provider URL provenance in the Supabase writer, adds a nullable evaluation JSONB migration, loads Next environment for standalone scripts, adds official Get on Board and Himalayas adapters, manual query/limit flags, clear pending score UI, and strict real-only agent ingestion.
+- New test source cases authored: TC-082 (invalid versioned envelope), TC-083/084 (Himalayas), TC-085 (Get on Board), TC-086 (manual search flags), TC-087 (evaluation schema). Existing tests for changed modules are not newly executed.
+- Environment: the repository was read and edited through an authenticated GitHub connector. The current container cannot resolve github.com or access the private source checkout and does not have the project node_modules. The user's Windows checkout, Docker/Supabase, and localhost are not accessible here.
+- Validation actually performed: GitHub write responses, file content re-fetches, SHA-grounded patches, static code review, and official documentation lookup for the two new public APIs. No Apify Actor call was made.
+- Not executed: `npm ci`, `npm run lint`, `npm run typecheck`, `npm test`, `npm run test:coverage`, `npm run build`, `npm run demo:validate`, `supabase start`, `supabase db reset`, real provider HTTP integration, real Supabase persistence, and browser smoke/visual QA. None are claimed to have passed.
+- Outstanding: verify new providers' actual response shape; validate SQL migration, multi-source upsert, source attribution, demo/real distinction and Next.js UI at desktop/mobile; run unit/integration regression suite. The Supabase write is sequential and not an atomic transaction; concurrent writers require a future SQL RPC or transaction boundary.
+- Review status: **PARTIAL**. Mandatory read-only subagent review could not be performed because no subagent runner is connected to this GitHub-only session. Keep relevant issues open until local end-to-end evidence is recorded.
