@@ -1,5 +1,31 @@
 # Agent Delegation Error Patterns
 
+## AG008 - Product responsibility scope drift
+
+Category:
+Agent responsibility and scope errors
+
+Keywords:
+product boundary, scope drift, CV, job application, personal ranking, ChatGPT, Radar Laboral
+
+Symptoms:
+The project backlog and instructions expanded from collecting and showing job advertisements into CV selection, personalized AI fit analysis, Gmail/Drive integration, and submitting or tracking applications. This confused the responsibilities of the catalog and external conversational assistance.
+
+Root cause:
+The agent treated related user workflow steps as software requirements without first verifying the explicit owner of each step. Earlier broad planning was copied into issues and documentation despite the user's intended separation.
+
+Fix:
+Treat `AGENTS.md` canonical ownership gate and epic #1 as authoritative. For every new task record `Owner: Radar Laboral`, a concrete collect/store/display purpose, and an out-of-scope check. Close out-of-scope issues as not planned. Use issue #15 to audit legacy routes, schema, UI and tests; preserve data during cleanup.
+
+Avoid:
+Never infer that the application must access the user's CV, Gmail/Drive, personalized AI scoring, or application submission because ChatGPT may perform those actions externally. Do not equate a job listing with a submitted application. Require explicit scope change before adding these features.
+
+Affected modules or artifacts:
+AGENTS.md, README.md, Agent/core/local-agent-workflow.md, GitHub epic #1, issue #15, legacy evaluation/application fields
+
+Last updated:
+2026-11-10
+
 ## AG001 - Subagent thread capacity reached
 
 Category:
