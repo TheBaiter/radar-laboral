@@ -388,6 +388,15 @@ Use `Agent/review-template.md` and record:
 - Reviewer assignment: `Pauli` completed a read-only shell/provenance audit and confirmed the old identity block is absent from the current source and fresh route output. A second visual/product audit was requested but timed out and was not counted as approval.
 - Review status: one reviewer completed, which satisfies the repository minimum; the second optional reviewer remains unavailable and is recorded honestly as reduced coverage.
 
+## Additional test cases authored after first GitHub review
+
+- TC-088: `assertReviewedJobs` refuses an unreviewed job in the agent ingestion path.
+- TC-089: static `schema.org/JobPosting` parser extracts a posting with location, salary, and provenance.
+- TC-090: parser ignores malformed JSON and duplicate/missing-company entries.
+- TC-091: URL allowlist rejects unapproved HTTP/IP/credentials targets.
+- New manual integration probe: `npm run verify:supabase` (requires local Docker/Supabase; creates and removes only its own synthetic entries).
+- These additions **have not been executed** in this GitHub-only session. Runtime and visual checks remain pending. No Apify usage occurred.
+
 ## 2026-11-10 - On-demand agent and persistence hardening (GitHub-only)
 
 - Scope: fixes malformed batch fallback, introduces optional evidence-based agent evaluations, preserves multi-provider URL provenance in the Supabase writer, adds a nullable evaluation JSONB migration, loads Next environment for standalone scripts, adds official Get on Board and Himalayas adapters, manual query/limit flags, clear pending score UI, and strict real-only agent ingestion.
