@@ -16,6 +16,16 @@ describe("contrato del comando collect", () => {
     expect(() => parseCollectArgs(["--output", "one.json", "extra"])).toThrow("Uso: npm run collect");
   });
 
+  it("TC-086 supports explicit agent search parameters and rejects excessive limits", () => {
+    expect(parseCollectArgs(["--query", "Backend .NET", "--limit", "20", "--output", "data/agent-staging/run.json"]))
+      .toEqual({ outputPath: "data/agent-staging/run.json", query: "Backend .NET", limit: 20 });
+    expect(parseCollectArgs([], { RADAR_COLLECT_QUERY: "TypeScript", RADAR_COLLECT_LIMIT: "10" }))
+      .toEqual({ query: "TypeScript", limit: 10 });
+    expect(() => parseCollectArgs(["--limit", "1000"])).toThrow("Limite invalido");
+    expect(() => parseCollectArgs(["--query", "x".repeat(121)])).toThrow("Consulta invalida");
+    expect(() => parseCollectArgs(["--query", "test", "--query", "repeat"])).toThrow("Argumento invalido");
+  });
+
   it("TC-030 keeps staging paths inside the project", () => {
     expect(resolveProjectPath("data/agent-staging/run.json", "D:\\Programas\\radar-laboral")).toBe("D:\\Programas\\radar-laboral\\data\\agent-staging\\run.json");
     expect(() => resolveProjectPath("..\\outside.json", "D:\\Programas\\radar-laboral")).toThrow("dentro del proyecto");
