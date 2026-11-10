@@ -1,6 +1,10 @@
+import { loadEnvConfig } from "@next/env";
 import { createClient } from "@supabase/supabase-js";
 import { demoJobs } from "./demo";
 import { jobSchema, type DataOrigin, type Job } from "./types";
+
+// Standalone Node collector scripts must load .env.local just like Next.js.
+loadEnvConfig(process.cwd());
 
 export const hasSupabaseConfig = Boolean(
   process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY,
