@@ -35,6 +35,7 @@ export const jobBatchItemSchema = z.object({
   tags: z.array(z.string()).default([]),
   matchScore: z.number().min(0).max(100).default(0),
   isNew: z.boolean().default(false),
+  evaluation: jobSchema.shape.evaluation,
 });
 
 const legacyBatchSchema = z.object({ jobs: z.array(z.unknown()).min(1) });
@@ -98,7 +99,7 @@ export function prepareJobBatch(input: unknown): PreparedJobBatch {
   const jobs = validJobs.map((job): Job => jobSchema.parse({
     ...job,
     id: job.id ?? `${job.source}:${job.externalId}`,
-    isFixture: true,
+    isFixture: envelope.mode === "agent-input",
   }));
   const unique = dedupeJobs(jobs);
 
