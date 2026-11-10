@@ -17,16 +17,16 @@ This document routes broad project orientation for agents working on Radar Labor
 
 ## Product and stack
 
-Radar Laboral is a private local dashboard for reviewing normalized software job opportunities in Argentina, LATAM, and remote markets. The user asks the agent to research and process opportunities; the localhost UI is the review surface.
+Radar Laboral is a private local catalog for fetching, storing and viewing software job advertisements from Argentina, LATAM and remote markets. Collection runs only on manual request. ChatGPT handles CV, personal fit, and applications outside this repository; no interface to its private connectors is part of the product.
 
 - Next.js 16 App Router
 - React and strict TypeScript
 - Tailwind CSS 4
 - Zod contracts for external and demo data
 - Optional Supabase server-side repository
-- Agent-reviewed ingestion requires a configured Supabase instance; manual collection can stage without persistence.
-- Local demo snapshot for agent-processed data
-- No public deployment, account, login, or application-submission product scope
+- Local Supabase storage for real offers; manual collection can stage data when persistence is unavailable.
+- Clearly labeled local demo snapshot for development only.
+- No public deployment, login, CV handling, personal AI scoring, or application-submission/tracking product scope.
 
 ## Source of truth
 
@@ -38,7 +38,7 @@ Radar Laboral is a private local dashboard for reviewing normalized software job
 - `supabase/migrations/`: versioned database schema.
 - `scripts/demo.ts`: demo validation and ingestion.
 - `scripts/collect.ts`: manual connector collection and agent staging.
-- `scripts/agent-ingest.ts`: validated agent-processed ingestion with optional Supabase persistence.
+- `scripts/agent-ingest.ts`: legacy compatibility script; not a requirement to personalize or apply.
 
 ## Main routes
 
@@ -51,6 +51,6 @@ Radar Laboral is a private local dashboard for reviewing normalized software job
 
 ## Data flow
 
-`manual collect or user request -> shared connector collection -> optional agent preprocessing -> Zod validation -> normalization -> deduplication -> private DB or data/demo/jobs.json -> repository -> API/server components -> localhost UI`
+`manual CLI invocation -> connector collection -> Zod validation -> normalization -> deduplication -> private Supabase -> repository/API -> localhost Next.js UI` (demo snapshot is a separate development path).
 
 Keep demo provenance visible. Do not describe the snapshot as live production data.
