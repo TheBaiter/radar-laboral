@@ -85,9 +85,9 @@ Keep floating cards as the canonical result view for the current catalog: the da
 | Saved and unsaved | `SaveJobButton` and local preferences | PASS | Saved view, browser preference tests, and accessible save names |
 | Demo loaded | repository and dashboard | PASS | Runtime API and visual smoke |
 
-## Current evidence
+## Historical evidence - superseded
 
-Last verified against the current working tree on `2026-11-10`. The capture artifact is retained in the Codex QA session and is not committed to the repository.
+The table below is historical evidence from an earlier source state. It is retained for debugging context only; it is not acceptance evidence for the current scope reconciliation. The capture artifact is not committed to the repository.
 
 | URL | Viewport | Result | Console |
 | --- | --- | --- | --- |
@@ -103,7 +103,7 @@ Last verified against the current working tree on `2026-11-10`. The capture arti
 
 Smoke details: `/api/health` returned demo origin; `/api/jobs?q=React` returned two offers. Toasts are emitted only for warnings/errors; routine success remains inline. Apify usage QA used the missing-ledger state and did not execute an Actor. The dev server had an earlier `/providers` prerender error before the final `connection()` fix; a post-fix request returned `200` with no new error log entries.
 
-Latest visual QA: `2026-11-10`, explicit viewport overrides `1366x768` and `390x844`, fresh in-app browser tab. A mobile overflow was found in `/providers`, fixed with a reusable `min-w-0` constraint on the card owner, and rechecked PASS. A provider stylesheet precedence issue was also found in the settings toast path; the notification wrapper now reapplies the approved offset after package injection and the corrected mobile toast was rechecked inside the viewport.
+Historical visual QA: `2026-11-10`, explicit viewport overrides `1366x768` and `390x844`, fresh in-app browser tab. A mobile overflow was found in `/providers`, fixed with a reusable `min-w-0` constraint on the card owner, and rechecked PASS at that earlier checkpoint. A provider stylesheet precedence issue was also found in the settings toast path; the notification wrapper now reapplies the approved offset after package injection. These captures are superseded by the scope-reconciliation validation below.
 
 ## Copy regression closure
 

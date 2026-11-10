@@ -602,3 +602,20 @@ This is the earlier remote-review snapshot. Its pending-validation statements ar
 ### Final status
 
 `PARTIAL` — all available non-Apify validation paths were executed and documented; no false success is claimed for the missing authorized JSON-LD target, exact visual viewport capture, or concurrency-specific transaction proof.
+
+## 2026-11-10 - Documentation consistency and reviewer recheck
+
+- `git pull --no-rebase origin main` — PASS: `Already up to date` before the recheck.
+- Documentation audit — FIXED: `Agent/ui-plan.md` now labels the old exact-viewport table and visual captures as historical/superseded; the current scope-reconciliation section remains the authoritative `PENDING` status.
+- Read-only reviewer recheck — `PARTIAL`: one independent reviewer was requested with disjoint scope for current catalog boundaries, data flow, forbidden paths, and documentation contradictions. Two bounded waits returned no report; the agent was closed without treating the missing report as approval. This follows the existing `AG001` review-capacity/error-memory rule.
+- No source, route, schema, dependency, or runtime behavior changed in this recheck. The existing automated and integration evidence remains valid for the unchanged source path; the documentation-only commit still runs the required hooks before publication.
+
+### Review record
+
+- Owner: Radar Laboral.
+- Reason: keep the current catalog validation record from presenting superseded visual captures as current acceptance evidence.
+- Out-of-scope check: no CV, Gmail/Drive, personal scoring, applications, recurring scheduler, GitHub Actions, or Apify use.
+- Existing capability check: reused the existing `Agent/ui-plan.md` evidence and scope-reconciliation sections; no new UI or validation owner was added.
+- Findings: R-042 (P2) stale visual section could be misread as current evidence — fixed by explicit historical/superseded labeling; R-043 (P2) fresh independent reviewer report unavailable — deferred honestly and not counted as approval.
+- Validation: `git diff --check` PASS; full pre-commit/pre-push hooks run for the documentation commit.
+- Final status: `PARTIAL` because exact measured viewport evidence, an authorized corporate JSON-LD target, concurrency-specific proof, and a fresh reviewer report remain unavailable.
