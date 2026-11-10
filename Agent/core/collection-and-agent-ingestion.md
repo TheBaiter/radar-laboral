@@ -25,7 +25,7 @@ This document defines the two supported ways to obtain job data without duplicat
 | Batch contract | `src/lib/jobs/batch.ts` | Validate the versioned envelope and job fields, apply defaults, and deduplicate again at ingestion. |
 | Manual command | `scripts/collect.ts` | Choose direct persistence or safe agent staging and emit structured events. |
 | Contextual agent review | Codex/agent workflow | Use authorized CV, history, skills, and preferences to filter open jobs, score relevance, and decide retain/discard. |
-| Agent ingestion | `scripts/agent-ingest.ts` | Accept only `agent-processed`, persist when configured, and update the demo projection. |
+| Agent ingestion | `scripts/agent-ingest.ts` | Require an explicitly versioned `agent-processed` batch and real Supabase persistence; never overwrite tracked demo data. |
 | Local demo import | `scripts/demo.ts` | Import a processed batch into the demo snapshot without claiming database persistence. |
 | Database writes | `src/lib/supabase/admin.ts` | Upsert normalized records only when server-side Supabase configuration exists. |
 
@@ -37,7 +37,7 @@ Run:
 npm run collect
 ```
 
-The command calls the configured connectors with a bounded limit, validates the normalized output, removes duplicates, and upserts into Supabase only when the server-side configuration is present. Without that configuration it reports `persistence_skipped`; it does not silently replace the demo snapshot with live data.
+The command calls five public connectors (Remotive, Jobicy, Remote OK, Himalayas, Get on Board) with a bounded limit, validates the normalized output, removes duplicates, and upserts into Supabase only when server configuration is present. Use `--query "Backend .NET" --limit 25` to narrow a manual request. Without that configuration it reports `persistence_skipped`; it does not silently replace the demo snapshot with live data.
 
 When a collection context provides `timeoutMs`, each provider receives a bounded `AbortSignal`. The current CLI uses a 30-second provider deadline so a stalled source cannot keep the local workflow open indefinitely. Unknown provider work-mode values are normalized to `No informado` rather than guessed as remote.
 
@@ -74,7 +74,7 @@ Use this mode for `Revisa postulaciones para mi`.
    npm run agent:ingest -- data/agent-staging/<run-id>.processed.json
    ```
 
-   The command validates and deduplicates again, persists to Supabase when configured, and writes the validated local demo projection for fallback and local review. It rejects a raw `agent-input` batch so unreviewed collection output cannot enter the UI through this path.
+   The command validates and deduplicates again, requires a configured Supabase instance, and never modifies the tracked demo snapshot. It rejects `agent-input` and malformed modern envelopes. If the database cannot be reached, the failure must be visible.
 
 The agent reports the actual tool state: `available and used`, `configured but not used`, `unavailable`, or `not configured`. Apify is used only when it is actually available and authorized in the current session.
 
@@ -86,7 +86,7 @@ The agent reports the actual tool state: `available and used`, `configured but n
 
 - Staging is inside the project and ignored by Git. Do not place raw CV text, credentials, service-role keys, or private profile data in a batch.
 - Invalid, duplicate, closed, stale, and low-confidence candidates may be discarded during agent preprocessing. Saved opportunities are protected unless the user explicitly asks for deletion.
-- Neither mode submits applications, contacts employers, creates accounts, or sends external messages.
+- Neither mode submits applications, contacts employers, creates accounts, or sends external messages. There is no periodic scheduler; the user triggers a script or an agent task on demand. Apify is prohibited in this delivery.
 - A successful command is not evidence of database persistence unless the structured event reports it and the configured path was verified.
 
 ## Debugging path
