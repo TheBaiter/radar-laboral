@@ -63,6 +63,35 @@ describe("contrato de lotes de postulaciones", () => {
     }
   });
 
+  it("TC-087 preserves explicit agent evidence without treating a raw job as evaluated", () => {
+    const assessment = {
+      status: "needs_review" as const,
+      score: null,
+      reasons: ["Coinciden las tecnologias principales"],
+      concerns: ["No esta confirmada la elegibilidad geografica"],
+      unknowns: ["Salario no publicado"],
+      assessedAt: "2026-11-10T00:00:00.000Z",
+      profileVersion: "local-review-v1",
+    };
+    const reviewed = prepareJobBatch({
+      version: 1, mode: "agent-processed", generatedAt: "2026-11-10T00:00:00.000Z",
+      jobs: [{ ...baseJob, evaluation: assessment }],
+    });
+    expect(reviewed.jobs[0].evaluation).toEqual(assessment);
+    expect(reviewed.jobs[0].isFixture).toBe(false);
+
+    const pending = prepareJobBatch({
+      version: 1, mode: "agent-input", generatedAt: "2026-11-10T00:00:00.000Z",
+      jobs: [{ ...baseJob, evaluation: undefined }],
+    });
+    expect(pending.jobs[0].evaluation).toBeNull();
+    expect(pending.jobs[0].isFixture).toBe(true);
+    expect(() => prepareJobBatch({
+      version: 1, mode: "agent-processed", generatedAt: "2026-11-10T00:00:00.000Z",
+      jobs: [{ ...baseJob, evaluation: { ...assessment, reasons: [] } }],
+    })).toThrow("no contiene postulaciones validas");
+  });
+
   it("TC-027 rejects malformed envelopes and batches without valid jobs", () => {
     expect(() => prepareJobBatch({})).toThrow("Lote invalido: se esperaba");
     expect(() => prepareJobBatch({ version: 1, mode: "agent-processed", generatedAt: "2026-11-09T00:00:00.000Z", jobs: [{ ...baseJob, url: "bad" }] })).toThrow("no contiene postulaciones validas");
