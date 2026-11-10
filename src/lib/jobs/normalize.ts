@@ -13,6 +13,7 @@ export function canonicalizeUrl(value: string): string {
       if (/^utm_/i.test(key) || /^(gclid|fbclid|msclkid)$/i.test(key)) url.searchParams.delete(key);
     }
     url.searchParams.sort();
+    if (url.pathname.length > 1) url.pathname = url.pathname.replace(/\/+$/, "");
     return url.toString().replace(/\/$/, "");
   } catch {
     return value.trim();
