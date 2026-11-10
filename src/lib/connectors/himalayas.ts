@@ -56,7 +56,7 @@ export const himalayasConnector: JobConnector = {
         const tags = (job.categories ?? []).filter((tag): tag is string => typeof tag === "string");
         jobs.push(createNormalizedJob({
           externalId: job.guid,
-          source: "himalayas",
+          source: "himalayas", sourceLabel: "Himalayas",
           title: job.title,
           company: job.companyName,
           location: locationText(job.locationRestrictions),
