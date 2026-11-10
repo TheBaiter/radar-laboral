@@ -65,7 +65,7 @@ export const getOnBoardConnector: JobConnector = {
         const location = attrs.countries?.join(", ") || attrs.remote_zone || "No informado";
         const postedAt = attrs.published_at ?? attrs.publication_date;
         const normalized = createNormalizedJob({
-          externalId: String(item.data.id), source: "getonbrd", title: attrs.title,
+          externalId: String(item.data.id), source: "getonbrd", sourceLabel: "Get on Board", title: attrs.title,
           company, location,
           workMode: attrs.remote ? "Remoto" : asWorkMode(attrs.remote_modality),
           salary: null,
