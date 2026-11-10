@@ -73,6 +73,11 @@ export function assertAgentProcessed(mode: JobBatchMode): void {
  */
 export function prepareJobBatch(input: unknown): PreparedJobBatch {
   const modern = jobBatchSchema.safeParse(input);
+  // A malformed modern envelope must never be reinterpreted as an already-reviewed legacy batch.
+  if (!modern.success && input !== null && typeof input === "object" &&
+      ("version" in input || "mode" in input || "generatedAt" in input)) {
+    throw new Error("Lote versionado invalido: no se permite convertirlo a agent-processed");
+  }
   const legacy = modern.success ? null : legacyBatchSchema.safeParse(input);
 
   let envelope: JobBatch;
