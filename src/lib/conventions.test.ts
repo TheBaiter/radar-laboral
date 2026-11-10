@@ -53,5 +53,23 @@ describe("repository conventions", () => {
       file("src/components/notifications.ts", 'import { showToast } from "nextjs-toast-notify"; showToast.error("x");'),
     ], validPackage)).toContain("src/components/notifications.ts: notification wrapper must expose warning and error channels");
   });
+
+  it("TC-080 rejects demo, account, or session copy from rendered UI", () => {
+    const findings = validateConventions([
+      file("src/components/tooltip.tsx", 'import * as TooltipPrimitive from "@radix-ui/react-tooltip";'),
+      file("src/components/notifications.ts", 'import { showToast } from "nextjs-toast-notify"; showToast.error("x"); showToast.warning("y");'),
+      file("src/app/page.tsx", '<p>Modo demo activo</p><p>Sesion local</p><p>Perfil de búsqueda</p><p>Cuenta local</p>'),
+    ], validPackage);
+
+    expect(findings).toContain("src/app/page.tsx: user-facing demo, account, or session copy is forbidden");
+  });
+
+  it("TC-081 allows external provider billing context", () => {
+    expect(validateConventions([
+      file("src/components/tooltip.tsx", 'import * as TooltipPrimitive from "@radix-ui/react-tooltip";'),
+      file("src/components/notifications.ts", 'import { showToast } from "nextjs-toast-notify"; showToast.error("x"); showToast.warning("y");'),
+      file("src/app/runs/page.tsx", '<p>No reemplaza la facturación de la cuenta en Apify.</p>'),
+    ], validPackage)).toEqual([]);
+  });
 });
 

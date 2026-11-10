@@ -33,11 +33,11 @@ The current coverage gate includes twenty-one stable modules:
 Current evidence:
 
 - 21 test files passed.
-- 79 tests passed.
-- Statements: 100% (506/506).
-- Branches: 100% (504/504).
-- Functions: 100% (90/90).
-- Lines: 100% (406/406).
+- 81 tests passed.
+- Statements: 100% (510/510).
+- Branches: 100% (508/508).
+- Functions: 100% (91/91).
+- Lines: 100% (409/409).
 - Last verified: `2026-11-10` in the current working tree; the current commit is recorded in the latest review below.
 - Commands: `npm run validate:conventions`, `npm test`, `npm run test:coverage`, `npm run lint`, `npm run typecheck`, `npm run build`, `npm run demo:validate`, and `npm run apify:usage`.
 
@@ -126,6 +126,8 @@ This is 100% of the current coverage gate, not a claim that every React componen
 | TC-077 | Local preferences | Ignore unrelated and apply same-key storage events | `src/components/local-preferences.test.ts` - `TC-077 ignores unrelated storage events and applies same-key changes` |
 | TC-078 | Local preferences | Reset saved and settings snapshots after localStorage.clear | `src/components/local-preferences.test.ts` - `TC-078 resets saved and settings snapshots after localStorage.clear` |
 | TC-079 | Notifications | Reapply the approved toast layout after the provider injects its stylesheet | `src/components/notifications.test.ts` - `TC-079 appends the approved toast layout after the provider stylesheet` |
+| TC-080 | UI conventions | Reject demo, account, or session copy from rendered UI | `src/lib/conventions.test.ts` - `TC-080 rejects demo, account, or session copy from rendered UI` |
+| TC-081 | UI conventions | Allow external provider billing context without treating it as a local account | `src/lib/conventions.test.ts` - `TC-081 allows external provider billing context` |
 
 ## Commands and hook ownership
 
@@ -320,3 +322,43 @@ Use `Agent/review-template.md` and record:
 - Rendered evidence: fresh CUA tab at `1366x768` and `390x844`; home, jobs, saved jobs, settings, providers, and runs were checked. Search `React` returned 2, reset restored 5, the reset Tooltip appeared on focus, all inspected routes had no horizontal overflow, and the corrected toast stayed inside the mobile viewport below the shell.
 - Console evidence: the earlier `/providers` Cache Components error was fixed with `connection()`; post-fix `GET /providers` returned `200` and produced no new dev-server error entry. React DevTools/HMR informational entries are expected and not errors.
 - Screenshot handling: captures were shown in the Codex QA session and are not committed as repository artifacts.
+
+## Latest development review: remove account, session, and demo-status UI copy
+
+- Date: `2026-11-09`
+- Commit: latest validated commit on `main`
+- Intended outcome: keep the private local product language focused on reviewing processed opportunities, without implying accounts, sessions, profiles, or an active demo mode.
+- User or system problem: the rendered shell still showed `Modo demo activo`, `Sesion local`, and account-like profile/context labels that were outside the product scope.
+- Changed scope: shared shell, settings copy, dashboard metrics and hero, explorer labels, provider and history framing, responsive sidebar labels, UI-copy convention guard, and runtime error memory.
+- Owner module or layer: rendered UI copy and the convention validation layer.
+- Inputs and outputs: existing local preference/data-provenance state remains available; rendered output now exposes only relevant navigation, preferences, and `Snapshot local` provenance.
+- Side effects: no account/session/authentication behavior was added; no data source or ingestion contract changed.
+- Public contract: `Snapshot local` remains the provenance label; technical `demo` terms remain allowed in internal configuration, schema, and documentation.
+- Test case IDs: `TC-080` plus the existing route, shell, notification, and responsive cases.
+
+### Existing capability check
+
+- Inspected the existing `AppShell`, `PageTopbar`, `DataOriginNotice`, `Icon`, Radix Tooltip wrapper, notification owner, conventions validator, and current route copy before editing.
+- Reused `DataOriginNotice` for provenance and removed duplicate shell/status owners rather than introducing another state or component.
+- No new UI library, tooltip system, toast system, account state, or data pipeline was added.
+- Result presentation remains floating cards because the processed demo snapshot is small; a DataTable is still deferred until density, bulk actions, stable columns, or pagination justify it.
+
+### Reviewer assignment and findings
+
+- Reviewer count: `2` completed reports received.
+- Reviewer A: `Singer` reviewed shell ownership, accessibility, duplication, copy guard breadth, and maintainability.
+- Reviewer B: `Sagan` reviewed product intent, language, hierarchy, responsive behavior, and visual risks.
+- Findings and disposition:
+  - `R-026` P1: profile/context/account-like shell block leaked out-of-scope identity language. Fixed by removing the block and mobile profile marker.
+  - `R-027` P1: tablet icon-only navigation could lose accessible names when labels were hidden. Fixed with visually hidden accessible labels and an explicit mobile reset.
+  - `R-028` P2: topbar help/configuration utility duplicated sidebar configuration. Fixed by removing the ownerless utility.
+  - `R-029` P2: dashboard status badge and `Estado` metric duplicated provenance. Fixed by keeping `Snapshot local` as the single provenance owner.
+  - `R-030` P2: settings and route labels used profile/demo-oriented or internal wording. Fixed with natural product language and compact navigation labels.
+  - `R-031` P2: rendered-copy guard was too narrow and initially matched its own enforcement regex. Fixed by broadening the variants and excluding the convention owner from its self-check; TC-080 and TC-081 cover the forbidden UI copy contract and the allowed external billing exception.
+
+### Validation
+
+- Visual evidence: fresh CUA screenshots and route smoke at `1366x768` and `390x844` were shown in the Codex session before the final small label/copy refinements; no forbidden copy, overlap, horizontal overflow, or browser error entries were observed. The updated responsive label rules are additionally checked by build, typecheck, and lint.
+- Required validation after the final source and documentation edits: `npm test`, `npm run test:coverage`, `npm run validate:conventions`, `npm run lint`, `npm run typecheck`, `npm run build`, `npm run demo:validate`, `npm audit --omit=dev --audit-level=high`, `git diff --check`, and both Husky scripts.
+- Known gap: no live Apify call or Supabase persistence was executed; those external systems remain intentionally outside this local copy correction.
+- Final status: `PASS`: the listed gates passed locally; the clean-tree and remote checks are completed below.

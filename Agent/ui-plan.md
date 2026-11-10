@@ -88,7 +88,7 @@ Last verified against the current working tree on `2026-11-10`. The capture arti
 
 | URL | Viewport | Result | Console |
 | --- | --- | --- | --- |
-| `/` | 1366x768 | PASS: `Snapshot local`, `Datos locales`, search, filters, metrics, and cards rendered with no horizontal overflow | No browser error entries in the fresh capture |
+| `/` | 1366x768 | PASS: `Snapshot local`, search, filters, metrics, and cards rendered with no horizontal overflow | No browser error entries in the fresh capture |
 | `/` | 390x844 | PASS: mobile navigation, provenance notice, search area, filters, and metric cards remained readable | No browser error entries in the fresh capture |
 | `/jobs` | 1366x768 | PASS: source/sort controls, reset control, cards, and 5-offer count rendered without clipping | No new errors after route smoke |
 | `/jobs` | 390x844 | PASS: `React` returned 2 offers; reset restored 5; no horizontal overflow | No browser error entries in the fresh capture |
@@ -101,6 +101,14 @@ Last verified against the current working tree on `2026-11-10`. The capture arti
 Smoke details: `/api/health` returned demo origin; `/api/jobs?q=React` returned two offers. Toasts are emitted only for warnings/errors; routine success remains inline. Apify usage QA used the missing-ledger state and did not execute an Actor. The dev server had an earlier `/providers` prerender error before the final `connection()` fix; a post-fix request returned `200` with no new error log entries.
 
 Latest visual QA: `2026-11-10`, explicit viewport overrides `1366x768` and `390x844`, fresh in-app browser tab. A mobile overflow was found in `/providers`, fixed with a reusable `min-w-0` constraint on the card owner, and rechecked PASS. A provider stylesheet precedence issue was also found in the settings toast path; the notification wrapper now reapplies the approved offset after package injection and the corrected mobile toast was rechecked inside the viewport.
+
+## Copy regression closure
+
+- Date: `2026-11-09`
+- Scope: remove account, session, profile, and demo-status language from rendered UI without removing truthful data provenance.
+- Fresh CUA evidence: home at `1366x768` and `390x844`, settings at `390x844`, plus `/jobs`, `/providers`, and `/runs` route smoke showed no forbidden copy, no horizontal overflow, and no browser error entries. The captures were shown in the Codex QA session and are not committed.
+- Disposition: the shell now uses `Navegacion`, `Explorar`, `Fuentes`, and `Historial`; settings uses `Preferencias de busqueda`; the duplicate topbar utility and status metric were removed. `Snapshot local` remains because it identifies data provenance, not a user identity or session.
+- Responsive hardening: tablet sidebar labels keep an accessible name while remaining visually compact; mobile brand copy remains visible. The latest changes are additionally covered by lint, typecheck, build, unit tests, and convention validation.
 
 ## Reopen conditions
 

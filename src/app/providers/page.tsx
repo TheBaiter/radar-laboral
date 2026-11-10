@@ -11,14 +11,14 @@ export default async function ProvidersPage() {
   const { origin } = await getJobsWithOrigin();
   const apifyReadiness = getApifyReadiness(process.env, await getApifyUsageSummary());
   return <AppShell current="providers">
-    <PageTopbar eyebrow="Proveedores" />
+    <PageTopbar eyebrow="Fuentes" />
     <PageFrame>
       <DataOriginNotice origin={origin} />
-      <PageHeader eyebrow="Fuentes conectadas" title="El radar, fuente por fuente." description="Cada conector tiene límites y reglas propias. Los fallos se aíslan para que una fuente no detenga a las demás." />
+      <PageHeader eyebrow="Fuentes disponibles" title="Fuentes para consultar." description="Cada fuente tiene límites y reglas propias. Un fallo no detiene las demás." />
       <div className="grid gap-3 md:grid-cols-2">{connectorCatalog.map((connector) => {
         const isApify = connector.id === "apify";
         const disabled = isApify ? apifyReadiness.state !== "ready" : false;
-        const statusLabel = isApify ? (apifyReadiness.state === "ready" ? "Listo" : apifyReadiness.state === "blocked" ? "Bloqueado" : "Deshabilitado") : "Preparado";
+        const statusLabel = isApify ? (apifyReadiness.state === "ready" ? "Lista para consultar" : apifyReadiness.state === "blocked" ? "Bloqueada" : "Deshabilitada") : "Lista para consultar";
         const description = isApify ? apifyReadiness.reason : connector.description;
         return <article key={connector.id} className="surface-card min-w-0 p-5">
           <div className="flex items-start justify-between gap-3"><div className="flex min-w-0 items-center gap-3"><span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[var(--surface-soft)] text-[12px] font-bold text-[var(--signal-dark)]">{connector.label.slice(0, 2).toUpperCase()}</span><div className="min-w-0"><h2 className="truncate text-[14px] font-semibold">{connector.label}</h2><p className="mt-1 truncate text-[11px] text-[var(--ink-muted)]">{connector.endpoint}</p></div></div><span className={`shrink-0 rounded-full px-2.5 py-1 text-[10px] font-bold ${disabled ? "bg-[#f5e9e9] text-[#a25454]" : "bg-[var(--signal-soft)] text-[var(--signal-dark)]"}`}>{statusLabel}</span></div>

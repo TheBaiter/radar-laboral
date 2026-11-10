@@ -74,13 +74,13 @@ export function SettingsForm() {
   }
 
   return <form className="space-y-4" onSubmit={handleSubmit} noValidate>
-    <section className="surface-card p-5"><h2 className="text-[15px] font-semibold">Preferencias principales</h2><p className="mt-1 text-[11px] text-[var(--ink-muted)]">Se guardan en este navegador mientras la persistencia de perfil no esté conectada.</p><div className="mt-5 grid gap-4 sm:grid-cols-2">
+    <section className="surface-card p-5"><h2 className="text-[15px] font-semibold">Preferencias principales</h2><p className="mt-1 text-[11px] text-[var(--ink-muted)]">Se guardan en este navegador mientras la persistencia de preferencias no esté conectada.</p><div className="mt-5 grid gap-4 sm:grid-cols-2">
       <label className="field-label" htmlFor="roles">Puestos de interés<input id="roles" value={settings.roles} onChange={(event) => update("roles", event.target.value)} className="field-input" /></label>
       <label className="field-label" htmlFor="technologies">Tecnologías<input id="technologies" value={settings.technologies} onChange={(event) => update("technologies", event.target.value)} className="field-input" /></label>
       <label className="field-label" htmlFor="locations">Ubicaciones<input id="locations" value={settings.locations} onChange={(event) => update("locations", event.target.value)} className="field-input" /></label>
       <label className="field-label" htmlFor="mode">Modalidad<select id="mode" value={settings.mode} onChange={(event) => update("mode", event.target.value)} className="field-input"><option>Remoto e híbrido</option><option>Solo remoto</option><option>Cualquier modalidad</option></select></label>
     </div></section>
-    <section className="surface-card p-5" id="fuentes"><h2 className="text-[15px] font-semibold">Contexto de búsqueda</h2><p className="mt-2 text-[12px] leading-5 text-[var(--ink-muted)]">Estas preferencias documentan tu foco para el flujo local. No ejecutan búsquedas ni tareas programadas por sí solas.</p></section>
+    <section className="surface-card p-5" id="fuentes"><h2 className="text-[15px] font-semibold">Contexto de búsqueda</h2><p className="mt-2 text-[12px] leading-5 text-[var(--ink-muted)]">Estas preferencias documentan tu foco. No ejecutan búsquedas ni tareas programadas por sí solas.</p></section>
     {error && <p role="alert" className="rounded-xl border border-[#e3bcbc] bg-[#fff4f4] px-4 py-3 text-[12px] text-[#8d4545]">{error}</p>}
     {saved && <p role="status" className="rounded-xl border border-[#b7ded1] bg-[var(--signal-soft)] px-4 py-3 text-[12px] text-[var(--signal-dark)]">Preferencias guardadas en este navegador.</p>}
     <button type="submit" className="button-link">Guardar preferencias</button>
