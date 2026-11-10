@@ -676,7 +676,7 @@ Use `Agent/review-template.md` and record:
 ### Change identity
 
 - Date: `2026-11-10`
-- Commit: working tree; delivery commit will be recorded after Husky validation.
+- Commit: `baf5f01` (`docs: persist user correction memory rule`).
 - Intended outcome: make every explicit user correction a durable routed agent-memory entry and require active `Agent/` reading at the start of every task.
 - User or system problem: the user had to restate that corrections must be remembered in `Agent/` and that the same memory must be reread by default.
 - Changed scope: `AGENTS.md`, `Agent/README.md`, `Agent/recommended-codex-customization.md`, `Agent/error-memory/errors/agent-errors.md`.
