@@ -18,12 +18,12 @@ This document routes security, connector, and agent-process rules.
 - Do not commit secrets, tokens, passwords, private resumes, personal data, or service-role keys.
 - Use public APIs and authorized tools. Apify remains disabled and must not be used until explicitly approved by the user. Keep credentials outside Git and record actual source/tool provenance.
 - Apify live mode must use an explicit actor allowlist, per-run charge cap, cumulative budget, and server-only Bearer header. Unknown recorded cost blocks the next live run.
-- The app is local and private. Do not add account, login, sign-up, password, role, billing, analytics, or public-deployment flows.
-- Use only the user's authorized CV, history, skills, and preferences context. Never write private profile data into Agent docs, logs, fixtures, or Git.
+- The app is local and private. Do not add account, login, sign-up, password, role, billing, analytics, public deployment, Drive/Gmail integration, or ChatGPT/localhost bridge.
+- Never load the user's CV, private career history or personal application data into Radar Laboral. ChatGPT handles these externally. Do not put private data into Agent docs, logs, fixtures, database or Git.
 - External data must be validated with Zod, normalized, deduplicated, and linked to its original source URL.
 - Provider failures are isolated. Respect rate limits and 429 responses.
-- Raw collection output enters through the shared collector. Agent-reviewed output enters through `npm run agent:ingest`; demo-only work may use `npm run demo:ingest`. Do not manually overwrite the snapshot with unvalidated data.
+- Raw source data enters through the shared collector. `agent:ingest` is a legacy compatibility command, not a prerequisite for catalog storage and not a personal AI workflow. Demo-only work uses `npm run demo:ingest`. Do not overwrite demo snapshots with unvalidated data.
 - Subagents stay within their assigned scope and use existing session permissions.
 - Do not claim real persistence, scheduled collection, or production coverage without command evidence.
 - Do not claim an external tool was queried when it was unavailable or not actually called.
-- Do not submit applications or send employer-facing messages automatically; the agent prepares candidates for local review.
+- This project must not prepare CVs, send applications or employer messages, track submitted candidacies, or embed a personal AI evaluator. Those actions belong solely to ChatGPT outside the repo when explicitly requested.
