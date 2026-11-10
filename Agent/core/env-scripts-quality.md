@@ -37,6 +37,7 @@ npm run demo:validate
 - `npm run collect` performs direct collection and persists only when Supabase server configuration exists.
 - `npm run collect -- --output=data/agent-staging/<run-id>.json` stages the shared collector output for agent review. npm 11 may warn about the custom flag but exposes it as `npm_config_output`; `RADAR_COLLECT_OUTPUT=data/agent-staging/<run-id>.json npm run collect` is the quiet cross-shell alternative.
 - `npm run agent:ingest -- data/agent-staging/<run-id>.processed.json` accepts only `mode=agent-processed`, validates and deduplicates again, persists when configured, and writes the local demo projection.
+- `npm run apify:usage` prints the local Apify usage summary. It reports observed run charges and resource metrics, not the account balance or model-token usage.
 - Invalid collection arguments must fail before provider calls. Use structured events to verify whether the result was staged, persisted, or demo-only.
 - Run `typecheck` and `build` sequentially because both can write `.next/types`; do not parallelize commands that share generated artifacts.
 

@@ -94,8 +94,14 @@ Last verified against the current working tree on `2026-11-10`. The capture arti
 | `/settings` | 1366x768 | PASS: local-persistence warning toast and invalid-form error toast were readable; inline recovery text remained visible | No console warnings or errors |
 | `/settings` | 390x844 | PASS: warning/error toast stayed inside the viewport; settings fields and inline error did not overlap | No console warnings or errors |
 | `/` | 390x844 | PASS: demo provenance notice, search area, filters, and cards remained readable without overlap | No console warnings or errors |
+| `/runs` | 1366x768 | PASS: local usage card showed `Sin ejecuciones`, subtotal `—`, zero CU, and no clipping or overlap | Clean fresh-tab console |
+| `/runs` | 390x844 | PASS: usage metrics stacked within the viewport and no horizontal overflow was detected | Clean console |
+| `/providers` | 1366x768 | PASS: Apify appeared as `Deshabilitado` with explicit local configuration copy; cards remained aligned | Clean console |
+| `/providers` | 390x844 | PASS: connector cards stacked correctly after adding `min-w-0`; no horizontal overflow was detected | Clean console |
 
-Smoke details: `/api/health` returned demo origin; `/api/jobs?q=React` returned two offers. Toasts are emitted only for warnings/errors; routine success remains inline.
+Smoke details: `/api/health` returned demo origin; `/api/jobs?q=React` returned two offers. Toasts are emitted only for warnings/errors; routine success remains inline. Apify usage QA used the missing-ledger state and did not execute an Actor.
+
+Latest visual QA: `2026-11-10`, explicit viewport overrides `1366x768` and `390x844`, fresh in-app browser tab, console clean. A mobile overflow was found in `/providers`, fixed with a reusable `min-w-0` constraint on the card owner, and rechecked PASS.
 
 ## Reopen conditions
 

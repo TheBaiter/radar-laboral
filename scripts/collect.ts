@@ -1,6 +1,7 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import { dirname } from "node:path";
-import { connectors } from "../src/lib/connectors";
+import { createConnectors } from "../src/lib/connectors";
+import { appendApifyUsageRecord, getApifyUsageSummary } from "../src/lib/apify/usage";
 import { collectJobs } from "../src/lib/jobs/collection";
 import { createJobBatch } from "../src/lib/jobs/batch";
 import { parseCollectArgs, resolveProjectPath } from "../src/lib/jobs/collection-command";
@@ -10,6 +11,13 @@ import { logError, logEvent } from "../src/lib/logging";
 async function main() {
   const startedAt = Date.now();
   const options = parseCollectArgs(process.argv.slice(2), process.env);
+  const apifyUsage = await getApifyUsageSummary();
+  const connectors = createConnectors({
+    environment: process.env,
+    recordApifyUsage: (record) => appendApifyUsageRecord(record),
+    apifyUsage,
+    onApifyConfigError: (reason) => logEvent("warn", "collect.apify_disabled", { reason }),
+  });
   const result = await collectJobs(connectors, { limit: 25 });
   result.failures.forEach((failure) => logError("collect.connector_failed", failure.reason, { connector: failure.connectorId }));
 

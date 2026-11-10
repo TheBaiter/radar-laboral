@@ -61,6 +61,35 @@ Agent/core/collection-and-agent-ingestion.md, test_case.md
 Last updated:
 2026-11-10
 
+## AG007 - Next 16 uncached local ledger read blocked instant navigation
+
+Category:
+Next.js runtime and visual QA errors
+
+Keywords:
+Cache Components, connection, instant navigation, fs/promises, /runs
+
+Symptoms:
+The `/runs` page rendered in development but emitted a `blocking-prerender-dynamic` error when the local Apify ledger was read after `connection()` without an instant-navigation boundary.
+
+Root cause:
+Next 16 Cache Components requires uncached request-time work to be inside a Suspense boundary or an explicitly blocking route segment. A successful production build did not replace the development navigation evidence.
+
+Fix:
+Keep `connection()` immediately before the request-time local reads and declare `export const instant = false` on the route. Reopen the route in a fresh browser tab and confirm a clean console before calling the visual check PASS.
+
+Avoid:
+Do not treat a green build as sufficient evidence for a Cache Components route. Do not move the ledger read into the static shell or silently fall back to zero usage when the local file cannot be read.
+
+Affected tools or modules:
+Next.js 16, `src/app/runs/page.tsx`, CUA visual QA
+
+Related files:
+Agent/core/apify-and-usage.md, Agent/ui-plan.md, test_case.md
+
+Last updated:
+2026-11-10
+
 ## AG006 - Next type generation raced with typecheck
 
 Category:

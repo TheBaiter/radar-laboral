@@ -6,7 +6,7 @@ This file is the maintained inventory of automated checks for Radar Laboral. Upd
 
 ## Current gate
 
-The current coverage gate includes ten stable modules:
+The current coverage gate includes fifteen stable modules:
 
 - `src/lib/jobs/normalize.ts`
 - `src/lib/conventions.ts`
@@ -18,19 +18,24 @@ The current coverage gate includes ten stable modules:
 - `src/lib/jobs/collection-command.ts`
 - `src/app/api/health/route.ts`
 - `src/app/api/jobs/route.ts`
+- `src/lib/apify/config.ts`
+- `src/lib/apify/usage.ts`
+- `src/lib/apify/client.ts`
+- `src/lib/connectors/apify.ts`
+- `src/lib/connectors/index.ts`
 
 Current evidence:
 
-- 11 test files passed.
-- 31 tests passed.
-- Statements: 100% (169/169).
-- Branches: 100% (134/134).
-- Functions: 100% (32/32).
-- Lines: 100% (147/147).
+- 16 test files passed.
+- 55 tests passed.
+- Statements: 100% (378/378).
+- Branches: 100% (332/332).
+- Functions: 100% (68/68).
+- Lines: 100% (319/319).
 - Last verified: `2026-11-10` in the current working tree; final commit is recorded in the latest review below.
 - Commands: `npm run validate:conventions`, `npm test`, `npm run test:coverage`, `npm run lint`, `npm run typecheck`, `npm run demo:validate`.
 
-This is 100% of the current coverage gate, not a claim that every React component, connector network call, Supabase branch, or browser flow is fully covered.
+This is 100% of the current coverage gate, not a claim that every React component, public connector network call, Supabase branch, Apify account response, or browser flow is fully covered.
 
 ## Covered unit cases
 
@@ -67,6 +72,30 @@ This is 100% of the current coverage gate, not a claim that every React componen
 | TC-029 | Collection CLI | Reject unknown or incomplete arguments before provider calls | `src/lib/jobs/collection-command.test.ts` - `TC-029 rejects unknown or incomplete arguments` |
 | TC-030 | Collection CLI | Keep staging paths inside the repository | `src/lib/jobs/collection-command.test.ts` - `TC-030 keeps staging paths inside the project` |
 | TC-031 | Notifications | Deduplicate persistent warning conditions during one browser runtime | `src/components/notifications.test.ts` - `TC-031 deduplicates persistent warning conditions during one browser runtime` |
+| TC-032 | Apify config | Keep Apify disabled by default and apply safe bounds | `src/lib/apify/config.test.ts` - `TC-032 keeps Apify disabled by default and applies safe bounds` |
+| TC-033 | Apify config | Require credentials, allowlist, and an explicit spend cap in live mode | `src/lib/apify/config.test.ts` - `TC-033 accepts live mode only with credentials and an explicit spend cap` |
+| TC-034 | Apify config | Reject live mode without a cumulative budget or with an unallowlisted actor | `src/lib/apify/config.test.ts` - `TC-034 rejects live mode without an explicit cap` |
+| TC-035 | Apify config | Reject malformed input and out-of-range limits | `src/lib/apify/config.test.ts` - `TC-035 rejects malformed input and out-of-range limits` |
+| TC-036 | Apify config | Accept dry-run without credentials and reject invalid modes | `src/lib/apify/config.test.ts` - `TC-036 accepts dry-run without credentials and rejects invalid modes` |
+| TC-037 | Apify usage | Map run/resource metadata without credentials | `src/lib/apify/usage.test.ts` - `TC-037 maps only usage and run metadata, never credentials` |
+| TC-038 | Apify usage | Append and read the local ledger | `src/lib/apify/usage.test.ts` - `TC-038 appends, reads, and ignores malformed local ledger entries` |
+| TC-039 | Apify usage | Report missing and invalid ledger state safely | `src/lib/apify/usage.test.ts` - `TC-039 returns an empty ledger for a missing or malformed file` |
+| TC-040 | Apify usage | Aggregate known cost, unknown cost, compute, transfer, and statuses | `src/lib/apify/usage.test.ts` - `TC-040 aggregates costs, compute units, transfer, and statuses` |
+| TC-041 | Apify client | Start a capped run and fetch its dataset | `src/lib/apify/client.test.ts` - `TC-041 starts a capped run and fetches its dataset` |
+| TC-042 | Apify client | Wait for a non-terminal run before reading the dataset | `src/lib/apify/client.test.ts` - `TC-042 waits for a non-terminal run before reading the dataset` |
+| TC-043 | Apify client | Report HTTP failures and non-successful runs | `src/lib/apify/client.test.ts` - `TC-043 reports HTTP failures and non-successful runs without exposing token` |
+| TC-044 | Apify client | Reject disabled execution and invalid output contracts | `src/lib/apify/client.test.ts` - `TC-044 rejects disabled execution and invalid output contracts` |
+| TC-045 | Apify connector | Normalize common Actor items and discard incomplete jobs | `src/lib/connectors/apify.test.ts` - `TC-045 normalizes the common actor job shape and rejects incomplete items` |
+| TC-046 | Apify connector | Normalize items and record observed usage | `src/lib/connectors/apify.test.ts` - `TC-046 collects normalized items and records the observed run` |
+| TC-047 | Apify connector | Record failed runs and isolate plain provider errors | `src/lib/connectors/apify.test.ts` - `TC-047 records failed run usage before surfacing the provider error` |
+| TC-048 | Connector factory | Keep Apify out unless live mode is explicit | `src/lib/connectors/index.test.ts` - `TC-048 keeps Apify out of the collector unless live mode is explicit` |
+| TC-049 | Connector factory | Add Apify only with a valid capped configuration | `src/lib/connectors/index.test.ts` - `TC-049 adds Apify only with a valid capped configuration` |
+| TC-050 | Connector factory | Isolate invalid Apify configuration | `src/lib/connectors/index.test.ts` - `TC-050 isolates invalid Apify configuration and reports the reason` |
+| TC-051 | Connector factory | Block exhausted, unknown, or invalid-budget usage state | `src/lib/connectors/index.test.ts` - `TC-051 blocks live Apify when the local budget is exhausted or unknown` |
+| TC-052 | Apify usage | Refuse concurrent ledger writes instead of overwriting records | `src/lib/apify/usage.test.ts` - `TC-052 refuses a concurrent append instead of overwriting another writer` |
+| TC-053 | Apify client | Use the official `apify-client` adapter when no test transport is injected | `src/lib/apify/client.test.ts` - `TC-053 uses the official apify-client adapter when no REST test transport is injected` |
+| TC-054 | Apify client | Preserve SDK run receipts across polling and dataset failures | `src/lib/apify/client.test.ts` - `TC-054 preserves SDK run receipts across polling and dataset failures` |
+| TC-055 | Apify connector | Enforce the per-command run limit without retrying | `src/lib/connectors/apify.test.ts` - `TC-055 enforces the per-command run limit without retrying` |
 
 ## Commands and hook ownership
 
@@ -174,6 +203,36 @@ Use `Agent/review-template.md` and record:
 - Validation: `npm run validate:conventions`, `npm run lint`, `npm run typecheck`, `npm test`, `npm run test:coverage`, and `npm run demo:validate` passed. Coverage is 100% for the ten-module gate. No UI source changed, so intensive visual QA was `NOT_APPLICABLE` for this data/script change.
 - Known gaps: two subagent reports and live Supabase persistence remain unavailable; exact 1366x768 visual evidence is not relevant to this non-visual change.
 - Final status: `PARTIAL`.
+
+## Latest development review: Apify preparation and usage control
+
+- Date: `2026-11-10`
+- Commit: current commit after final validation
+- Intended outcome: prepare an optional Apify scraping path with explicit spend gates and a local, inspectable usage summary without executing an Actor during this delivery.
+- User or system problem: local collection needed a safe path for Apify credentials in `.env.local` and a clear answer to how much the configured tool has consumed.
+- Changed scope: `src/lib/apify/`, `src/lib/connectors/apify.ts`, connector factory, collection script, usage CLI, `/runs`, `/providers`, `.env.example`, README, routed Agent docs, and the coverage inventory.
+- Owner: server-side connector/configuration layer for execution and usage; `/runs` for the user-facing summary; `/providers` for readiness state.
+- Inputs and outputs: `.env.local` configuration and Actor dataset items become normalized jobs; observed run metadata becomes `data/agent-runs/apify-usage.json` and the `/runs` summary.
+- Side effects: no external side effect unless `APIFY_RUN_MODE=live` passes token, actor allowlist, per-run cap, cumulative budget, and ledger checks. Tests and default startup do not call Apify.
+- Public contract: `npm run collect`, `npm run apify:usage`, `APIFY_*` environment variables, common Actor dataset aliases, and the local ledger schema.
+- Test case IDs: TC-032 through TC-055.
+- Existing capability check: reused `JobConnector`, `NormalizedJob`, `createNormalizedJob`, `collectJobs`, structured logging, `/runs`, `/providers`, `.gitignore`, and the existing `.env.example`. No second collection pipeline or cost library was added.
+- Reuse decision: `WRAP` the shared connector contract and normalizer; `CUSTOM` only for the Apify REST adapter, usage ledger, budget gate, and small status presentation because no existing owner covered them.
+- Alternative rejected: calling Apify directly from the UI or adding a second database/analytics service; both would expose credentials or duplicate the local data pipeline.
+- Reviewer count: `2` completed. Reviewer A (`Averroes`) audited architecture, failure paths, safety, budget, and tests. Reviewer B (`Nash`) audited `/runs`, `/providers`, copy, responsive presentation, and runtime behavior.
+- Findings and disposition:
+  - `R-010`: Apify lacked a budget/usage contract; fixed with explicit live gates, allowlist, cumulative budget, per-run cap, and local ledger.
+  - `R-011`: dataset-read failures could lose a charged run; fixed by preserving the known run receipt as an `ApifyRunError` and recording usage before surfacing the failure.
+  - `R-012`: local ledger writes could race; fixed with a repository-local lock directory and atomic temporary-file rename.
+  - `R-013`: invalid ledger state could look like zero use; fixed with `ledgerStatus=invalid`, visible status, and a live-mode block.
+  - `R-014`: `$0.00` was ambiguous before the first run; fixed with `—`, `Subtotal conocido`, unknown-cost counts, and last-observation copy.
+  - `R-015`: provider status was static; fixed by deriving Apify readiness from the server-only live configuration.
+  - `R-016`: Next 16 Cache Components rejected uncached filesystem reads during prerender; fixed by using `connection()` in `/runs` before reading the local ledger.
+- External source evidence: Apify documents Actor runs through `POST /v2/actors/:actorId/runs`, dataset retrieval through the default dataset ID, compute units and resource metrics, and the informational/current-pricing nature of historical dollar values. See the official links in the task report.
+- Validation target: `npm run validate:conventions`, `npm run lint`, `npm run typecheck`, `npm test`, `npm run test:coverage`, `npm run build`, `npm run demo:validate`, runtime smoke for `/runs` and `/providers`, and visual QA at `1366x768` and `390x844`.
+- Known gap: no live Apify call or account-billing verification was performed by design; `.env.local` was not read or exposed. The feature remains `disabled` until the user explicitly enables it. The local ledger reports observed Apify usage only; model-token accounting is a separate future owner.
+- Final validation: the fresh-tab visual check found and fixed a mobile `/providers` overflow with `min-w-0`; `/runs` and `/providers` passed at `1366x768` and `390x844` with clean console and no horizontal overflow. `npm run apify:usage` reported `ledgerStatus=missing` and zero executions without making an external call.
+- Final status: `PASS` for the prepared, disabled-by-default Apify integration; live execution and account billing remain intentionally unverified and incur no external cost.
 
 ## Latest development review: toast coverage for disclaimers and errors
 

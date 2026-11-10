@@ -18,6 +18,7 @@ MVP privado y local para descubrir ofertas de desarrollo de software en Argentin
 - Dos caminos de datos: `npm run collect` para recolección manual directa, o `npm run collect -- --output ...` para que el agente agregue el preprocesado contextual antes de `npm run agent:ingest -- ...`.
 - `npm run collect` ejecuta los conectores en paralelo y, cuando existe `SUPABASE_SERVICE_ROLE_KEY`, hace upsert idempotente en `jobs` y `job_sources`.
 - El agente puede usar Apify y otras herramientas configuradas cuando están disponibles y autorizadas; la app recibe el lote procesado, lo valida y lo muestra en localhost.
+- Apify queda preparado pero deshabilitado por defecto. Cuando se habilita de forma explícita, el colector aplica allowlist de Actor, tope por ejecución y presupuesto acumulado; cada uso observado queda en un ledger local ignorado por Git y se resume en `/runs`.
 
 ## Flujo principal con el agente
 
@@ -112,6 +113,17 @@ npm run collect
 ```
 
 El comando consulta Remotive, Jobicy y Remote OK con límites acotados, valida las respuestas, descarta formatos inválidos y elimina duplicados en memoria. Si Supabase esta configurado en el entorno local, hace el upsert; si no, informa que la persistencia fue omitida y no reemplaza el snapshot demo.
+
+## Apify y control de consumo
+
+El `.env.local` puede habilitar el conector sin exponer credenciales al navegador. Primero copiar `.env.example` y completar `APIFY_API_TOKEN`, `APIFY_ACTOR_ID`, `APIFY_ALLOWED_ACTORS`, `APIFY_BUDGET_USD` y `APIFY_MAX_TOTAL_CHARGE_USD`. Mantener `APIFY_RUN_MODE=disabled` evita cualquier llamada. Para una ejecución real, cambiarlo a `live` y ejecutar:
+
+```bash
+npm run collect
+npm run apify:usage
+```
+
+La salida de Apify debe contener al menos título, empresa y URL por oportunidad. El adaptador valida, normaliza y deduplica esos datos antes de pasarlos al mismo flujo manual/agente. El ledger en `data/agent-runs/apify-usage.json` registra solo ejecuciones observadas por Radar: coste USD reportado, unidades de cómputo, transferencia, operaciones de almacenamiento, estado, dataset y cantidad de items. No representa el saldo total de la cuenta ni registra tokens de modelos. `/runs` muestra el subtotal conocido y bloquea nuevas ejecuciones si el presupuesto se agotó o un run quedó sin coste reportado.
 
 ## Fuentes y reglas
 

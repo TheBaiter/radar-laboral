@@ -20,7 +20,7 @@ This document defines the two supported ways to obtain job data without duplicat
 
 | Concern | Canonical owner | Responsibility |
 | --- | --- | --- |
-| Provider calls | `src/lib/connectors/` | Fetch and map source-specific payloads to `NormalizedJob`. |
+| Provider calls | `src/lib/connectors/` | Fetch and map source-specific payloads to `NormalizedJob`; Apify is optional and remains disabled unless its live safety contract passes. |
 | Multi-provider collection | `src/lib/jobs/collection.ts` | Run providers concurrently, isolate failures, validate output, and deduplicate. |
 | Batch contract | `src/lib/jobs/batch.ts` | Validate the versioned envelope and job fields, apply defaults, and deduplicate again at ingestion. |
 | Manual command | `scripts/collect.ts` | Choose direct persistence or safe agent staging and emit structured events. |
@@ -38,6 +38,8 @@ npm run collect
 ```
 
 The command calls the configured connectors with a bounded limit, validates the normalized output, removes duplicates, and upserts into Supabase only when the server-side configuration is present. Without that configuration it reports `persistence_skipped`; it does not silently replace the demo snapshot with live data.
+
+Apify is not called by default. Read `Agent/core/apify-and-usage.md` before enabling it. Live mode requires an allowlisted actor, a per-run charge cap, and a cumulative budget. Each observed run is recorded in the ignored local usage ledger.
 
 ## Mode B: agent-assisted collection
 
