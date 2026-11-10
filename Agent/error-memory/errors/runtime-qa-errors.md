@@ -47,3 +47,11 @@
 - Root cause: the available browser surface lost its CDP transport while the local dev server was recompiling after npm/node_modules and Supabase activity; the failure was in the visual harness, not an observed HTTP route failure.
 - Fix: do not claim an exact viewport result from the failed capture. Use the successful route smoke and prior fresh screenshots as bounded evidence, and rerun CUA only when a stable browser session is available.
 - Prevention: record capture dimensions and commit, keep the dev server stable before navigation, and treat a CUA timeout/transport close as missing visual evidence rather than a pass.
+
+## RUNTIME007 - CUA completion summary exceeded tool limit
+
+- Date: 2026-11-10
+- Symptom: the first visual-QA completion summary was rejected because it exceeded the tool's 80-character limit.
+- Root cause: the summary included the full limitation explanation instead of the required short headline.
+- Fix: resend a concise summary and preserve the detailed viewport limitation in `Agent/ui-plan.md` and `test_case.md`.
+- Prevention: keep CUA completion summaries under 80 characters; put evidence and limitations in repository records.

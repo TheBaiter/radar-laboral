@@ -113,6 +113,35 @@ GitHub issue tools, review records, `test_case.md`
 Last updated:
 2026-11-10
 
+## AG010 - GitHub issue comment lookup used the wrong repository key
+
+Category:
+GitHub connector usage errors
+
+Keywords:
+GitHub, issue comments, connector schema, repository_full_name, repo_full_name
+
+Symptoms:
+Fetching an issue succeeded, but the follow-up comments request failed schema validation because the connector expected `repo_full_name` and the call supplied `repository_full_name`.
+
+Root cause:
+The issue-fetch and issue-comments tools expose different repository selector names. The caller reused the parameter from the issue-fetch tool without checking the comments tool schema.
+
+Fix:
+Inspect the exact tool contract before each GitHub operation and use `repo_full_name` for issue-comment reads. Treat the failed lookup as no evidence; retry with the corrected selector before reporting comment coverage.
+
+Avoid:
+Do not assume similarly named GitHub tools share argument names. Validate the returned `isError`/schema response and record connector failures instead of silently ignoring them.
+
+Affected tools or modules:
+GitHub MCP issue and comment tools
+
+Related files:
+test_case.md, Agent/review-template.md
+
+Last updated:
+2026-11-10
+
 ## AG008 - npm 11 boolean placeholders hide forwarded option values
 
 Category:

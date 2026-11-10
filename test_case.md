@@ -591,6 +591,8 @@ This is the earlier remote-review snapshot. Its pending-validation statements ar
 - NPM006: `tsx` returned `spawn UNKNOWN` during process churn; fixed by stopping the dev server/browser, cleaning generated state, and rerunning from a clean process state.
 - GIT005: ignored staging output survived `git clean -f`; fixed with exact `git clean -fX` and a path existence check.
 - RUNTIME006: in-app browser navigation/transport failed; no visual PASS was claimed.
+- AG010: the GitHub issue-comments lookup used `repository_full_name` instead of that tool's `repo_full_name`; retried with the exact schema and recorded the connector-specific key difference in `Agent/error-memory/errors/agent-errors.md`.
+- RUNTIME007: the first CUA completion summary exceeded the tool's 80-character limit; resent it in the required compact form and kept the detailed limitation in the routed QA records.
 
 ### Issue closure disposition
 
