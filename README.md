@@ -26,6 +26,9 @@ MVP privado y local para **recopilar, guardar en Supabase y mostrar** ofertas de
 
 El repositorio no integra Gmail/Drive ni tiene acceso automático a las conexiones de ChatGPT. Tampoco prepara adjuntos ni envía solicitudes. Para conversar con ChatGPT sobre una oferta del sitio, el usuario puede compartir su enlace original.
 
+
+**Regla para cualquier agente que mantenga el repositorio:** declarar el responsable de cada issue antes de programar. Si la petición implica CV, información personal para una candidatura, análisis de compatibilidad con el CV, correo, formulario o seguimiento de una postulación, corresponde a ChatGPT y **no debe implementarse en Radar Laboral**. Revisar el contrato de `AGENTS.md` y la [issue #15](https://github.com/TheBaiter/radar-laboral/issues/15) para prevenir regresiones de alcance. Las publicaciones y vacantes de la web no son postulaciones enviadas.
+
 ## Inicio local
 
 ```bash
