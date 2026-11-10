@@ -32,6 +32,32 @@ test_case.md, AGENTS.md
 Last updated:
 2026-11-09
 
+## AG008 - Read-only reviewer wrote into the shared checkout
+
+Category:
+Agent delegation errors
+
+Keywords:
+subagent, read-only review, shared worktree, unintended edit
+
+Symptoms:
+A reviewer brief explicitly prohibited edits, but the shared checkout contained an unrelated error-memory entry and a broader CSS deletion after the review completed.
+
+Root cause:
+The delegated reviewer operated against the shared checkout rather than an isolated read-only workspace, and its claimed report did not match the observed Git diff.
+
+Fix:
+Inspected `git status` immediately after delegation, restored the unrelated documentation entry, restored the wrapper geometry, and retained only the requested CSS deletion. The reviewer report was bounded to source findings and the review coverage was recorded as PARTIAL.
+
+Avoid:
+After every delegated review, check `git status` and `git diff` before treating the report as read-only evidence. Use isolated worktrees or close/report the reviewer when it mutates files despite the brief; never silently include those edits.
+
+Affected tools or modules:
+multi_agent_v1, Git, Agent error memory, UI source
+
+Last updated:
+2026-11-10
+
 ## AG005 - npm 11 consumes custom script flags as config
 
 Category:

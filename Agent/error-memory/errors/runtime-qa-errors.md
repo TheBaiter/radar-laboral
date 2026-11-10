@@ -95,3 +95,11 @@
 - Root cause: the shared serializer only retained HTTP status, host, and retry metadata.
 - Fix: the logging owner now preserves those non-secret diagnostic fields and tests that unrelated properties remain excluded.
 - Prevention: when a backend error contract adds safe diagnostics, extend the single serializer and its focused test instead of adding direct console output.
+
+## RUNTIME013 - Nested active-navigation icon chrome competed with the parent state
+
+- Date: 2026-11-10
+- Symptom: the active sidebar link showed a mint selected row plus a second white rounded icon surface, making the icon look bordered and visually inconsistent with the native filter selects.
+- Root cause: `.nav-link-active .nav-link-icon` painted a persistent background even though `.nav-link-active` already owned the navigation state.
+- Fix: removed only the nested background rule from `src/app/globals.css`; the 25x25 wrapper, icon alignment, link hit target, `aria-current`, and focus treatment remain unchanged.
+- Prevention: when a parent control already communicates current/selected state, inspect child borders/backgrounds separately and remove chrome that adds no independent semantic boundary. Verify computed styles and a fresh desktop capture at 1366x768.

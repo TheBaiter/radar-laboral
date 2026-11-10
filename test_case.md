@@ -618,3 +618,55 @@ Use `Agent/review-template.md` and record:
   - Husky `pre-commit` — PASS during commit `6e0f845`; the hook ran conventions, lint, typecheck, and all 108 tests without bypass flags. `pre-push` is executed on the final push and recorded by the branch/ref verification below.
   - Git delivery — PASS: `git push origin codex/system-audit` ran the full pre-push hook; `git ls-remote origin refs/heads/codex/system-audit` matched `HEAD` after the final push; the worktree is clean and tracks the remote branch.
 - Final status: `PARTIAL` only for the unavailable real Supabase transaction/source-run integration. All local collection, validation, staging, persistence-boundary safeguards, logging, route behavior, tests, documentation, hooks, and desktop QA requirements are closed and backed by evidence. No external application, message, account, deployment, or paid Apify execution was performed.
+
+## Development review: active navigation icon chrome correction
+
+### Change identity
+
+- Date: `2026-11-10`
+- Commit: working tree; record will be updated with the delivery commit.
+- Intended outcome: remove the redundant painted background from the active sidebar icon so the parent navigation row remains the only selection surface and harmonizes with the native filter selects.
+- User or system problem: the active `Explorar` icon appeared inside a white rounded box, visually competing with the mint active row and the select control grammar.
+- Changed scope: one CSS rule in `src/app/globals.css`; no component, route, state, data, or responsive behavior changed.
+- Owner module: `Navigation` in `src/components/app-shell.tsx`, with presentation owned by `src/app/globals.css`.
+- Inputs and outputs: current route projects `aria-current="page"`; the icon remains decorative; the parent `Link` keeps the same hit target and focus behavior.
+- Test case IDs: browser visual/runtime evidence; no unit test added because this is a pure painted-chrome correction with no new executable behavior.
+
+### UI questioning receipt
+
+- Entrypoint: `intensive-ui-questioning/SKILL.md` read completely; compact preflight and complete question router read.
+- Active routes: pattern identification, compact controls, navigation/current-route, native select/listbox neighbor, component-island harmony, viewport density/contrast, validation/regressions, shared ownership, and delegated question audit.
+- Not active: icon-system migration, visual-style direction, responsive/mobile redesign, floating surfaces, form validation, state-source expansion, and cross-page normalization; none is changed by this local CSS correction.
+- Pattern record: user job is destination navigation; selected pattern is existing primary navigation; nearest look-alike is a second selected control surface; decisive difference is that the parent row already owns current-route state.
+- Primitive decision: `REUSE`; existing `Navigation` plus `.nav-link-icon`; no new component, library, tooltip, or state owner.
+- Compact control decision: navigation text remains visible; persistent child background has no independent semantic job and is removed; the 25x25 interaction geometry remains.
+- Render acceptance: at desktop `1366x768`, active `Explorar` has a transparent icon wrapper, a visible mint active row, a visible focus outline when focused, and no overlap/clipping/hidden visible text; selects retain their 1px functional border.
+- Scope rule: mobile was intentionally not inspected or changed.
+
+### Reviewer assignment and findings
+
+- Reviewer count: `1` completed source report; additional visual/source reviewers were attempted but did not return a report before the bounded wait and were closed.
+- Reviewer A scope: source owner, navigation semantics, select neighbor, hit target, focus, duplication, test choice, and route closure.
+- Reviewer A result: source findings `PASS`, route closure `COMPLETE`; the report identified the exact redundant rule and confirmed `REUSE`.
+- Review coverage status: `PARTIAL`, because the completed reviewer unexpectedly wrote into the shared checkout despite a read-only brief; the unrelated documentation mutation was reverted and only the source findings were retained. The missing visual-subagent report is not treated as approval.
+- Finding R-027: child icon background duplicated parent active state. Disposition: fixed by deleting `.nav-link-active .nav-link-icon` background; evidence is source diff, computed styles, and current desktop capture.
+- Finding R-028: delegated read-only reviewer changed files outside scope. Disposition: fixed by restoring `Agent/error-memory/errors/powershell-errors.md` and restoring `.nav-link-icon` geometry; recorded as `AG008`.
+
+### Validation
+
+- `npm.cmd run validate:conventions` — PASS (`filesScanned=72`).
+- `npm.cmd run lint` — PASS.
+- `npm.cmd run typecheck` — PASS; Next route types generated successfully.
+- `npm.cmd test` — PASS (22 files, 108 tests).
+- `npm.cmd run test:coverage` — PASS (100%: 674/674 statements, 652/652 branches, 117/117 functions, 539/539 lines).
+- `npm.cmd run build` — PASS (Next.js 16.4.6; all routes generated).
+- `npm.cmd run demo:validate` — PASS (5 demo jobs, 3 sources).
+- `git diff --check` — PASS before documentation append.
+- Desktop runtime at `http://127.0.0.1:3001/jobs`, viewport `1366x768` — PASS: computed icon background `rgba(0,0,0,0)`, border `0px`, wrapper `25x25`; active row background `rgb(217,240,233)`; `aria-current="page"`; selects retained `1px solid rgb(217,228,225)`.
+- Interaction smoke — PASS: selecting `Jobicy` produced `2 oportunidades`; reset returned to `Todas las fuentes` and `5 oportunidades`; focused `Explorar` remained the current link with a visible `3px` outline.
+- Console — PASS: no warning or error entries in the final browser tab.
+- Intentionally skipped: mobile QA, because the user and repository rule explicitly exclude it for this non-responsive desktop-only correction.
+
+### Final status
+
+- `PARTIAL`: implementation, automated gates, desktop visual/runtime QA, and source review passed; independent delegated visual review did not complete and is not claimed as approval. No product or runtime blocker remains.

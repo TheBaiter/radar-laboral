@@ -45,7 +45,6 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .nav-link:hover { background: var(--surface-soft); color: var(--foreground); }
 .nav-link-active { background: var(--signal-soft); color: var(--signal-dark); font-weight: 700; }
 .nav-link-icon { display: grid; width: 25px; height: 25px; flex: 0 0 auto; place-items: center; border-radius: 8px; }
-.nav-link-active .nav-link-icon { background: rgba(255,255,255,.72); }
 
 .page-topbar { border-bottom: 1px solid var(--line); background: rgba(255,255,255,.78); backdrop-filter: blur(12px); }
 .page-topbar-inner { display: flex; min-height: 64px; align-items: center; justify-content: space-between; gap: 16px; width: min(calc(100% - (var(--content-gutter) * 2)), 1320px); margin: 0 auto; }
