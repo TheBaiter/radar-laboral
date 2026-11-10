@@ -2,6 +2,8 @@ import { getApifyConfig } from "../apify/config";
 import { getApifyReadiness } from "../apify/readiness";
 import type { ApifyUsageRecord, ApifyUsageSummary } from "../apify/usage";
 import { createApifyConnector } from "./apify";
+import { getOnBoardConnector } from "./getonbrd";
+import { himalayasConnector } from "./himalayas";
 import { jobicyConnector } from "./jobicy";
 import { remotiveConnector } from "./remotive";
 import { remoteOkConnector } from "./remoteok";
@@ -17,7 +19,7 @@ export type ConnectorFactoryOptions = {
 
 /** Builds the provider list and includes Apify only when live mode passes every safety check. */
 export function createConnectors(options: ConnectorFactoryOptions = {}): JobConnector[] {
-  const result: JobConnector[] = [remotiveConnector, jobicyConnector, remoteOkConnector];
+  const result: JobConnector[] = [remotiveConnector, jobicyConnector, remoteOkConnector, himalayasConnector, getOnBoardConnector];
   try {
     const environment = options.environment ?? process.env;
     const config = getApifyConfig(environment);
