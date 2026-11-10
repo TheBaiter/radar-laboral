@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { assertAgentProcessed, createJobBatch, prepareJobBatch } from "./batch";
+import { assertAgentProcessed, assertReviewedJobs, createJobBatch, prepareJobBatch } from "./batch";
 
 const baseJob = {
   externalId: "agent-001",
@@ -90,6 +90,19 @@ describe("contrato de lotes de postulaciones", () => {
       version: 1, mode: "agent-processed", generatedAt: "2026-11-10T00:00:00.000Z",
       jobs: [{ ...baseJob, evaluation: { ...assessment, reasons: [] } }],
     })).toThrow("no contiene postulaciones validas");
+  });
+
+  it("TC-088 requires an explicit evaluation before agent ingestion", () => {
+    expect(() => assertReviewedJobs([{ evaluation: null }])).toThrow("sin evaluación contextual");
+    expect(() => assertReviewedJobs([{ evaluation: {
+      status: "recommended",
+      score: 82,
+      reasons: ["La experiencia coincide con el puesto"],
+      concerns: [],
+      unknowns: [],
+      assessedAt: "2026-11-10T00:00:00.000Z",
+      profileVersion: "local-v1",
+    } }])).not.toThrow();
   });
 
   it("TC-027 rejects malformed envelopes and batches without valid jobs", () => {
