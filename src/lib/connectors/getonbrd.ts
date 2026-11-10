@@ -43,8 +43,9 @@ export const getOnBoardConnector: JobConnector = {
   async fetchJobs(context = {}) {
     const wanted = Math.max(1, Math.min(context.limit ?? 25, 120));
     const jobs: ReturnType<typeof createNormalizedJob>[] = [];
+    const terms = context.query?.toLowerCase().trim().split(/\s+/).filter(Boolean) ?? [];
     for (let page = 1; jobs.length < wanted && page <= 3; page++) {
-      const params = new URLSearchParams({ page: String(page), per_page: String(Math.min(120, wanted)), "expand[]": "company" });
+      const params = new URLSearchParams({ page: String(page), per_page: String(Math.min(120, Math.max(60, wanted))), "expand[]": "company" });
       const response = responseSchema.parse(await fetchJson(`${this.endpoint}?${params}`, context.signal));
       for (const value of response.data) {
         const item = recordSchema.safeParse(value);
@@ -63,7 +64,7 @@ export const getOnBoardConnector: JobConnector = {
           publicCompany(expandedCompany) ?? "Empresa no informada";
         const location = attrs.countries?.join(", ") || attrs.remote_zone || "No informado";
         const postedAt = attrs.published_at ?? attrs.publication_date;
-        jobs.push(createNormalizedJob({
+        const normalized = createNormalizedJob({
           externalId: String(item.data.id), source: "getonbrd", title: attrs.title,
           company, location,
           workMode: attrs.remote ? "Remoto" : asWorkMode(attrs.remote_modality),
@@ -73,14 +74,15 @@ export const getOnBoardConnector: JobConnector = {
           url: publicUrl,
           description: [attrs.description, attrs.functions].filter(Boolean).join(" "),
           tags: [],
-        }));
+        });
+        const searchable = `${normalized.title} ${normalized.description} ${normalized.tags.join(" ")}`.toLowerCase();
+        if (terms.length > 0 && !terms.every((term) => searchable.includes(term))) continue;
+        jobs.push(normalized);
         if (jobs.length >= wanted) break;
       }
       if (response.data.length === 0 || (response.meta?.total_pages && page >= response.meta.total_pages)) break;
     }
-    // The public category feed is a category scan; query is applied locally.
-    if (!context.query) return jobs;
-    const needle = context.query.toLowerCase().trim();
-    return jobs.filter((job) => `${job.title} ${job.description} ${job.tags.join(" ")}`.toLowerCase().includes(needle));
+    // The public category feed is a category scan; terms were applied locally.
+    return jobs;
   },
 };
