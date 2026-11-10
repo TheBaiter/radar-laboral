@@ -2,7 +2,7 @@
 
 > This `README.md` is aimed at human developers. If you are an LLM, read `Agent/README.md` before acting in this repo and load only task-relevant documents listed there.
 
-MVP privado para descubrir ofertas de desarrollo de software en Argentina, LATAM y remoto internacional, con un radar de coincidencia personalizable.
+MVP privado y local para descubrir ofertas de desarrollo de software en Argentina, LATAM y remoto internacional, con un radar de coincidencia personalizable. No incluye cuentas, login ni despliegue publico.
 
 ## Qué hay implementado
 
@@ -16,7 +16,13 @@ MVP privado para descubrir ofertas de desarrollo de software en Argentina, LATAM
 - Deduplicación por proveedor/ID externo y URL canónica.
 - Migración Supabase con `sources`, `source_runs`, `jobs`, `job_sources`, `job_raw_data`, `companies`, `search_profiles`, `saved_jobs` y `applications`.
 - `npm run collect` para ejecutar los conectores en paralelo y, cuando existe `SUPABASE_SERVICE_ROLE_KEY`, hacer upsert idempotente en `jobs` y `job_sources`.
-- Apify documentado como extensión futura deshabilitada; no se ejecuta ni consume créditos.
+- El agente puede usar Apify y otras herramientas configuradas cuando están disponibles y autorizadas; la app recibe el lote procesado, lo valida y lo muestra en localhost.
+
+## Flujo principal con el agente
+
+Cuando digas `Revisa postulaciones para mi`, el agente usa el contexto autorizado de tu CV, historial, habilidades y preferencias para buscar oportunidades abiertas con las herramientas disponibles. Luego valida, normaliza, deduplica, puntúa y depura los resultados antes de guardarlos en la DB privada o en el snapshot demo. Finalmente deja el localhost listo para que revises las postulaciones.
+
+El agente no crea cuentas, inicia sesiones, postula automáticamente ni envía mensajes a empleadores. La decisión final de abrir una publicación o postularte sigue siendo tuya.
 
 ## Inicio local
 
@@ -26,7 +32,7 @@ Copy-Item .env.example .env.local
 npm run dev
 ```
 
-Si no hay credenciales Supabase, la UI usa el modo demo local. Para datos reales, completar `.env.local` con una instancia local o Cloud y cambiar `RADAR_DATA_MODE=supabase`.
+Si no hay credenciales Supabase, la UI usa el modo demo local. Para datos privados reales, completar `.env.local` con una instancia Supabase local y cambiar `RADAR_DATA_MODE=supabase`.
 
 ## Modo demo para agentes
 
@@ -68,7 +74,7 @@ npm run demo:validate
 
 El importador completa valores opcionales, valida URLs y fechas con Zod, marca el lote como demo, deduplica por fuente/ID y reemplaza `data/demo/jobs.json`. En desarrollo se recarga la página; en producción se ejecuta un nuevo build.
 
-## Supabase local
+## Supabase local privado
 
 Instalar Supabase CLI y Docker, iniciar el stack y aplicar la migración:
 
@@ -77,7 +83,7 @@ supabase start
 supabase db reset
 ```
 
-Las migraciones están en `supabase/migrations`. No usar una service role key en componentes cliente.
+Las migraciones están en `supabase/migrations`. No usar una service role key en componentes cliente ni configurar un despliegue publico.
 
 ## Recopilación manual
 

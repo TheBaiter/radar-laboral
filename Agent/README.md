@@ -13,6 +13,8 @@ This folder contains task-routed operational memory for agents working in Radar 
 
 Do not read the whole `Agent/` folder by default. For a trivial known-file change, read only this entry, the router, and the target file unless the change exposes a real domain, security, data, or error-memory risk.
 
+When the user says to read agent memory, start with `AGENTS.md`, this file, and `INDEX.md`, then read the routed documents for the request. `AGENTS.md` is the canonical memory contract; do not create a duplicate `Codex.md` unless the repository explicitly needs a separate compatibility file.
+
 ## Task checklist
 
 - Classify the task as trivial, narrow, or domain-specific.
@@ -35,11 +37,11 @@ Do not read the whole `Agent/` folder by default. For a trivial known-file chang
 - Use short task-routed files instead of one large manual.
 - Include `when to read` and `when not to read` in new task-specific documents.
 - Never store secrets, credentials, tokens, passwords, private customer data, or raw logs.
-- QA credentials may be documented only with explicit permission and only for local, demo, or test accounts.
+- Local QA setup may be documented only with explicit permission; it must never imply product accounts or user authentication.
 
 ## Project snapshot
 
-Radar Laboral is a private Next.js 16 App Router dashboard for reviewing normalized software job opportunities. The interface defaults to a local demo snapshot. Agent-processed batches enter through `npm run demo:ingest`, which validates and deduplicates before replacing `data/demo/jobs.json`.
+Radar Laboral is a private local Next.js 16 App Router dashboard for reviewing normalized software job opportunities. There is no account or public deployment scope. Agent-processed batches enter through `npm run demo:ingest`, which validates and deduplicates before replacing `data/demo/jobs.json`.
 
 ## Test contract
 

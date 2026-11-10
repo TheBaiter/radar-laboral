@@ -17,7 +17,7 @@ This document routes broad project orientation for agents working on Radar Labor
 
 ## Product and stack
 
-Radar Laboral is a private dashboard for reviewing normalized software job opportunities in Argentina, LATAM, and remote markets.
+Radar Laboral is a private local dashboard for reviewing normalized software job opportunities in Argentina, LATAM, and remote markets. The user asks the agent to research and process opportunities; the localhost UI is the review surface.
 
 - Next.js 16 App Router
 - React and strict TypeScript
@@ -25,6 +25,7 @@ Radar Laboral is a private dashboard for reviewing normalized software job oppor
 - Zod contracts for external and demo data
 - Optional Supabase server-side repository
 - Local demo snapshot for agent-processed data
+- No public deployment, account, login, or application-submission product scope
 
 ## Source of truth
 
@@ -48,6 +49,6 @@ Radar Laboral is a private dashboard for reviewing normalized software job oppor
 
 ## Data flow
 
-`processed agent batch -> Zod validation -> normalization -> deduplication -> data/demo/jobs.json -> repository -> API/server components -> UI`
+`user request -> configured tools (including Apify when available) -> processed agent batch -> Zod validation -> normalization -> deduplication -> private DB or data/demo/jobs.json -> repository -> API/server components -> localhost UI`
 
 Keep demo provenance visible. Do not describe the snapshot as live production data.

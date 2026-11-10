@@ -41,6 +41,7 @@ For runtime smoke, start the app, check `/api/health`, check `/api/jobs?q=React`
 - Copy `.env.example` to `.env.local` for local setup.
 - `RADAR_DATA_MODE=demo` is the safe default.
 - Supabase requires server-only variables and explicit mode selection.
+- Supabase is local/private only for this project; Vercel, Netlify, and other public deployment targets are not part of the operating model.
 - Never expose a service role key to the browser.
 - Do not store env files or command output containing secrets in Git.
 

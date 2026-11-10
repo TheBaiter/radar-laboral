@@ -6,6 +6,7 @@
 - Treat this file as the canonical repository contract.
 - Use `Agent/INDEX.md` to route task-specific context; do not bulk-load `Agent/`.
 - Read `Agent/ui-plan.md` for UI, UX, accessibility, responsive, copy, or visual QA work.
+- Read `Agent/core/local-agent-workflow.md` for local-only product scope, agent-led job review, tool orchestration, and retention rules.
 - Read `Agent/error-memory/errors/INDEX.md` first when known errors or command failures are relevant.
 - Record only reusable errors at the end of meaningful work. Store root cause and fix, never raw logs or secrets.
 
@@ -31,7 +32,9 @@
 
 - Keep Next.js App Router, strict TypeScript, React, and Tailwind.
 - This project uses Next.js 16. Read the relevant guide in `node_modules/next/dist/docs/` before changing Next.js behavior.
-- Do not use Apify. Keep the future connector disabled with no token or calls.
+- This is a private local tool, not a public production service. Do not add public deployment, marketing, analytics, billing, or hosted-service assumptions.
+- Do not add accounts, login, sign-up, password recovery, user sessions, role management, or authentication UI. A local search profile and browser preferences are not an account.
+- Agent-led collection may use Apify and other configured tools when access and credentials are available in the session. Keep tool credentials out of Git and never claim a tool was used when it was unavailable.
 - Never commit `.env.local`, secrets, private resumes, personal data, API keys, service-role keys, or credentials.
 - Validate external source data with Zod, normalize it, and deduplicate it before persistence.
 - A failed provider must not stop other providers; respect rate limits and 429 responses.
@@ -80,6 +83,8 @@
 - Use `npm run demo:ingest -- path/to/processed-batch.json` to import an agent-processed batch through Zod validation and deduplication.
 - Do not claim that real offers are stored unless Supabase persistence was actually configured and verified.
 - Keep data provenance visible in the UI and in runtime validation.
+- A user request such as `Revisa postulaciones para mi` starts the local agent workflow: use the authorized CV, history, skills, and preferences context; collect open opportunities through configured tools; validate, normalize, deduplicate, score, retain, or discard locally; then make the localhost view ready for review.
+- Never submit an application, contact an employer, or send an external message automatically. The agent prepares and explains candidates; the user decides what to open or apply to.
 
 ## Debugging contract
 
@@ -117,7 +122,8 @@ When UI is changed, run the local server, smoke the relevant interaction, and pe
 - `src/lib/connectors`: Zod contracts and Remotive, Jobicy, and Remote OK connectors.
 - `supabase/migrations`: versioned database schema.
 - `scripts/collect.ts`: isolated manual collection; persistence requires explicit Supabase configuration.
+- `Agent/core/local-agent-workflow.md`: canonical local agent orchestration and retention contract.
 
 ## Honest status
 
-The interface works locally in explicit demo mode. Supabase persistence and scheduled collection are not to be described as active until their real commands and environment are verified. The demo snapshot is not a set of real offers.
+The interface works locally in explicit demo mode. Supabase persistence and scheduled collection are not to be described as active until their real commands and environment are verified. The demo snapshot is not a set of real offers. There is no public production deployment or account system in scope.

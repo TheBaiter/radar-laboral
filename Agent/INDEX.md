@@ -15,6 +15,7 @@ Use this file as the router for `Agent/`. Do not read every document by default.
 | Task area | Read |
 | --- | --- |
 | Product scope, repo layout, source of truth | `core/project-overview.md` |
+| Local-only agent workflow, tool orchestration, retention, and no-account scope | `core/local-agent-workflow.md` |
 | Modular architecture, function/component intent, and scalability | `core/architecture-and-intent.md` |
 | UI, routes, cards, search, filters, responsive behavior | `core/ui-and-forms.md` and `ui-plan.md` |
 | Env vars, scripts, tests, build, verification | `core/env-scripts-quality.md` |
