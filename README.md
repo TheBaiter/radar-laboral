@@ -102,7 +102,10 @@ Instalar Supabase CLI y Docker, iniciar el stack y aplicar la migración:
 ```bash
 supabase start
 supabase db reset
+npm run verify:supabase
 ```
+
+`verify:supabase` es una prueba **manual** de integración: crea dos observaciones sintéticas de la misma oferta, comprueba que hay una sola fila de empleo, dos procedencias, una evaluación persistida y lectura desde la capa de datos de Next.js. Después elimina únicamente esos registros de prueba. No se ejecuta al compilar ni en hooks y requiere una base local activa.
 
 Las migraciones están en `supabase/migrations`. No usar una service role key en componentes cliente ni configurar un despliegue publico.
 
