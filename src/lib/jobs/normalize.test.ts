@@ -14,6 +14,8 @@ describe("normalización de ofertas", () => {
   it("TC-002 canonicalizes URLs and safely preserves invalid input", () => {
     expect(canonicalizeUrl("https://example.com/job/#apply")).toBe("https://example.com/job");
     expect(canonicalizeUrl("not a url")).toBe("not a url");
+    expect(canonicalizeUrl("https://example.com/job/?utm_source=google&role=backend&fbclid=123#apply")).toBe("https://example.com/job?role=backend");
+    expect(canonicalizeUrl("https://example.com/job?b=2&a=1")).toBe("https://example.com/job?a=1&b=2");
   });
 
   it("TC-003 deduplicates jobs by provider and external identity", () => {
