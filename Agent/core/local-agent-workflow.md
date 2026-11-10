@@ -17,12 +17,18 @@ When the user says `Revisa postulaciones para mi`, interpret it as an agent work
 
 1. Read `AGENTS.md`, `Agent/README.md`, `Agent/INDEX.md`, this document, and the routed data/tool documents.
 2. Use the user's authorized CV, work history, skills, preferences, and prior context available to the agent. Do not copy private profile data into Agent docs, source files, fixtures, logs, or Git.
-3. Inspect configured collection tools and connectors. Use Apify when it is actually available and authorized, plus other configured sources that fit the request. If a tool is unavailable, report that fact and continue only with available sources.
+3. Inspect configured collection tools and connectors. Do not use Apify in this delivery, even if credentials exist. Use permitted public APIs and tools accessible in the current session. GitHub file access does not imply access to the user's local shell.
 4. Search for open opportunities. Preserve source URL, provider, observed time, and enough raw provenance to debug the normalization decision.
 5. Validate with Zod, normalize text and dates, deduplicate by provider identity and canonical URL, and discard malformed or closed records.
 6. Compare candidates to the authorized user context and assign explainable relevance signals. Do not invent salary, availability, company status, or application outcomes.
-7. Retain only useful, current, relevant, and traceable opportunities in the private database or the validated demo snapshot. Discard invalid, duplicate, closed, stale, or low-confidence records. Never delete user-saved opportunities without an explicit request.
-8. Make the localhost UI available and tell the user which route and data origin to review. The UI should explain whether it shows demo, fallback, or private database data.
+7. Retain useful, current, relevant, traceable opportunities in the private Supabase database using an explicitly versioned reviewed batch. The demo importer is separate and is not evidence of real persistence. Never delete user-saved opportunities without an explicit request.
+8. Make the localhost UI available when local machine access exists. Report the observed route and data origin, distinguishing demo, fallback, and private database data.
+
+## Agent review record
+
+For a specific job search, use a manual bounded command such as `npm run collect -- --query "Backend .NET" --limit 25 --output data/agent-staging/backend.json` when local access exists. Review the resulting `agent-input` batch against the current authorized CV and preferences. Every recommended reviewed job should provide a structured `evaluation` object: `status` (`recommended`, `needs_review`, or `not_suitable`), nullable `score`, evidence-based `reasons`, `concerns`, `unknowns`, `assessedAt`, and `profileVersion`. A missing requirement is unknown, not false. Do not invent scores, geographic eligibility, salary, or job status. Do not send private CV text to scraping providers.
+
+Use `npm run agent:ingest -- data/agent-staging/backend.processed.json` only after explicit review and only with a working local Supabase configuration. Do not submit applications or contact employers automatically.
 
 ## External side-effect boundary
 
