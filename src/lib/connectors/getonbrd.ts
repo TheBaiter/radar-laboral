@@ -17,6 +17,9 @@ const recordSchema = z.object({
     company_name: z.string().nullish(),
   }).passthrough(),
   links: z.object({ public_url: z.string().url().nullish() }).passthrough().optional(),
+  relationships: z.object({
+    company: z.object({ data: z.object({ id: z.union([z.string(), z.number()]) }) }).optional(),
+  }).passthrough().optional(),
 });
 const responseSchema = z.object({
   data: z.array(z.unknown()),
@@ -48,10 +51,16 @@ export const getOnBoardConnector: JobConnector = {
         if (!item.success) continue;
         const attrs = item.data.attributes;
         const publicUrl = item.data.links?.public_url ?? attrs.public_url;
-        if (!publicUrl || !URL.canParse(publicUrl)) continue;
+        if (!publicUrl || !URL.canParse(publicUrl) || !["http:", "https:"].includes(new URL(publicUrl).protocol)) continue;
         const relation = "company" in attrs ? attrs.company : undefined;
+        const companyId = item.data.relationships?.company?.data.id;
+        const expandedCompany = companyId == null ? undefined : response.included?.find((entry) => {
+          if (!entry || typeof entry !== "object") return false;
+          return "id" in entry && String(entry.id) === String(companyId) &&
+            "type" in entry && String(entry.type).toLowerCase().includes("company");
+        });
         const company = attrs.company_name ?? publicCompany(relation) ??
-          response.included?.map(publicCompany).find((name) => Boolean(name)) ?? "Empresa no informada";
+          publicCompany(expandedCompany) ?? "Empresa no informada";
         const location = attrs.countries?.join(", ") || attrs.remote_zone || "No informado";
         const postedAt = attrs.published_at ?? attrs.publication_date;
         jobs.push(createNormalizedJob({
