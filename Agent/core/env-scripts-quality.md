@@ -34,6 +34,9 @@ npm run demo:validate
 
 ## Collection commands
 
+- The collector runs only on demand. It supports `--query` and `--limit` plus optional `--output`; it now includes Himalayas and Get on Board alongside the prior three public sources.
+- `agent:ingest` requires a versioned `agent-processed` envelope and real Supabase configuration, and never modifies tracked demo data.
+
 - `npm run collect` performs direct collection and persists only when Supabase server configuration exists.
 - `npm run collect -- --output=data/agent-staging/<run-id>.json` stages the shared collector output for agent review. npm 11 may warn about the custom flag but exposes it as `npm_config_output`; `RADAR_COLLECT_OUTPUT=data/agent-staging/<run-id>.json npm run collect` is the quiet cross-shell alternative.
 - `npm run agent:ingest -- data/agent-staging/<run-id>.processed.json` accepts only `mode=agent-processed`, validates and deduplicates again, persists when configured, and writes the local demo projection.
