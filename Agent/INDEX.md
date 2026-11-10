@@ -15,8 +15,8 @@ Use this file as the router for `Agent/`. Do not read every document by default.
 | Task area | Read |
 | --- | --- |
 | Product scope, repo layout, source of truth | `core/project-overview.md` |
-| Local-only agent workflow, tool orchestration, retention, and no-account scope | `core/local-agent-workflow.md` |
-| Manual collection, agent preprocessing, staging, and ingestion contracts | `core/collection-and-agent-ingestion.md` |
+| Local job catalog scope, on-demand collection, source retention, and no-account scope | `core/local-agent-workflow.md` |
+| Manual provider collection, staging, and Supabase ingestion contracts | `core/collection-and-agent-ingestion.md` |
 | Apify adapter, safety gates, usage ledger, and cost visibility | `core/apify-and-usage.md` |
 | Modular architecture, function/component intent, and scalability | `core/architecture-and-intent.md` |
 | UI, routes, cards, search, filters, responsive behavior | `core/ui-and-forms.md` and `ui-plan.md` |
