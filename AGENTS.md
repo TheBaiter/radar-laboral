@@ -1,12 +1,23 @@
 # AGENTS.md - Radar Laboral
 
+## Canonical product boundary (2026-11-10)
+
+**Radar Laboral ONLY collects, validates, deduplicates, stores in Supabase, and displays job advertisements on demand in Next.js.** It is a private local job listing catalog, NOT a job application manager or AI career assistant.
+
+- App responsibilities: public authorized APIs/feeds/scraping, CLI collection on explicit invocation, job/source provenance, Supabase persistence, and listing/search/filter/detail UI.
+- Outside the app, ChatGPT handles the user's CV, private career history, personal job-fit assessment, interview/application messaging, and submitting applications when explicitly requested and tools allow. These are NOT requirements for this repository.
+- Never build CV upload/selection, Google Drive/Gmail connectors, application sending/tracking, personal scoring, agent-to-localhost bridges, or autonomous application workflows. Never store private resumes/contact data or job application credentials in the app or Git.
+- Existing legacy evaluation/application fields or scripts are NOT new product requirements. Simplify/remove only with safe migrations, tests, and no user-data loss.
+- No periodic collector, cron, GitHub Actions, or Apify charges. Apify stays disabled pending separate explicit user authorization.
+- Source of truth for scope is [epic #1](https://github.com/TheBaiter/radar-laboral/issues/1). Scope changes require explicit user direction; never infer them from old issues or docs.
+
 ## First-read contract
 
 - Read this file and `Agent/README.md` before any important task.
 - Treat this file as the canonical repository contract.
 - Use `Agent/INDEX.md` to route task-specific context; do not bulk-load `Agent/`.
 - Read `Agent/ui-plan.md` for UI, UX, accessibility, responsive, copy, or visual QA work.
-- Read `Agent/core/local-agent-workflow.md` for local-only product scope, agent-led job review, tool orchestration, and retention rules.
+- Read `Agent/core/local-agent-workflow.md` for on-demand source collection, local-only catalog scope, and retention rules.
 - Read `Agent/error-memory/errors/INDEX.md` first when known errors or command failures are relevant.
 - Record only reusable errors at the end of meaningful work. Store root cause and fix, never raw logs or secrets.
 
@@ -81,13 +92,13 @@
 - Demo mode is the default: `RADAR_DATA_MODE=demo`.
 - The canonical demo snapshot is `data/demo/jobs.json`.
 - Use `npm run demo:validate` to validate the snapshot.
-- Use `npm run collect` for direct manual collection, or `npm run collect -- --output data/agent-staging/<run-id>.json` to stage shared collector output for contextual agent review.
-- Use `npm run agent:ingest -- data/agent-staging/<run-id>.processed.json` for agent-reviewed ingestion through Zod validation, deduplication, optional Supabase persistence, and a local demo projection.
+- Use `npm run collect` for direct manual collection or stage a raw provider batch for debugging/import without requiring personal AI review.
+- `npm run agent:ingest` is a legacy compatibility path; it does not establish an in-product AI evaluator or postulation system. Prioritize validated direct source-to-Supabase ingestion.
 - Use `npm run demo:ingest -- path/to/processed-batch.json` only for demo-only import; it does not claim database persistence.
 - Do not claim that real offers are stored unless Supabase persistence was actually configured and verified.
 - Keep data provenance visible in the UI and in runtime validation.
-- A user request such as `Revisa postulaciones para mi` starts the local agent workflow: use the authorized CV, history, skills, and preferences context; collect open opportunities through configured tools; validate, normalize, deduplicate, score, retain, or discard locally; then make the localhost view ready for review.
-- Never submit an application, contact an employer, or send an external message automatically. The agent prepares and explains candidates; the user decides what to open or apply to.
+- A request to fetch job offers may trigger a manual collection when the executing agent has repository/shell access. Do not obtain CV data, score personal fit, or decide/post applications inside Radar Laboral; ChatGPT handles those separately.
+- This repository never submits applications, contacts employers, prepares CVs, or sends external messages. ChatGPT outside the repository may do so with explicit user instructions and available connectors.
 
 ## Debugging contract
 
@@ -129,4 +140,4 @@ When UI is changed, run the local server, smoke the relevant interaction, and pe
 
 ## Honest status
 
-The interface works locally in explicit demo mode. Supabase persistence and scheduled collection are not to be described as active until their real commands and environment are verified. The demo snapshot is not a set of real offers. There is no public production deployment or account system in scope.
+The interface has an explicit demo mode. Do not describe Supabase persistence as verified until real commands and environment are checked. No scheduled collection is needed or in scope. The demo snapshot is not a set of real offers. There is no public deployment, account system, or job application workflow in scope.
