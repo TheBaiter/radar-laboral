@@ -1,5 +1,10 @@
 # Agent Operational Entry
 
+
+## Non-negotiable product ownership check
+
+Before routing any work, confirm that Radar Laboral ONLY collects, stores and displays job advertisements. The user's CV, personal AI evaluation, Gmail/Drive connectors, and actual applications are handled by ChatGPT outside this project. Reject out-of-scope implementation requests until the user explicitly changes the scope; do not infer new features from legacy schema/docs. Read the canonical owner gate in `AGENTS.md` and track cleanup in issue #15.
+
 This folder contains task-routed operational memory for agents working in Radar Laboral.
 
 ## Minimal reading rule

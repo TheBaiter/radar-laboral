@@ -1,6 +1,6 @@
 # Radar Laboral
 
-> Read AGENTS.md and Agent/README.md before changing this repository.
+> Read `AGENTS.md` and `Agent/README.md` before changing this repository.
 
 Radar Laboral is a private local catalog of job offers. Its responsibility ends at manual collection, validation, normalization, deduplication, Supabase persistence, and Next.js presentation with source provenance and original URLs.
 
@@ -10,7 +10,7 @@ CVs, private professional profiles, personal scoring, Gmail, Drive, application 
 
 - Next.js 16 App Router, strict TypeScript, React, and Tailwind CSS.
 - Dashboard, explorer, offer detail, connector status, technical run history, and collection instructions.
-- Demo snapshot in data/demo/jobs.json, clearly separated from Supabase data.
+- Demo snapshot in `data/demo/jobs.json`, clearly separated from Supabase data.
 - Zod contracts, normalized provider data, source provenance, URL/identity deduplication, and isolated provider failures.
 - Manual connectors for Remotive, Jobicy, Remote OK, Himalayas, and Get on Board.
 - Static JSON-LD JobPosting parser for an explicitly authorized HTTPS corporate page.
@@ -25,7 +25,7 @@ Copy-Item .env.example .env.local
 npm run dev
 ```
 
-Without Supabase configuration, the UI uses the labeled demo projection. For real local persistence, configure NEXT_PUBLIC_SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, and RADAR_DATA_MODE=supabase only in .env.local.
+Without Supabase configuration, the UI uses the labeled demo projection. For real local persistence, configure `NEXT_PUBLIC_SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, and `RADAR_DATA_MODE=supabase` only in `.env.local`.
 
 ## Manual collection
 
@@ -58,7 +58,7 @@ npm run demo:validate
 npm run demo:ingest -- path/to/catalog-batch.json
 ```
 
-Demo import writes only data/demo/jobs.json. It is not evidence of Supabase persistence and must not be mixed with real data.
+Demo import writes only `data/demo/jobs.json`. It is not evidence of Supabase persistence and must not be mixed with real data.
 
 ## Supabase local verification
 
@@ -78,7 +78,7 @@ Use this only after checking that the exact corporate domain permits automated a
 npm run scrape:jobposting -- --url https://careers.example.com/jobs/backend --output data/agent-staging/company.json
 ```
 
-Set RADAR_ALLOWED_JOB_HOSTS in the private environment. The parser is HTTPS-only, exact-host allowlisted, bounded, and does not follow redirects or bypass login, CAPTCHA, bot restrictions, or robots/terms. It does not use Puppeteer or Apify.
+Set `RADAR_ALLOWED_JOB_HOSTS` in the private environment. The parser is HTTPS-only, exact-host allowlisted, bounded, and does not follow redirects or bypass login, CAPTCHA, bot restrictions, robots, or terms. It does not use Puppeteer or Apify.
 
 ## Quality checks
 
@@ -92,7 +92,7 @@ npm run build
 npm run demo:validate
 ```
 
-See test_case.md for current evidence and limitations. Never commit .env.local, service-role keys, credentials, resumes, private data, or generated staging files.
+See `test_case.md` for current evidence and limitations. Never commit `.env.local`, service-role keys, credentials, resumes, private data, or generated staging files.
 
 ## Sources
 
@@ -104,5 +104,4 @@ See test_case.md for current evidence and limitations. Never commit .env.local, 
 
 ## Git and limitations
 
-Work directly on main. Do not create branches, pull requests, or GitHub Actions. Supabase and real provider validation require the local environment described in test_case.md. The demo snapshot is not a set of real offers. No applications are sent automatically.
-
+Work directly on `main`. Do not create branches, pull requests, or GitHub Actions. Supabase and real provider validation require the local environment described in `test_case.md`. The demo snapshot is not a set of real offers. No applications are sent automatically.

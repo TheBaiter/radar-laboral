@@ -1,5 +1,35 @@
 # AGENTS.md - Radar Laboral
 
+## Canonical product boundary (2026-11-10)
+
+**Radar Laboral ONLY collects, validates, deduplicates, stores in Supabase, and displays job advertisements on demand in Next.js.** It is a private local job listing catalog, NOT a job application manager or AI career assistant.
+
+- App responsibilities: public authorized APIs/feeds/scraping, CLI collection on explicit invocation, job/source provenance, Supabase persistence, and listing/search/filter/detail UI.
+- Outside the app, ChatGPT handles the user's CV, private career history, personal job-fit assessment, interview/application messaging, and submitting applications when explicitly requested and tools allow. These are NOT requirements for this repository.
+- Never build CV upload/selection, Google Drive/Gmail connectors, application sending/tracking, personal scoring, agent-to-localhost bridges, or autonomous application workflows. Never store private resumes/contact data or job application credentials in the app or Git.
+- Existing legacy evaluation/application fields or scripts are NOT new product requirements. Simplify/remove only with safe migrations, tests, and no user-data loss.
+- No periodic collector, cron, GitHub Actions, or Apify charges. Apify stays disabled pending separate explicit user authorization.
+- Source of truth for scope is [epic #1](https://github.com/TheBaiter/radar-laboral/issues/1). Scope changes require explicit user direction; never infer them from old issues or docs.
+
+
+### Mandatory responsibility gate — every task, issue and subagent
+
+Before writing code or accepting a new request, explicitly name the **owner** and verify the requested work is within the catalog:
+
+| Work | Owner | Repository action |
+| --- | --- | --- |
+| Fetch public job offers using allowed APIs, feeds, or permitted site extraction | Radar Laboral | ALLOWED |
+| Validate, normalize, deduplicate, record sources, persist Supabase | Radar Laboral | ALLOWED |
+| Render accurate job postings, technical filters, original links, run errors | Radar Laboral | ALLOWED |
+| Read/select/attach CV, access Gmail/Drive, store applicant identity | ChatGPT outside this repository | FORBIDDEN |
+| Personalized job-fit evaluation, ranking against career history, AI percentages | ChatGPT outside this repository | FORBIDDEN |
+| Apply to jobs, send messages/forms, track submitted applications | ChatGPT outside this repository | FORBIDDEN |
+| Connect ChatGPT to localhost or transfer applicant data for applications | Out of catalog scope | FORBIDDEN |
+
+**Required preflight in every issue and implementation report:** `Owner: Radar Laboral`; `Reason: <which collecting/storing/displaying need this serves>`; `Out-of-scope check: no CV, Gmail/Drive, personal scoring, application, recurring scheduler, or Apify use`. If the requested task belongs to ChatGPT, do **not** build it here; document it as outside scope and refer it back to the user. This applies to subagents and overrides older instructions or examples.
+
+**Required before closing any task:** inspect diff, routes, DB schema, UI text, and tests for accidental scope drift. Document whether old evaluation/application fields are inert compatibility only and avoid destructive cleanup. Use precise labels: an **oferta laboral** is a listing; a **postulación** is a submitted action and is not a Radar Laboral record. Add/maintain executable regression checks where appropriate. See [scope guard #15](https://github.com/TheBaiter/radar-laboral/issues/15).
+
 ## First-read contract
 
 - Read this file and `Agent/README.md` before any important task.

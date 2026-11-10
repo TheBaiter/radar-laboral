@@ -16,4 +16,3 @@ Route security, connector, persistence, and ownership rules.
 - Legacy data must be inspected before removal. Compatibility code cannot make personal evaluation active again.
 - Subagents stay in assigned scope and use existing session permissions.
 - Do not claim real persistence or external tool usage without observed evidence.
-

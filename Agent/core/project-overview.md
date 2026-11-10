@@ -10,14 +10,9 @@ Route broad orientation for changes to Radar Laboral structure, data flow, or pr
 - changing the relationship between collection, Supabase, and the UI;
 - starting a task that does not fit a narrower document.
 
-## When not to read
-
-- a trivial edit in a known file;
-- a task fully covered by the UI, quality, security, or error-memory route.
-
 ## Product and stack
 
-Radar Laboral is a private local catalog of normalized software job offers.
+Radar Laboral is a private local catalog of normalized software job offers. Its responsibility ends at manual collection, validation, normalization, deduplication, Supabase persistence, and Next.js presentation with source provenance and original URLs.
 
 - Next.js 16 App Router
 - React and strict TypeScript
@@ -28,18 +23,26 @@ Radar Laboral is a private local catalog of normalized software job offers.
 
 ## Source of truth
 
-- AGENTS.md: canonical repository contract.
-- Agent/INDEX.md: task router.
-- data/demo/jobs.json: canonical demo snapshot.
-- src/lib/jobs/: contract, normalization, demo validation, query, and repository.
-- src/lib/connectors/: provider contracts and implementations.
-- supabase/migrations/: versioned database schema.
-- scripts/collect.ts: manual connector collection and direct persistence.
-- scripts/legacy importer: compatibility for old catalog batch files only.
+- `AGENTS.md`: canonical repository contract.
+- `Agent/INDEX.md`: task router.
+- `data/demo/jobs.json`: canonical demo snapshot.
+- `src/lib/jobs/`: contract, normalization, demo validation, query, and repository.
+- `src/lib/connectors/`: provider contracts and implementations.
+- `supabase/migrations/`: versioned database schema.
+- `scripts/collect.ts`: manual connector collection and direct persistence.
+- `scripts/agent-ingest.ts`: legacy compatibility for old catalog batch files only.
+
+## Main routes
+
+- `/`: primary dashboard.
+- `/jobs`: searchable job explorer.
+- `/jobs/[id]`: job detail.
+- `/providers`: connector status.
+- `/runs`: technical collection history.
+- `/settings`: collection instructions and local configuration guidance.
 
 ## Data flow
 
-manual collect -> connector result -> Zod validation -> normalization -> deduplication -> Supabase or demo projection -> repository/API -> catalog UI
+`manual collect -> connector result -> Zod validation -> normalization -> deduplication -> Supabase or demo projection -> repository/API -> catalog UI`
 
-Keep data provenance and demo origin visible. Do not describe a demo snapshot as live data.
-
+Keep data provenance and demo origin visible. Do not describe a demo snapshot as live data. Do not add a CV, personal scoring, application, ChatGPT bridge, cron, or Apify execution to this path.
