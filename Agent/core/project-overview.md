@@ -24,6 +24,7 @@ Radar Laboral is a private local dashboard for reviewing normalized software job
 - Tailwind CSS 4
 - Zod contracts for external and demo data
 - Optional Supabase server-side repository
+- Agent-reviewed ingestion requires a configured Supabase instance; manual collection can stage without persistence.
 - Local demo snapshot for agent-processed data
 - No public deployment, account, login, or application-submission product scope
 
