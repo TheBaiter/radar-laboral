@@ -12,12 +12,12 @@ MVP privado y local para descubrir ofertas de desarrollo de software en Argentin
 - Modo demo explícito por defecto con snapshot versionado en `data/demo/jobs.json` e importador validado para lotes procesados por agentes.
 - Husky ejecuta lint, typecheck y tests en commit; cobertura, build y validación demo en push. Los casos están documentados en `test_case.md`.
 - Contrato Zod y normalización común para conectores.
-- Conectores públicos preparados para Remotive, Jobicy y Remote OK.
+- Conectores públicos preparados para Remotive, Jobicy, Remote OK, Himalayas (Argentina) y Get on Board (programación). Las nuevas fuentes requieren validación HTTP real en el entorno local.
 - Deduplicación por proveedor/ID externo y URL canónica.
 - Migración Supabase con `sources`, `source_runs`, `jobs`, `job_sources`, `job_raw_data`, `companies`, `search_profiles`, `saved_jobs` y `applications`.
 - Dos caminos de datos: `npm run collect` para recolección manual directa, o `npm run collect -- --output ...` para que el agente agregue el preprocesado contextual antes de `npm run agent:ingest -- ...`.
-- `npm run collect` ejecuta los conectores en paralelo y, cuando existe `SUPABASE_SERVICE_ROLE_KEY`, hace upsert idempotente en `jobs` y `job_sources`.
-- El agente puede usar Apify y otras herramientas configuradas cuando están disponibles y autorizadas; la app recibe el lote procesado, lo valida y lo muestra en localhost.
+- `npm run collect` ejecuta los conectores en paralelo y, cuando existe una configuración Supabase válida, intenta persistir ofertas y procedencias en `jobs` y `job_sources`. La idempotencia multi-fuente debe validarse con PostgreSQL real.
+- El agente utiliza APIs públicas y herramientas autorizadas al recibir un pedido de búsqueda. Apify permanece deshabilitado y no debe ejecutarse ni consumir créditos en esta etapa.
 - Apify queda preparado pero deshabilitado por defecto. Cuando se habilita de forma explícita, el colector aplica allowlist de Actor, tope por ejecución y presupuesto acumulado; cada uso observado queda en un ledger local ignorado por Git y se resume en `/runs`.
 
 ## Flujo principal con el agente
@@ -93,7 +93,7 @@ npm run agent:ingest -- data/agent-staging/run.processed.json
 npm run demo:validate
 ```
 
-El comando `agent:ingest` vuelve a validar y deduplicar, persiste en Supabase si esta configurado y mantiene una proyección demo local. El staging esta ignorado por Git y no debe contener CVs, credenciales ni datos privados sin transformar.
+El comando `agent:ingest` exige un sobre `agent-processed` versionado y Supabase configurado; valida, deduplica y guarda sin sobrescribir el snapshot demo versionado. El staging esta ignorado por Git y no debe contener CVs, credenciales ni datos privados sin transformar.
 
 ## Supabase local privado
 
@@ -112,18 +112,17 @@ Las migraciones están en `supabase/migrations`. No usar una service role key en
 npm run collect
 ```
 
-El comando consulta Remotive, Jobicy y Remote OK con límites acotados, valida las respuestas, descarta formatos inválidos y elimina duplicados en memoria. Si Supabase esta configurado en el entorno local, hace el upsert; si no, informa que la persistencia fue omitida y no reemplaza el snapshot demo.
+El comando consulta Remotive, Jobicy, Remote OK, Himalayas y Get on Board con límites acotados, valida las respuestas, descarta formatos inválidos y elimina duplicados en memoria. Para una solicitud concreta: `npm run collect -- --query "Backend .NET" --limit 25`. Para preparar revisión por un agente, agregar `--output data/agent-staging/backend.json`. Si Supabase esta configurado en el entorno local, hace el upsert; si no, informa que la persistencia fue omitida y no reemplaza el snapshot demo.
 
 ## Apify y control de consumo
 
-El `.env.local` puede habilitar el conector sin exponer credenciales al navegador. Primero copiar `.env.example` y completar `APIFY_API_TOKEN`, `APIFY_ACTOR_ID`, `APIFY_ALLOWED_ACTORS`, `APIFY_BUDGET_USD` y `APIFY_MAX_TOTAL_CHARGE_USD`. Mantener `APIFY_RUN_MODE=disabled` evita cualquier llamada. Para una ejecución real, cambiarlo a `live` y ejecutar:
+Apify permanece preparado en el repositorio, **pero está fuera del alcance de esta entrega**. No configurar un token ni cambiar `APIFY_RUN_MODE=disabled`. No ejecutar Actors, no consultar datasets y no gastar créditos. La política de aprobación futura está documentada en `Agent/core/apify-and-usage.md`.
 
-```bash
-npm run collect
-npm run apify:usage
-```
+## Agente IA: evaluación contextual
 
-La salida de Apify debe contener al menos título, empresa y URL por oportunidad. El adaptador valida, normaliza y deduplica esos datos antes de pasarlos al mismo flujo manual/agente. El ledger en `data/agent-runs/apify-usage.json` registra solo ejecuciones observadas por Radar: coste USD reportado, unidades de cómputo, transferencia, operaciones de almacenamiento, estado, dataset y cantidad de items. No representa el saldo total de la cuenta ni registra tokens de modelos. `/runs` muestra el subtotal conocido y bloquea nuevas ejecuciones si el presupuesto se agotó o un run quedó sin coste reportado.
+El recolector solo recupera anuncios. No conoce el CV, no filtra por experiencia propia del usuario ni genera porcentajes válidos. El agente, cuando dispone del CV y preferencias autorizadas, revisa un lote staged `agent-input` y produce `agent-processed` con un objeto `evaluation` para cada oferta retenida: `status`, `score` opcional, `reasons`, `concerns`, `unknowns`, `assessedAt` y `profileVersion`. Sin evaluación se muestra "Sin evaluar".
+
+La revisión debe confirmar ubicación elegible, requisitos, idioma y vigencia; no asumir que remoto significa Argentina, ni inventar salarios. Para persistir: configurar Supabase local, establecer `RADAR_DATA_MODE=supabase`, procesar el lote y ejecutar `npm run agent:ingest -- data/agent-staging/backend.processed.json`. Si la base de datos no está disponible, el comando falla sin reemplazar el demo.
 
 ## Fuentes y reglas
 
@@ -138,7 +137,7 @@ El repositorio local debe permanecer en `main` y el remoto de GitHub debe ser pr
 
 ## Limitaciones actuales
 
-- La persistencia Supabase y la tarea programada de Windows dependen de configurar el entorno local.
+- La persistencia Supabase requiere configurar Docker/CLI y ejecutar una prueba real de extremo a extremo. No existe ni se necesita una tarea programada de Windows.
 - El snapshot demo no contiene ofertas reales y está rotulado como tal.
 - No hay postulaciones automáticas ni generación de CV.
 - Puppeteer no se incorpora hasta que exista una fuente autorizada que realmente necesite navegación dinámica.
