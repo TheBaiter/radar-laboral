@@ -586,6 +586,7 @@ This is the earlier remote-review snapshot. Its pending-validation statements ar
 ### Errors committed to memory
 
 - PS003: used Bash brace expansion in PowerShell; fixed by explicit paths and shell-compatible quoting.
+- PS002: reused the reserved case-insensitive `$HOME` name as `$home` while collecting HTML; fixed with task-specific names such as `$homeHtml` and `$detailHtml`.
 - PS004: npm 11 forwarded `--hostname` as a Next project path; fixed by using the plain dev command/direct framework invocation.
 - NPM006: `tsx` returned `spawn UNKNOWN` during process churn; fixed by stopping the dev server/browser, cleaning generated state, and rerunning from a clean process state.
 - GIT005: ignored staging output survived `git clean -f`; fixed with exact `git clean -fX` and a path existence check.
