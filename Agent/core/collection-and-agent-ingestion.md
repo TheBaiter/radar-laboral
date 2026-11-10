@@ -78,6 +78,10 @@ Use this mode for `Revisa postulaciones para mi`.
 
 The agent reports the actual tool state: `available and used`, `configured but not used`, `unavailable`, or `not configured`. Apify is used only when it is actually available and authorized in the current session.
 
+## Static HTML JobPosting under request
+
+For a known authorized corporate page, configure the exact domain in `RADAR_ALLOWED_JOB_HOSTS` (private `.env.local`) and run `npm run scrape:jobposting -- --url https://careers.example.com/jobs/example --output data/agent-staging/corporate.json`. This is manual, HTTPS-only, strict-host allowlisted, redirects disabled, and emits `agent-input`; the agent must review it before Supabase ingestion. No Puppeteer, no Apify, and no bypass behavior.
+
 ## Demo-only import
 
 `npm run demo:ingest -- path/to/processed-batch.json` remains a local demo importer. It accepts the legacy `{ "jobs": [] }` shape for compatibility and the versioned envelope. It writes only `data/demo/jobs.json`; it does not claim Supabase persistence.
