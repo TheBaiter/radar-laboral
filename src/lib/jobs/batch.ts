@@ -68,6 +68,13 @@ export function assertAgentProcessed(mode: JobBatchMode): void {
   if (mode !== "agent-processed") throw new Error("El lote debe indicar mode=agent-processed despues de la revision contextual");
 }
 
+/** Never persist an unreviewed vacancy through the agent-reviewed entry point. */
+export function assertReviewedJobs(jobs: Pick<Job, "evaluation">[]): void {
+  if (jobs.some((job) => !job.evaluation)) {
+    throw new Error("El lote agent-processed contiene ofertas sin evaluación contextual");
+  }
+}
+
 /**
  * Validates, normalizes, and deduplicates an agent batch before persistence.
  * Legacy `{ jobs }` input remains supported for existing local workflows.
