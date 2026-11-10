@@ -2,29 +2,29 @@
 
 > This `README.md` is aimed at human developers. If you are an LLM, read `Agent/README.md` before acting in this repo and load only task-relevant documents listed there.
 
-MVP privado y local para descubrir ofertas de desarrollo de software en Argentina, LATAM y remoto internacional, con un radar de coincidencia personalizable. No incluye cuentas, login ni despliegue publico.
+MVP privado y local para **recopilar, guardar en Supabase y mostrar** ofertas de desarrollo de software en Argentina, LATAM y remoto internacional. No incluye CV, evaluación personalizada por IA, envíos de postulaciones, cuentas, cron ni despliegue público.
 
 ## Qué hay implementado
 
 - Next.js App Router + TypeScript estricto + Tailwind CSS.
 - Dashboard, explorador con búsqueda y filtros, detalle de oferta, proveedores, ejecuciones y configuración.
-- Home casi estática de una sola página con buscador, filtros rápidos, tags, métricas y cards flotantes para revisar ofertas procesadas por agentes.
+- Home con buscador, filtros básicos, etiquetas y tarjetas para revisar ofertas recopiladas. No calcula compatibilidad con CV.
 - Modo demo explícito por defecto con snapshot versionado en `data/demo/jobs.json` e importador validado para lotes procesados por agentes.
 - Husky ejecuta lint, typecheck y tests en commit; cobertura, build y validación demo en push. Los casos están documentados en `test_case.md`.
 - Contrato Zod y normalización común para conectores.
 - Conectores públicos preparados para Remotive, Jobicy, Remote OK, Himalayas (Argentina) y Get on Board (programación). Las nuevas fuentes requieren validación HTTP real en el entorno local.
 - Deduplicación por proveedor/ID externo y URL canónica.
 - Migración Supabase con `sources`, `source_runs`, `jobs`, `job_sources`, `job_raw_data`, `companies`, `search_profiles`, `saved_jobs` y `applications`.
-- Dos caminos de datos: `npm run collect` para recolección manual directa, o `npm run collect -- --output ...` para que el agente agregue el preprocesado contextual antes de `npm run agent:ingest -- ...`.
+- Ruta principal de datos: `npm run collect` manual → validación/deduplicación → Supabase → Next.js. El staging y `agent:ingest` heredados son compatibilidad técnica, no un flujo obligatorio de IA.
 - `npm run collect` ejecuta los conectores en paralelo y, cuando existe una configuración Supabase válida, intenta persistir ofertas y procedencias en `jobs` y `job_sources`. La idempotencia multi-fuente debe validarse con PostgreSQL real.
 - El agente utiliza APIs públicas y herramientas autorizadas al recibir un pedido de búsqueda. Apify permanece deshabilitado y no debe ejecutarse ni consumir créditos en esta etapa.
 - Apify queda preparado pero deshabilitado por defecto. Cuando se habilita de forma explícita, el colector aplica allowlist de Actor, tope por ejecución y presupuesto acumulado; cada uso observado queda en un ledger local ignorado por Git y se resume en `/runs`.
 
-## Flujo principal con el agente
+## División de responsabilidades
 
-Cuando digas `Revisa postulaciones para mi`, el agente usa el contexto autorizado de tu CV, historial, habilidades y preferencias para buscar oportunidades abiertas con las herramientas disponibles. Luego valida, normaliza, deduplica, puntúa y depura los resultados antes de guardarlos en la DB privada o en el snapshot demo. Finalmente deja el localhost listo para que revises las postulaciones.
+**Radar Laboral solamente recopila y muestra anuncios de empleo.** El agente conversacional ChatGPT gestiona fuera del proyecto el CV, evaluación personalizada, selección y eventual postulación a una oferta cuando el usuario se lo pida y existan herramientas autorizadas.
 
-El agente no crea cuentas, inicia sesiones, postula automáticamente ni envía mensajes a empleadores. La decisión final de abrir una publicación o postularte sigue siendo tuya.
+El repositorio no integra Gmail/Drive ni tiene acceso automático a las conexiones de ChatGPT. Tampoco prepara adjuntos ni envía solicitudes. Para conversar con ChatGPT sobre una oferta del sitio, el usuario puede compartir su enlace original.
 
 ## Inicio local
 
@@ -36,7 +36,7 @@ npm run dev
 
 Si no hay credenciales Supabase, la UI usa el modo demo local. Para datos privados reales, completar `.env.local` con una instancia Supabase local y cambiar `RADAR_DATA_MODE=supabase`.
 
-## Modo demo para agentes
+## Modo demo de desarrollo
 
 El modo demo evita llamadas externas y sirve para validar el recorrido `lote procesado → Zod → deduplicación → snapshot local → UI`. Está activo por defecto con `RADAR_DATA_MODE=demo`.
 
@@ -62,7 +62,6 @@ Para cargar un lote procesado por un agente en modo demo, usar un JSON con esta 
       "url": "https://example.com/jobs/agent-001",
       "description": "Construcción de interfaces web.",
       "tags": ["React", "TypeScript"],
-      "matchScore": 87,
       "isNew": true
     }
   ]
@@ -76,24 +75,16 @@ npm run demo:validate
 
 El importador completa valores opcionales, valida URLs y fechas con Zod, marca el lote como demo, deduplica por fuente/ID y reemplaza `data/demo/jobs.json`. En desarrollo se recarga la página; en producción se ejecuta un nuevo build.
 
-## Flujo manual y flujo asistido
+## Recopilación manual
 
-El flujo manual no inventa relevancia: recolecta, valida, normaliza, deduplica y persiste cuando Supabase esta configurado.
+El recolector obtiene y valida ofertas, normaliza, deduplica y persiste cuando Supabase está configurado. Se ejecuta **solo a pedido**: no hay cron, monitor continuo ni IA de ranking en la aplicación.
 
 ```bash
 npm run collect
+npm run collect -- --query "Backend .NET" --limit 25
 ```
 
-El flujo asistido reutiliza exactamente la misma recolección y deja el resultado en staging para que el agente use el contexto autorizado del usuario, descarte oportunidades cerradas o irrelevantes y agregue señales explicables:
-
-```bash
-npm run collect -- --output data/agent-staging/run.json
-# el agente escribe data/agent-staging/run.processed.json con mode=agent-processed
-npm run agent:ingest -- data/agent-staging/run.processed.json
-npm run demo:validate
-```
-
-El comando `agent:ingest` exige un sobre `agent-processed` versionado y Supabase configurado; valida, deduplica y guarda sin sobrescribir el snapshot demo versionado. El staging esta ignorado por Git y no debe contener CVs, credenciales ni datos privados sin transformar.
+Para depurar o transportar un lote, se puede usar `--output data/agent-staging/run.json`; ese archivo no constituye una evaluación personal ni una postulación. El script `agent:ingest` queda como compatibilidad con lotes anteriores; no debe utilizarse como condición obligatoria para guardar ofertas obtenidas válidamente de un proveedor.
 
 ## Supabase local privado
 
@@ -105,7 +96,7 @@ supabase db reset
 npm run verify:supabase
 ```
 
-`verify:supabase` es una prueba **manual** de integración: crea dos observaciones sintéticas de la misma oferta, comprueba que hay una sola fila de empleo, dos procedencias, una evaluación persistida y lectura desde la capa de datos de Next.js. Después elimina únicamente esos registros de prueba. No se ejecuta al compilar ni en hooks y requiere una base local activa.
+`verify:supabase` es una prueba **manual** de integración: crea dos observaciones sintéticas de la misma oferta, comprueba la identidad de una oferta entre dos fuentes y la lectura desde la capa de datos de Next.js. La verificación de evaluaciones heredadas no forma parte del objetivo del producto. Después elimina únicamente esos registros de prueba. No se ejecuta al compilar ni en hooks y requiere una base local activa.
 
 Las migraciones están en `supabase/migrations`. No usar una service role key en componentes cliente ni configurar un despliegue publico.
 
@@ -121,11 +112,9 @@ El comando consulta Remotive, Jobicy, Remote OK, Himalayas y Get on Board con l�
 
 Apify permanece preparado en el repositorio, **pero está fuera del alcance de esta entrega**. No configurar un token ni cambiar `APIFY_RUN_MODE=disabled`. No ejecutar Actors, no consultar datasets y no gastar créditos. La política de aprobación futura está documentada en `Agent/core/apify-and-usage.md`.
 
-## Agente IA: evaluación contextual
+## Fuera del alcance del proyecto
 
-El recolector solo recupera anuncios. No conoce el CV, no filtra por experiencia propia del usuario ni genera porcentajes válidos. El agente, cuando dispone del CV y preferencias autorizadas, revisa un lote staged `agent-input` y produce `agent-processed` con un objeto `evaluation` para cada oferta retenida: `status`, `score` opcional, `reasons`, `concerns`, `unknowns`, `assessedAt` y `profileVersion`. Sin evaluación se muestra "Sin evaluar".
-
-La revisión debe confirmar ubicación elegible, requisitos, idioma y vigencia; no asumir que remoto significa Argentina, ni inventar salarios. Para persistir: configurar Supabase local, establecer `RADAR_DATA_MODE=supabase`, procesar el lote y ejecutar `npm run agent:ingest -- data/agent-staging/backend.processed.json`. Si la base de datos no está disponible, el comando falla sin reemplazar el demo.
+Las evaluaciones personales de compatibilidad, datos del CV, preparación de correos y envío por Gmail o formularios pertenecen a ChatGPT, **no a Radar Laboral**. Los campos de evaluación y postulación que puedan permanecer en el esquema/código son heredados y no deben ampliarse; cualquier retirada requiere migración y pruebas para no perder datos reales. La UI no debe mostrar porcentajes inventados como si fueran resultados del recolector.
 
 ## Extraccion HTML / JSON-LD bajo demanda
 
@@ -139,7 +128,7 @@ En paginas corporativas que **permitan expresamente la recopilacion automatizada
 npm run scrape:jobposting -- --url https://careers.example.com/jobs/backend --output data/agent-staging/empresa.json
 ```
 
-La extraccion solo acepta HTTPS, no sigue redirecciones, rechaza IP literales/locales y limita el HTML a 1 MB. Genera un lote `agent-input`; no evalua vacantes ni las persiste sin revision. Si no encuentra JSON-LD valido, informa el fallo. No constituye permiso para hacer scraping a portales restringidos.
+La extraccion solo acepta HTTPS, no sigue redirecciones, rechaza IP literales/locales y limita el HTML a 1 MB. Genera un lote de fuente; no evalúa compatibilidad personal ni envía postulaciones. La persistencia de datos públicos válidos no debe depender de una revisión del CV. Si no encuentra JSON-LD valido, informa el fallo. No constituye permiso para hacer scraping a portales restringidos.
 
 ## Fuentes y reglas
 
@@ -156,5 +145,5 @@ El repositorio local debe permanecer en `main` y el remoto de GitHub debe ser pr
 
 - La persistencia Supabase requiere configurar Docker/CLI y ejecutar una prueba real de extremo a extremo. No existe ni se necesita una tarea programada de Windows.
 - El snapshot demo no contiene ofertas reales y está rotulado como tal.
-- No hay postulaciones automáticas ni generación de CV.
+- El proyecto no contempla postularse, generar CV, evaluar compatibilidad personal ni usar conectores Gmail/Drive. Esas tareas son externas, a cargo de ChatGPT.
 - Puppeteer no se incorpora hasta que exista una fuente autorizada que realmente necesite navegación dinámica.
