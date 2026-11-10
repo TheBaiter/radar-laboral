@@ -1,98 +1,53 @@
-# Collection And Agent Ingestion
+# Manual Collection And Ingestion
 
 ## Purpose
 
-This document defines the two supported ways to obtain job data without duplicating collection, validation, normalization, or deduplication logic.
+This document defines Radar Laboral's source-to-Supabase ingestion. Read it when changing connector fetches, staging, batch validation, database writes or diagnostic runs. Do not use it for personal AI assessments, CV processing, or job applications.
 
-## When to read
+## Product scope
 
-- running a manual collection;
-- executing the request `Revisa postulaciones para mi`;
-- preparing, reviewing, or ingesting a job batch;
-- changing connector, staging, retention, or persistence behavior.
+The catalog **collects, validates, normalizes, deduplicates, stores and displays job advertisements**, on explicit manual invocation. ChatGPT separately handles personalized evaluation and applications using its own authorized tools; this repository must not integrate that role.
 
-## When not to read
+## Canonical ownership
 
-- a trivial UI-only change with no data, script, or ingestion impact;
-- a known documentation typo with no contract change.
-
-## Shared ownership
-
-| Concern | Canonical owner | Responsibility |
+| Concern | Owner | Responsibility |
 | --- | --- | --- |
-| Provider calls | `src/lib/connectors/` | Fetch and map source-specific payloads to `NormalizedJob`; Apify is optional and remains disabled unless its live safety contract passes. |
-| Multi-provider collection | `src/lib/jobs/collection.ts` | Run providers concurrently, isolate failures, validate output, and deduplicate. |
-| Batch contract | `src/lib/jobs/batch.ts` | Validate the versioned envelope and job fields, apply defaults, and deduplicate again at ingestion. |
-| Manual command | `scripts/collect.ts` | Choose direct persistence or safe agent staging and emit structured events. |
-| Contextual agent review | Codex/agent workflow | Use authorized CV, history, skills, and preferences to filter open jobs, score relevance, and decide retain/discard. |
-| Agent ingestion | `scripts/agent-ingest.ts` | Require an explicitly versioned `agent-processed` batch and real Supabase persistence; never overwrite tracked demo data. |
-| Local demo import | `scripts/demo.ts` | Import a processed batch into the demo snapshot without claiming database persistence. |
-| Database writes | `src/lib/supabase/admin.ts` | Upsert normalized records only when server-side Supabase configuration exists. |
+| Provider calls | `src/lib/connectors/` | Retrieve permitted source data with Zod validation, URLs and provenance. Apify remains disabled. |
+| Multi-provider collection | `src/lib/jobs/collection.ts` | Isolate provider failures, normalize and deduplicate. |
+| Batch validation | `src/lib/jobs/batch.ts` | Validate envelopes and job data. Never invent user-specific evaluations. |
+| Manual CLI | `scripts/collect.ts` | Run on demand, optionally stage source data, and emit structured events. |
+| Supabase writes | `src/lib/supabase/admin.ts` | Idempotent upserts of job ads and all their original sources. |
+| UI projection | `src/lib/jobs/repository.ts` | Read real jobs in Supabase mode; demo data must be labeled. |
 
-## Mode A: manual collection
-
-Run:
+## Main manual path
 
 ```text
 npm run collect
+npm run collect -- --query "Backend .NET" --limit 25
 ```
 
-The command calls five public connectors (Remotive, Jobicy, Remote OK, Himalayas, Get on Board) with a bounded limit, validates the normalized output, removes duplicates, and upserts into Supabase only when server configuration is present. Use `--query "Backend .NET" --limit 25` to narrow a manual request. Without that configuration it reports `persistence_skipped`; it does not silently replace the demo snapshot with live data.
+The CLI currently queries enabled public source connectors with bounded requests. A source may fail without blocking other sources. If Supabase is unavailable, report persistence skipped/failed rather than silently claiming real storage. Verify real Postgres writes and readback before marking integration done.
 
-When a collection context provides `timeoutMs`, each provider receives a bounded `AbortSignal`. The current CLI uses a 30-second provider deadline so a stalled source cannot keep the local workflow open indefinitely. Unknown provider work-mode values are normalized to `No informado` rather than guessed as remote.
+Optional `--output data/agent-staging/<run-id>.json` stages source data for debugging or transport. Staging is not a personal evaluation and must not require the user's CV. Use only project-local ignored paths. Stored job data must retain source, URL, external ID and observation time.
 
-Apify is not called by default. Read `Agent/core/apify-and-usage.md` before enabling it. Live mode requires an allowlisted actor, a per-run charge cap, and a cumulative budget. Each observed run is recorded in the ignored local usage ledger.
+## Legacy compatibility
 
-## Mode B: agent-assisted collection
+Existing `npm run agent:ingest`, `agent-input` / `agent-processed`, evaluation fields, and demo ingestion originated in an older product scope. Preserve their behavior only as backward compatibility while safely simplifying the ingestion pipeline. **They are not grounds to add a CV selector, AI matching module, application sender/tracker, or mandatory AI review before persisting validated public source data.** Do not remove any stored information without a migration and tests.
 
-Use this mode for `Revisa postulaciones para mi`.
+`npm run demo:ingest -- path/to/batch.json` changes only demo fixtures, never verified Supabase data. Never present it as proof of a live collection.
 
-1. Stage the shared collector output without persisting unreviewed jobs:
+## Static HTML JobPosting
 
-   ```text
-   npm run collect -- --output data/agent-staging/<run-id>.json
-   ```
+For a previously verified and authorized corporate page, use a strict allowlisted host in private `.env.local` and the explicit `scrape:jobposting` command. Maintain HTTPS-only safeguards, no redirects to unauthorized domains, bounded HTML, SSRF protection and provider attribution. This obtains a **source batch**, not a reviewed candidature. No CAPTCHA bypass, account scraping, unauthorized scraping or Apify usage.
 
-   On this npm 11 Windows setup, the same option is also available as `RADAR_COLLECT_OUTPUT=data/agent-staging/<run-id>.json` (PowerShell: `$env:RADAR_COLLECT_OUTPUT=...` before `npm run collect`) to avoid npm's custom-flag warning.
+## Security and diagnostics
 
-2. Read the staged batch as the agent. Use only authorized user context. Add the contextual decisions that deterministic code cannot infer safely: open/current status, relevance to the user, explainable match signals, stale or low-confidence discard decisions, and useful tags. Do not invent salary, company status, availability, or application outcomes.
+- Do not put credentials, private CV, contact data or user career history in source batches, fixtures, logs or Git.
+- Keep useful per-run counts (fetched, valid, unique, failures), failure reasons, origins and timestamps.
+- No cron, unattended polling, email sending, applicant form completion or job-application state tracking.
+- Respect provider terms, rate limits, `429` and `Retry-After`.
+- Trace manually: connector -> schema -> normalize -> dedupe -> Supabase -> repository -> API/UI.
 
-3. Write a processed batch inside `data/agent-staging/` with this envelope:
+## When not to read
 
-   ```json
-   {
-     "version": 1,
-     "mode": "agent-processed",
-     "generatedAt": "2026-11-09T00:00:00.000Z",
-     "jobs": []
-   }
-   ```
-
-4. Ingest only the processed batch:
-
-   ```text
-   npm run agent:ingest -- data/agent-staging/<run-id>.processed.json
-   ```
-
-   The command validates and deduplicates again, requires a configured Supabase instance, and never modifies the tracked demo snapshot. It rejects `agent-input` and malformed modern envelopes. If the database cannot be reached, the failure must be visible.
-
-The agent reports the actual tool state: `available and used`, `configured but not used`, `unavailable`, or `not configured`. Apify is used only when it is actually available and authorized in the current session.
-
-## Static HTML JobPosting under request
-
-For a known authorized corporate page, configure the exact domain in `RADAR_ALLOWED_JOB_HOSTS` (private `.env.local`) and run `npm run scrape:jobposting -- --url https://careers.example.com/jobs/example --output data/agent-staging/corporate.json`. This is manual, HTTPS-only, strict-host allowlisted, redirects disabled, and emits `agent-input`; the agent must review it before Supabase ingestion. No Puppeteer, no Apify, and no bypass behavior.
-
-## Demo-only import
-
-`npm run demo:ingest -- path/to/processed-batch.json` remains a local demo importer. It accepts the legacy `{ "jobs": [] }` shape for compatibility and the versioned envelope. It writes only `data/demo/jobs.json`; it does not claim Supabase persistence.
-
-## Retention and safety
-
-- Staging is inside the project and ignored by Git. Do not place raw CV text, credentials, service-role keys, or private profile data in a batch.
-- Invalid, duplicate, closed, stale, and low-confidence candidates may be discarded during agent preprocessing. Saved opportunities are protected unless the user explicitly asks for deletion.
-- Neither mode submits applications, contacts employers, creates accounts, or sends external messages. There is no periodic scheduler; the user triggers a script or an agent task on demand. Apify is prohibited in this delivery.
-- A successful command is not evidence of database persistence unless the structured event reports it and the configured path was verified.
-
-## Debugging path
-
-Trace a run in this order: connector result -> `CollectionResult` counts and failures -> batch envelope -> `PreparedJobBatch` counts -> Supabase upsert or demo snapshot -> repository data origin -> localhost route. Use structured events from `src/lib/logging.ts`; do not add direct console output.
+Purely visual/UI changes that do not alter collection contracts should use routed UI documentation instead.
