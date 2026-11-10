@@ -2,30 +2,53 @@ import { isAbsolute, relative, resolve } from "node:path";
 
 export type CollectCommandOptions = {
   outputPath?: string;
+  query?: string;
+  limit?: number;
 };
 
 /**
- * Parses the small public CLI contract for collection without coupling it to
- * provider, filesystem, or persistence side effects.
+ * Manual-only CLI parameters. Invalid flags fail before any provider call.
+ * Environment variables are supported for Windows npm versions that rewrite CLI flags.
  */
 export function parseCollectArgs(args: string[], environment: Record<string, string | undefined> = process.env): CollectCommandOptions {
-  if (args.length === 0 && (environment.RADAR_COLLECT_OUTPUT || environment.npm_config_output)) {
-    return { outputPath: environment.RADAR_COLLECT_OUTPUT ?? environment.npm_config_output };
+  if (args.length === 0 && environment.npm_config_unknown) {
+    throw new Error("Argumento invalido. Usa --output, --query o --limit");
   }
-  if (args.length === 0 && environment.npm_config_unknown) throw new Error("Argumento invalido. Usa --output ruta/al/lote.json");
-
-  const outputIndex = args.indexOf("--output");
-  if (outputIndex === -1) {
-    if (args.length > 0) throw new Error("Argumento invalido. Usa --output ruta/al/lote.json");
-    return {};
+  const options: CollectCommandOptions = {};
+  const values: Record<string, string> = {};
+  if (args.length === 0) {
+    if (environment.RADAR_COLLECT_OUTPUT ?? environment.npm_config_output) {
+      values["--output"] = (environment.RADAR_COLLECT_OUTPUT ?? environment.npm_config_output)!;
+    }
+    if (environment.RADAR_COLLECT_QUERY) values["--query"] = environment.RADAR_COLLECT_QUERY;
+    if (environment.RADAR_COLLECT_LIMIT) values["--limit"] = environment.RADAR_COLLECT_LIMIT;
+  } else {
+    if (args.length % 2 !== 0) {
+      if (args[0] === "--output") throw new Error("Uso: npm run collect -- --output ruta/al/lote.json");
+      throw new Error("Argumento invalido: cada opcion requiere un valor");
+    }
+    for (let i = 0; i < args.length; i += 2) {
+      const flag = args[i], value = args[i + 1];
+      if (!["--output", "--query", "--limit"].includes(flag) || !value || value.startsWith("--") || flag in values) {
+        if (flag === "--output" && !value) throw new Error("Uso: npm run collect -- --output ruta/al/lote.json");
+        throw new Error("Argumento invalido: --output, --query y --limit son las opciones permitidas");
+      }
+      values[flag] = value;
+    }
   }
 
-  const outputPath = args[outputIndex + 1];
-  if (!outputPath || outputPath.startsWith("--") || args.length !== 2) {
-    throw new Error("Uso: npm run collect -- --output ruta/al/lote.json");
+  if (values["--output"]) options.outputPath = values["--output"];
+  if (values["--query"]) {
+    const query = values["--query"].trim();
+    if (query.length === 0 || query.length > 120) throw new Error("Consulta invalida: longitud entre 1 y 120 caracteres");
+    options.query = query;
   }
-
-  return { outputPath };
+  if (values["--limit"]) {
+    const n = Number(values["--limit"]);
+    if (!Number.isInteger(n) || n < 1 || n > 100) throw new Error("Limite invalido: debe estar entre 1 y 100");
+    options.limit = n;
+  }
+  return options;
 }
 
 /**
