@@ -566,7 +566,7 @@ Use `Agent/review-template.md` and record:
 ## Follow-up review: retention quality, cancellation receipts, and Git delivery
 
 - Date: `2026-11-10`
-- Commit: `7fbdc6c` on `codex/system-audit` before the documentation-only amend.
+- Code commit: `3cbb77c` on `codex/system-audit`; this documentation record is committed separately.
 - Intended outcome: respond to the final read-only reviewer pass before publishing the complete working tree, while preserving honest boundaries for unavailable external systems.
 - Reviewer count: `2` completed read-only reports. Reviewer A audited data retention, staging, Apify transport, persistence, and observability. Reviewer B audited desktop runtime, toast layering, provider copy, accessibility, routes, and product intent. Neither reviewer edited files or performed Git writes.
 - Findings and disposition:
