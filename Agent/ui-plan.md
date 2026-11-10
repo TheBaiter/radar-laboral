@@ -55,6 +55,9 @@ Keep floating cards as the canonical result view for the current demo: the datas
 
 ## Data and provenance
 
+- Unreviewed non-fixture jobs show `Sin evaluar` / `Pendiente` instead of a fabricated 0% match. Agent evaluation reasons and uncertainties appear on the detail page when present.
+- New visual changes require a fresh desktop/mobile browser QA pass; this GitHub-only session cannot produce local browser evidence.
+
 - Demo mode is explicit and points to the processed local snapshot.
 - Fallback mode is reserved for a Supabase failure.
 - Do not invent operational history when only the demo snapshot exists.
