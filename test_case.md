@@ -582,3 +582,38 @@ Use `Agent/review-template.md` and record:
   - `R-018` P2: `source_runs` persistence and transactional Supabase writes remain external integration gaps. They are not claimed active without a configured Supabase instance and migration-backed integration test.
 - Validation after remediation: `npm.cmd test` — PASS, 22 files / 105 tests; `npm.cmd run test:coverage` — PASS, 100% (667/667 statements, 637/637 branches, 115/115 functions, 534/534 lines). The full lint, typecheck, build, conventions, demo, production audit, collector, HTTP smoke, desktop QA, and Husky gates are rerun before the final commit/push and recorded with their final commit below.
 - Scope note: mobile QA remains intentionally skipped under the desktop-default repository/user rule. No external message, application, account, deployment, or paid Apify execution was performed.
+
+## AGENTS compliance closure: final local audit
+
+- Date: `2026-11-10`
+- Code commit: `6e0f845` (`fix: close remaining compliance gaps`).
+- Intended outcome: verify the final worktree against `AGENTS.md`, close every actionable local gap, preserve truthful external-system boundaries, and publish the validated changes through Husky.
+- Reviewer count: `2` read-only subagents completed the final architecture/data and UI/runtime passes. Aristotle reviewed persistence, source contracts, logging, tests, documentation, hooks, and Git hygiene. Jason reviewed routes, copy, accessibility, toast ownership, desktop runtime, and visual intent. Neither reviewer edited files or performed Git writes.
+- Findings and disposition:
+  - `R-019` P1: partial provider responses could deactivate stale rows. Fixed by requiring `invalid === 0` and `valid === received`; `TC-104` and `TC-106` cover all-invalid, partial-invalid, and empty-success responses.
+  - `R-020` P2: missing source relations could be silently omitted from `job_sources`. Fixed with source-ID preflight before `jobs.upsert`, a fail-closed check for inconsistent returned rows, and explicit fallback endpoint coverage in `TC-090` and `TC-109`.
+  - `R-021` P2: `APIFY_BASE_URL` accepted ports or paths beyond the official origin. Fixed with exact-origin validation and `TC-071` coverage.
+  - `R-022` P2: safe PostgREST diagnostics were dropped from structured errors. Fixed by preserving `code`, `details`, and `hint` without unrelated properties; `TC-108` covers the serializer.
+  - `R-023` P2: source persistence stored an offer URL origin instead of the connector endpoint. Fixed by reusing `connectorCatalog`; `TC-085` asserts `remotive.com/api/remote-jobs` and `TC-090` asserts the unknown-source origin fallback.
+  - `R-024` P2: Supabase writes are not transactional and `source_runs` is not written by collection or agent ingestion. Kept explicitly `PARTIAL`; no Supabase instance, CLI, migration-backed integration test, or RPC transaction owner was available, so production persistence and run history are not claimed active.
+  - `R-025` P2: decorative `CompanyMark` needed fresh accessibility evidence. Closed for the available desktop AX/runtime evidence: explorer and detail at `1366x768` exposed no company initials in the accessibility tree, and the browser console had no warning/error entries. A full screen-reader audit remains outside the available local harness.
+  - `R-026` P2: the missing-detail response returned HTTP 200. Verified against the local Next.js 16 guide: after a Suspense stream starts, `notFound()` intentionally keeps status 200, adds `noindex`, and renders the not-found UI. This is expected behavior, not a regression.
+- Requirement mapping: root `AGENTS.md`, `Agent/README.md`, `Agent/INDEX.md`, routed collection/UI/environment docs, error-memory index, and the local `agent-context-foundation` references were read. Agent documentation remains English/ASCII-only. No mobile QA was run, per the repository and user rule; no responsive UI changed.
+- Validation evidence:
+  - `npm.cmd run validate:conventions` — PASS (`filesScanned=72`).
+  - `npm.cmd run lint` — PASS.
+  - `npm.cmd run typecheck` — PASS (`next typegen` and `tsc --noEmit`).
+  - `npm.cmd test` — PASS (22 files, 108 tests).
+  - `npm.cmd run test:coverage` — PASS (100%: 674/674 statements, 652/652 branches, 117/117 functions, 539/539 lines).
+  - `npm.cmd run build` — PASS (Next.js 16.4.6; all routes generated).
+  - `npm.cmd run demo:validate` — PASS (5 demo jobs, 3 sources).
+  - `npm.cmd audit --omit=dev --audit-level=high` — PASS (0 production vulnerabilities).
+  - `git diff --check` — PASS; staging directory empty; no tracked secret-like files.
+  - `npm.cmd run collect` — PASS: 3 connectors, 63 received, 62 valid, 62 unique, 1 invalid, 0 failures, persistence skipped truthfully because Supabase credentials are absent.
+  - `npm.cmd run collect -- --output data/agent-staging/audit-current.json` — PASS; staged payload had 62 jobs, 62 unique URLs, and 3 sources; artifact removed through the repository patch mechanism.
+  - `npm.cmd run agent:ingest -- data/demo/jobs.json` — FAIL as intended before read/write because the path is outside `data/agent-staging`.
+  - `npm.cmd run apify:usage` — PASS: ledger missing, 0 observed runs, 0 observed cost.
+  - HTTP smoke — PASS for `/`, `/jobs`, saved jobs, `/providers`, `/runs`, `/settings`, `/api/health`, and `/api/jobs?q=React`; health reported demo origin and React returned 2 jobs. `/jobs/not-found` rendered the not-found UI with `noindex` under the documented streaming status behavior.
+  - Desktop visual/runtime QA — PASS at `1366x768` on production build: no overlap, clipping, stale images, hidden visible text, or console warnings/errors; CompanyMark was absent from the AX tree. Mobile was intentionally skipped.
+  - Husky `pre-commit` — PASS during commit `6e0f845`; the hook ran conventions, lint, typecheck, and all 108 tests without bypass flags. `pre-push` is executed on the final push and recorded by the branch/ref verification below.
+- Final status: `PARTIAL` only for the unavailable real Supabase transaction/source-run integration. All local collection, validation, staging, persistence-boundary safeguards, logging, route behavior, tests, documentation, hooks, and desktop QA requirements are closed and backed by evidence. No external application, message, account, deployment, or paid Apify execution was performed.
