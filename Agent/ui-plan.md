@@ -98,7 +98,7 @@ Last verified against the current working tree on `2026-11-10`. The capture arti
 | `/jobs?view=saved` | 1366x768 | PASS: saved view showed 2 locally saved demo opportunities with the same compact card owner | No new errors after route smoke |
 | `/settings` | 390x844 | HISTORICAL: clean settings state had no legacy scheduler/raw-retention copy; this pre-dates the current inline-only validation correction | Do not reuse this mobile capture as current evidence |
 | `/providers` | 390x844 | PASS: Apify appeared as `Deshabilitado`; connector cards stacked with no horizontal overflow | `GET /providers` returned 200 after the dynamic-route fix; no new server log errors |
-| `/runs` | 390x844 | PASS: `Sin ejecuciones`, subtotal `—`, zero CU, and usage metrics remained readable | No horizontal overflow; no new server log errors |
+| `/runs` | 390x844 | PASS: `Sin ejecuciones`, subtotal `-`, zero CU, and usage metrics remained readable | No horizontal overflow; no new server log errors |
 
 Smoke details: `/api/health` returned demo origin; `/api/jobs?q=React` returned two offers. Toasts are emitted only for warnings/errors; routine success remains inline. Apify usage QA used the missing-ledger state and did not execute an Actor. The dev server had an earlier `/providers` prerender error before the final `connection()` fix; a post-fix request returned `200` with no new error log entries.
 

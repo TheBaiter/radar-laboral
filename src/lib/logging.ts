@@ -3,7 +3,7 @@ export type LogContext = Record<string, unknown>;
 
 function serializeError(error: unknown): Record<string, string> {
   if (error instanceof Error) {
-    const details = error as Error & { status?: number; hostname?: string; retryAfter?: string | null };
+    const details = error as Error & { status?: number; hostname?: string; retryAfter?: string | null; code?: string; details?: string; hint?: string };
     return {
       name: error.name,
       message: error.message,
@@ -11,6 +11,9 @@ function serializeError(error: unknown): Record<string, string> {
       ...(typeof details.status === "number" ? { status: String(details.status) } : {}),
       ...(details.hostname ? { hostname: details.hostname } : {}),
       ...(details.retryAfter ? { retryAfter: details.retryAfter } : {}),
+      ...(details.code ? { code: details.code } : {}),
+      ...(details.details ? { details: details.details } : {}),
+      ...(details.hint ? { hint: details.hint } : {}),
     };
   }
   return { message: String(error) };

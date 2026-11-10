@@ -71,4 +71,12 @@ describe("recoleccion compartida", () => {
       { connectorId: "empty", received: 0, valid: 0, invalid: 0, complete: true },
     ]);
   });
+
+  it("TC-106 excludes a partially invalid provider from stale-row cleanup", async () => {
+    const partiallyInvalid: JobConnector = { id: "partial", label: "Partial", endpoint: "https://example.com", capabilities: [], fetchJobs: vi.fn().mockResolvedValue({ jobs: [makeJob("valid")], received: 2, invalid: 1 }) };
+
+    const result = await collectJobs([partiallyInvalid]);
+
+    expect(result.sourceStats).toEqual([{ connectorId: "partial", received: 2, valid: 1, invalid: 1, complete: false }]);
+  });
 });

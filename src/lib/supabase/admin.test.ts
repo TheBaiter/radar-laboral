@@ -96,6 +96,7 @@ describe("Supabase admin persistence boundary", () => {
 
     await expect(admin.persistJobs([job])).resolves.toEqual({ insertedOrUpdated: 1, deactivated: 0, canonicalConflicts: 0 });
     expect(calls.map(({ table }) => table)).toEqual(["sources", "sources", "sources", "jobs", "jobs", "jobs", "jobs", "job_sources"]);
+    expect(calls[0].args[0]).toEqual([{ slug: "remotive", name: "Remotive", endpoint: "remotive.com/api/remote-jobs" }]);
     expect(calls[0].args[1]).toEqual({ onConflict: "slug" });
     expect(calls[5].args[1]).toEqual({ onConflict: "source,external_id" });
     expect(calls[7].args[1]).toEqual({ onConflict: "job_id,source_id" });
@@ -167,18 +168,32 @@ describe("Supabase admin persistence boundary", () => {
     await expect(admin.persistJobs([job])).rejects.toThrow("links unavailable");
   });
 
-  it("TC-090 skips links when a saved job has no matching source", async () => {
+  it("TC-090 rejects links when a saved job has no matching source", async () => {
     vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "https://example.supabase.co");
     vi.stubEnv("SUPABASE_SERVICE_ROLE_KEY", "test-key");
     const { calls } = mockClient([
+      { data: null, error: null },
+      { data: [{ id: "source-1", slug: "remotive" }], error: null },
+    ]);
+    const admin = await import("./admin");
+
+    const orphanedJob = { ...job, source: "other", sourceLabel: "Other" };
+    await expect(admin.persistJobs([orphanedJob])).rejects.toThrow("No se encontró la fuente persistida para other");
+    expect(calls[0].args[0]).toEqual([{ slug: "other", name: "Other", endpoint: "https://example.com" }]);
+    expect(calls.map(({ table }) => table)).not.toContain("jobs");
+  });
+
+  it("TC-109 rejects a database response whose saved job source is not mapped", async () => {
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "https://example.supabase.co");
+    vi.stubEnv("SUPABASE_SERVICE_ROLE_KEY", "test-key");
+    mockClient([
       { data: null, error: null },
       { data: [{ id: "source-1", slug: "remotive" }], error: null },
       { data: [{ id: "job-1", source: "other", external_id: "job-1" }], error: null },
     ]);
     const admin = await import("./admin");
 
-    await expect(admin.persistJobs([job])).resolves.toEqual({ insertedOrUpdated: 1, deactivated: 0, canonicalConflicts: 0 });
-    expect(calls.map(({ table }) => table)).not.toContain("job_sources");
+    await expect(admin.persistJobs([job])).rejects.toThrow("No se encontró la fuente persistida para other");
   });
 
   it("TC-094 deduplicates canonical URLs and deactivates stale rows only for complete sources", async () => {

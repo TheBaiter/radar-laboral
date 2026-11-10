@@ -63,3 +63,35 @@
 - Root cause: the browser capability API was not consulted before applying the requested viewport.
 - Fix: read the CUA viewport capability, call `set({ width: 1366, height: 768 })` on the browser capability, and use the tab only for navigation and observation.
 - Prevention: use `rewriteDocumentation` or the capability documentation whenever a CUA surface exposes optional browser controls.
+
+## RUNTIME009 - Partial provider batches could deactivate stale jobs
+
+- Date: 2026-11-10
+- Symptom: a source with at least one valid row and additional invalid rows could be marked complete and hide older offers during cleanup.
+- Root cause: source completion used `sourceValid > 0` instead of requiring every received candidate to validate.
+- Fix: completion now requires zero invalid candidates and `valid === received`; explicit empty successful responses remain eligible.
+- Prevention: test both all-invalid and partially invalid provider responses before enabling stale-row cleanup.
+
+## RUNTIME010 - Missing source links were silently discarded
+
+- Date: 2026-11-10
+- Symptom: a saved job could be reported as persisted while its `job_sources` provenance link was omitted when the source lookup did not contain its slug.
+- Root cause: link construction used a filtering `flatMap` and treated a missing source ID as a valid empty result.
+- Fix: persistence now throws before reporting success when a saved job has no matching source ID; TC-090 covers the boundary.
+- Prevention: persistence must fail closed on missing provenance relations instead of silently dropping links.
+
+## RUNTIME011 - Apify base URL accepted a non-origin endpoint
+
+- Date: 2026-11-10
+- Symptom: a custom port or path could pass the Apify host check even though the client contract is restricted to the official API origin.
+- Root cause: validation checked protocol and hostname but not port, path, query, fragment, or credentials.
+- Fix: validation now requires exactly `https://api.apify.com` as the origin and tests ports and paths.
+- Prevention: validate outbound service URLs as exact origins when the transport does not support custom endpoints.
+
+## RUNTIME012 - Structured database diagnostics were truncated
+
+- Date: 2026-11-10
+- Symptom: PostgREST-style errors lost `code`, `details`, and `hint` before reaching the structured log event.
+- Root cause: the shared serializer only retained HTTP status, host, and retry metadata.
+- Fix: the logging owner now preserves those non-secret diagnostic fields and tests that unrelated properties remain excluded.
+- Prevention: when a backend error contract adds safe diagnostics, extend the single serializer and its focused test instead of adding direct console output.

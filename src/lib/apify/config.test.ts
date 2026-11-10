@@ -30,8 +30,10 @@ describe("Apify configuration", () => {
     expect(() => getApifyConfig({ APIFY_RUN_MODE: "other" })).toThrow();
   });
 
-  it("TC-071 rejects an Apify base URL outside the trusted HTTPS host", () => {
+  it("TC-071 rejects an Apify base URL outside the trusted HTTPS origin", () => {
     expect(() => getApifyConfig({ APIFY_BASE_URL: "https://attacker.example" })).toThrow("APIFY_BASE_URL");
     expect(() => getApifyConfig({ APIFY_BASE_URL: "http://api.apify.com" })).toThrow("APIFY_BASE_URL");
+    expect(() => getApifyConfig({ APIFY_BASE_URL: "https://api.apify.com:8443" })).toThrow("APIFY_BASE_URL");
+    expect(() => getApifyConfig({ APIFY_BASE_URL: "https://api.apify.com/custom" })).toThrow("APIFY_BASE_URL");
   });
 });

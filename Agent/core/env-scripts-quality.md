@@ -43,7 +43,7 @@ npm run demo:validate
 
 Read `test_case.md` for the exact cases covered and the next test additions.
 
-The current coverage gate contains 22 modules across 22 test files and 105 tests. The latest gate is 100% for statements, branches, functions, and lines; this is a deliberate gate, not a whole-repository claim.
+The current coverage gate contains 22 modules across 22 test files and 108 tests. The latest gate is 100% for statements, branches, functions, and lines; this is a deliberate gate, not a whole-repository claim.
 
 For runtime smoke, start the app, check `/api/health`, check `/api/jobs?q=React`, and smoke the relevant UI path. Record actual results rather than intended results.
 

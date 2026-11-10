@@ -49,7 +49,7 @@ export function getApifyConfig(environment: Record<string, string | undefined> =
   const runMode = runModeSchema.parse(environment.APIFY_RUN_MODE ?? "disabled");
   const baseUrl = environment.APIFY_BASE_URL?.trim() || defaultBaseUrl;
   const parsedBaseUrl = new URL(baseUrl);
-  if (parsedBaseUrl.protocol !== "https:" || parsedBaseUrl.hostname !== allowedBaseUrlHost) throw new Error("Configuración Apify inválida: APIFY_BASE_URL debe ser https://api.apify.com");
+  if (parsedBaseUrl.protocol !== "https:" || parsedBaseUrl.hostname !== allowedBaseUrlHost || parsedBaseUrl.port || parsedBaseUrl.pathname !== "/" || parsedBaseUrl.search || parsedBaseUrl.hash || parsedBaseUrl.username || parsedBaseUrl.password) throw new Error("Configuración Apify inválida: APIFY_BASE_URL debe ser exactamente https://api.apify.com");
   const baseConfig: ApifyConfig = {
     runMode,
     baseUrl: parsedBaseUrl.toString().replace(/\/$/, ""),

@@ -12,14 +12,14 @@ async function main() {
   const startedAt = Date.now();
   const options = parseCollectArgs(process.argv.slice(2), process.env);
   const outputPath = options.outputPath ? resolveStagingPath(options.outputPath, process.cwd()) : undefined;
-  const safeOutputPath = outputPath ? await (async () => {
+  let safeOutputPath: string | undefined;
+  if (outputPath) {
     await mkdir(dirname(outputPath), { recursive: true });
     const outputParent = await realpath(dirname(outputPath));
-    const resolvedOutputPath = resolveStagingPath(resolve(outputParent, basename(outputPath)), process.cwd());
+    safeOutputPath = resolveStagingPath(resolve(outputParent, basename(outputPath)), process.cwd());
     const existingOutput = await lstat(outputPath).catch(() => undefined);
     if (existingOutput?.isSymbolicLink()) throw new Error("La salida de staging no puede ser un enlace simbólico");
-    return resolvedOutputPath;
-  })() : undefined;
+  }
   const apifyUsage = await getApifyUsageSummary();
   const connectors = createConnectors({
     environment: process.env,

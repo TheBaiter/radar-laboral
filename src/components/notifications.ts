@@ -14,6 +14,7 @@ const toastLayoutStyleId = "radar-toast-layout";
 let toastLayoutApplied = false;
 let toastObserverInstalled = false;
 
+/** Applies live-region and keyboard semantics to toasts inserted by the approved provider. */
 function enhanceToastAccessibility(): void {
   if (typeof document === "undefined" || typeof document.querySelectorAll !== "function") return;
   document.querySelectorAll<HTMLElement>(".toast-container.top-right > .toast-nextjs").forEach((toast) => {
@@ -36,6 +37,7 @@ function enhanceToastAccessibility(): void {
   });
 }
 
+/** Observes the body because the provider appends toast nodes after notification calls. */
 function observeToastAccessibility(): void {
   if (toastObserverInstalled || typeof document === "undefined" || !document.body || typeof MutationObserver === "undefined") return;
   const observer = new MutationObserver(enhanceToastAccessibility);

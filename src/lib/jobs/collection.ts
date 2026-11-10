@@ -67,7 +67,7 @@ export async function collectJobs(connectors: readonly JobConnector[], context: 
       jobs.push(jobSchema.parse({ ...parsed.data, id: `${parsed.data.source}:${parsed.data.externalId}`, isFixture: false }));
       sourceValid += 1;
     });
-    sourceStats.push({ connectorId: connector.id, received: batch.received, valid: sourceValid, invalid: sourceInvalid, complete: (batch.received === 0 && batch.invalid === 0) || sourceValid > 0 });
+    sourceStats.push({ connectorId: connector.id, received: batch.received, valid: sourceValid, invalid: sourceInvalid, complete: sourceInvalid === 0 && sourceValid === batch.received });
   });
 
   const unique = dedupeJobs(jobs);

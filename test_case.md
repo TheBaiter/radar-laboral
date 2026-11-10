@@ -34,11 +34,11 @@ The current coverage gate includes twenty-two stable modules:
 Current evidence:
 
 - 22 test files passed.
-- 105 tests passed.
-- Statements: 100% (667/667).
-- Branches: 100% (637/637).
-- Functions: 100% (115/115).
-- Lines: 100% (534/534).
+- 108 tests passed.
+- Statements: 100% (674/674).
+- Branches: 100% (652/652).
+- Functions: 100% (117/117).
+- Lines: 100% (539/539).
 - Last verified: `2026-11-10` in the current working tree; the current commit is recorded in the latest review below.
 - Commands: `npm run validate:conventions`, `npm test`, `npm run test:coverage`, `npm run lint`, `npm run typecheck`, `npm run build`, `npm run demo:validate`, and `npm run apify:usage`.
 
@@ -50,7 +50,7 @@ This is 100% of the current coverage gate, not a claim that every React componen
 | --- | --- | --- | --- |
 | TC-001 | Normalization | Normalize whitespace, HTML, and null values | `src/lib/jobs/normalize.test.ts` - `TC-001 normalizes whitespace, HTML, and null values` |
 | TC-002 | URLs | Canonicalize URLs and preserve invalid input safely | `src/lib/jobs/normalize.test.ts` - `TC-002 canonicalizes URLs and safely preserves invalid input` |
-| TC-003 | Deduplication | Deduplicate by provider identity and canonical URL | `src/lib/jobs/normalize.test.ts` - `TC-003 deduplicates jobs by provider and external identity` |
+| TC-003 | Deduplication | Deduplicate by provider identity and canonical URL | `src/lib/jobs/normalize.test.ts` - `TC-003 deduplicates jobs by provider identity and canonical URL` |
 | TC-004 | Demo snapshot | Load a validated deterministic snapshot | `src/lib/jobs/demo.test.ts` - `TC-004 loads a validated deterministic snapshot` |
 | TC-005 | Demo contract | Accept the minimum agent payload and reject an invalid URL | `src/lib/jobs/demo.test.ts` - `TC-005 accepts the minimum agent payload and rejects an invalid URL` |
 | TC-006 | Connector contract | Map work modes to safe values and preserve unknown values as not informed | `src/lib/connectors/contracts.test.ts` - `TC-006 maps work modes to safe values` |
@@ -118,7 +118,7 @@ This is 100% of the current coverage gate, not a claim that every React componen
 | TC-068 | Apify readiness | Report ready only when the ledger and budget are safe | `src/lib/apify/readiness.test.ts` - `TC-068 reports ready only when the ledger and budget are safe` |
 | TC-069 | Apify readiness | Block invalid, unknown-cost, and exhausted usage | `src/lib/apify/readiness.test.ts` - `TC-069 blocks invalid, unknown-cost, and exhausted usage` |
 | TC-070 | Apify readiness | Block malformed live configuration with the reason | `src/lib/apify/readiness.test.ts` - `TC-070 blocks malformed live configuration with the reason` |
-| TC-071 | Apify config | Reject an Apify base URL outside the trusted HTTPS host | `src/lib/apify/config.test.ts` - `TC-071 rejects an Apify base URL outside the trusted HTTPS host` |
+| TC-071 | Apify config | Reject an Apify base URL outside the trusted HTTPS origin | `src/lib/apify/config.test.ts` - `TC-071 rejects an Apify base URL outside the trusted HTTPS origin` |
 | TC-072 | Collection boundary | Give providers a bounded signal when a collection deadline is configured | `src/lib/jobs/collection.test.ts` - `TC-072 gives providers a bounded signal when a collection deadline is configured` |
 | TC-073 | Local preferences | Report a successful browser write | `src/components/local-preferences.test.ts` - `TC-073 reports a successful browser write` |
 | TC-074 | Local preferences | Report a storage failure instead of claiming success | `src/components/local-preferences.test.ts` - `TC-074 reports a storage failure instead of claiming success` |
@@ -137,7 +137,7 @@ This is 100% of the current coverage gate, not a claim that every React componen
 | TC-087 | Supabase persistence | Report source lookup errors and missing source rows | `src/lib/supabase/admin.test.ts` - `TC-087 reports a source lookup failure or missing source rows` |
 | TC-088 | Supabase persistence | Report job upsert errors and missing saved jobs | `src/lib/supabase/admin.test.ts` - `TC-088 reports a job upsert failure or missing saved jobs` |
 | TC-089 | Supabase persistence | Propagate source-link persistence errors | `src/lib/supabase/admin.test.ts` - `TC-089 reports a source-link persistence failure` |
-| TC-090 | Supabase persistence | Skip links without a matching source ID | `src/lib/supabase/admin.test.ts` - `TC-090 skips links when a saved job has no matching source` |
+| TC-090 | Supabase persistence | Reject links without a matching source ID | `src/lib/supabase/admin.test.ts` - `TC-090 rejects links when a saved job has no matching source` |
 | TC-091 | Notifications | Apply warning/error live-region semantics and keyboard dismissal to provider toasts | `src/components/notifications.test.ts` - `TC-091 upgrades provider roles and makes toast dismissal keyboard accessible` |
 | TC-092 | Local preferences | Report a successful saved-job write | `src/components/local-preferences.test.ts` - `TC-092 reports a successful saved-job write` |
 | TC-093 | Local preferences | Keep saved state unchanged when the browser write fails | `src/components/local-preferences.test.ts` - `TC-093 keeps saved state unchanged when the browser write fails` |
@@ -153,6 +153,9 @@ This is 100% of the current coverage gate, not a claim that every React componen
 | TC-103 | Supabase persistence | Preserve same-identity updates and report canonical lookup failures | `src/lib/supabase/admin.test.ts` - `TC-103 preserves same-identity updates and reports canonical lookup failures` |
 | TC-104 | Collection boundary | Exclude all-invalid provider responses from stale-row cleanup | `src/lib/jobs/collection.test.ts` - `TC-104 excludes an all-invalid provider from stale-row cleanup while accepting an empty response` |
 | TC-105 | Apify client | Preserve an observed run receipt when REST or SDK polling is cancelled | `src/lib/apify/client.test.ts` - `TC-105 preserves the observed REST run receipt when polling is cancelled` |
+| TC-106 | Collection boundary | Exclude partially invalid provider responses from stale-row cleanup | `src/lib/jobs/collection.test.ts` - `TC-106 excludes a partially invalid provider from stale-row cleanup` |
+| TC-108 | Structured logging | Preserve database diagnostics without logging unrelated fields | `src/lib/logging.test.ts` - `TC-108 preserves structured database diagnostics without exposing unrelated fields` |
+| TC-109 | Supabase persistence | Reject a saved job response with an unmapped source | `src/lib/supabase/admin.test.ts` - `TC-109 rejects a database response whose saved job source is not mapped` |
 
 ## Commands and hook ownership
 

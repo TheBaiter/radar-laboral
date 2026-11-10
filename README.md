@@ -128,7 +128,7 @@ La salida de Apify debe contener al menos título, empresa y URL por oportunidad
 ## Fuentes y reglas
 
 - [Remotive Remote Jobs API](https://github.com/remotive-com/remote-jobs-api): API pública, límite recomendado de pocas consultas diarias y enlace original obligatorio.
-- [Jobicy Jobs API](https://jobicy.com/jobs-rss-feed): API pública sin clave, paginación por cursor y atribución a Jobicy.
+- [Jobicy Jobs API](https://jobicy.com/jobs-rss-feed): API pública sin clave, consulta acotada con filtros y atribución a Jobicy.
 - [Remote OK feeds](https://remoteok.com/faq): JSON/RSS públicos sin autenticación y enlace a la publicación original.
 - [Greenhouse Job Board API](https://docs.greenhouse.io/job-board): queda como siguiente conector ATS, por tablero y sin autenticación para GET.
 

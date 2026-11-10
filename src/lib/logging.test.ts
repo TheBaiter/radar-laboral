@@ -43,5 +43,15 @@ describe("structured logging", () => {
 
     expect(JSON.parse(error.mock.calls[0][0]).context.error).toMatchObject({ name: "ConnectorHttpError", status: "429", hostname: "example.com", retryAfter: "30" });
   });
+
+  it("TC-108 preserves structured database diagnostics without logging unrelated fields", () => {
+    const output = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    const databaseError = Object.assign(new Error("database rejected the row"), { code: "23505", details: "canonical_url conflict", hint: "use the existing row", secret: "do-not-log" });
+
+    logError("persistence.failed", databaseError);
+
+    expect(JSON.parse(output.mock.calls[0][0]).context.error).toMatchObject({ code: "23505", details: "canonical_url conflict", hint: "use the existing row" });
+    expect(JSON.parse(output.mock.calls[0][0]).context.error.secret).toBeUndefined();
+  });
 });
 
