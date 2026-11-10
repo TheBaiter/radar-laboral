@@ -1,3 +1,4 @@
+import { isIP } from "node:net";
 import { createNormalizedJob, asWorkMode, type NormalizedJob } from "./contracts";
 import { canonicalizeUrl } from "@/lib/jobs/normalize";
 
@@ -98,7 +99,7 @@ export function assertAllowedJobUrl(value: string, allowedHosts: readonly string
   const host = url.hostname.toLowerCase();
   const allowed = allowedHosts.map((entry) => entry.toLowerCase().trim()).filter(Boolean);
   if (url.protocol !== "https:" || url.username || url.password || url.port ||
-      /^(localhost|.*\.localhost|.*\.local)$/.test(host) ||
+      (/^(localhost|.*\.localhost|.*\.local)$/.test(host) || isIP(host.replace(/^\[|\]$/g, "")) !== 0) ||
       !allowed.includes(host)) {
     throw new Error("Fuente no autorizada: configure RADAR_ALLOWED_JOB_HOSTS con un dominio HTTPS exacto");
   }
