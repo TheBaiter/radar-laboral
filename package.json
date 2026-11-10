@@ -15,6 +15,7 @@
     "validate:conventions": "tsx scripts/validate-conventions.ts",
     "collect": "tsx scripts/collect.ts",
     "agent:ingest": "tsx scripts/agent-ingest.ts",
+    "verify:supabase": "tsx scripts/verify-supabase.ts",
     "apify:usage": "tsx scripts/apify-usage.ts",
     "demo:validate": "tsx scripts/demo.ts validate",
     "demo:ingest": "tsx scripts/demo.ts ingest",
