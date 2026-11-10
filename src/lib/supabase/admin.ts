@@ -1,25 +1,99 @@
 import { createClient } from "@supabase/supabase-js";
+import { connectorCatalog } from "@/lib/connectors/catalog";
 import { canonicalizeUrl } from "@/lib/jobs/normalize";
 import type { NormalizedJob } from "@/lib/connectors/contracts";
 
 export const hasSupabaseAdminConfig = Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY);
 
+/**
+ * Persists source observations without losing a job's primary identity.
+ * A second provider linking to the same canonical URL adds provenance rather than
+ * overwriting jobs.source/external_id. This path is deliberately sequential for
+ * the private, on-demand MVP; use a database RPC if concurrent writers are added.
+ */
 export async function persistJobs(jobs: NormalizedJob[]): Promise<{ insertedOrUpdated: number }> {
-  if (!hasSupabaseAdminConfig) return { insertedOrUpdated: 0 };
-  const client = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, { auth: { persistSession: false, autoRefreshToken: false } });
-  const sourceRows = [...new Map(jobs.map((job) => [job.source, { slug: job.source, name: job.sourceLabel, endpoint: job.url.split("/").slice(0, 3).join("/") }])).values()];
-  const { error: sourceError } = await client.from("sources").upsert(sourceRows, { onConflict: "slug" });
-  if (sourceError) throw sourceError;
-  const { data: sources, error: sourceReadError } = await client.from("sources").select("id,slug").in("slug", sourceRows.map((source) => source.slug));
-  if (sourceReadError || !sources) throw sourceReadError ?? new Error("No se pudieron leer las fuentes creadas");
-  const sourceIds = new Map(sources.map((source) => [source.slug, source.id]));
-  const rows = jobs.map((job) => ({ source: job.source, source_label: job.sourceLabel, external_id: job.externalId, title: job.title, company_name: job.company, location_text: job.location, work_mode: job.workMode, salary_text: job.salary, canonical_url: canonicalizeUrl(job.url), original_url: job.url, description_text: job.description, tags: job.tags, published_at: job.postedAt, discovered_at: job.discoveredAt, last_seen_at: new Date().toISOString(), is_active: true, match_score: job.matchScore, is_new: job.isNew }));
-  const { data: savedJobs, error: jobError } = await client.from("jobs").upsert(rows, { onConflict: "source,external_id" }).select("id,source,external_id");
-  if (jobError || !savedJobs) throw jobError ?? new Error("No se pudieron guardar las ofertas");
-  const links = savedJobs.flatMap((job) => { const sourceId = sourceIds.get(job.source); return sourceId ? [{ job_id: job.id, source_id: sourceId, external_id: job.external_id }] : []; });
-  if (links.length) {
-    const { error: linkError } = await client.from("job_sources").upsert(links, { onConflict: "job_id,source_id" });
+  if (!hasSupabaseAdminConfig || jobs.length === 0) return { insertedOrUpdated: 0 };
+
+  const client = createClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.SUPABASE_SERVICE_ROLE_KEY!,
+    { auth: { persistSession: false, autoRefreshToken: false } },
+  );
+  const sourceIdBySlug = new Map<string, string>();
+  let insertedOrUpdated = 0;
+
+  for (const job of jobs) {
+    let sourceId = sourceIdBySlug.get(job.source);
+    if (!sourceId) {
+      const catalog = connectorCatalog.find((entry) => entry.id === job.source);
+      const endpoint = catalog?.endpoint ?? new URL(job.url).origin;
+      const { data: source, error } = await client.from("sources")
+        .upsert({ slug: job.source, name: job.sourceLabel, endpoint }, { onConflict: "slug" })
+        .select("id").single();
+      if (error || !source) throw error ?? new Error("No se pudo registrar la fuente");
+      sourceId = source.id as string;
+      sourceIdBySlug.set(job.source, sourceId);
+    }
+
+    const url = canonicalizeUrl(job.url);
+    const { data: sameSource, error: sourceLookupError } = await client.from("jobs")
+      .select("id,source,external_id").eq("source", job.source).eq("external_id", job.externalId).maybeSingle();
+    if (sourceLookupError) throw sourceLookupError;
+    const { data: sameUrl, error: urlLookupError } = await client.from("jobs")
+      .select("id,source,external_id").eq("canonical_url", url).maybeSingle();
+    if (urlLookupError) throw urlLookupError;
+
+    if (sameSource && sameUrl && sameSource.id !== sameUrl.id) {
+      throw new Error("Identidades en conflicto: el ID externo y la URL apuntan a ofertas distintas");
+    }
+
+    const now = new Date().toISOString();
+    const existing = sameSource ?? sameUrl;
+    const evaluatedFields = job.evaluation
+      ? { evaluation: job.evaluation, match_score: job.evaluation.score ?? 0 }
+      : {};
+    let jobId: string;
+
+    if (existing) {
+      jobId = existing.id as string;
+      const sameOrigin = existing.source === job.source && existing.external_id === job.externalId;
+      const updates = sameOrigin
+        ? {
+            title: job.title, company_name: job.company, location_text: job.location,
+            work_mode: job.workMode, salary_text: job.salary, canonical_url: url,
+            original_url: job.url, description_text: job.description, tags: job.tags,
+            published_at: job.postedAt, ...evaluatedFields,
+            last_seen_at: now, updated_at: now,
+          }
+        : { last_seen_at: now, updated_at: now, ...evaluatedFields };
+      const { error } = await client.from("jobs").update(updates).eq("id", jobId);
+      if (error) throw error;
+    } else {
+      const row = {
+        source: job.source, source_label: job.sourceLabel, external_id: job.externalId,
+        title: job.title, company_name: job.company, location_text: job.location,
+        work_mode: job.workMode, salary_text: job.salary, canonical_url: url,
+        original_url: job.url, description_text: job.description, tags: job.tags,
+        published_at: job.postedAt, discovered_at: job.discoveredAt,
+        last_seen_at: now, is_active: true, is_new: true, match_score: 0,
+        ...evaluatedFields,
+      };
+      const { data: inserted, error } = await client.from("jobs").insert(row).select("id").single();
+      if (error || !inserted) throw error ?? new Error("No se pudo guardar la oferta");
+      jobId = inserted.id as string;
+    }
+
+    const { data: oldLink, error: lookupError } = await client.from("job_sources")
+      .select("job_id").eq("source_id", sourceId).eq("external_id", job.externalId).maybeSingle();
+    if (lookupError) throw lookupError;
+    if (oldLink && oldLink.job_id !== jobId) {
+      throw new Error("Identidades en conflicto: un ID externo ya pertenece a otra oferta");
+    }
+
+    const { error: linkError } = await client.from("job_sources")
+      .upsert({ job_id: jobId, source_id: sourceId, external_id: job.externalId, last_seen_at: now }, { onConflict: "source_id,external_id" });
     if (linkError) throw linkError;
+    insertedOrUpdated += 1;
   }
-  return { insertedOrUpdated: savedJobs.length };
+  return { insertedOrUpdated };
 }
