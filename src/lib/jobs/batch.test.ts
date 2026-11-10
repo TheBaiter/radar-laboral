@@ -50,6 +50,19 @@ describe("contrato de lotes de postulaciones", () => {
     expect(legacy.jobs[0]).toMatchObject({ location: "No informado", workMode: "No informado", salary: null, description: "", tags: [], matchScore: 0, isNew: false });
   });
 
+  it("TC-082 rejects invalid versioned envelopes instead of silently trusting them", () => {
+    const invalidEnvelopes = [
+      { version: 2, mode: "agent-input", generatedAt: "2026-11-09T00:00:00.000Z", jobs: [baseJob] },
+      { version: 1, mode: "unreviewed", generatedAt: "2026-11-09T00:00:00.000Z", jobs: [baseJob] },
+      { mode: "agent-input", jobs: [baseJob] },
+      { version: 1, jobs: [baseJob] },
+      { generatedAt: "not a date", jobs: [baseJob] },
+    ];
+    for (const batch of invalidEnvelopes) {
+      expect(() => prepareJobBatch(batch)).toThrow("Lote versionado invalido");
+    }
+  });
+
   it("TC-027 rejects malformed envelopes and batches without valid jobs", () => {
     expect(() => prepareJobBatch({})).toThrow("Lote invalido: se esperaba");
     expect(() => prepareJobBatch({ version: 1, mode: "agent-processed", generatedAt: "2026-11-09T00:00:00.000Z", jobs: [{ ...baseJob, url: "bad" }] })).toThrow("no contiene postulaciones validas");
