@@ -113,20 +113,21 @@ Priority: High for visible runtime regressions.
 
 Scope notes: Reusable browser and Next.js development failures found after implementation.
 
-## Agent delegation errors
+## Agent delegation, ownership, and scope errors
 
 File: `agent-errors.md`
 
 Read when:
 
-- subagent creation, delegation, review coverage, or thread capacity fails.
+- subagent creation, delegation, review coverage, or thread capacity fails;
+- an agent confuses Radar Laboral's responsibility with external ChatGPT CV, personalized matching, or job applications.
 
 Do not read when:
 
 - the task has no delegated review or agent orchestration impact.
 
-Keywords: subagent, delegation, thread limit, review coverage, partial, blocked
+Keywords: subagent, delegation, thread limit, review coverage, partial, blocked, scope drift, CV, ChatGPT, responsibility
 
 Priority: Medium for mandatory review workflows.
 
-Scope notes: Agent orchestration and honest review status.
+Scope notes: Agent orchestration, responsibility boundaries, scope-drift prevention, and honest review status.
