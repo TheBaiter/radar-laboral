@@ -23,3 +23,19 @@
 - Root cause: technical data-origin and browser-preference state had been reused as product chrome, and no rendered-copy guard rejected identity-like language.
 - Fix: removed the profile block, topbar utility, and duplicated status metric; kept only `Snapshot local` as data provenance; aligned navigation and settings copy; added a convention validator and TC-080 for forbidden demo, account, session, and profile UI copy.
 - Prevention: treat `demo` and local persistence as internal data/runtime state, never as identity copy. Run the convention validator and route-level visual QA at 1366x768 and 390x844 after shell or copy changes. Technical docs and schemas may retain the term `demo` when they describe configuration rather than rendered product language.
+
+## RUNTIME004 - Acceptance evidence showed a stale pre-fix shell
+
+- Date: 2026-11-09
+- Symptom: an attached user capture still showed the removed `LM` / `Contexto local` / `Preferencias locales` block after the source fix had been published.
+- Root cause: the acceptance capture was not tied to a fresh browser tab and the exact validated commit, so pre-fix rendered evidence could be mistaken for the current product state.
+- Fix: opened a fresh local tab against the current `main` commit and captured the shell at `1366x768` and `390x844`; the accessibility tree and rendered screenshots no longer contain the block. Route smoke also found no forbidden copy on `/`, `/jobs`, `/providers`, `/runs`, or `/settings`.
+- Prevention: every visible delivery must capture after the final source change, record route, viewport, commit, and console result, and run the rendered forbidden-copy scan. Never reuse a screenshot from an earlier implementation checkpoint as final evidence.
+
+## RUNTIME005 - Removing a shell block left an orphaned spacer
+
+- Date: 2026-11-09
+- Symptom: after removing the out-of-scope profile block, `Configuracion` remained inside a `mt-auto` wrapper with a bottom margin. The sidebar therefore kept a large empty region and visually disconnected the only remaining utility from the navigation.
+- Root cause: the block was removed without re-evaluating the parent flex layout and the semantic relationship of the surviving navigation item.
+- Fix: moved `Configuracion` into the existing `Navigation` owner through `includeSettings`; removed the orphaned flex spacer and duplicate link markup.
+- Prevention: after deleting a shell island, inspect its parent layout, remaining siblings, responsive variants, and visual hierarchy. Remove empty flex anchors, margins, and duplicated owners in the same change. Recheck the shell at desktop and mobile widths.

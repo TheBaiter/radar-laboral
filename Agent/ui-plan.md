@@ -110,6 +110,21 @@ Latest visual QA: `2026-11-10`, explicit viewport overrides `1366x768` and `390x
 - Disposition: the shell now uses `Navegacion`, `Explorar`, `Fuentes`, and `Historial`; settings uses `Preferencias de busqueda`; the duplicate topbar utility and status metric were removed. `Snapshot local` remains because it identifies data provenance, not a user identity or session.
 - Responsive hardening: tablet sidebar labels keep an accessible name while remaining visually compact; mobile brand copy remains visible. The latest changes are additionally covered by lint, typecheck, build, unit tests, and convention validation.
 
+## Post-delivery screenshot reconciliation
+
+- Date: `2026-11-09`
+- User evidence: an attached screenshot showed the pre-fix shell block with `LM`, `Contexto local`, and `Preferencias locales`.
+- Fresh rendered evidence: a new local tab at the current `main` commit was checked at `1366x768` and `390x844`; the shell contains only brand and navigation, with no identity-like block. The accessibility tree also has no profile/session/account node.
+- Runtime evidence: `/`, `/jobs`, `/providers`, `/runs`, and `/settings` returned `200` and the rendered scan found zero forbidden-copy matches.
+- QA rule added to error memory: final captures must be fresh and tied to the final commit; earlier screenshots are debugging evidence only.
+
+## Shell spacing follow-up
+
+- Date: `2026-11-09`
+- User evidence: a follow-up screenshot showed `Configuracion` isolated at the bottom of the sidebar with an empty region above it after the profile block was removed.
+- Disposition: `Configuracion` now belongs to the same existing `Navigation` owner as the other routes. The orphaned `mt-auto` wrapper and extra margin were removed; no new component or layout primitive was introduced.
+- Required recheck: shell hierarchy, desktop/mobile spacing, active settings state, accessible names, no horizontal overflow, and no duplicate configuration link.
+
 ## Reopen conditions
 
 Reopen layout, state ownership, provenance, and responsive checks after any material change to shell, card structure, data source, filters, or route framing.

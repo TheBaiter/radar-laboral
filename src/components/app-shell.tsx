@@ -48,13 +48,7 @@ export function AppShell({ children, current }: { children: ReactNode; current: 
     <aside className="sidebar flex shrink-0 flex-col px-3 py-5">
       <Brand />
       <p className="sidebar-label sidebar-section-label">Navegación</p>
-      <Navigation current={current} />
-      <div className="mt-auto">
-        <Link href="/settings" aria-current={current === "settings" ? "page" : undefined} className={`nav-link mb-5 ${current === "settings" ? "nav-link-active" : ""}`}>
-          <span className="nav-link-icon"><Icon name="settings" size={17} /></span>
-          <span className="sidebar-label">Configuración</span>
-        </Link>
-      </div>
+      <Navigation current={current} includeSettings />
     </aside>
     <main className="min-w-0 flex-1">
       <div className="mobile-nav-wrap"><div className="mobile-nav-head"><Brand compact /></div><Navigation current={current} includeSettings /></div>

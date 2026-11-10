@@ -362,3 +362,28 @@ Use `Agent/review-template.md` and record:
 - Required validation after the final source and documentation edits: `npm test`, `npm run test:coverage`, `npm run validate:conventions`, `npm run lint`, `npm run typecheck`, `npm run build`, `npm run demo:validate`, `npm audit --omit=dev --audit-level=high`, `git diff --check`, and both Husky scripts.
 - Known gap: no live Apify call or Supabase persistence was executed; those external systems remain intentionally outside this local copy correction.
 - Final status: `PASS`: the listed gates passed locally; the clean-tree and remote checks are completed below.
+
+## Follow-up review: attached shell screenshot reconciliation
+
+- Date: `2026-11-09`
+- Commit: `0878288` (`main` and `origin/main`)
+- Intended outcome: ensure the user-visible shell has no account, session, profile, or local-context identity block, and preserve the mistake as reusable Agent memory.
+- User evidence: the attached capture showed `LM`, `Contexto local`, and `Preferencias locales`.
+- Source/runtime evidence: current `src/components/app-shell.tsx` has no profile owner; a fresh local tab at `1366x768` and `390x844` rendered no such block. The accessibility tree exposed only brand and navigation. Route smoke for `/`, `/jobs`, `/providers`, `/runs`, and `/settings` returned `200` with zero forbidden-copy matches.
+- Disposition: no new UI component was added. The previously fixed removal remains the correct minimal solution; `Snapshot local` stays as data provenance only.
+- Reusable error: recorded as `RUNTIME004` in `Agent/error-memory/errors/runtime-qa-errors.md` so stale acceptance captures cannot be treated as current evidence.
+- Reviewer assignment: two fresh read-only audits were requested for shell ownership and visual/product intent. If their reports do not arrive, this follow-up remains `PARTIAL` rather than being counted as approval.
+
+## Follow-up review: shell spacer after identity block removal
+
+- Date: `2026-11-09`
+- Commit: latest validated commit on `main`
+- Intended outcome: remove the empty sidebar region introduced when the invalid identity block was deleted, while preserving one accessible `Configuracion` route.
+- User evidence: the attached screenshot showed `Configuracion` detached at the bottom of the sidebar with a large blank region above it.
+- Existing capability check: `Navigation` already owns the route list and already supports `includeSettings` for mobile. The fix reuses that owner instead of adding a second sidebar primitive.
+- Change: desktop now renders `Navigation current includeSettings`; the orphaned `mt-auto` wrapper, duplicate link, and `mb-5` spacing were removed.
+- Test intent: validate shell hierarchy, active settings state, desktop/mobile spacing, accessible route names, and absence of duplicate configuration links.
+- Automated coverage note: no new unit-test library was introduced for this presentational shell relationship; its correctness depends on rendered layout and responsive CSS. It is covered by fresh browser visual evidence, accessibility-tree inspection, route smoke, lint, typecheck, and build rather than by a brittle source-string assertion.
+- Reusable error: recorded as `RUNTIME005` in `Agent/error-memory/errors/runtime-qa-errors.md`.
+- Reviewer assignment: `Pauli` completed a read-only shell/provenance audit and confirmed the old identity block is absent from the current source and fresh route output. A second visual/product audit was requested but timed out and was not counted as approval.
+- Review status: one reviewer completed, which satisfies the repository minimum; the second optional reviewer remains unavailable and is recorded honestly as reduced coverage.
