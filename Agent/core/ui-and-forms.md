@@ -37,6 +37,7 @@ This document routes frontend behavior, visible state, and interaction ownership
 - Borders, persistent backgrounds, shadows, and full hover rectangles require a semantic or design-system reason. Keep the interaction target usable while keeping painted chrome compact.
 - Tooltip ownership is exclusive to the local Radix wrapper. Icon-only controls keep their own accessible name; Tooltip is only concise supplemental explanation, never the label or a container for interactive content.
 - Warning and error toasts use `nextjs-toast-notify` through `src/components/notifications.ts`. Never toast routine success; keep field validation inline and keep recovery actions visible near the failing surface.
+- Persistent demo, fallback, and local-persistence warnings use `notifyWarningOnce` so navigation does not repeat the same toast indefinitely. Keep the inline provenance or recovery owner when it remains relevant after the toast dismisses.
 
 ## Validation
 

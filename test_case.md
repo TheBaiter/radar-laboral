@@ -22,12 +22,12 @@ The current coverage gate includes ten stable modules:
 Current evidence:
 
 - 11 test files passed.
-- 30 tests passed.
-- Statements: 100% (164/164).
-- Branches: 100% (132/132).
-- Functions: 100% (31/31).
-- Lines: 100% (143/143).
-- Last verified: `2026-11-10` at the current HEAD after the final validation commit.
+- 31 tests passed.
+- Statements: 100% (169/169).
+- Branches: 100% (134/134).
+- Functions: 100% (32/32).
+- Lines: 100% (147/147).
+- Last verified: `2026-11-10` in the current working tree; final commit is recorded in the latest review below.
 - Commands: `npm run validate:conventions`, `npm test`, `npm run test:coverage`, `npm run lint`, `npm run typecheck`, `npm run demo:validate`.
 
 This is 100% of the current coverage gate, not a claim that every React component, connector network call, Supabase branch, or browser flow is fully covered.
@@ -66,6 +66,7 @@ This is 100% of the current coverage gate, not a claim that every React componen
 | TC-028 | Collection CLI | Parse direct, npm-forwarded, and environment staging output | `src/lib/jobs/collection-command.test.ts` - `TC-028 parses the optional staging output` |
 | TC-029 | Collection CLI | Reject unknown or incomplete arguments before provider calls | `src/lib/jobs/collection-command.test.ts` - `TC-029 rejects unknown or incomplete arguments` |
 | TC-030 | Collection CLI | Keep staging paths inside the repository | `src/lib/jobs/collection-command.test.ts` - `TC-030 keeps staging paths inside the project` |
+| TC-031 | Notifications | Deduplicate persistent warning conditions during one browser runtime | `src/components/notifications.test.ts` - `TC-031 deduplicates persistent warning conditions during one browser runtime` |
 
 ## Commands and hook ownership
 
@@ -172,4 +173,24 @@ Use `Agent/review-template.md` and record:
 - Runtime evidence: `npm run collect -- --unknown` failed before provider calls after the parser fix; `npm run collect -- --output=data/agent-staging/qa-run.json` collected 62 records from 3 connectors, staged `mode=agent-input`, and did not persist. The staging file was inspected and removed.
 - Validation: `npm run validate:conventions`, `npm run lint`, `npm run typecheck`, `npm test`, `npm run test:coverage`, and `npm run demo:validate` passed. Coverage is 100% for the ten-module gate. No UI source changed, so intensive visual QA was `NOT_APPLICABLE` for this data/script change.
 - Known gaps: two subagent reports and live Supabase persistence remain unavailable; exact 1366x768 visual evidence is not relevant to this non-visual change.
+- Final status: `PARTIAL`.
+
+## Latest development review: toast coverage for disclaimers and errors
+
+- Date: `2026-11-10`
+- Commit: current HEAD after final validation
+- Intended outcome: route newly visible demo, fallback, local-persistence, and settings-validation warnings through the existing `nextjs-toast-notify` owner without adding success-toast noise or a second notification system.
+- User or system problem: visible disclaimers and recoverable errors needed a consistent warning/error channel while preserving persistent inline context where it remains useful.
+- Changed scope: `src/components/notifications.ts`, `src/components/origin-warning.tsx`, `src/components/ui.tsx`, `src/components/settings-form.tsx`, `src/app/runs/page.tsx`, and notification tests.
+- Existing capability check: reused `src/components/notifications.ts` and `nextjs-toast-notify`; no new toast library or provider was added. The inline `DataOriginNotice` remains the canonical persistent provenance owner.
+- Reuse decision: `WRAP` existing notification owner; `CUSTOM` only for one small `notifyWarningOnce` guard and one client effect that bridges server-rendered origin state to the toast channel.
+- Reviewer count: `2` requested, `0` completed because the session reached its subagent thread limit (`AG001`). This is reduced coverage, not approval.
+- Local audit findings and disposition:
+  - `R-006`: persistent mode notices could repeat on every route; fixed with keyed `notifyWarningOnce` deduplication.
+  - `R-007`: settings validation was inline-only; added `notifyError` while retaining the persistent inline recovery text.
+  - `R-008`: exact duplicate inline/toast error copy was noisy; toast copy is now a shorter immediate action while inline copy remains detailed and persistent.
+  - `R-009`: the runs page exposed the old demo-only command; updated it to the agent-reviewed ingestion command and clarified conditional Supabase persistence.
+- Runtime evidence: `/settings` showed the local-persistence warning toast; invalid required fields showed the error toast and inline recovery text. Desktop `1366x768` and mobile `390x844` captures showed no overlap or clipping. Browser console had no warning/error entries.
+- Validation: `npm run validate:conventions`, `npm run lint`, `npm run typecheck`, `npm test`, `npm run test:coverage`, `npm run build`, and `npm run demo:validate` passed. Typecheck and build were rerun sequentially after a parallel-artifact race was detected. Coverage is 100% for the ten-module gate. Visual QA was completed at both requested viewports.
+- Known gap: the two requested read-only subagent reports remain unavailable because of the session thread limit.
 - Final status: `PARTIAL`.

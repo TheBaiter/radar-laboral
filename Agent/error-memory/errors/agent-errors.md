@@ -61,6 +61,35 @@ Agent/core/collection-and-agent-ingestion.md, test_case.md
 Last updated:
 2026-11-10
 
+## AG006 - Next type generation raced with typecheck
+
+Category:
+PowerShell and Node command errors
+
+Keywords:
+Next.js build, typecheck, .next/types, parallel validation, race
+
+Symptoms:
+`npm run typecheck` reported a missing generated `.next/types` module while `next build` was running at the same time.
+
+Root cause:
+The build and typecheck commands were launched concurrently and both touched the generated Next.js type directory.
+
+Fix:
+Run `npm run typecheck` and `npm run build` sequentially when the same working tree is being validated.
+
+Avoid:
+Do not parallelize commands that write or regenerate `.next`, coverage, or other shared build artifacts. Treat the first concurrent failure as invalid evidence and rerun sequentially.
+
+Affected tools or modules:
+Next.js 16, `.next/types`, validation orchestration
+
+Related files:
+Agent/core/env-scripts-quality.md, test_case.md
+
+Last updated:
+2026-11-10
+
 ## AG004 - Native Chrome capture blocked by browser URL-confidence policy
 
 Category:

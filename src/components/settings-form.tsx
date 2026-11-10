@@ -1,8 +1,9 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { FormEvent } from "react";
 import { z } from "zod";
+import { notifyError, notifyWarningOnce } from "./notifications";
 import { saveSettings, useSettingsSnapshot } from "./local-preferences";
 
 type Settings = {
@@ -26,6 +27,9 @@ const settingsSchema = z.object({
 const defaults: Settings = { roles: "Backend Developer, Full Stack, .NET", technologies: "TypeScript, React, Node.js, C#, SQL", locations: "Argentina, LATAM, remoto internacional", mode: "Remoto e híbrido", dailySearch: true, retainRaw: true };
 
 export function SettingsForm() {
+  useEffect(() => {
+    notifyWarningOnce("settings:local-persistence", "Las preferencias se guardan solo en este navegador hasta conectar la persistencia.");
+  }, []);
   const snapshot = useSettingsSnapshot();
   const persistedSettings = useMemo(() => {
     try {
@@ -47,14 +51,18 @@ export function SettingsForm() {
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!settings.roles.trim() || !settings.technologies.trim()) {
-      setError("Completá puestos de interés y tecnologías para guardar las preferencias.");
+      const message = "Completá puestos de interés y tecnologías para guardar las preferencias.";
+      setError(message);
+      notifyError("Revisá los campos requeridos para guardar.");
       setSaved(false);
       return;
     }
     setError("");
     const parsed = settingsSchema.safeParse(settings);
     if (!parsed.success) {
-      setError("Revisá los valores de configuración e intentá nuevamente.");
+      const message = "Revisá los valores de configuración e intentá nuevamente.";
+      setError(message);
+      notifyError("No se pudieron validar las preferencias.");
       setSaved(false);
       return;
     }

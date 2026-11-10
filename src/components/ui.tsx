@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import type { DataOrigin } from "@/lib/jobs/types";
+import { OriginWarning } from "./origin-warning";
 
 export type IconName =
   | "arrow-up-right"
@@ -58,17 +59,19 @@ export function PageHeader({ eyebrow, title, description, action }: { eyebrow: s
 }
 
 export function DataOriginNotice({ origin }: { origin: DataOrigin }) {
-  if (origin === "supabase") return null;
   const isFallback = origin === "fallback";
   const isDemo = origin === "demo";
-  return <aside className="mode-notice" role="status">
-    <span className="mode-notice-icon"><Icon name="database" size={16} /></span>
-    <div className="min-w-0 flex-1">
-      <p><strong>{isFallback ? "Datos de respaldo." : "Modo demo."}</strong> {isFallback ? "Supabase no respondió y mostramos el dataset demo para no ocultar el estado de la vista." : isDemo ? "La vista usa el dataset local procesado para validar el frontend sin conexión externa." : "La vista usa datos locales identificados."}</p>
-      <p className="mt-1 text-[11px] opacity-80">{isDemo ? "Los agentes pueden actualizarlo con npm run demo:ingest." : "Las acciones guardadas quedan en este navegador hasta configurar persistencia."}</p>
-    </div>
-    <Link href={isDemo || isFallback ? "/runs#demo" : "/settings"} className="mode-notice-link">{isDemo || isFallback ? "Ver carga demo" : "Configurar Supabase"}</Link>
-  </aside>;
+  return <>
+    <OriginWarning origin={origin} />
+    {origin !== "supabase" && <aside className="mode-notice" role="status">
+      <span className="mode-notice-icon"><Icon name="database" size={16} /></span>
+      <div className="min-w-0 flex-1">
+        <p><strong>{isFallback ? "Datos de respaldo." : "Modo demo."}</strong> {isFallback ? "Supabase no respondió y mostramos el dataset demo para no ocultar el estado de la vista." : isDemo ? "La vista usa el dataset local procesado para validar el frontend sin conexión externa." : "La vista usa datos locales identificados."}</p>
+        <p className="mt-1 text-[11px] opacity-80">{isDemo ? "El agente puede actualizarlo con un lote procesado." : "Las acciones guardadas quedan en este navegador hasta configurar persistencia."}</p>
+      </div>
+      <Link href={isDemo || isFallback ? "/runs#demo" : "/settings"} className="mode-notice-link">{isDemo || isFallback ? "Ver carga demo" : "Configurar Supabase"}</Link>
+    </aside>}
+  </>;
 }
 
 export function EmptyState({ title, description, action }: { title: string; description: string; action?: ReactNode }) {
