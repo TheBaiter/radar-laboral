@@ -34,8 +34,9 @@
 - This project uses Next.js 16. Read the relevant guide in `node_modules/next/dist/docs/` before changing Next.js behavior.
 - This is a private local tool, not a public production service. Do not add public deployment, marketing, analytics, billing, or hosted-service assumptions.
 - Do not add accounts, login, sign-up, password recovery, user sessions, role management, or authentication UI. A local search profile and browser preferences are not an account.
-- Agent-led collection may use Apify and other configured tools when access and credentials are available in the session. Keep tool credentials out of Git and never claim a tool was used when it was unavailable.
+- Apify is frozen for this delivery: never execute Actors or consume credits. Keep the adapter disabled until a separate, explicit user request authorizes live usage. Keep all credentials out of Git.
 - Never commit `.env.local`, secrets, private resumes, personal data, API keys, service-role keys, or credentials.
+- The collector runs only when the user asks the agent or invokes a manual command. Do not add cron, periodic polling, scheduled tasks, or GitHub Actions.
 - Validate external source data with Zod, normalize it, and deduplicate it before persistence.
 - A failed provider must not stop other providers; respect rate limits and 429 responses.
 - Use `apply_patch` for source and documentation edits. Keep changes small and traceable.
