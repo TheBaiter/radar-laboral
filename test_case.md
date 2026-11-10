@@ -624,7 +624,7 @@ Use `Agent/review-template.md` and record:
 ### Change identity
 
 - Date: `2026-11-10`
-- Commit: working tree; record will be updated with the delivery commit.
+- Commit: `3ecc9bd` (`fix: simplify active navigation icon chrome`).
 - Intended outcome: remove the redundant painted background from the active sidebar icon so the parent navigation row remains the only selection surface and harmonizes with the native filter selects.
 - User or system problem: the active `Explorar` icon appeared inside a white rounded box, visually competing with the mint active row and the select control grammar.
 - Changed scope: one CSS rule in `src/app/globals.css`; no component, route, state, data, or responsive behavior changed.
