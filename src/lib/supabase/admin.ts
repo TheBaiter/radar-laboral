@@ -1,7 +1,11 @@
+import { loadEnvConfig } from "@next/env";
 import { createClient } from "@supabase/supabase-js";
 import { connectorCatalog } from "@/lib/connectors/catalog";
 import { canonicalizeUrl } from "@/lib/jobs/normalize";
 import type { NormalizedJob } from "@/lib/connectors/contracts";
+
+// Standalone Node collector scripts must load .env.local just like Next.js.
+loadEnvConfig(process.cwd());
 
 export const hasSupabaseAdminConfig = Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY);
 
