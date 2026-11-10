@@ -15,6 +15,8 @@ Do not read the whole `Agent/` folder by default. For a trivial known-file chang
 
 When the user says to read agent memory, start with `AGENTS.md`, this file, and `INDEX.md`, then read the routed documents for the request. `AGENTS.md` is the canonical memory contract; do not create a duplicate `Codex.md` unless the repository explicitly needs a separate compatibility file.
 
+Treat every explicit user correction as an agent error-memory update. At task start, actively reread this entry, `INDEX.md`, and the routed memory category; at task end, record the correction's root cause, final fix, and prevention rule.
+
 ## Task checklist
 
 - Classify the task as trivial, narrow, or domain-specific.
@@ -29,7 +31,7 @@ When the user says to read agent memory, start with `AGENTS.md`, this file, and 
 - Run checks that match the change before delivery.
 - Run the Husky-equivalent checks directly when hooks are unavailable in the current shell.
 - Update `test_case.md` when test coverage or test scope changes.
-- Update docs or error memory only when reusable knowledge changed.
+- Update docs or error memory for every explicit user correction, and for other work only when reusable knowledge changed.
 
 ## Documentation rules
 

@@ -670,3 +670,40 @@ Use `Agent/review-template.md` and record:
 ### Final status
 
 - `PARTIAL`: implementation, automated gates, desktop visual/runtime QA, and source review passed; independent delegated visual review did not complete and is not claimed as approval. No product or runtime blocker remains.
+
+## Development review: durable user-correction memory contract
+
+### Change identity
+
+- Date: `2026-11-10`
+- Commit: working tree; delivery commit will be recorded after Husky validation.
+- Intended outcome: make every explicit user correction a durable routed agent-memory entry and require active `Agent/` reading at the start of every task.
+- User or system problem: the user had to restate that corrections must be remembered in `Agent/` and that the same memory must be reread by default.
+- Changed scope: `AGENTS.md`, `Agent/README.md`, `Agent/recommended-codex-customization.md`, `Agent/error-memory/errors/agent-errors.md`.
+- Owner module or layer: agent-context-foundation documentation and error-memory routing.
+- Side effects: no application source, runtime behavior, data, dependency, or UI behavior changed.
+- Test case IDs: documentation and hook validation; no unit test added because no executable behavior changed.
+
+### Existing capability check
+
+- Read `AGENTS.md`, `Agent/README.md`, `Agent/INDEX.md`, `Agent/error-memory/errors/INDEX.md`, the routed agent-error file, `$agent-context-foundation/SKILL.md`, and its structure/error-memory references.
+- Reused the existing `Agent/error-memory/errors/agent-errors.md` category and existing first-read/router contract; no new folder, duplicate memory file, or new category was created.
+- Decision: `REUSE`; the skill remains the mandatory owner for agent documentation, routing, memory, and Codex customization.
+- New reusable record: `AG009` stores the correction's root cause, final fix, and prevention rule in English/ASCII-only memory.
+
+### Findings and disposition
+
+| ID | Severity | Finding | Disposition | Evidence |
+| --- | --- | --- | --- | --- |
+| R-029 | P1 | Explicit user corrections were not explicitly required to become durable memory and active task-start reading. | Fixed by updating the root contract, entry README, customization text, and AG009 memory entry. | `AGENTS.md`, `Agent/README.md`, `Agent/recommended-codex-customization.md`, `Agent/error-memory/errors/agent-errors.md` |
+
+### Validation
+
+- `$agent-context-foundation/SKILL.md` and required structure/error-memory references — PASS; read before editing.
+- Agent-facing documentation ASCII check — PASS for updated Agent files.
+- `git diff --check` — PASS.
+- Intentionally skipped: UI/runtime QA, demo validation, and coverage because application source and runtime behavior are unchanged. Husky pre-commit and pre-push remain mandatory and will execute the repository gates before delivery.
+
+### Final status
+
+- `PASS` when the commit and push hooks complete successfully; otherwise record the hook failure and keep delivery open.

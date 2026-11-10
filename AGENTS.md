@@ -8,7 +8,8 @@
 - Read `Agent/ui-plan.md` for UI, UX, accessibility, responsive, copy, or visual QA work.
 - Read `Agent/core/local-agent-workflow.md` for local-only product scope, agent-led job review, tool orchestration, and retention rules.
 - Read `Agent/error-memory/errors/INDEX.md` first when known errors or command failures are relevant.
-- Record only reusable errors at the end of meaningful work. Store root cause and fix, never raw logs or secrets.
+- Treat every explicit user correction as reusable agent memory. Record it at the end of the task in the routed `Agent/` memory, including the root cause, final fix, and prevention rule; never store raw logs or secrets.
+- At the start of every task, actively reread the applicable `Agent/` entry, router, and memory category instead of relying only on prior conversation context.
 
 ## Agent context foundation
 

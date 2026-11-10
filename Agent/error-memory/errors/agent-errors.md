@@ -1,5 +1,34 @@
 # Agent Delegation Error Patterns
 
+## AG009 - Explicit user corrections were not made durable agent memory
+
+Category:
+Agent workflow and memory errors
+
+Keywords:
+user correction, agent memory, Agent folder, agent-context-foundation, task start, task end
+
+Symptoms:
+A user had to restate that every correction must be recorded in `Agent/` and that the active agent memory must be reread by default.
+
+Root cause:
+The workflow recorded individual implementation defects but did not elevate the user's explicit correction into a durable process rule for every future task.
+
+Fix:
+The root contract, `Agent/README.md`, and the copy-ready Codex customization now require active routed `Agent/` reading at task start and a memory entry for every explicit user correction at task end. The `$agent-context-foundation` skill is mandatory for this documentation and memory workflow.
+
+Avoid:
+Do not rely on conversation history or a previous summary for a user correction. Read the active `Agent/` entry and routed memory category before work, then record the correction's root cause, final fix, and prevention rule before delivery.
+
+Affected tools or modules:
+agent-context-foundation, AGENTS.md, Agent/README.md, Agent/recommended-codex-customization.md
+
+Related files:
+Agent/error-memory/errors/INDEX.md, test_case.md
+
+Last updated:
+2026-11-10
+
 ## AG001 - Subagent thread capacity reached
 
 Category:
