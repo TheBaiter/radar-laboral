@@ -1,6 +1,6 @@
 import type { Job } from "./types";
 
-export type JobSortMode = "match" | "recent";
+export type JobSortMode = "recent";
 
 export type JobQuery = {
   query?: string;
@@ -36,7 +36,8 @@ export function filterJobs(jobs: Job[], filters: JobQuery): Job[] {
 
 /** Sorts a filtered job collection without mutating the input array. */
 export function sortJobs(jobs: Job[], sort: JobSortMode): Job[] {
-  return [...jobs].sort((a, b) => sort === "match" ? b.matchScore - a.matchScore : new Date(b.postedAt).getTime() - new Date(a.postedAt).getTime());
+  if (sort !== "recent") return [...jobs];
+  return [...jobs].sort((a, b) => new Date(b.postedAt).getTime() - new Date(a.postedAt).getTime());
 }
 
 /** Groups source counts once so sidebars and summaries avoid repeated scans. */

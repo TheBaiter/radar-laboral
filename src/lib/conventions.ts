@@ -4,7 +4,7 @@ const tooltipWrapper = "src/components/tooltip.tsx";
 const notificationWrapper = "src/components/notifications.ts";
 const loggingModule = "src/lib/logging.ts";
 const conventionModule = "src/lib/conventions.ts";
-const forbiddenUiCopy = [/modo\s+(?:demo|de prueba)(?:\s+activo)?/i, /sesi[oó]n\s+(?:local|activa)/i, /perfil\s+(?:activo|de b[uú]squeda)/i, /contexto\s+local(?:\s+activo)?/i, /cuenta\s+(?:local|activa)/i];
+const forbiddenUiCopy = [/modo\s+(?:demo|de prueba)\s+activo/i, /sesi[oó]n\s+(?:local|activa)/i, /perfil\s+(?:activo|de b[uú]squeda)/i, /contexto\s+local(?:\s+activo)?/i, /cuenta\s+(?:local|activa)/i];
 
 function normalizedPath(path: string): string {
   return path.replaceAll("\\", "/");

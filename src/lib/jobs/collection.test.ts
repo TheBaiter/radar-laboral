@@ -35,6 +35,10 @@ describe("recoleccion compartida", () => {
     expect(result.jobs).toHaveLength(1);
     expect(result.jobs[0].id).toBe("test:one");
     expect(result.failures).toEqual([{ connectorId: "down", reason: expect.any(Error) }]);
+    expect(result.connectorStats).toEqual([
+      { connectorId: "ok", received: 3, valid: 2, invalid: 1 },
+      { connectorId: "down", received: 0, valid: 0, invalid: 0 },
+    ]);
   });
 
   it("TC-023 supports an empty connector list and the default context", async () => {

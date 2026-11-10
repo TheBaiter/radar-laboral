@@ -11,7 +11,7 @@ This document owns the optional Apify Actor adapter, explicit spend gates, local
 ## When to read
 
 - changing Apify configuration, Actor execution, dataset mapping, or usage accounting;
-- preparing the local `Revisa postulaciones para mi` workflow with Apify;
+- reviewing the frozen Apify boundary for the catalog;
 - changing `/runs` cost visibility or the `apify:usage` command;
 - investigating an Apify run, budget block, or unknown cost.
 

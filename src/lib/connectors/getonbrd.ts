@@ -12,8 +12,12 @@ const recordSchema = z.object({
     remote_modality: z.string().nullish(),
     remote_zone: z.string().nullish(),
     countries: z.array(z.string()).nullish(),
-    published_at: z.string().nullish(),
-    publication_date: z.string().nullish(),
+    published_at: z.union([z.string(), z.number()]).nullish(),
+    publication_date: z.union([z.string(), z.number()]).nullish(),
+    min_salary: z.number().nullish(),
+    max_salary: z.number().nullish(),
+    salary_currency: z.string().nullish(),
+    salary_period: z.string().nullish(),
     company_name: z.string().nullish(),
   }).passthrough(),
   links: z.object({ public_url: z.string().url().nullish() }).passthrough().optional(),
@@ -29,9 +33,26 @@ const responseSchema = z.object({
 
 function publicCompany(value: unknown): string | null {
   if (!value || typeof value !== "object") return null;
-  const attributes = "attributes" in value ? value.attributes : value;
+  const data = "data" in value ? value.data : value;
+  if (!data || typeof data !== "object") return null;
+  const attributes = "attributes" in data ? data.attributes : data;
   if (!attributes || typeof attributes !== "object" || !("name" in attributes)) return null;
   return typeof attributes.name === "string" ? attributes.name : null;
+}
+
+function postedAt(value: string | number | null | undefined): string {
+  if (typeof value === "number") {
+    const milliseconds = value < 10_000_000_000 ? value * 1000 : value;
+    return new Date(milliseconds).toISOString();
+  }
+  if (value && !Number.isNaN(Date.parse(value))) return new Date(value).toISOString();
+  return "1970-01-01T00:00:00.000Z";
+}
+
+function salaryText(attrs: z.infer<typeof recordSchema>["attributes"]): string | null {
+  const values = [attrs.min_salary, attrs.max_salary].filter((value): value is number => value != null);
+  if (values.length === 0) return null;
+  return `${attrs.salary_currency ?? "Moneda no informada"} ${values.join(" - ")} / ${attrs.salary_period ?? "periodo no informado"}`;
 }
 
 /** Official public category feed; no account or private recruiter API is used. */
@@ -54,7 +75,8 @@ export const getOnBoardConnector: JobConnector = {
         const publicUrl = item.data.links?.public_url ?? attrs.public_url;
         if (!publicUrl || !URL.canParse(publicUrl) || !["http:", "https:"].includes(new URL(publicUrl).protocol)) continue;
         const relation = "company" in attrs ? attrs.company : undefined;
-        const companyId = item.data.relationships?.company?.data.id;
+        const companyId = item.data.relationships?.company?.data.id ??
+          (relation && typeof relation === "object" && "data" in relation && relation.data && typeof relation.data === "object" && "id" in relation.data ? relation.data.id : undefined);
         const expandedCompany = companyId == null ? undefined : response.included?.find((entry) => {
           if (!entry || typeof entry !== "object") return false;
           return "id" in entry && String(entry.id) === String(companyId) &&
@@ -63,14 +85,13 @@ export const getOnBoardConnector: JobConnector = {
         const company = attrs.company_name ?? publicCompany(relation) ??
           publicCompany(expandedCompany) ?? "Empresa no informada";
         const location = attrs.countries?.join(", ") || attrs.remote_zone || "No informado";
-        const postedAt = attrs.published_at ?? attrs.publication_date;
+        const publishedAtValue = attrs.published_at ?? attrs.publication_date;
         const normalized = createNormalizedJob({
           externalId: String(item.data.id), source: "getonbrd", sourceLabel: "Get on Board", title: attrs.title,
           company, location,
           workMode: attrs.remote ? "Remoto" : asWorkMode(attrs.remote_modality),
-          salary: null,
-          postedAt: postedAt && !Number.isNaN(Date.parse(postedAt))
-            ? new Date(postedAt).toISOString() : "1970-01-01T00:00:00.000Z",
+          salary: salaryText(attrs),
+          postedAt: postedAt(publishedAtValue),
           url: publicUrl,
           description: [attrs.description, attrs.functions].filter(Boolean).join(" "),
           tags: [],

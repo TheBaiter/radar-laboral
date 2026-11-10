@@ -5,9 +5,9 @@ import { hasSupabaseAdminConfig, persistJobs } from "../src/lib/supabase/admin";
 import { logError, logEvent } from "../src/lib/logging";
 
 /**
- * Explicit destructive scope: only two uniquely named verification sources and
- * the synthetic job created by this command are removed. No user job is touched.
- * This is never part of build, tests, normal collection, or startup.
+ * Verifies the catalog persistence boundary with synthetic, removable records.
+ * It proves cross-source URL dedupe and the Next.js repository projection without
+ * creating an evaluation, profile, application, or external side effect.
  */
 async function main() {
   if (!hasSupabaseAdminConfig) throw new Error("Configure la instancia Supabase local antes de ejecutar verify:supabase");
@@ -19,29 +19,20 @@ async function main() {
   const client = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
-  const assessment = {
-    status: "needs_review" as const,
-    score: null,
-    reasons: ["Las tecnologias citadas coinciden con el perfil de prueba"],
-    concerns: [],
-    unknowns: ["Elegibilidad regional sin confirmar"],
-    assessedAt: now,
-    profileVersion: "integration-fixture",
-  };
   const common = {
     title: "Radar verification job", company: "Synthetic Fixture",
     location: "Argentina", workMode: "Remoto" as const,
     salary: null, postedAt: now, url: canonicalUrl,
-    tags: ["TypeScript"], description: "This is a controlled database fixture.",
+    tags: ["TypeScript"], description: "This is a controlled catalog fixture.",
   };
   const first = createNormalizedJob({ ...common, source: slugA, externalId: "A" });
-  const second = { ...createNormalizedJob({ ...common, source: slugB, externalId: "B" }), evaluation: assessment };
+  const second = createNormalizedJob({ ...common, source: slugB, externalId: "B" });
 
   try {
     await persistJobs([first, second]);
     await persistJobs([first, second]);
     const { data: rows, error: jobsError } = await client.from("jobs")
-      .select("id,evaluation").eq("canonical_url", canonicalUrl);
+      .select("id,canonical_url").eq("canonical_url", canonicalUrl);
     if (jobsError || !rows || rows.length !== 1) {
       throw jobsError ?? new Error(`Se esperaban 1 oferta y hay ${rows?.length ?? 0}`);
     }
@@ -50,9 +41,6 @@ async function main() {
     if (linksError || !links || links.length !== 2) {
       throw linksError ?? new Error(`Se esperaban 2 procedencias y hay ${links?.length ?? 0}`);
     }
-    if (rows[0].evaluation?.status !== "needs_review") {
-      throw new Error("La evaluación revisada no se guardó correctamente");
-    }
 
     process.env.RADAR_DATA_MODE = "supabase";
     const { getJobsWithOrigin } = await import("../src/lib/jobs/repository");
@@ -60,7 +48,7 @@ async function main() {
     if (projection.origin !== "supabase" || !projection.jobs.some((job) => job.url === canonicalUrl)) {
       throw new Error("La capa de lectura de Next.js no puede encontrar la oferta guardada");
     }
-    logEvent("info", "verify.supabase.ok", { jobs: rows.length, sourceLinks: links.length, reviewed: true, readOrigin: projection.origin });
+    logEvent("info", "verify.supabase.ok", { jobs: rows.length, sourceLinks: links.length, readOrigin: projection.origin });
   } finally {
     const { error: cleanupJobError } = await client.from("jobs").delete().eq("canonical_url", canonicalUrl);
     const { error: cleanupSourcesError } = await client.from("sources").delete().in("slug", [slugA, slugB]);
@@ -71,4 +59,9 @@ async function main() {
   }
 }
 
-main().catch((error) => { logError("verify.supabase.failed", error); process.exitCode = 1; });
+try {
+  await main();
+} catch (error) {
+  logError("verify.supabase.failed", error);
+  process.exit(1);
+}

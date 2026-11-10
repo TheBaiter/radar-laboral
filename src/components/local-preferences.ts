@@ -1,25 +1,23 @@
-import { useMemo, useSyncExternalStore } from "react";
-import { z } from "zod";
+import { useEffect, useMemo, useSyncExternalStore } from "react";
 
 export const savedJobsKey = "radar-laboral:v1:saved-jobs";
-export const settingsKey = "radar-laboral:v1:settings";
 
 let savedSnapshot = "[]";
 let savedInitialized = false;
-let settingsSnapshot = "null";
-let settingsInitialized = false;
 const savedListeners = new Set<() => void>();
-const settingsListeners = new Set<() => void>();
+let remoteSavedSnapshot = "loading";
+let remoteSavedInitialized = false;
+const remoteSavedListeners = new Set<() => void>();
 
 function readStorage(key: string, fallback: string) {
   if (typeof window === "undefined") return fallback;
   try { return window.localStorage.getItem(key) ?? fallback; } catch { return fallback; }
 }
 
-/** Converts same-key and localStorage.clear events into one safe snapshot value. */
+/** Converts same-key and localStorage.clear events into one safe saved-offer snapshot. */
 export function getStorageEventValue(key: string, event: Pick<StorageEvent, "key" | "newValue">): string | null {
   if (event.key !== null && event.key !== key) return null;
-  return event.key === null ? (key === settingsKey ? "null" : "[]") : event.newValue ?? (key === settingsKey ? "null" : "[]");
+  return event.key === null ? "[]" : event.newValue ?? "[]";
 }
 
 function getSavedSnapshot() {
@@ -27,31 +25,65 @@ function getSavedSnapshot() {
   return savedSnapshot;
 }
 
-function getSettingsSnapshot() {
-  if (!settingsInitialized) { settingsSnapshot = readStorage(settingsKey, "null"); settingsInitialized = true; }
-  return settingsSnapshot;
+function getRemoteSavedSnapshot() {
+  return remoteSavedSnapshot;
 }
 
-function subscribeToStorage(key: string, listeners: Set<() => void>, update: (value: string) => void, callback: () => void) {
-  listeners.add(callback);
+function subscribeToSaved(callback: () => void) {
+  savedListeners.add(callback);
   const onStorage = (event: StorageEvent) => {
-    const nextValue = getStorageEventValue(key, event);
+    const nextValue = getStorageEventValue(savedJobsKey, event);
     if (nextValue === null) return;
-    update(nextValue);
-    listeners.forEach((listener) => listener());
+    savedSnapshot = nextValue;
+    savedListeners.forEach((listener) => listener());
   };
   window.addEventListener("storage", onStorage);
-  return () => { listeners.delete(callback); window.removeEventListener("storage", onStorage); };
+  return () => { savedListeners.delete(callback); window.removeEventListener("storage", onStorage); };
+}
+
+function subscribeToRemoteSaved(callback: () => void) {
+  remoteSavedListeners.add(callback);
+  return () => remoteSavedListeners.delete(callback);
+}
+
+function setRemoteSavedSnapshot(value: string) {
+  remoteSavedSnapshot = value;
+  remoteSavedListeners.forEach((listener) => listener());
+}
+
+async function loadRemoteSavedJobs() {
+  if (remoteSavedInitialized || typeof window === "undefined") return;
+  remoteSavedInitialized = true;
+  try {
+    const response = await fetch("/api/saved-jobs", { headers: { accept: "application/json" } });
+    if (!response.ok) throw new Error("No se pudo consultar la persistencia");
+    const body = await response.json() as { configured?: boolean; ids?: unknown };
+    if (body.configured === true) {
+      const ids = Array.isArray(body.ids) ? body.ids.filter((id): id is string => typeof id === "string") : [];
+      setRemoteSavedSnapshot(`remote:${JSON.stringify(ids)}`);
+    } else {
+      setRemoteSavedSnapshot("local");
+    }
+  } catch {
+    setRemoteSavedSnapshot("local");
+  }
+}
+
+function remoteIdsFromSnapshot(snapshot: string) {
+  return snapshot.startsWith("remote:") ? parseStringArray(snapshot.slice("remote:".length), "[]") : [];
+}
+
+export function useSavedJobState() {
+  const snapshot = useSyncExternalStore(subscribeToSaved, getSavedSnapshot, () => "[]");
+  const remoteSnapshot = useSyncExternalStore(subscribeToRemoteSaved, getRemoteSavedSnapshot, () => "local");
+  useEffect(() => { void loadRemoteSavedJobs(); }, []);
+  const localIds = useMemo(() => parseStringArray(snapshot, "[]"), [snapshot]);
+  const remoteIds = useMemo(() => remoteIdsFromSnapshot(remoteSnapshot), [remoteSnapshot]);
+  return { ids: remoteSnapshot.startsWith("remote:") ? remoteIds : localIds, mode: remoteSnapshot.startsWith("remote:") ? "remote" as const : remoteSnapshot === "loading" ? "loading" as const : "local" as const };
 }
 
 export function useSavedJobIds() {
-  const snapshot = useSyncExternalStore((callback) => subscribeToStorage(savedJobsKey, savedListeners, (value) => { savedSnapshot = value; }, callback), getSavedSnapshot, () => "[]");
-  return useMemo(() => {
-    try {
-      const parsed: unknown = JSON.parse(snapshot);
-      return Array.isArray(parsed) ? parsed.filter((id): id is string => typeof id === "string") : [];
-    } catch { return []; }
-  }, [snapshot]);
+  return useSavedJobState().ids;
 }
 
 export function updateSavedJob(id: string, saved: boolean) {
@@ -69,23 +101,17 @@ function parseStringArray(snapshot: string, fallback: string) {
   } catch { return []; }
 }
 
-export function useSettingsSnapshot() {
-  return useSyncExternalStore((callback) => subscribeToStorage(settingsKey, settingsListeners, (value) => { settingsSnapshot = value; }, callback), getSettingsSnapshot, () => "null");
+export async function persistSavedJob(id: string, saved: boolean) {
+  const response = await fetch("/api/saved-jobs", {
+    method: "PUT",
+    headers: { "content-type": "application/json", accept: "application/json" },
+    body: JSON.stringify({ jobId: id, saved }),
+  });
+  if (!response.ok) throw new Error("No se pudo actualizar la oferta guardada");
+  const body = await response.json() as { configured?: boolean };
+  if (body.configured !== true) throw new Error("La persistencia remota no está configurada");
+  const ids = new Set(remoteIdsFromSnapshot(remoteSavedSnapshot));
+  if (saved) ids.add(id); else ids.delete(id);
+  setRemoteSavedSnapshot(`remote:${JSON.stringify([...ids])}`);
 }
 
-const settingsStorageSchema = z.object({
-  roles: z.string().trim().max(500),
-  technologies: z.string().trim().max(500),
-  locations: z.string().trim().max(500),
-  mode: z.enum(["Remoto e híbrido", "Solo remoto", "Cualquier modalidad"]),
-});
-
-export function saveSettings(value: unknown) {
-  const parsed = settingsStorageSchema.safeParse(value);
-  if (!parsed.success) return false;
-  const serialized = JSON.stringify(parsed.data);
-  try { window.localStorage.setItem(settingsKey, serialized); } catch { return false; }
-  settingsSnapshot = serialized;
-  settingsListeners.forEach((listener) => listener());
-  return true;
-}

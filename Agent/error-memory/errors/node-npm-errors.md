@@ -32,6 +32,64 @@ package.json, package-lock.json
 Last updated:
 2026-11-09
 
+## NPM004 - ESM named import from @next/env fails in standalone scripts
+
+Category:
+Node and npm errors
+
+Keywords:
+tsx, ESM, @next/env, loadEnvConfig, named export
+
+Symptoms:
+A standalone `tsx` script fails before its work starts with a missing named export from `@next/env`.
+
+Root cause:
+The package exposes the CommonJS-compatible loader through its default interop object in this ESM project.
+
+Fix:
+Use the default import and call `nextEnv.loadEnvConfig(process.cwd())` in standalone scripts and server-only modules.
+
+Avoid:
+Do not assume CommonJS named-export interop is stable across the Next.js and tsx versions in the repository.
+
+Affected tools or modules:
+Next.js 16, tsx, @next/env
+
+Related files:
+src/lib/supabase/admin.ts, src/lib/jobs/repository.ts, scripts/collect.ts, scripts/scrape-jobposting.ts
+
+Last updated:
+2026-11-10
+
+## NPM005 - PowerShell npm wrapper hid a failing verification exit code
+
+Category:
+Node and npm errors
+
+Keywords:
+npm run, PowerShell, exit code, tsx, verification script
+
+Symptoms:
+`npm run verify:supabase` printed the structured failure event but the PowerShell invocation reported exit code 0 when the local Supabase configuration was absent.
+
+Root cause:
+The Windows PowerShell npm shim did not expose the child `tsx` exit status reliably in this session, even though the same script returned non-zero through `cmd.exe /d /c` or direct Node execution.
+
+Fix:
+Keep the script's explicit failure path and verify the exit status through `cmd.exe /d /c "npm run verify:supabase"` when validating Windows npm failure semantics. Preserve the structured failure event so the missing environment is still visible.
+
+Avoid:
+Do not treat a structured error log alone as a passing verification. Check the process exit code with a shell that propagates it and record environment-dependent checks as pending.
+
+Affected tools or modules:
+npm 11, PowerShell, tsx, `scripts/verify-supabase.ts`
+
+Related files:
+package.json, Agent/core/env-scripts-quality.md, test_case.md
+
+Last updated:
+2026-11-10
+
 ## NPM003 - Development audit fix requires a breaking downgrade
 
 Category:

@@ -19,9 +19,8 @@ function Metric({ label, value, note, accent }: { label: string; value: string; 
 
 /** Presents one job with one detail destination and one independent save action. */
 function JobCard({ job }: { job: Job }) {
-  const reviewedScore = job.isFixture ? job.matchScore : job.evaluation?.score;
   return <article className="surface-card floating-card flex min-h-[232px] flex-col p-5 transition-transform duration-200 hover:-translate-y-0.5 hover:shadow-[0_22px_44px_rgba(29,56,50,.12)]">
-    <div className="flex items-start gap-3"><CompanyMark company={job.company} /><div className="min-w-0 flex-1"><p className="text-[10px] font-bold text-[var(--signal-dark)]">{job.sourceLabel}</p><Link href={`/jobs/${job.id}`} className="mt-1 block text-[15px] font-bold leading-5 tracking-[-.02em] hover:text-[var(--signal-dark)]">{job.title}</Link><p className="mt-1 truncate text-[11px] text-[var(--ink-muted)]">{job.company} · {job.location}</p></div><div className="text-right"><span className="block text-[17px] font-bold text-[var(--signal-dark)]">{reviewedScore == null ? "Sin evaluar" : `${reviewedScore}%`}</span><span className="text-[10px] text-[var(--ink-muted)]">{reviewedScore == null ? "Pendiente" : "coincidencia"}</span></div></div>
+    <div className="flex items-start gap-3"><CompanyMark company={job.company} /><div className="min-w-0 flex-1"><p className="text-[10px] font-bold text-[var(--signal-dark)]">{job.sourceLabel}</p><Link href={`/jobs/${job.id}`} className="mt-1 block text-[15px] font-bold leading-5 tracking-[-.02em] hover:text-[var(--signal-dark)]">{job.title}</Link><p className="mt-1 truncate text-[11px] text-[var(--ink-muted)]">{job.company} · {job.location}</p></div></div>
     <p className="mt-4 line-clamp-2 text-[12px] leading-5 text-[#52656a]">{job.description}</p>
     <div className="mt-4 flex flex-wrap gap-1.5">{job.tags.map((tag) => <span key={tag} className="tag-chip">{tag}</span>)}{job.isNew && <span className="tag-chip tag-chip-warm">Nueva</span>}</div>
     <div className="mt-auto flex items-center justify-between gap-3 border-t border-[var(--line)] pt-4"><span className="text-[11px] text-[var(--ink-muted)]">{job.salary ?? "Salario no informado"}</span><SaveJobButton job={job} compact /></div>
@@ -41,7 +40,7 @@ export function RadarDashboard({ jobs, origin }: { jobs: Job[]; origin: DataOrig
     isNew: filter === "Nuevas" ? true : undefined,
     mode: filter === "Remotas" ? "Remoto" : "",
     tag,
-  }), "match"), [filter, jobs, query, tag]);
+  }), "recent"), [filter, jobs, query, tag]);
 
   return <>
     <PageTopbar eyebrow="Oportunidades" />
@@ -50,14 +49,14 @@ export function RadarDashboard({ jobs, origin }: { jobs: Job[]; origin: DataOrig
       <section className="dashboard-hero signal-grid p-6 sm:p-8">
         <div className="max-w-[720px]">
           <p className="eyebrow">Radar Laboral</p>
-          <h1 className="mt-3 max-w-[680px] text-[clamp(28px,4vw,48px)] font-semibold leading-[1.02] tracking-[-.065em] text-[#153b39]">Ofertas filtradas para revisar.</h1>
-          <p className="mt-4 max-w-[560px] text-[13px] leading-6 text-[#53716c]">El agente busca y hace un primer filtro. Revisá las oportunidades que te interesen.</p>
+          <h1 className="mt-3 max-w-[680px] text-[clamp(28px,4vw,48px)] font-semibold leading-[1.02] tracking-[-.065em] text-[#153b39]">Ofertas recopiladas para revisar.</h1>
+          <p className="mt-4 max-w-[560px] text-[13px] leading-6 text-[#53716c]">Consultas manuales reúnen ofertas normalizadas de fuentes públicas. Explorá sus datos y abrí la publicación original.</p>
           <form role="search" className="hero-search-card" onSubmit={(event) => event.preventDefault()}><Icon name="search" size={18} /><label htmlFor="dashboard-search" className="sr-only">Buscar oportunidades</label><input id="dashboard-search" ref={searchRef} value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Buscar por rol, empresa o tecnología" />{query && <Tooltip><TooltipTrigger asChild><button type="button" className="icon-button shrink-0" onClick={() => { setQuery(""); searchRef.current?.focus(); }} aria-label="Limpiar búsqueda"><Icon name="close" size={15} /></button></TooltipTrigger><TooltipContent>Limpiar búsqueda</TooltipContent></Tooltip>}<span className="hidden text-[10px] text-[var(--ink-muted)] sm:inline">{filteredJobs.length} resultados</span></form>
           <div className="mt-3 flex flex-wrap items-center gap-2" aria-label="Filtros rápidos"><span className="mr-1 text-[11px] font-bold text-[var(--signal-dark)]">Filtrar</span>{(["Todas", "Nuevas", "Remotas"] as const).map((item) => <button key={item} type="button" onClick={() => setFilter(item)} aria-pressed={filter === item} className={`filter-chip ${filter === item ? "filter-chip-active" : ""}`}>{item}</button>)}</div>
         </div>
       </section>
 
-      <section className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-3" aria-label="Resumen de oportunidades"><Metric label="Ofertas" value={String(jobs.length).padStart(2, "0")} note="procesadas por tus agentes" accent="var(--signal)" /><Metric label="Nuevas" value={String(jobs.filter((job) => job.isNew).length).padStart(2, "0")} note="para revisar primero" accent="var(--warm)" /><Metric label="Fuentes" value={String(new Set(jobs.map((job) => job.source)).size).padStart(2, "0")} note="con resultados disponibles" accent="#6e8dc9" /></section>
+      <section className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-3" aria-label="Resumen de oportunidades"><Metric label="Ofertas" value={String(jobs.length).padStart(2, "0")} note="disponibles para revisar" accent="var(--signal)" /><Metric label="Nuevas" value={String(jobs.filter((job) => job.isNew).length).padStart(2, "0")} note="para revisar primero" accent="var(--warm)" /><Metric label="Fuentes" value={String(new Set(jobs.map((job) => job.source)).size).padStart(2, "0")} note="con resultados disponibles" accent="#6e8dc9" /></section>
 
       <section className="mt-6 grid gap-5 xl:grid-cols-[minmax(0,1.45fr)_minmax(280px,.55fr)]" id="oportunidades">
         <div>

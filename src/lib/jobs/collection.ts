@@ -14,6 +14,14 @@ export type CollectionResult = {
   invalid: number;
   duplicates: number;
   failures: CollectionFailure[];
+  connectorStats: ConnectorCollectionStats[];
+};
+
+export type ConnectorCollectionStats = {
+  connectorId: string;
+  received: number;
+  valid: number;
+  invalid: number;
 };
 
 /**
@@ -28,6 +36,7 @@ export async function collectJobs(connectors: readonly JobConnector[], context: 
   const results = await Promise.allSettled(connectors.map((connector) => connector.fetchJobs(requestContext)));
   const jobs: Job[] = [];
   const failures: CollectionFailure[] = [];
+  const connectorStats: ConnectorCollectionStats[] = [];
   let received = 0;
   let invalid = 0;
 
@@ -35,21 +44,26 @@ export async function collectJobs(connectors: readonly JobConnector[], context: 
     const connector = connectors[index];
     if (result.status === "rejected") {
       failures.push({ connectorId: connector.id, reason: result.reason });
+      connectorStats.push({ connectorId: connector.id, received: 0, valid: 0, invalid: 0 });
       return;
     }
 
     received += result.value.length;
+    const stats = { connectorId: connector.id, received: result.value.length, valid: 0, invalid: 0 };
     result.value.forEach((candidate) => {
       const parsed = normalizedJobSchema.safeParse(candidate);
       if (!parsed.success) {
         invalid += 1;
+        stats.invalid += 1;
         return;
       }
 
+      stats.valid += 1;
       jobs.push(jobSchema.parse({ ...parsed.data, id: `${parsed.data.source}:${parsed.data.externalId}`, isFixture: false }));
     });
+    connectorStats.push(stats);
   });
 
   const unique = dedupeJobs(jobs);
-  return { jobs: unique, received, valid: jobs.length, invalid, duplicates: jobs.length - unique.length, failures };
+  return { jobs: unique, received, valid: jobs.length, invalid, duplicates: jobs.length - unique.length, failures, connectorStats };
 }

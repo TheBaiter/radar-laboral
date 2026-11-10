@@ -13,6 +13,7 @@ describe("contrato del comando collect", () => {
     expect(() => parseCollectArgs(["--unknown"])).toThrow("Argumento invalido");
     expect(() => parseCollectArgs([], { npm_config_unknown: "true" })).toThrow("Argumento invalido");
     expect(() => parseCollectArgs(["--output"])).toThrow("Uso: npm run collect");
+    expect(() => parseCollectArgs(["--output", ""])).toThrow("Uso: npm run collect");
     expect(() => parseCollectArgs(["--output", "one.json", "extra"])).toThrow("Uso: npm run collect");
   });
 
@@ -21,6 +22,10 @@ describe("contrato del comando collect", () => {
       .toEqual({ outputPath: "data/agent-staging/run.json", query: "Backend .NET", limit: 20 });
     expect(parseCollectArgs([], { RADAR_COLLECT_QUERY: "TypeScript", RADAR_COLLECT_LIMIT: "10" }))
       .toEqual({ query: "TypeScript", limit: 10 });
+    expect(parseCollectArgs(["Backend .NET", "20"], { npm_config_query: "Backend .NET", npm_config_limit: "20" }))
+      .toEqual({ query: "Backend .NET", limit: 20 });
+    expect(parseCollectArgs(["Backend", "20"], { npm_config_query: "true", npm_config_limit: "101" }))
+      .toEqual({ query: "Backend", limit: 20 });
     expect(() => parseCollectArgs(["--limit", "1000"])).toThrow("Limite invalido");
     expect(() => parseCollectArgs(["--query", "x".repeat(121)])).toThrow("Consulta invalida");
     expect(() => parseCollectArgs(["--query", "test", "--query", "repeat"])).toThrow("Argumento invalido");

@@ -36,7 +36,7 @@ export function asWorkMode(value: string | null | undefined): NormalizedJob["wor
   return "No informado";
 }
 
-export function createNormalizedJob(input: Omit<NormalizedJob, "description" | "discoveredAt" | "isNew" | "matchScore" | "sourceLabel" | "workMode" | "evaluation"> & { description?: string; workMode?: NormalizedJob["workMode"]; sourceLabel?: string }): NormalizedJob {
+export function createNormalizedJob(input: Omit<NormalizedJob, "description" | "discoveredAt" | "isNew" | "sourceLabel" | "workMode"> & { description?: string; workMode?: NormalizedJob["workMode"]; sourceLabel?: string }): NormalizedJob {
   const discoveredAt = new Date().toISOString();
-  return normalizedJobSchema.parse({ ...input, sourceLabel: input.sourceLabel ?? input.source, description: stripHtml(input.description), discoveredAt, workMode: input.workMode ?? "No informado", matchScore: 0, isNew: false, evaluation: null });
+  return normalizedJobSchema.parse({ ...input, sourceLabel: input.sourceLabel ?? input.source, description: stripHtml(input.description), discoveredAt, workMode: input.workMode ?? "No informado", isNew: false });
 }

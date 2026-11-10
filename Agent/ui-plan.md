@@ -16,7 +16,7 @@ This is the routed visual QA and interaction ownership document for the almost-s
 
 ## Product shape
 
-The home is the primary product surface: one page with a restrained editorial signal, compact metrics, search, quick filters, tags, and floating job cards. Agent processing happens upstream; the UI only presents the processed result and its provenance.
+The home is the primary product surface: one page with a restrained editorial signal, compact metrics, search, quick filters, tags, and floating job cards. The UI presents collected catalog data and its provenance; it does not evaluate a person or manage applications.
 
 ## Visual decisions
 
@@ -30,12 +30,12 @@ The home is the primary product surface: one page with a restrained editorial si
 
 - Desktop: shared sidebar, topbar, content gutter, and constrained content width.
 - Mobile: compact navigation row below the topbar.
-- Search, source, sort, view, and save state remain local UI state unless persistence is verified.
+- Search, source, sort, view, and saved-offer state remain local UI state unless persistence is verified.
 - Each result has one primary detail link; save has its own accessible name.
 
 ## Result presentation decision
 
-Keep floating cards as the canonical result view for the current demo: the dataset is small, each offer has one primary detail link and one save action, and cards keep location, source, tags, match, and work mode scannable without a dense table. A DataTable is deferred until the product needs higher-density comparison, stable columns, bulk actions, or pagination. Search and filter state stays local and derives from the same result list.
+Keep floating cards as the canonical result view for the current catalog: the dataset is small, each offer has one primary detail link and one optional saved-offer marker, and cards keep location, source, tags, salary, and work mode scannable without a dense table. A DataTable is deferred until the product needs higher-density comparison, stable columns, bulk actions, or pagination. Search and filter state stays local and derives from the same result list.
 
 ## Primitive and control rules
 
@@ -55,13 +55,13 @@ Keep floating cards as the canonical result view for the current demo: the datas
 
 ## Data and provenance
 
-- Unreviewed non-fixture jobs show `Sin evaluar` / `Pendiente` instead of a fabricated 0% match. Agent evaluation reasons and uncertainties appear on the detail page when present.
+- Offers show published catalog metadata only. No match percentage, evaluation state, personal reason, application state, or fabricated compatibility appears.
 - New visual changes require a fresh desktop/mobile browser QA pass; this GitHub-only session cannot produce local browser evidence.
 
 - Demo mode is explicit and points to the processed local snapshot.
 - Fallback mode is reserved for a Supabase failure.
 - Do not invent operational history when only the demo snapshot exists.
-- `/runs#demo` explains the snapshot, offer count, source count, batch date, and ingestion command.
+- `/runs#demo` explains the snapshot, offer count, source count, batch date, and manual collection command.
 
 ## Required QA
 
@@ -131,3 +131,19 @@ Latest visual QA: `2026-11-10`, explicit viewport overrides `1366x768` and `390x
 ## Reopen conditions
 
 Reopen layout, state ownership, provenance, and responsive checks after any material change to shell, card structure, data source, filters, or route framing.
+
+## Evidence supersession - persistence and history integration
+
+- Date: `2026-11-10`
+- Historical scope: search preferences, remote/local saved-job state, source-run history, provider status copy, pending-evaluation detail, score ordering, and public connector result presentation.
+- Fresh CUA evidence: a new in-app browser tab checked `/`, `/jobs`, `/jobs/fixture-2`, `/settings`, `/providers`, and `/runs`. Search `React` reduced the explorer to 2 offers; clearing restored 5; saving `.NET Integration Developer` changed the accessible action to `Quitar ... de guardados`; the saved filter showed 2 offers; the detail page explained that an unevaluated offer cannot show contextual compatibility; settings, providers, and runs rendered without visible overlap or clipping in the available capture.
+- Console/server evidence: the controlled `npx next dev --hostname 127.0.0.1` log showed only successful `GET` requests for the inspected routes and preference/saved-job endpoints; no new error entry appeared after the `/providers` dynamic boundary.
+- Viewport limitation: the available in-app browser did not expose a programmatic viewport override or measured CSS viewport in this pass. The screenshot surface was narrow and visually exercised responsive wrapping, but this pass must not be reported as exact `1366x768` or `390x844` evidence. Those exact-size checks remain `PENDING` until a controllable, measured viewport is available.
+- Supersession rule: the earlier exact-size captures in this document were produced before the latest source changes and are not reused as proof for this scope.
+- Reuse receipt: `REUSE` existing `PageFrame`, `AppShell`, `DataOriginNotice`, local Radix Tooltip wrapper, notification owner, query helpers, and saved-job owner; `CUSTOM` only the server-backed preference/run contracts because no existing owner existed. No new UI dependency or account/session surface was added.
+
+## Scope reconciliation - 2026-11-10
+
+The updated issue contract supersedes earlier evidence that described personal evaluation, pending scores, or profile preferences. The current UI owner is the offer catalog: technical filters, source provenance, original URLs, manual run history, and optional saved-offer markers. The old score/evaluation/detail-copy checks are historical and must not be reused as acceptance evidence.
+
+The latest source changes still require a fresh browser pass at measured `1366x768` and `390x844`. Until that pass is available, visual status for the scope reconciliation is `PENDING`, not PASS.

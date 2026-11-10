@@ -1,7 +1,6 @@
 import { readFile, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { demoDatasetSchema, prepareJobBatch } from "../src/lib/jobs/demo";
-import { assertAgentProcessed } from "../src/lib/jobs/batch";
 import { resolveProjectPath } from "../src/lib/jobs/collection-command";
 import { dedupeJobs } from "../src/lib/jobs/normalize";
 import { logError, logEvent } from "../src/lib/logging";
@@ -30,9 +29,8 @@ async function validateDemo() {
 }
 
 async function ingestDemo(inputPath: string | undefined) {
-  if (!inputPath) throw new Error("Uso: npm run demo:ingest -- ruta/al/lote-procesado.json");
+  if (!inputPath) throw new Error("Uso: npm run demo:ingest -- ruta/al/lote.json");
   const prepared = prepareJobBatch(await readJson(resolveProjectPath(inputPath, process.cwd())));
-  assertAgentProcessed(prepared.mode);
   const output = { version: 1, mode: "demo" as const, generatedAt: new Date().toISOString(), jobs: prepared.jobs.map((job) => ({ ...job, isFixture: true })) };
   await writeFile(demoPath, `${JSON.stringify(output, null, 2)}\n`, "utf8");
   logEvent("info", "demo.snapshot_ingested", { mode: output.mode, batchMode: prepared.mode, received: prepared.received, valid: prepared.valid, discarded: prepared.discarded, duplicates: prepared.duplicates, output: "data/demo/jobs.json" });

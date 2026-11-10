@@ -1,10 +1,10 @@
-import { loadEnvConfig } from "@next/env";
-import { createClient } from "@supabase/supabase-js";
+import nextEnv from "@next/env";
+import { getSupabaseAdminClient } from "../supabase/admin";
 import { demoJobs } from "./demo";
 import { jobSchema, type DataOrigin, type Job } from "./types";
 
 // Standalone Node collector scripts must load .env.local just like Next.js.
-loadEnvConfig(process.cwd());
+nextEnv.loadEnvConfig(process.cwd());
 
 export const hasSupabaseConfig = Boolean(
   process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY,
@@ -13,6 +13,20 @@ export const hasSupabaseConfig = Boolean(
 export const dataMode = process.env.RADAR_DATA_MODE === "supabase" ? "supabase" : "demo";
 
 export type JobsResult = { jobs: Job[]; origin: DataOrigin };
+export type SourceRun = {
+  id: string;
+  source: string;
+  sourceLabel: string;
+  status: "running" | "completed" | "failed" | "rate_limited";
+  startedAt: string;
+  finishedAt: string | null;
+  fetchedCount: number;
+  insertedCount: number;
+  updatedCount: number;
+  errorCount: number;
+  errorMessage: string | null;
+  criteria: Record<string, unknown>;
+};
 
 /** Maps one persistence row into the UI job contract and drops invalid boundaries. */
 function mapRow(row: Record<string, unknown>): Job | null {
@@ -34,10 +48,8 @@ function mapRow(row: Record<string, unknown>): Job | null {
     url: String(row.canonical_url ?? row.original_url ?? ""),
     description: String(row.description_text ?? ""),
     tags: Array.isArray(row.tags) ? row.tags.map(String) : [],
-    matchScore: Number(row.match_score ?? 0),
     isNew: Boolean(row.is_new),
     isFixture: false,
-    evaluation: row.evaluation ?? null,
   });
   return parsed.success ? parsed.data : null;
 }
@@ -45,14 +57,17 @@ function mapRow(row: Record<string, unknown>): Job | null {
 export async function getJobsWithOrigin(): Promise<JobsResult> {
   if (dataMode === "demo" || !hasSupabaseConfig) return { jobs: demoJobs, origin: "demo" };
 
-  const client = createClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.SUPABASE_SERVICE_ROLE_KEY!,
-    { auth: { persistSession: false, autoRefreshToken: false } },
-  );
-  const { data, error } = await client.from("jobs").select("*").order("published_at", { ascending: false }).limit(100);
-  if (error || !data) return { jobs: demoJobs, origin: "fallback" };
-  return { jobs: data.flatMap((row) => { const job = mapRow(row as Record<string, unknown>); return job ? [job] : []; }), origin: "supabase" };
+  const client = getSupabaseAdminClient();
+  if (!client) return { jobs: demoJobs, origin: "fallback" };
+  const pageSize = 100;
+  const rows: Record<string, unknown>[] = [];
+  for (let from = 0; ; from += pageSize) {
+    const { data, error } = await client.from("jobs").select("*").order("published_at", { ascending: false }).range(from, from + pageSize - 1);
+    if (error || !data) return { jobs: demoJobs, origin: "fallback" };
+    rows.push(...(data as Record<string, unknown>[]));
+    if (data.length < pageSize) break;
+  }
+  return { jobs: rows.flatMap((row) => { const job = mapRow(row); return job ? [job] : []; }), origin: "supabase" };
 }
 
 /** Loads the current job projection for callers that do not need provenance. */
@@ -69,4 +84,40 @@ export async function getJobById(id: string): Promise<Job | undefined> {
 /** Reports the configured source mode without making a network request. */
 export function getDataOrigin(): DataOrigin {
   return dataMode === "supabase" && hasSupabaseConfig ? "supabase" : "demo";
+}
+
+function mapSourceRun(row: Record<string, unknown>): SourceRun | null {
+  const source = row.sources && typeof row.sources === "object" ? row.sources as Record<string, unknown> : {};
+  const status = row.status;
+  if (typeof row.id !== "string" || !["running", "completed", "failed", "rate_limited"].includes(String(status))) return null;
+  return {
+    id: row.id,
+    source: String(source.slug ?? "unknown"),
+    sourceLabel: String(source.name ?? source.slug ?? "Fuente"),
+    status: status as SourceRun["status"],
+    startedAt: String(row.started_at ?? ""),
+    finishedAt: row.finished_at == null ? null : String(row.finished_at),
+    fetchedCount: Number(row.fetched_count ?? 0),
+    insertedCount: Number(row.inserted_count ?? 0),
+    updatedCount: Number(row.updated_count ?? 0),
+    errorCount: Number(row.error_count ?? 0),
+    errorMessage: row.error_message == null ? null : String(row.error_message),
+    criteria: row.criteria && typeof row.criteria === "object" ? row.criteria as Record<string, unknown> : {},
+  };
+}
+
+export async function getSourceRuns(): Promise<{ runs: SourceRun[]; origin: DataOrigin }> {
+  if (dataMode === "demo" || !hasSupabaseConfig) return { runs: [], origin: "demo" };
+  const client = getSupabaseAdminClient();
+  if (!client) return { runs: [], origin: "fallback" };
+  const pageSize = 100;
+  const rows: Record<string, unknown>[] = [];
+  for (let from = 0; ; from += pageSize) {
+    const { data, error } = await client.from("source_runs")
+      .select("*, sources(name,slug)").order("started_at", { ascending: false }).range(from, from + pageSize - 1);
+    if (error || !data) return { runs: [], origin: "fallback" };
+    rows.push(...(data as Record<string, unknown>[]));
+    if (data.length < pageSize) break;
+  }
+  return { runs: rows.map(mapSourceRun).filter((run): run is SourceRun => run !== null), origin: "supabase" };
 }

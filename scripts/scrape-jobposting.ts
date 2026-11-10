@@ -1,12 +1,12 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import { dirname } from "node:path";
-import { loadEnvConfig } from "@next/env";
+import nextEnv from "@next/env";
 import { assertAllowedJobUrl, parseJobPostingHtml } from "../src/lib/connectors/jobposting";
 import { createJobBatch } from "../src/lib/jobs/batch";
 import { resolveProjectPath } from "../src/lib/jobs/collection-command";
 import { logError, logEvent } from "../src/lib/logging";
 
-loadEnvConfig(process.cwd());
+nextEnv.loadEnvConfig(process.cwd());
 
 /**
  * Manual-only, allowlisted, static HTML extraction.
@@ -36,7 +36,7 @@ async function main() {
   if (!jobs.length) throw new Error("No se encontró un JobPosting estructurado válido");
   const output = resolveProjectPath(args[3], process.cwd());
   await mkdir(dirname(output), { recursive: true });
-  await writeFile(output, `${JSON.stringify(createJobBatch(jobs, "agent-input"), null, 2)}\n`, "utf8");
+  await writeFile(output, `${JSON.stringify(createJobBatch(jobs, "collected"), null, 2)}\n`, "utf8");
   logEvent("info", "scrape.jobposting.staged", { host: url.hostname, jobs: jobs.length, output: args[3] });
 }
 

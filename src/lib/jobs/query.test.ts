@@ -26,11 +26,11 @@ describe("job query contract", () => {
     expect(jobs).toEqual(demoJobs);
   });
 
-  it("TC-059 sorts by match or publication date without mutating the input", () => {
+  it("TC-059 sorts only by publication date without mutating the input", () => {
     const jobs = [...demoJobs];
-    expect(sortJobs(jobs, "match")[0].matchScore).toBeGreaterThanOrEqual(sortJobs(jobs, "match")[1].matchScore);
     const recent = sortJobs(jobs, "recent");
     expect(new Date(recent[0].postedAt).getTime()).toBeGreaterThanOrEqual(new Date(recent[1].postedAt).getTime());
+    expect(sortJobs([demoJobs[1], demoJobs[0]], "match" as "recent").map((job) => job.id)).toEqual([demoJobs[1].id, demoJobs[0].id]);
     expect(jobs).toEqual(demoJobs);
   });
 

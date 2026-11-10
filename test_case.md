@@ -395,9 +395,11 @@ Use `Agent/review-template.md` and record:
 - TC-090: parser ignores malformed JSON and duplicate/missing-company entries.
 - TC-091: URL allowlist rejects unapproved HTTP/IP/credentials targets.
 - New manual integration probe: `npm run verify:supabase` (requires local Docker/Supabase; creates and removes only its own synthetic entries).
-- These additions **have not been executed** in this GitHub-only session. Runtime and visual checks remain pending. No Apify usage occurred.
+- Historical GitHub-only note: these additions had not been executed in that remote session. The next section supersedes that status with the local Windows validation evidence; no Apify usage occurred.
 
 ## 2026-11-10 - On-demand agent and persistence hardening (GitHub-only)
+
+This is the earlier remote-review snapshot. Its pending-validation statements are superseded by the local validation section below; the Docker/Supabase and authorized-corporate-page limitations remain current.
 
 - Scope: fixes malformed batch fallback, introduces optional evidence-based agent evaluations, preserves multi-provider URL provenance in the Supabase writer, adds a nullable evaluation JSONB migration, loads Next environment for standalone scripts, adds official Get on Board and Himalayas adapters, manual query/limit flags, clear pending score UI, and strict real-only agent ingestion.
 - New test source cases authored: TC-082 (invalid versioned envelope), TC-083/084 (Himalayas), TC-085 (Get on Board), TC-086 (manual search flags), TC-087 (evaluation schema). Existing tests for changed modules are not newly executed.
@@ -406,3 +408,102 @@ Use `Agent/review-template.md` and record:
 - Not executed: `npm ci`, `npm run lint`, `npm run typecheck`, `npm test`, `npm run test:coverage`, `npm run build`, `npm run demo:validate`, `supabase start`, `supabase db reset`, real provider HTTP integration, real Supabase persistence, and browser smoke/visual QA. None are claimed to have passed.
 - Outstanding: verify new providers' actual response shape; validate SQL migration, multi-source upsert, source attribution, demo/real distinction and Next.js UI at desktop/mobile; run unit/integration regression suite. The Supabase write is sequential and not an atomic transaction; concurrent writers require a future SQL RPC or transaction boundary.
 - Review status: **PARTIAL**. Mandatory read-only subagent review could not be performed because no subagent runner is connected to this GitHub-only session. Keep relevant issues open until local end-to-end evidence is recorded.
+
+## 2026-11-10 - Local validation, public providers, and persistence wiring
+
+### Change identity
+
+- Commit: `cd858d0` (working tree intentionally uncommitted; changes are on `main` only)
+- Intended outcome: continue the under-demand flow from authorized criteria to public collection, contextual evaluation, optional Supabase persistence, and truthful Next.js presentation without Apify, cron, accounts, or automatic applications.
+- User or system problem: the GitHub-applied implementation had not yet been tested in the local checkout; provider response drift, npm flag forwarding, pending scores, and browser-only preferences could make the UI or evidence misleading.
+- Changed scope: provider adapters and limits, collection command parsing, search-profile contracts, Supabase repository/writer and migrations, saved-job and profile routes, source-run history, evaluation presentation, provider status, verification script exit behavior, routed Agent error memory, and tests.
+- Owner modules: `src/lib/connectors`, `src/lib/jobs`, `src/lib/supabase`, `src/app/api`, `src/components`, `scripts`, and the routed Agent documentation.
+- Test case IDs: `TC-082` through `TC-104`, plus the existing connector, repository, batch, query, UI, and convention cases.
+
+### Existing capability and reuse check
+
+- Reused the existing `JobConnector`, Zod normalizer, `collectJobs`, `DataOriginNotice`, `AppShell`, `PageFrame`, Radix Tooltip wrapper, notification owner, repository origin contract, and demo snapshot.
+- Added no second collection pipeline, tooltip library, toast system, account/session surface, scheduler, GitHub Action, or Apify call.
+- Reuse decisions: `REUSE` for shared UI/data owners; `WRAP` for server-backed preferences and saved-job persistence; `CUSTOM` only for the missing search-profile mapping, source-run recording, public payload adaptations, and API boundaries.
+- Result presentation remains cards because the local snapshot is small; a table is deferred until density, bulk actions, stable columns, or pagination become real requirements.
+
+### Reviewer assignment and disposition
+
+- Reviewer count: `2` requested and received before the final changes.
+- Reviewer A: Einstein audited architecture, data flow, contracts, failures, gaps, simplification, readability, and test coverage.
+- Reviewer B: Wegener audited product intent, language, hierarchy, redundancy, UI/UX clarity, provider status, and responsive risks.
+- Both reports explicitly checked for already-existing/repetitive functionality and identified gaps in persistence, provider shape handling, score semantics, UI truthfulness, and runtime evidence. Their recommendations were applied where in scope.
+- No post-change read-only re-review was available after the final source edits; this is reduced coverage, not approval.
+
+### Findings and disposition
+
+| ID | Severity | Finding | Disposition | Evidence |
+| --- | --- | --- | --- | --- |
+| R-032 | P1 | `npm_config_*` boolean placeholders could hide `--query` and `--limit` values under npm 11. | fixed | `src/lib/jobs/collection-command.ts`, `TC-086`, `npm run collect -- --query Backend --limit 3` |
+| R-033 | P1 | Get on Board returned nested company data and numeric Unix timestamps; valid live jobs were silently dropped. | fixed | `src/lib/connectors/getonbrd.ts`, `TC-085`, `TC-098`, live run with 25 normalized records |
+| R-034 | P1 | Real jobs without evaluation could be sorted or rendered as a fictitious zero score. | fixed | `src/lib/jobs/query.ts`, `src/app/jobs/[id]/page.tsx`, `TC-090`, fresh detail smoke |
+| R-035 | P1 | Supabase-backed preferences, saved jobs, source-run history, and paginated job reads were not connected to the UI contract. | fixed in code; live DB verification pending | `src/app/api/search-profile`, `src/app/api/saved-jobs`, `src/lib/jobs/repository.ts`, migrations `0003`/`0004`, `TC-091`/`TC-092`/`TC-100`/`TC-101`-`TC-104` |
+| R-036 | P1 | `verify:supabase` logged a missing environment but PowerShell/npm reported success. | fixed in script; Windows shell behavior documented | `scripts/verify-supabase.ts`, `package.json`, `cmd.exe /d /c "npm run verify:supabase"` returned exit 1; `NPM005` |
+| R-037 | P2 | Provider cards claimed readiness before any execution had been observed. | fixed | `src/app/providers/page.tsx`, fresh `/providers` smoke, provider status copy |
+| R-038 | P2 | Exact viewport measurements were unavailable in the final CUA surface. | deferred honestly | `Agent/ui-plan.md` evidence-supersession note; no exact latest-size claim |
+
+### Validation evidence
+
+- Initial repository update: `git pull --ff-only origin main` fast-forwarded `main` from `c958a7c` to `cd858d0`; no branch, PR, or GitHub Action was created.
+- Installation: `npm ci` passed. npm reported deprecation/audit warnings; production audit was previously checked clean and development-only moderate advisories remain documented.
+- Automated gates, rerun sequentially after the final source change: `npm run validate:conventions` passed (`84` files); `npm run lint` passed; `npm run typecheck` passed; `npm test` passed (`26` files, `106` tests); `npm run test:coverage` passed (`100%`, `635/635` statements, `666/666` branches, `108/108` functions, `498/498` lines across `22` modules); `npm run build` passed on Next `16.4.6`; `npm run demo:validate` passed (`5` jobs, `3` sources); `npm audit --omit=dev --audit-level=high` passed with `0` vulnerabilities; `git diff --check` passed.
+- Manual CLI: `npm run collect -- --query Backend --limit 3` received and normalized `15` records with `0` failures. The full live staging probe normalized `113` records: Get on Board `25`, Himalayas `25`, Jobicy `25`, Remote OK `25`, Remotive `13`; `invalid=0`, `duplicates=0`. The staging artifacts were inspected and removed.
+- Public-provider terms/attribution were checked against official documentation for Remotive, Remote OK, Himalayas, Get on Board, and Jobicy. Original application/public links and source labels are retained by the adapters. No Apify Actor was called; `npm run apify:usage` reported `ledgerStatus=missing`, `runCount=0`, and zero observed cost.
+- Supabase/Docker: `docker version` could reach the client but not `dockerDesktopLinuxEngine`; no local Supabase CLI/database was available. `cmd.exe /d /c "npm run verify:supabase"` correctly returned exit 1 with `Configure la instancia Supabase local...`. No persistence, deduplication query, migration reset, or Next.js read from a real PostgreSQL instance is claimed.
+- Manual JSON-LD: parser fixtures and URL allowlist tests passed (`TC-089`-`TC-091`); no corporate page was fetched because no authorized corporate target was supplied. Puppeteer was not added.
+- Browser smoke: fresh local routes `/`, `/jobs`, `/jobs/fixture-2`, `/settings`, `/providers`, and `/runs` returned `200`; search `React` returned `2`, reset restored `5`, save/unsave and saved view worked, and pending evaluations showed no compatibility percentage. No visible overlap or browser/server error was observed in the available capture. Exact measured `1366x768` and mobile viewport evidence for this latest source state remains pending as recorded in `Agent/ui-plan.md`.
+- Apify, scheduled collection, automatic applications, employer contact, CV publication, and GitHub Actions were not executed or added.
+
+### Known gaps and issue status
+
+- Issues `#1` through `#11` were updated with the executed commands, fixes, live-provider counts, and limitations. Issue `#6` was independently changed by the user during this run to `closed/not_planned` as out of scope; it was not closed by this task. The remaining issues stay open because the P0 Supabase/PostgreSQL acceptance and the full local end-to-end demonstration still lack evidence; issue `#10` also remains open because an authorized corporate page was not supplied.
+- The implementation is `PARTIAL`: local code, contracts, provider adapters, demo mode, and browser wiring are validated; real Supabase persistence and exact final-viewport QA remain environment-dependent pending work.
+
+### Final status
+
+`PARTIAL` - required checks available in this workspace passed, but the missing Docker/Supabase environment prevents claiming the full requested real persistence flow.
+
+## 2026-11-10 - Scope reconciliation with issues #1 and #15
+
+### Change identity
+
+- Intended outcome: make Radar Laboral only a manual offer catalog owned by Radar Laboral: collect, validate, normalize, deduplicate, store, and show offers.
+- Supersedes the earlier section above wherever it describes CV context, personal evaluation, match percentages, agent-reviewed ingestion, or profiles. Those are legacy history, not current product behavior.
+- Owner: Radar Laboral. No CV, Gmail, Drive, personal scoring, application sending/tracking, ChatGPT bridge, scheduler, or Apify execution was added.
+
+### Findings and disposition
+
+- Removed active search-profile API and client persistence; kept no personal profile flow in settings.
+- Removed score/evaluation fields from the active Job model, repository projection, sort order, dashboard, explorer, detail, and history UI. Legacy database columns remain nullable and documented for data safety.
+- Kept `saved_jobs` only as a simple saved-offer marker; it does not represent an application.
+- Changed manual `collect` and the static JSON-LD importer to produce catalog batches and persist directly to Supabase when configured.
+- Renamed the active compatibility command to `legacy:ingest`; old `agent-input`/`agent-processed` envelopes remain readable but are never required for persistence.
+- Froze Apify in the connector factory: even `APIFY_RUN_MODE=live` returns only the five public connectors and records a blocked diagnostic.
+- Updated README, AGENTS, Agent routing docs, UI plan, and issue-aligned terminology.
+
+### Validation actually executed
+
+- `npm ci` — PASS before this scope revision.
+- `npm run validate:conventions` — PASS after narrowing the forbidden-copy rule to truly active identity/status copy.
+- `npm run lint` — PASS.
+- `npm run typecheck` — PASS through Next.js type generation and `tsc --noEmit`.
+- `npm test` — PASS, 24 files / 94 tests.
+- `npm run test:coverage` — PASS, 100%: 591/591 statements, 616/616 branches, 98/98 functions, 463/463 lines across 21 files.
+- `npm run build` — PASS, Next.js 16.4.6; current route tree contains no search-profile route.
+- `npm run demo:validate` — pending rerun after final commit; no demo snapshot mutation was made.
+- `npx supabase db reset --yes` — PASS; migrations 0001 through 0005 applied to local PostgreSQL. The CLI reported no seed file, with exit code 0.
+- `node --import tsx scripts/verify-supabase.ts` — PASS: one canonical job, two source links, and `readOrigin=supabase`; synthetic records were removed.
+- Two manual `npm run collect -- --query Backend --limit 3` executions — PASS each: 15 received, 15 valid, 15 unique, 0 invalid, 0 duplicate, 0 failed, 15 persisted.
+- Direct SQL read — PASS: `jobs=15`, `canonical_urls=15`, `match_score_null=15`, `evaluation_null=15`, `job_sources=15`, `source_runs=10`, `sources=5`.
+- Next.js smoke — PASS: `/api/health` returned `dataOrigin=supabase`; `/api/jobs?q=Backend` returned 6 catalog jobs with `origin=supabase`; home, detail, and runs returned 200 with no active score/evaluation/Apify copy.
+- Visual QA — source/runtime review and screenshots were exercised in the in-app browser; exact measured 1366x768 and 390x844 overrides remain `PENDING` because this CUA surface did not expose a measured viewport control. Do not reuse older exact-size evidence for this scope.
+
+### Review status
+
+- Mandatory read-only post-change architecture/test and product/UI reviews remain to be recorded before delivery. A missing report is `PARTIAL`, not approval.
+- Current delivery status: `PARTIAL` until the final read-only review, fresh exact viewport evidence, final demo validation, and issue comments are complete.

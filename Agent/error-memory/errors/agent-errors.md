@@ -61,16 +61,71 @@ Agent/core/collection-and-agent-ingestion.md, test_case.md
 Last updated:
 2026-11-10
 
+## AG009 - Issue closure used a stale acceptance body
+
+Category:
+GitHub issue coordination error
+
+Keywords:
+issue update, close, acceptance criteria, stale body, evidence
+
+Symptoms:
+An issue was briefly closed because an earlier fetched summary appeared complete, while the current issue body still required PostgreSQL integration evidence.
+
+Root cause:
+The issue body had changed between the initial fetch and the state update; the close decision was not rechecked against the authoritative response returned by the mutation.
+
+Fix:
+Reopen the issue immediately, add a correction comment, and keep it open until every current acceptance checkbox has evidence.
+
+Avoid:
+Before closing an issue, fetch or inspect the current body and acceptance criteria immediately before the mutation, then verify the returned state. Close only when environment-dependent checks are also satisfied.
+
+Affected tools or modules:
+GitHub issue tools, review records, `test_case.md`
+
+Last updated:
+2026-11-10
+
+## AG008 - npm 11 boolean placeholders hide forwarded option values
+
+Category:
+PowerShell and Node command errors
+
+Keywords:
+npm 11, npm_config_query, npm_config_limit, boolean placeholder, collect
+
+Symptoms:
+`npm run collect -- --query Backend --limit 3` can reach the script as positional values plus `npm_config_query=true` and `npm_config_limit=true`; blindly trusting the environment runs the wrong query.
+
+Root cause:
+npm 11 rewrites unknown script flags differently depending on whether a value is attached or separated, and may leave boolean placeholders alongside the positional values.
+
+Fix:
+When every forwarded argument is positional, treat empty, boolean, numeric, or invalid named values as placeholders and recover the query and limit from positional values. Keep explicit `RADAR_COLLECT_*` variables supported.
+
+Avoid:
+Do not treat any non-empty `npm_config_*` value as authoritative without checking the actual child process arguments.
+
+Affected tools or modules:
+npm 11, scripts/collect.ts, src/lib/jobs/collection-command.ts
+
+Related files:
+Agent/core/collection-and-agent-ingestion.md, test_case.md
+
+Last updated:
+2026-11-10
+
 ## AG007 - Next 16 uncached local ledger read blocked instant navigation
 
 Category:
 Next.js runtime and visual QA errors
 
 Keywords:
-Cache Components, connection, instant navigation, fs/promises, /runs
+Cache Components, connection, instant navigation, fs/promises, /runs, /providers
 
 Symptoms:
-The `/runs` page rendered in development but emitted a `blocking-prerender-dynamic` error when the local Apify ledger was read after `connection()` without an instant-navigation boundary.
+The `/runs` and `/providers` pages rendered in development but emitted a `blocking-prerender-dynamic` error when the local Apify ledger was read after `connection()` without an instant-navigation boundary.
 
 Root cause:
 Next 16 Cache Components requires uncached request-time work to be inside a Suspense boundary or an explicitly blocking route segment. A successful production build did not replace the development navigation evidence.
@@ -82,7 +137,7 @@ Avoid:
 Do not treat a green build as sufficient evidence for a Cache Components route. Do not move the ledger read into the static shell or silently fall back to zero usage when the local file cannot be read.
 
 Affected tools or modules:
-Next.js 16, `src/app/runs/page.tsx`, CUA visual QA
+Next.js 16, `src/app/runs/page.tsx`, `src/app/providers/page.tsx`, CUA visual QA
 
 Related files:
 Agent/core/apify-and-usage.md, Agent/ui-plan.md, test_case.md

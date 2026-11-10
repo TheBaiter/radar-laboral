@@ -130,3 +130,22 @@ Keywords: subagent, delegation, thread limit, review coverage, partial, blocked
 Priority: Medium for mandatory review workflows.
 
 Scope notes: Agent orchestration and honest review status.
+
+## External provider API errors
+
+File: `api-errors.md`
+
+Read when:
+
+- a live connector returns HTTP success but payload validation or normalization drops records;
+- provider schemas, timestamps, nested relations, attribution, or rate-limit behavior change.
+
+Do not read when:
+
+- the failure is only a local query, persistence, or UI problem.
+
+Keywords: provider API, connector, payload, schema, JSON, normalization, attribution
+
+Priority: High for live collection changes.
+
+Scope notes: Reusable public-provider contract drift and safe adapter handling.

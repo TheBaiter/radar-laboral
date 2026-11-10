@@ -15,7 +15,6 @@ const validRow = {
   canonical_url: "https://example.com/jobs/remote-1",
   description_text: "Build reliable services",
   tags: ["TypeScript"],
-  match_score: 88,
   is_new: true,
 };
 
@@ -24,6 +23,7 @@ function mockClient(result: { data: unknown[] | null; error: Error | null }) {
     select: vi.fn().mockReturnThis(),
     order: vi.fn().mockReturnThis(),
     limit: vi.fn().mockResolvedValue(result),
+    range: vi.fn().mockResolvedValue(result),
   };
   const client = { from: vi.fn().mockReturnValue(query) };
   vi.doMock("@supabase/supabase-js", () => ({ createClient: vi.fn(() => client) }));
@@ -40,6 +40,7 @@ describe("job repository boundary", () => {
   it("TC-061 uses the local demo projection when Supabase is not configured", async () => {
     const repository = await import("./repository");
     expect((await repository.getJobsWithOrigin()).origin).toBe("demo");
+    expect((await repository.getSourceRuns()).origin).toBe("demo");
     expect(repository.getDataOrigin()).toBe("demo");
   });
 
@@ -60,11 +61,33 @@ describe("job repository boundary", () => {
 
     expect(result.origin).toBe("supabase");
     expect(result.jobs).toHaveLength(3);
-    expect(result.jobs[0]).toMatchObject({ id: "supabase-1", sourceLabel: "Remotive", matchScore: 88 });
-    expect(result.jobs[2]).toMatchObject({ id: "supabase-2", source: "unknown", sourceLabel: "Fuente", title: "Sin título", workMode: "No informado", tags: [], matchScore: 0, isNew: false });
+    expect(result.jobs[0]).toMatchObject({ id: "supabase-1", sourceLabel: "Remotive" });
+    expect(result.jobs[2]).toMatchObject({ id: "supabase-2", source: "unknown", sourceLabel: "Fuente", title: "Sin título", workMode: "No informado", tags: [], isNew: false });
     expect(client.from).toHaveBeenCalledWith("jobs");
     expect(repository.getDataOrigin()).toBe("supabase");
     await expect(repository.getJobById("supabase-1")).resolves.toMatchObject({ title: "Backend Engineer" });
+  });
+
+  it("TC-091 paginates the Supabase projection instead of silently limiting it", async () => {
+    vi.stubEnv("RADAR_DATA_MODE", "supabase");
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "https://example.supabase.co");
+    vi.stubEnv("SUPABASE_SERVICE_ROLE_KEY", "test-key");
+    const firstPage = Array.from({ length: 100 }, (_, index) => ({ ...validRow, id: `page-${index}`, canonical_url: `https://example.com/jobs/page-${index}` }));
+    const secondPage = [{ ...validRow, id: "page-100", canonical_url: "https://example.com/jobs/page-100" }];
+    const query = {
+      select: vi.fn().mockReturnThis(),
+      order: vi.fn().mockReturnThis(),
+      range: vi.fn().mockImplementation((from: number) => Promise.resolve({ data: from === 0 ? firstPage : secondPage, error: null })),
+    };
+    const client = { from: vi.fn().mockReturnValue(query) };
+    vi.doMock("@supabase/supabase-js", () => ({ createClient: vi.fn(() => client) }));
+    const repository = await import("./repository");
+
+    const result = await repository.getJobsWithOrigin();
+
+    expect(result.jobs).toHaveLength(101);
+    expect(query.range).toHaveBeenCalledWith(0, 99);
+    expect(query.range).toHaveBeenCalledWith(100, 199);
   });
 
   it("TC-063 returns a visible fallback when the persistence query fails", async () => {
@@ -78,5 +101,63 @@ describe("job repository boundary", () => {
 
     expect(result.origin).toBe("fallback");
     expect(result.jobs.length).toBeGreaterThan(0);
+  });
+
+  it("TC-092 maps manual source runs and their saved technical query", async () => {
+    vi.stubEnv("RADAR_DATA_MODE", "supabase");
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "https://example.supabase.co");
+    vi.stubEnv("SUPABASE_SERVICE_ROLE_KEY", "test-key");
+    const query = {
+      select: vi.fn().mockReturnThis(),
+      order: vi.fn().mockReturnThis(),
+      range: vi.fn().mockResolvedValue({ data: [{ id: "run-1", status: "completed", started_at: "2026-11-10T00:00:00.000Z", finished_at: "2026-11-10T00:01:00.000Z", fetched_count: 3, inserted_count: 2, updated_count: 1, error_count: 0, error_message: null, criteria: { query: "Backend" }, sources: { slug: "remotive", name: "Remotive" } }, { id: "bad-run", status: "unknown" }, { id: "run-2", status: "failed", started_at: null, finished_at: null, fetched_count: null, inserted_count: null, updated_count: null, error_count: null, error_message: "provider error", criteria: null }], error: null }),
+    };
+    const client = { from: vi.fn().mockReturnValue(query) };
+    vi.doMock("@supabase/supabase-js", () => ({ createClient: vi.fn(() => client) }));
+    const repository = await import("./repository");
+
+    const result = await repository.getSourceRuns();
+    expect(result.origin).toBe("supabase");
+    expect(result.runs).toEqual(expect.arrayContaining([expect.objectContaining({ source: "remotive", fetchedCount: 3, criteria: { query: "Backend" } }), expect.objectContaining({ source: "unknown", status: "failed", errorCount: 0, criteria: {} })]));
+  });
+
+  it("TC-100 paginates source run history", async () => {
+    vi.stubEnv("RADAR_DATA_MODE", "supabase");
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "https://example.supabase.co");
+    vi.stubEnv("SUPABASE_SERVICE_ROLE_KEY", "test-key");
+    const firstPage = Array.from({ length: 100 }, (_, index) => ({ id: `run-${index}`, status: "completed", sources: { slug: "remotive", name: "Remotive" } }));
+    const query = {
+      select: vi.fn().mockReturnThis(), order: vi.fn().mockReturnThis(),
+      range: vi.fn().mockImplementation((from: number) => Promise.resolve({ data: from === 0 ? firstPage : [{ id: "run-100", status: "completed", sources: { slug: "remotive", name: "Remotive" } }], error: null })),
+    };
+    const client = { from: vi.fn().mockReturnValue(query) };
+    vi.doMock("@supabase/supabase-js", () => ({ createClient: vi.fn(() => client) }));
+    const repository = await import("./repository");
+
+    await expect(repository.getSourceRuns()).resolves.toMatchObject({ origin: "supabase" });
+    expect(query.range).toHaveBeenCalledWith(100, 199);
+  });
+
+  it("TC-099 falls back when the configured Supabase client cannot be created", async () => {
+    vi.stubEnv("RADAR_DATA_MODE", "supabase");
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "https://example.supabase.co");
+    vi.stubEnv("SUPABASE_SERVICE_ROLE_KEY", "test-key");
+    vi.doMock("@supabase/supabase-js", () => ({ createClient: vi.fn(() => null) }));
+    const repository = await import("./repository");
+
+    await expect(repository.getJobsWithOrigin()).resolves.toMatchObject({ origin: "fallback" });
+    await expect(repository.getSourceRuns()).resolves.toMatchObject({ origin: "fallback", runs: [] });
+  });
+
+  it("TC-093 exposes a fallback when the source-run query fails", async () => {
+    vi.stubEnv("RADAR_DATA_MODE", "supabase");
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "https://example.supabase.co");
+    vi.stubEnv("SUPABASE_SERVICE_ROLE_KEY", "test-key");
+    const query = { select: vi.fn().mockReturnThis(), order: vi.fn().mockReturnThis(), range: vi.fn().mockResolvedValue({ data: null, error: new Error("source runs unavailable") }) };
+    const client = { from: vi.fn().mockReturnValue(query) };
+    vi.doMock("@supabase/supabase-js", () => ({ createClient: vi.fn(() => client) }));
+    const repository = await import("./repository");
+
+    await expect(repository.getSourceRuns()).resolves.toEqual({ runs: [], origin: "fallback" });
   });
 });

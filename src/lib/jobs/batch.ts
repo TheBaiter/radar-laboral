@@ -3,20 +3,19 @@ import { dedupeJobs } from "./normalize";
 import { jobSchema, workModeSchema, type Job } from "./types";
 
 /**
- * Defines the versioned hand-off between collection and agent preprocessing.
- * The envelope is intentionally independent from the filesystem and database.
+ * Defines the versioned hand-off for a manually collected offer batch.
+ * Legacy agent labels remain readable only for backwards compatibility.
  */
 export const jobBatchSchema = z.object({
   version: z.literal(1),
-  mode: z.enum(["agent-input", "agent-processed"]),
+  mode: z.enum(["collected", "demo", "agent-input", "agent-processed"]),
   generatedAt: z.string().datetime(),
   jobs: z.array(z.unknown()),
 });
 
 /**
- * Defines the minimum job fields accepted from a provider or an agent batch.
- * Unknown fields are ignored so agent annotations can evolve without changing
- * the persistence contract until they become part of the product model.
+ * Defines the minimum offer fields accepted from a provider or legacy batch.
+ * Unknown private annotations are ignored at the catalog boundary.
  */
 export const jobBatchItemSchema = z.object({
   id: z.string().min(1).optional(),
@@ -33,9 +32,7 @@ export const jobBatchItemSchema = z.object({
   url: z.string().url(),
   description: z.string().default(""),
   tags: z.array(z.string()).default([]),
-  matchScore: z.number().min(0).max(100).default(0),
   isNew: z.boolean().default(false),
-  evaluation: jobSchema.shape.evaluation,
 });
 
 const legacyBatchSchema = z.object({ jobs: z.array(z.unknown()).min(1) });
@@ -54,37 +51,23 @@ export type PreparedJobBatch = {
 };
 
 /**
- * Creates a versioned batch for the manual collector to hand to the agent.
+ * Creates a versioned batch for a manual catalog collection.
  * A supplied timestamp makes tests and replayable runs deterministic.
  */
-export function createJobBatch(jobs: unknown[], mode: JobBatchMode, generatedAt = new Date().toISOString()): JobBatch {
+export function createJobBatch(jobs: unknown[], mode: Extract<JobBatchMode, "collected" | "demo"> = "collected", generatedAt = new Date().toISOString()): JobBatch {
   return jobBatchSchema.parse({ version: 1, mode, generatedAt, jobs });
 }
 
 /**
- * Guards persistence entry points from accepting an unreviewed collection.
- */
-export function assertAgentProcessed(mode: JobBatchMode): void {
-  if (mode !== "agent-processed") throw new Error("El lote debe indicar mode=agent-processed despues de la revision contextual");
-}
-
-/** Never persist an unreviewed vacancy through the agent-reviewed entry point. */
-export function assertReviewedJobs(jobs: Pick<Job, "evaluation">[]): void {
-  if (jobs.some((job) => !job.evaluation)) {
-    throw new Error("El lote agent-processed contiene ofertas sin evaluación contextual");
-  }
-}
-
-/**
- * Validates, normalizes, and deduplicates an agent batch before persistence.
+ * Validates, normalizes, and deduplicates a catalog batch before persistence.
  * Legacy `{ jobs }` input remains supported for existing local workflows.
  */
 export function prepareJobBatch(input: unknown): PreparedJobBatch {
   const modern = jobBatchSchema.safeParse(input);
-  // A malformed modern envelope must never be reinterpreted as an already-reviewed legacy batch.
+  // A malformed modern envelope must never be reinterpreted as a legacy batch.
   if (!modern.success && input !== null && typeof input === "object" &&
       ("version" in input || "mode" in input || "generatedAt" in input)) {
-    throw new Error("Lote versionado invalido: no se permite convertirlo a agent-processed");
+    throw new Error("Lote versionado invalido: no se permite convertirlo a lote legado");
   }
   const legacy = modern.success ? null : legacyBatchSchema.safeParse(input);
 
@@ -92,7 +75,7 @@ export function prepareJobBatch(input: unknown): PreparedJobBatch {
   if (modern.success) envelope = modern.data;
   else {
     if (!legacy || !legacy.success) throw new Error("Lote invalido: se esperaba un sobre versionado o un objeto con jobs");
-    envelope = { version: 1, mode: "agent-processed", generatedAt: new Date().toISOString(), jobs: legacy.data.jobs };
+    envelope = { version: 1, mode: "collected", generatedAt: new Date().toISOString(), jobs: legacy.data.jobs };
   }
   const validJobs = envelope.jobs.flatMap((candidate) => {
     const parsed = jobBatchItemSchema.safeParse(candidate);
@@ -100,13 +83,13 @@ export function prepareJobBatch(input: unknown): PreparedJobBatch {
   });
 
   if (validJobs.length === 0) {
-    throw new Error("Lote invalido: no contiene postulaciones validas");
+    throw new Error("Lote invalido: no contiene ofertas validas");
   }
 
   const jobs = validJobs.map((job): Job => jobSchema.parse({
     ...job,
     id: job.id ?? `${job.source}:${job.externalId}`,
-    isFixture: envelope.mode === "agent-input",
+    isFixture: envelope.mode === "demo",
   }));
   const unique = dedupeJobs(jobs);
 

@@ -25,7 +25,7 @@ describe("manual allowlisted JobPosting HTML", () => {
       title: "Backend Developer", company: "Empresa Demo", workMode: "Remoto",
       location: "Argentina", salary: "ARS 2000000 - 2500000 / MONTH",
       description: "APIs y .NET",
-      tags: ["C#", "SQL"], evaluation: null,
+      tags: ["C#", "SQL"],
     });
   });
 

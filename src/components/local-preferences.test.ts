@@ -1,41 +1,20 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { getStorageEventValue, saveSettings } from "./local-preferences";
-
-const validSettings = { roles: "Frontend", technologies: "React", locations: "Argentina", mode: "Remoto e híbrido" };
+import { getStorageEventValue, updateSavedJob } from "./local-preferences";
 
 afterEach(() => vi.unstubAllGlobals());
 
-describe("local preferences persistence", () => {
-  it("TC-073 reports a successful browser write", () => {
-    const storage = { setItem: vi.fn() };
-    vi.stubGlobal("window", { localStorage: storage });
-
-    expect(saveSettings(validSettings)).toBe(true);
-    expect(storage.setItem).toHaveBeenCalledWith("radar-laboral:v1:settings", JSON.stringify(validSettings));
-  });
-
-  it("TC-074 reports a storage failure instead of claiming success", () => {
-    const storage = { setItem: vi.fn(() => { throw new Error("storage blocked"); }) };
-    vi.stubGlobal("window", { localStorage: storage });
-
-    expect(saveSettings(validSettings)).toBe(false);
-  });
-
-  it("TC-075 rejects an invalid settings payload before touching storage", () => {
-    const storage = { setItem: vi.fn() };
-    vi.stubGlobal("window", { localStorage: storage });
-
-    expect(saveSettings({ roles: "", technologies: "React", locations: "Argentina", mode: "invalid" })).toBe(false);
-    expect(storage.setItem).not.toHaveBeenCalled();
-  });
-
-  it("TC-077 ignores unrelated storage events and applies same-key changes", () => {
-    expect(getStorageEventValue("radar-laboral:v1:settings", { key: "other", newValue: "value" })).toBeNull();
-    expect(getStorageEventValue("radar-laboral:v1:settings", { key: "radar-laboral:v1:settings", newValue: "value" })).toBe("value");
-  });
-
-  it("TC-078 resets saved and settings snapshots after localStorage.clear", () => {
+describe("saved offer browser state", () => {
+  it("TC-073 applies saved-offer storage events and ignores unrelated keys", () => {
+    expect(getStorageEventValue("radar-laboral:v1:saved-jobs", { key: "other", newValue: "value" })).toBeNull();
+    expect(getStorageEventValue("radar-laboral:v1:saved-jobs", { key: "radar-laboral:v1:saved-jobs", newValue: '["job-1"]' })).toBe('["job-1"]');
     expect(getStorageEventValue("radar-laboral:v1:saved-jobs", { key: null, newValue: null })).toBe("[]");
-    expect(getStorageEventValue("radar-laboral:v1:settings", { key: null, newValue: null })).toBe("null");
+  });
+
+  it("TC-074 writes a saved offer without claiming remote persistence", () => {
+    const storage = { setItem: vi.fn() };
+    vi.stubGlobal("window", { localStorage: storage });
+    updateSavedJob("job-1", true);
+    expect(storage.setItem).toHaveBeenCalledWith("radar-laboral:v1:saved-jobs", '["job-1"]');
   });
 });
+

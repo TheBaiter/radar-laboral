@@ -6,7 +6,7 @@
 - Treat this file as the canonical repository contract.
 - Use `Agent/INDEX.md` to route task-specific context; do not bulk-load `Agent/`.
 - Read `Agent/ui-plan.md` for UI, UX, accessibility, responsive, copy, or visual QA work.
-- Read `Agent/core/local-agent-workflow.md` for local-only product scope, agent-led job review, tool orchestration, and retention rules.
+- Read `Agent/core/local-agent-workflow.md` for the local catalog boundary, manual collection, and retention rules.
 - Read `Agent/error-memory/errors/INDEX.md` first when known errors or command failures are relevant.
 - Record only reusable errors at the end of meaningful work. Store root cause and fix, never raw logs or secrets.
 
@@ -33,10 +33,10 @@
 - Keep Next.js App Router, strict TypeScript, React, and Tailwind.
 - This project uses Next.js 16. Read the relevant guide in `node_modules/next/dist/docs/` before changing Next.js behavior.
 - This is a private local tool, not a public production service. Do not add public deployment, marketing, analytics, billing, or hosted-service assumptions.
-- Do not add accounts, login, sign-up, password recovery, user sessions, role management, or authentication UI. A local search profile and browser preferences are not an account.
+- Do not add accounts, login, sign-up, password recovery, user sessions, role management, authentication UI, CV storage, or personal search profiles.
 - Apify is frozen for this delivery: never execute Actors or consume credits. Keep the adapter disabled until a separate, explicit user request authorizes live usage. Keep all credentials out of Git.
 - Never commit `.env.local`, secrets, private resumes, personal data, API keys, service-role keys, or credentials.
-- The collector runs only when the user asks the agent or invokes a manual command. Do not add cron, periodic polling, scheduled tasks, or GitHub Actions.
+- The collector runs only when the user invokes a manual command. Radar Laboral collects, validates, deduplicates, stores, and shows offers; it does not embed an AI reviewer, CV workflow, application flow, cron, periodic polling, scheduled tasks, or GitHub Actions.
 - Validate external source data with Zod, normalize it, and deduplicate it before persistence.
 - A failed provider must not stop other providers; respect rate limits and 429 responses.
 - Use `apply_patch` for source and documentation edits. Keep changes small and traceable.
@@ -81,12 +81,13 @@
 - Demo mode is the default: `RADAR_DATA_MODE=demo`.
 - The canonical demo snapshot is `data/demo/jobs.json`.
 - Use `npm run demo:validate` to validate the snapshot.
-- Use `npm run collect` for direct manual collection, or `npm run collect -- --output data/agent-staging/<run-id>.json` to stage shared collector output for contextual agent review.
-- Use `npm run agent:ingest -- data/agent-staging/<run-id>.processed.json` for agent-reviewed ingestion through Zod validation, deduplication, optional Supabase persistence, and a local demo projection.
-- Use `npm run demo:ingest -- path/to/processed-batch.json` only for demo-only import; it does not claim database persistence.
+- Use `npm run collect -- --query "Backend" --limit 25` for direct manual collection and optional Supabase persistence.
+- Use `npm run collect -- --output data/agent-staging/<run-id>.json` only to stage a catalog batch for inspection or replay. The output contains offers, not private context.
+- Use `npm run legacy:ingest -- path/to/batch.json` only for old local files; it is compatibility code and performs catalog validation only.
+- Use `npm run demo:ingest -- path/to/batch.json` only for demo-only import; it does not claim database persistence.
 - Do not claim that real offers are stored unless Supabase persistence was actually configured and verified.
 - Keep data provenance visible in the UI and in runtime validation.
-- A user request such as `Revisa postulaciones para mi` starts the local agent workflow: use the authorized CV, history, skills, and preferences context; collect open opportunities through configured tools; validate, normalize, deduplicate, score, retain, or discard locally; then make the localhost view ready for review.
+- Radar Laboral does not implement `Revisa postulaciones para mi`, CV reading, personal scoring, Gmail/Drive access, application sending, or a bridge to ChatGPT. Those responsibilities remain external to this repository.
 - Never submit an application, contact an employer, or send an external message automatically. The agent prepares and explains candidates; the user decides what to open or apply to.
 
 ## Debugging contract
@@ -130,3 +131,13 @@ When UI is changed, run the local server, smoke the relevant interaction, and pe
 ## Honest status
 
 The interface works locally in explicit demo mode. Supabase persistence and scheduled collection are not to be described as active until their real commands and environment are verified. The demo snapshot is not a set of real offers. There is no public production deployment or account system in scope.
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->
