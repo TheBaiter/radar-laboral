@@ -147,3 +147,10 @@ Reopen layout, state ownership, provenance, and responsive checks after any mate
 The updated issue contract supersedes earlier evidence that described personal evaluation, pending scores, or profile preferences. The current UI owner is the offer catalog: technical filters, source provenance, original URLs, manual run history, and optional saved-offer markers. The old score/evaluation/detail-copy checks are historical and must not be reused as acceptance evidence.
 
 The latest source changes still require a fresh browser pass at measured `1366x768` and `390x844`. Until that pass is available, visual status for the scope reconciliation is `PENDING`, not PASS.
+
+## Final validation rerun - 2026-11-10
+
+- The source/runtime route smoke passed against Supabase data: `/`, `/jobs`, `/jobs/1`, `/providers`, `/runs`, and `/settings` returned `200`; `/api/health` reported `supabase`; `/api/jobs?q=Backend` returned six catalog records with `origin=supabase`.
+- Rendered HTML scans found no active `matchScore`, personal evaluation, compatibility, or application-action copy on home, detail, and runs.
+- A fresh in-app browser capture was attempted after the server restart, but navigation timed out and the CUA transport closed. This is recorded as `RUNTIME006`; it is not visual PASS evidence.
+- Exact measured `1366x768` and mobile evidence therefore remains `PENDING`. Do not reuse the earlier exact-size captures from a superseded source state.

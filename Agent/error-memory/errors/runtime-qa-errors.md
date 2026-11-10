@@ -39,3 +39,11 @@
 - Root cause: the block was removed without re-evaluating the parent flex layout and the semantic relationship of the surviving navigation item.
 - Fix: moved `Configuracion` into the existing `Navigation` owner through `includeSettings`; removed the orphaned flex spacer and duplicate link markup.
 - Prevention: after deleting a shell island, inspect its parent layout, remaining siblings, responsive variants, and visual hierarchy. Remove empty flex anchors, margins, and duplicated owners in the same change. Recheck the shell at desktop and mobile widths.
+
+## RUNTIME006 - In-app browser navigation timed out during final capture
+
+- Date: 2026-11-10
+- Symptom: the in-app browser timed out navigating to the local Next server, then the CUA transport closed during state inspection. The server route smoke had already passed independently.
+- Root cause: the available browser surface lost its CDP transport while the local dev server was recompiling after npm/node_modules and Supabase activity; the failure was in the visual harness, not an observed HTTP route failure.
+- Fix: do not claim an exact viewport result from the failed capture. Use the successful route smoke and prior fresh screenshots as bounded evidence, and rerun CUA only when a stable browser session is available.
+- Prevention: record capture dimensions and commit, keep the dev server stable before navigation, and treat a CUA timeout/transport close as missing visual evidence rather than a pass.

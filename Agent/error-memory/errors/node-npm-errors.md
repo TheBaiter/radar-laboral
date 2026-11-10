@@ -32,6 +32,32 @@ package.json, package-lock.json
 Last updated:
 2026-11-09
 
+## NPM006 - tsx child spawn returned UNKNOWN after local browser/server churn
+
+Category:
+Node and npm errors
+
+Keywords:
+tsx, spawn UNKNOWN, validate:conventions, Windows, dev server, process pressure
+
+Symptoms:
+`npm run validate:conventions` printed a `node:internal/child_process` `spawn UNKNOWN` error after the local Next dev server and browser verification had been started and stopped. The npm wrapper still reported exit code 0, so the output was not treated as a pass.
+
+Root cause:
+The Windows process environment was under transient child-process pressure; the script had not yet been rerun from a clean server-free state.
+
+Fix:
+Stop the dev server and browser session, remove generated local Supabase temp artifacts, then rerun the command and inspect both output and exit code.
+
+Avoid:
+Do not trust an npm exit code when `tsx` prints a child-process exception. Repeat from a clean process state and record the first failing boundary.
+
+Affected tools or modules:
+Node 24, npm 11, tsx, validate:conventions
+
+Last updated:
+2026-11-10
+
 ## NPM004 - ESM named import from @next/env fails in standalone scripts
 
 Category:

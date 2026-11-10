@@ -554,3 +554,48 @@ This is the earlier remote-review snapshot. Its pending-validation statements ar
 ### Final status
 
 `PARTIAL` — main is pushed and the requested branch cleanup is complete, but exact viewport measurements and a fresh post-merge subagent report remain unavailable. The real Supabase and provider evidence is recorded only where commands actually passed.
+
+## 2026-11-10 - Final validation rerun and error-memory update
+
+### Change identity
+
+- Owner: Radar Laboral. Reason: validate the manual public-offer catalog end to end and close the remaining issue work with observed evidence.
+- Out-of-scope check: no CV, Gmail/Drive, personal scoring, applications, scheduler, GitHub Actions, or Apify Actor execution.
+- Documentation changes only in this round: error memory, `Agent/ui-plan.md`, and this test record. No product source or UI behavior was changed.
+
+### Validation evidence
+
+- `npm ci` — PASS; npm reported seven moderate development-chain advisories and deprecation/install-script warnings. No production secret was written.
+- `npm run validate:conventions` — PASS (`80` files).
+- `cmd.exe /d /c "npm run lint"` — PASS.
+- `cmd.exe /d /c "npm run typecheck"` — PASS.
+- `npm test` — PASS (`24` files, `94` tests).
+- `npm run test:coverage` — PASS (`100%`: `591/591` statements, `616/616` branches, `98/98` functions, `463/463` lines across `21` files).
+- `npm run build` — PASS on Next.js `16.4.6`.
+- `npm run demo:validate` — PASS (`5` jobs, `3` sources).
+- `npm audit --omit=dev --audit-level=high` — PASS (`0` production vulnerabilities).
+- Targeted contracts — PASS: 4 test files, 14 tests for connector factory/Apify freeze, JSON-LD allowlist/parser, and batch contracts.
+- Supabase/Docker — PASS: Docker `29.7.2`, Supabase CLI `3.1.0`, `db reset` applied migrations `0001` through `0005`, and `verify:supabase` reported `jobs=1`, `sourceLinks=2`, `readOrigin=supabase`.
+- Real manual persistence — PASS: two `collect --query Backend --limit 3` executions each reported `connectors=5`, `received=15`, `valid=15`, `unique=15`, `failed=0`, `persisted=15`. SQL readback reported `jobs=15`, `canonical_urls=15`, legacy score/evaluation NULL for 15, `job_sources=15`, `source_runs=10`, and `sources=5`.
+- Full provider staging — PASS without persistence: `113` normalized offers, Get on Board `25`, Himalayas `25`, Jobicy `25`, Remote OK `25`, Remotive `13`; `invalid=0`, `duplicates=0`, no missing original URLs or source attribution. The staging file was inspected and removed.
+- Apify — PASS for the restriction: `npm run apify:usage` reported `runCount=0`, `totalUsd=0`, and `ledgerStatus=missing`; no Actor or credit was consumed.
+- Next.js smoke — PASS: all main routes returned `200`, health origin was Supabase, jobs response origin was Supabase, and rendered HTML contained no active score/evaluation/application copy.
+- JSON-LD — parser and allowlist tests PASS; real corporate-page fetch remains intentionally pending because no authorized corporate domain was supplied.
+- Visual QA — route smoke and prior screenshots remain bounded evidence. The fresh CUA attempt timed out/closed its transport; exact measured `1366x768` and mobile claims remain `PENDING`, recorded in `Agent/ui-plan.md` and `RUNTIME006`.
+
+### Errors committed to memory
+
+- PS003: used Bash brace expansion in PowerShell; fixed by explicit paths and shell-compatible quoting.
+- PS004: npm 11 forwarded `--hostname` as a Next project path; fixed by using the plain dev command/direct framework invocation.
+- NPM006: `tsx` returned `spawn UNKNOWN` during process churn; fixed by stopping the dev server/browser, cleaning generated state, and rerunning from a clean process state.
+- GIT005: ignored staging output survived `git clean -f`; fixed with exact `git clean -fX` and a path existence check.
+- RUNTIME006: in-app browser navigation/transport failed; no visual PASS was claimed.
+
+### Issue closure disposition
+
+- Issues `#4`, `#5`, `#7`, and `#9` were closed as completed after their acceptance evidence was rechecked.
+- Issues `#1`, `#2`, `#3`, `#8`, `#10`, `#11`, and `#15` were closed at the user's request after final evidence comments. Their viewport, authorized-domain, concurrency, and review limitations remain explicitly documented; closure does not claim those unexecuted checks passed. Issues `#4`, `#5`, `#7`, and `#9` were also closed as completed, while #6/#12/#13/#14 remain closed/not_planned. Apify is the only intentionally unavailable credential-dependent path.
+
+### Final status
+
+`PARTIAL` — all available non-Apify validation paths were executed and documented; no false success is claimed for the missing authorized JSON-LD target, exact visual viewport capture, or concurrency-specific transaction proof.

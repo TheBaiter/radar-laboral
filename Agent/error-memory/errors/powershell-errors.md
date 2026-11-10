@@ -57,3 +57,55 @@ PowerShell, `Invoke-WebRequest`
 
 Last updated:
 2026-11-10
+
+## PS003 - Bash brace expansion is not PowerShell file expansion
+
+Category:
+PowerShell and Windows command errors
+
+Keywords:
+PowerShell, Bash, brace expansion, rg, file list, quoting
+
+Symptoms:
+A search command using `Agent/error-memory/errors/{file-a,file-b}.md` failed with a PowerShell parser error before the search ran.
+
+Root cause:
+PowerShell does not expand Bash brace lists in command arguments.
+
+Fix:
+Pass explicit file paths or a PowerShell array, and use PowerShell-compatible quoting for the regular expression.
+
+Avoid:
+Do not paste Bash brace expansion into PowerShell. Confirm the shell syntax before treating a failed search as evidence.
+
+Affected tools or modules:
+PowerShell, rg, Agent error-memory search
+
+Last updated:
+2026-11-10
+
+## PS004 - npm 11 forwards dev-server flags as a Next project path
+
+Category:
+PowerShell and Windows command errors
+
+Keywords:
+npm 11, next dev, hostname, forwarding, project directory
+
+Symptoms:
+`npm run dev -- --hostname 127.0.0.1` was received by Next as `next dev 127.0.0.1`, which failed with an invalid project directory.
+
+Root cause:
+The installed npm wrapper parsed the unknown option/value pair instead of preserving the intended Next.js flag.
+
+Fix:
+Use the repository's plain `npm run dev` command for the default local host, or invoke the framework command directly when a host override is necessary.
+
+Avoid:
+Do not assume npm 11 forwards arbitrary script flags on Windows. Check the actual command printed by npm before diagnosing Next.js.
+
+Affected tools or modules:
+PowerShell, npm 11, Next.js dev server
+
+Last updated:
+2026-11-10
