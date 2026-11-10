@@ -33,7 +33,7 @@ async function ingestDemo(inputPath: string | undefined) {
   if (!inputPath) throw new Error("Uso: npm run demo:ingest -- ruta/al/lote-procesado.json");
   const prepared = prepareJobBatch(await readJson(resolveProjectPath(inputPath, process.cwd())));
   assertAgentProcessed(prepared.mode);
-  const output = { version: 1, mode: "demo" as const, generatedAt: new Date().toISOString(), jobs: prepared.jobs };
+  const output = { version: 1, mode: "demo" as const, generatedAt: new Date().toISOString(), jobs: prepared.jobs.map((job) => ({ ...job, isFixture: true })) };
   await writeFile(demoPath, `${JSON.stringify(output, null, 2)}\n`, "utf8");
   logEvent("info", "demo.snapshot_ingested", { mode: output.mode, batchMode: prepared.mode, received: prepared.received, valid: prepared.valid, discarded: prepared.discarded, duplicates: prepared.duplicates, output: "data/demo/jobs.json" });
 }
