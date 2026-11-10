@@ -2,6 +2,8 @@ import { readFile, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { demoDatasetSchema, prepareJobBatch } from "../src/lib/jobs/demo";
 import { assertAgentProcessed } from "../src/lib/jobs/batch";
+import { resolveProjectPath } from "../src/lib/jobs/collection-command";
+import { dedupeJobs } from "../src/lib/jobs/normalize";
 import { logError, logEvent } from "../src/lib/logging";
 
 const demoPath = resolve(process.cwd(), "data/demo/jobs.json");
@@ -17,13 +19,19 @@ async function validateDemo() {
     process.exitCode = 1;
     return;
   }
+  const uniqueJobs = dedupeJobs(parsed.data.jobs);
+  if (uniqueJobs.length !== parsed.data.jobs.length) {
+    logError("demo.snapshot_duplicates", new Error("El snapshot demo contiene ofertas duplicadas"), { path: "data/demo/jobs.json", jobs: parsed.data.jobs.length, uniqueJobs: uniqueJobs.length });
+    process.exitCode = 1;
+    return;
+  }
   const sources = new Set(parsed.data.jobs.map((job) => job.sourceLabel));
   logEvent("info", "demo.snapshot_validated", { mode: parsed.data.mode, generatedAt: parsed.data.generatedAt, jobs: parsed.data.jobs.length, sources: [...sources] });
 }
 
 async function ingestDemo(inputPath: string | undefined) {
   if (!inputPath) throw new Error("Uso: npm run demo:ingest -- ruta/al/lote-procesado.json");
-  const prepared = prepareJobBatch(await readJson(resolve(process.cwd(), inputPath)));
+  const prepared = prepareJobBatch(await readJson(resolveProjectPath(inputPath, process.cwd())));
   assertAgentProcessed(prepared.mode);
   const output = { version: 1, mode: "demo" as const, generatedAt: new Date().toISOString(), jobs: prepared.jobs };
   await writeFile(demoPath, `${JSON.stringify(output, null, 2)}\n`, "utf8");

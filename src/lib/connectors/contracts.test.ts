@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { asWorkMode, createNormalizedJob, fetchJson } from "./contracts";
+import { asWorkMode, ConnectorHttpError, createNormalizedJob, fetchJson } from "./contracts";
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -12,9 +12,10 @@ describe("contrato común de conectores", () => {
     expect(asWorkMode("on-site")).toBe("Presencial");
     expect(asWorkMode("onsite")).toBe("Presencial");
     expect(asWorkMode("presencial")).toBe("Presencial");
-    expect(asWorkMode("Argentina")).toBe("Remoto");
-    expect(asWorkMode(null)).toBe("Remoto");
-    expect(asWorkMode(undefined)).toBe("Remoto");
+    expect(asWorkMode("Remote - Worldwide")).toBe("Remoto");
+    expect(asWorkMode("Argentina")).toBe("No informado");
+    expect(asWorkMode(null)).toBe("No informado");
+    expect(asWorkMode(undefined)).toBe("No informado");
   });
 
   it("TC-007 creates a normalized job with safe metadata", () => {
@@ -34,7 +35,8 @@ describe("contrato común de conectores", () => {
   });
 
   it("TC-009 reports a readable provider HTTP error", async () => {
-    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response("down", { status: 503 })));
-    await expect(fetchJson("https://example.com/jobs")).rejects.toThrow("HTTP 503 al consultar example.com");
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response("down", { status: 503, headers: { "retry-after": "30" } })));
+    await expect(fetchJson("https://example.com/jobs")).rejects.toBeInstanceOf(ConnectorHttpError);
+    await expect(fetchJson("https://example.com/jobs")).rejects.toMatchObject({ status: 503, hostname: "example.com", retryAfter: "30" });
   });
 });

@@ -23,6 +23,7 @@ This document owns the optional Apify Actor adapter, explicit spend gates, local
 - Live mode requires `APIFY_API_TOKEN`, `APIFY_ACTOR_ID`, `APIFY_ALLOWED_ACTORS`, `APIFY_MAX_TOTAL_CHARGE_USD`, and `APIFY_BUDGET_USD`.
 - The token is sent only in a server-side `Authorization: Bearer` header. It is never a `NEXT_PUBLIC_*` variable, URL query parameter, usage record, log field, or Agent document.
 - The configured actor must be in the explicit allowlist. The per-run cap is reduced to the remaining cumulative budget.
+- The base URL is not user-controlled: runtime requests are restricted to `https://api.apify.com` over HTTPS.
 - A previous run with unknown dollar usage blocks the next live run. This prevents the local ledger from silently undercounting spend.
 - No automatic retry is used for an Actor start. A known run ID is preserved when a later dataset read fails.
 
@@ -67,6 +68,8 @@ The Actor default dataset should emit one JSON object per opportunity. The mappe
 
 The adapter maps valid items to `NormalizedJob`, strips HTML through the shared normalizer, drops malformed items, and lets the shared collector deduplicate them.
 
+The live connector factory also requires both an observed usage summary and an `recordApifyUsage` callback. This prevents a live run from executing without a local cost receipt.
+
 ## Usage ledger and interpretation
 
 `data/agent-runs/apify-usage.json` is local and ignored by Git. Each record stores the observed run ID, actor ID, status, dataset ID, item count, duration, `usageTotalUsd`, `usage`, and `usageUsd`. It never stores the API token or raw dataset payload.
@@ -80,6 +83,8 @@ npm run apify:usage
 ```
 
 The command emits a structured `apify.usage_summary` event. `/runs` is the canonical UI owner for the same local summary; `/providers` reports whether the live contract is currently ready or blocked.
+
+`readApifyUsageLedger` returns both validated records and an explicit status: `missing`, `valid`, or `invalid`. An invalid ledger is never presented as zero usage. Concurrent writes use a repository-local lock; a lock with a recorded timestamp older than five minutes is recoverable, while an unreadable or unowned lock remains active and is not removed blindly.
 
 Model tokens are not available from this ledger. If a future model provider reports token usage, add a separate usage owner and keep it distinct from Apify compute units and platform charges.
 

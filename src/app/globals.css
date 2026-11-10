@@ -59,6 +59,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .icon-button:hover { border-color: var(--signal); color: var(--signal); }
 .tooltip-content { z-index: 50; max-width: 220px; border: 1px solid rgba(255,255,255,.12); border-radius: 8px; background: var(--foreground); padding: 7px 9px; color: white; font-size: 11px; line-height: 1.3; box-shadow: 0 8px 20px rgba(20,33,38,.16); }
 .tooltip-content[data-state="delayed-open"] { animation: tooltip-in .14s ease-out; }
+.toast-container.top-right { top: 76px !important; right: 18px !important; left: auto !important; width: min(380px, calc(100vw - 36px)) !important; min-width: 0 !important; transform: none !important; }
 
 .page-frame { width: min(calc(100% - (var(--content-gutter) * 2)), 1180px); margin: 0 auto; padding-block: 32px 48px; }
 .page-frame-wide { max-width: 1320px; }
@@ -130,4 +131,5 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   .page-header { align-items: flex-start; flex-direction: column; margin-bottom: 22px; }
   .mode-notice { display: grid; grid-template-columns: 27px minmax(0, 1fr); align-items: start; }
   .mode-notice-link { grid-column: 2; margin-left: 0; }
+  .toast-container.top-right { top: 132px !important; right: 18px !important; left: auto !important; width: calc(100vw - 36px) !important; transform: none !important; }
 }

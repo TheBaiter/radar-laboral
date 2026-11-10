@@ -1,5 +1,6 @@
-import { getDataOrigin } from "@/lib/jobs/repository";
+import { getJobsWithOrigin } from "@/lib/jobs/repository";
 
-export function GET() {
-  return Response.json({ ok: true, service: "radar-laboral", dataOrigin: getDataOrigin(), checkedAt: new Date().toISOString() });
+export async function GET() {
+  const { origin } = await getJobsWithOrigin();
+  return Response.json({ ok: true, service: "radar-laboral", dataOrigin: origin, checkedAt: new Date().toISOString() });
 }

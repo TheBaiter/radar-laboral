@@ -2,6 +2,7 @@ import { z } from "zod";
 
 const runModeSchema = z.enum(["disabled", "dry-run", "live"]);
 const defaultBaseUrl = "https://api.apify.com";
+const allowedBaseUrlHost = "api.apify.com";
 
 export type ApifyRunMode = z.infer<typeof runModeSchema>;
 
@@ -47,9 +48,11 @@ function parseInput(value: string | undefined): Record<string, unknown> {
 export function getApifyConfig(environment: Record<string, string | undefined> = process.env): ApifyConfig {
   const runMode = runModeSchema.parse(environment.APIFY_RUN_MODE ?? "disabled");
   const baseUrl = environment.APIFY_BASE_URL?.trim() || defaultBaseUrl;
+  const parsedBaseUrl = new URL(baseUrl);
+  if (parsedBaseUrl.protocol !== "https:" || parsedBaseUrl.hostname !== allowedBaseUrlHost) throw new Error("Configuración Apify inválida: APIFY_BASE_URL debe ser https://api.apify.com");
   const baseConfig: ApifyConfig = {
     runMode,
-    baseUrl: new URL(baseUrl).toString().replace(/\/$/, ""),
+    baseUrl: parsedBaseUrl.toString().replace(/\/$/, ""),
     maxItems: Math.floor(parseBoundedNumber(environment.APIFY_MAX_ITEMS, 25, 1, 1000)),
     timeoutSecs: Math.floor(parseBoundedNumber(environment.APIFY_TIMEOUT_SECS, 300, 1, 3600)),
     waitForFinishSecs: Math.floor(parseBoundedNumber(environment.APIFY_WAIT_FOR_FINISH_SECS, 60, 0, 60)),

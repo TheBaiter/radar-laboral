@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import type { Job } from "@/lib/jobs/types";
+import { filterJobs, sortJobs } from "@/lib/jobs/query";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/tooltip";
 import { PageTopbar } from "./app-shell";
 import { SaveJobButton } from "./save-job-button";
@@ -13,6 +14,7 @@ import { CompanyMark, EmptyState, Icon, PageFrame, PageHeader } from "./ui";
 type ExplorerView = "all" | "saved";
 type SortMode = "match" | "recent";
 
+/** Owns transient exploration state and delegates matching/sorting to the shared job query contract. */
 export function JobExplorer({ jobs, initialView = "all", originNotice }: { jobs: Job[]; initialView?: ExplorerView; originNotice?: ReactNode }) {
   const [query, setQuery] = useState("");
   const [source, setSource] = useState("Todas las fuentes");
@@ -22,17 +24,13 @@ export function JobExplorer({ jobs, initialView = "all", originNotice }: { jobs:
   const searchRef = useRef<HTMLInputElement>(null);
 
   const sources = ["Todas las fuentes", ...new Set(jobs.map((job) => job.sourceLabel))];
-  const filtered = useMemo(() => {
-    const normalizedQuery = query.trim().toLowerCase();
-    const result = jobs.filter((job) => {
-      const haystack = `${job.title} ${job.company} ${job.location} ${job.tags.join(" ")}`.toLowerCase();
-      const matchesQuery = !normalizedQuery || haystack.includes(normalizedQuery);
-      const matchesSource = source === "Todas las fuentes" || job.sourceLabel === source;
-      const matchesView = view === "all" || savedIds.includes(job.id);
-      return matchesQuery && matchesSource && matchesView;
-    });
-    return [...result].sort((a, b) => sort === "match" ? b.matchScore - a.matchScore : new Date(b.postedAt).getTime() - new Date(a.postedAt).getTime());
-  }, [jobs, query, savedIds, sort, source, view]);
+  const savedIdSet = useMemo(() => new Set(savedIds), [savedIds]);
+  const filtered = useMemo(() => sortJobs(filterJobs(jobs, {
+    query,
+    source: source === "Todas las fuentes" ? "" : source,
+    savedOnly: view === "saved",
+    savedIds: savedIdSet,
+  }), sort), [jobs, query, savedIdSet, sort, source, view]);
 
   function resetFilters() {
     setQuery("");
@@ -51,7 +49,7 @@ export function JobExplorer({ jobs, initialView = "all", originNotice }: { jobs:
           <label className="flex min-h-[42px] items-center gap-2 rounded-xl border border-[var(--line)] px-3 text-[12px] text-[var(--ink-muted)]"><Icon name="search" size={16} /><span className="sr-only">Buscar empleos</span><input type="search" ref={searchRef} value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Rol, tecnología o empresa" className="w-full bg-transparent outline-none placeholder:text-[#a3b0ad]" /></label>
           <label className="flex min-h-[42px] items-center rounded-xl border border-[var(--line)] px-3 text-[12px] text-[var(--ink-muted)]"><span className="sr-only">Filtrar por fuente</span><select value={source} onChange={(event) => setSource(event.target.value)} className="w-full bg-transparent outline-none"><option value="Todas las fuentes">Todas las fuentes</option>{sources.slice(1).map((item) => <option key={item} value={item}>{item}</option>)}</select></label>
           <label className="flex min-h-[42px] items-center rounded-xl border border-[var(--line)] px-3 text-[12px] text-[var(--ink-muted)]"><span className="sr-only">Ordenar resultados</span><select value={sort} onChange={(event) => setSort(event.target.value as SortMode)} className="w-full bg-transparent outline-none"><option value="match">Más relevantes</option><option value="recent">Más recientes</option></select></label>
-          <Tooltip><TooltipTrigger asChild><button type="button" onClick={resetFilters} className="icon-button self-stretch" aria-label="Limpiar filtros"><Icon name="filter" size={16} /></button></TooltipTrigger><TooltipContent>Limpiar filtros</TooltipContent></Tooltip>
+          <Tooltip><TooltipTrigger asChild><button type="button" onClick={resetFilters} className="icon-button self-stretch" aria-label="Limpiar filtros"><Icon name="refresh" size={16} /></button></TooltipTrigger><TooltipContent>Limpiar filtros</TooltipContent></Tooltip>
         </div>
         <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--line)] pt-3"><div className="flex items-center gap-2 text-[11px] text-[var(--ink-muted)]"><button type="button" onClick={() => setView("all")} aria-pressed={view === "all"} className={`rounded-full px-3 py-1.5 font-bold ${view === "all" ? "bg-[var(--signal-soft)] text-[var(--signal-dark)]" : "hover:bg-[var(--surface-soft)]"}`}>Todas</button><button type="button" onClick={() => setView("saved")} aria-pressed={view === "saved"} className={`rounded-full px-3 py-1.5 font-bold ${view === "saved" ? "bg-[var(--signal-soft)] text-[var(--signal-dark)]" : "hover:bg-[var(--surface-soft)]"}`}>Guardadas</button></div><p className="text-[11px] text-[var(--ink-muted)]" aria-live="polite">{filtered.length} {filtered.length === 1 ? "oportunidad" : "oportunidades"}</p></div>
       </section>

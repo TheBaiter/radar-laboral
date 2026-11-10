@@ -7,6 +7,7 @@ export type IconName =
   | "arrow-up-right"
   | "bookmark"
   | "check"
+  | "close"
   | "database"
   | "external-link"
   | "filter"
@@ -23,6 +24,7 @@ export function Icon({ name, size = 18, className = "" }: { name: IconName; size
     "arrow-up-right": <><path d="M5 19 19 5" /><path d="M9 5h10v10" /></>,
     bookmark: <path d="M6 4.75A1.75 1.75 0 0 1 7.75 3h8.5A1.75 1.75 0 0 1 18 4.75v15.1l-6-3.7-6 3.7V4.75Z" />,
     check: <path d="m5 12 4.2 4.2L19 6.5" />,
+    close: <><path d="m6 6 12 12" /><path d="m18 6-12 12" /></>,
     database: <><ellipse cx="12" cy="5.5" rx="7" ry="3" /><path d="M5 5.5v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6" /><path d="M5 11.5v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6" /></>,
     "external-link": <><path d="M14 4h6v6" /><path d="m20 4-9 9" /><path d="M18 13v5.25A1.75 1.75 0 0 1 16.25 20H5.75A1.75 1.75 0 0 1 4 18.25V7.75A1.75 1.75 0 0 1 5.75 6H11" /></>,
     filter: <><path d="M4 6h16M7 12h10M10 18h4" /></>,
@@ -47,6 +49,14 @@ export function PageFrame({ children, wide = false, className = "" }: { children
   return <div className={`page-frame ${wide ? "page-frame-wide" : ""} ${className}`}>{children}</div>;
 }
 
+/** Keeps route loading geometry aligned with the shared shell and page frame. */
+export function PageSkeleton({ label = "Cargando contenido" }: { label?: string }) {
+  return <div className="space-y-3" role="status" aria-busy="true" aria-label={label}>
+    <div className="surface-card h-24 animate-pulse bg-white/70" />
+    <div className="surface-card h-48 animate-pulse bg-white/70" />
+  </div>;
+}
+
 export function PageHeader({ eyebrow, title, description, action }: { eyebrow: string; title: string; description?: string; action?: ReactNode }) {
   return <div className="page-header">
     <div className="min-w-0">
@@ -66,10 +76,10 @@ export function DataOriginNotice({ origin }: { origin: DataOrigin }) {
     {origin !== "supabase" && <aside className="mode-notice" role="status">
       <span className="mode-notice-icon"><Icon name="database" size={16} /></span>
       <div className="min-w-0 flex-1">
-        <p><strong>{isFallback ? "Datos de respaldo." : "Modo demo."}</strong> {isFallback ? "Supabase no respondió y mostramos el dataset demo para no ocultar el estado de la vista." : isDemo ? "La vista usa el dataset local procesado para validar el frontend sin conexión externa." : "La vista usa datos locales identificados."}</p>
+        <p><strong>{isFallback ? "Respaldo local." : "Snapshot local."}</strong> {isFallback ? "La fuente remota no respondió y mostramos el último lote local para no ocultar el estado de la vista." : isDemo ? "La vista usa el lote procesado disponible en este equipo." : "La vista usa datos locales identificados."}</p>
         <p className="mt-1 text-[11px] opacity-80">{isDemo ? "El agente puede actualizarlo con un lote procesado." : "Las acciones guardadas quedan en este navegador hasta configurar persistencia."}</p>
       </div>
-      <Link href={isDemo || isFallback ? "/runs#demo" : "/settings"} className="mode-notice-link">{isDemo || isFallback ? "Ver carga demo" : "Configurar Supabase"}</Link>
+      <Link href={isDemo || isFallback ? "/runs#demo" : "/settings"} className="mode-notice-link">{isDemo || isFallback ? "Ver snapshot local" : "Configurar Supabase"}</Link>
     </aside>}
   </>;
 }

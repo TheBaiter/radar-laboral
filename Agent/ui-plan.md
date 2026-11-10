@@ -73,13 +73,13 @@ Keep floating cards as the canonical result view for the current demo: the datas
 
 | State | Owner | Current status | Required evidence |
 | --- | --- | --- | --- |
-| Loading | `src/app/loading.tsx` | PARTIAL | Browser check during route transition |
-| Error | `src/app/error.tsx` | PLANNED | Forced error and recovery check |
-| Empty dataset | `EmptyState` and repository result | PLANNED | Demo or mocked empty response |
-| No search results | `JobExplorer` | PLANNED | Query with zero matches |
-| Combined filters and reset | `JobExplorer` | PLANNED | Search plus source/mode and clear action |
-| Source failure and fallback | repository origin result | PLANNED | Mocked Supabase failure and visible provenance |
-| Saved and unsaved | `SaveJobButton` and local preferences | PLANNED | Browser storage and accessible state check |
+| Loading | `src/app/loading.tsx` and route Suspense fallback | PASS | Built route and shared `PageSkeleton` ownership |
+| Error | `src/app/error.tsx` | PARTIAL | Generic boundary copy validated; forced browser throw remains a separate integration case |
+| Empty dataset | `EmptyState` and repository result | PASS | `/runs` empty ledger state and repository fallback tests |
+| No search results | `JobExplorer` | PASS | Query/filter unit coverage and no-result state owner |
+| Combined filters and reset | `JobExplorer` | PASS | `React` returned 2 offers; reset restored 5 and retained accessible focus path |
+| Source failure and fallback | repository origin result | PASS | Mocked Supabase failure and visible provenance tests |
+| Saved and unsaved | `SaveJobButton` and local preferences | PASS | Saved view, browser preference tests, and accessible save names |
 | Demo loaded | repository and dashboard | PASS | Runtime API and visual smoke |
 
 ## Current evidence
@@ -88,20 +88,19 @@ Last verified against the current working tree on `2026-11-10`. The capture arti
 
 | URL | Viewport | Result | Console |
 | --- | --- | --- | --- |
-| `/jobs` | 918x563 available desktop capture | PASS: demo notice, search, source/sort filters, reset control, cards, and no overlap visible | No new errors after fix |
-| `/jobs` | keyboard focus | PASS: Radix Tooltip announced `Limpiar filtros`; focus stayed on the reset control before reset action | No new errors after fix |
-| `/jobs` | runtime smoke | PASS: `React` returned 2 offers; reset restored 5 offers and focused the search field | No new errors after fix |
-| `/settings` | 1366x768 | PASS: local-persistence warning toast and invalid-form error toast were readable; inline recovery text remained visible | No console warnings or errors |
-| `/settings` | 390x844 | PASS: warning/error toast stayed inside the viewport; settings fields and inline error did not overlap | No console warnings or errors |
-| `/` | 390x844 | PASS: demo provenance notice, search area, filters, and cards remained readable without overlap | No console warnings or errors |
-| `/runs` | 1366x768 | PASS: local usage card showed `Sin ejecuciones`, subtotal `—`, zero CU, and no clipping or overlap | Clean fresh-tab console |
-| `/runs` | 390x844 | PASS: usage metrics stacked within the viewport and no horizontal overflow was detected | Clean console |
-| `/providers` | 1366x768 | PASS: Apify appeared as `Deshabilitado` with explicit local configuration copy; cards remained aligned | Clean console |
-| `/providers` | 390x844 | PASS: connector cards stacked correctly after adding `min-w-0`; no horizontal overflow was detected | Clean console |
+| `/` | 1366x768 | PASS: `Snapshot local`, `Datos locales`, search, filters, metrics, and cards rendered with no horizontal overflow | No browser error entries in the fresh capture |
+| `/` | 390x844 | PASS: mobile navigation, provenance notice, search area, filters, and metric cards remained readable | No browser error entries in the fresh capture |
+| `/jobs` | 1366x768 | PASS: source/sort controls, reset control, cards, and 5-offer count rendered without clipping | No new errors after route smoke |
+| `/jobs` | 390x844 | PASS: `React` returned 2 offers; reset restored 5; no horizontal overflow | No browser error entries in the fresh capture |
+| `/jobs` | keyboard focus | PASS: Radix Tooltip showed `Limpiar filtros`; the icon-only reset kept an accessible name | No browser error entries in the fresh capture |
+| `/jobs?view=saved` | 1366x768 | PASS: saved view showed 2 locally saved demo opportunities with the same compact card owner | No new errors after route smoke |
+| `/settings` | 390x844 | PASS: clean settings state had no legacy scheduler/raw-retention copy; validation emitted the approved error toast and inline recovery state | Toast stayed below the mobile shell and inside the viewport after the provider-style override |
+| `/providers` | 390x844 | PASS: Apify appeared as `Deshabilitado`; connector cards stacked with no horizontal overflow | `GET /providers` returned 200 after the dynamic-route fix; no new server log errors |
+| `/runs` | 390x844 | PASS: `Sin ejecuciones`, subtotal `—`, zero CU, and usage metrics remained readable | No horizontal overflow; no new server log errors |
 
-Smoke details: `/api/health` returned demo origin; `/api/jobs?q=React` returned two offers. Toasts are emitted only for warnings/errors; routine success remains inline. Apify usage QA used the missing-ledger state and did not execute an Actor.
+Smoke details: `/api/health` returned demo origin; `/api/jobs?q=React` returned two offers. Toasts are emitted only for warnings/errors; routine success remains inline. Apify usage QA used the missing-ledger state and did not execute an Actor. The dev server had an earlier `/providers` prerender error before the final `connection()` fix; a post-fix request returned `200` with no new error log entries.
 
-Latest visual QA: `2026-11-10`, explicit viewport overrides `1366x768` and `390x844`, fresh in-app browser tab, console clean. A mobile overflow was found in `/providers`, fixed with a reusable `min-w-0` constraint on the card owner, and rechecked PASS.
+Latest visual QA: `2026-11-10`, explicit viewport overrides `1366x768` and `390x844`, fresh in-app browser tab. A mobile overflow was found in `/providers`, fixed with a reusable `min-w-0` constraint on the card owner, and rechecked PASS. A provider stylesheet precedence issue was also found in the settings toast path; the notification wrapper now reapplies the approved offset after package injection and the corrected mobile toast was rechecked inside the viewport.
 
 ## Reopen conditions
 

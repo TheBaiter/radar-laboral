@@ -20,8 +20,12 @@ export type CollectionResult = {
  * Runs all configured providers without allowing one failure to stop the run.
  * Provider output is validated here so every caller shares the same boundary.
  */
-export async function collectJobs(connectors: readonly JobConnector[], context: ConnectorContext = {}): Promise<CollectionResult> {
-  const results = await Promise.allSettled(connectors.map((connector) => connector.fetchJobs(context)));
+export type CollectionContext = ConnectorContext & { timeoutMs?: number };
+
+export async function collectJobs(connectors: readonly JobConnector[], context: CollectionContext = {}): Promise<CollectionResult> {
+  const { timeoutMs, ...providerContext } = context;
+  const requestContext = timeoutMs === undefined ? providerContext : { ...providerContext, signal: providerContext.signal ?? AbortSignal.timeout(timeoutMs) };
+  const results = await Promise.allSettled(connectors.map((connector) => connector.fetchJobs(requestContext)));
   const jobs: Job[] = [];
   const failures: CollectionFailure[] = [];
   let received = 0;

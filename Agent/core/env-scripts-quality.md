@@ -43,6 +43,8 @@ npm run demo:validate
 
 Read `test_case.md` for the exact cases covered and the next test additions.
 
+The current coverage gate contains 21 modules across 21 test files and 79 tests. The latest gate is 100% for statements, branches, functions, and lines; this is a deliberate gate, not a whole-repository claim.
+
 For runtime smoke, start the app, check `/api/health`, check `/api/jobs?q=React`, and smoke the relevant UI path. Record actual results rather than intended results.
 
 ## Environment rules
@@ -60,6 +62,6 @@ The current baseline has passing lint, typecheck, tests, build, demo validation,
 
 ## Dependency audit status
 
-- `npm audit --omit=dev --audit-level=high`: 0 production vulnerabilities.
-- The full audit currently reports 8 moderate `minimatch` advisories in the development ESLint and TypeScript chain.
+- `npm audit --omit=dev --audit-level=high`: 0 production vulnerabilities after pinning the transitive `basic-ftp` dependency to `6.2.6` through the root `overrides` policy used by the Apify SDK tree.
+- The full audit currently reports 7 moderate `minimatch` advisories in the development ESLint and TypeScript chain.
 - `npm audit fix --force` proposes a breaking downgrade of `eslint-config-next` to 15.x, which is incompatible with the current Next.js 16 baseline. Do not apply it without a separate dependency upgrade plan.

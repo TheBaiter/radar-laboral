@@ -57,8 +57,8 @@ export function AppShell({ children, current }: { children: ReactNode; current: 
         </Link>
         <div className="sidebar-profile">
           <span className="profile-avatar">LM</span>
-          <span className="sidebar-label min-w-0 leading-tight"><span className="block truncate text-[12px] font-semibold">Lucía M.</span><span className="block truncate text-[11px] text-[var(--ink-muted)]">Perfil activo</span></span>
-          <span className="sidebar-label ml-auto h-1.5 w-1.5 rounded-full bg-[#51b98d]" aria-label="Perfil activo" />
+          <span className="sidebar-label min-w-0 leading-tight"><span className="block truncate text-[12px] font-semibold">Contexto local</span><span className="block truncate text-[11px] text-[var(--ink-muted)]">Preferencias locales</span></span>
+          <span className="sidebar-label ml-auto h-1.5 w-1.5 rounded-full bg-[#51b98d]" aria-label="Contexto local activo" />
         </div>
       </div>
     </aside>
@@ -76,9 +76,9 @@ export function PageTopbar({ eyebrow, action }: { eyebrow: string; action?: Reac
       <p className="page-breadcrumb"><span className="page-breadcrumb-product">Radar</span><span className="page-breadcrumb-separator">/</span>{eyebrow}</p>
       <div className="flex items-center gap-3">
         {action}
-        <Tooltip><TooltipTrigger asChild><Link href="/settings#ayuda" className="icon-button" aria-label="Abrir ayuda y configuración"><Icon name="help" size={16} /></Link></TooltipTrigger><TooltipContent>Ayuda y configuración</TooltipContent></Tooltip>
+        <Tooltip><TooltipTrigger asChild><Link href="/settings" className="icon-button" aria-label="Abrir configuración local"><Icon name="help" size={16} /></Link></TooltipTrigger><TooltipContent>Configuración local</TooltipContent></Tooltip>
         <span className="topbar-divider" aria-hidden="true" />
-        <span className="topbar-date">Sesión local</span>
+        <span className="topbar-date">Uso local</span>
       </div>
     </div>
   </header>;

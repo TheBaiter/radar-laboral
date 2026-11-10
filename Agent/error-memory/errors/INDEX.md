@@ -75,6 +75,44 @@ Priority: Medium for tooling changes.
 
 Scope notes: Node package and script failures.
 
+## Test assertion errors
+
+File: `test-errors.md`
+
+Read when:
+
+- a unit or integration test assertion fails because the expected value type or semantic representation is wrong;
+- adding tests for serialized values such as dates, URLs, or JSON payloads.
+
+Do not read when:
+
+- the failure is a runtime implementation bug rather than an assertion contract issue.
+
+Keywords: test, assertion, Vitest, matcher, serialized value, date
+
+Priority: Medium for test authoring and validation.
+
+Scope notes: Test expectations and type-aware assertions.
+
+## Runtime and visual QA errors
+
+File: `runtime-qa-errors.md`
+
+Read when:
+
+- a browser capture, computed style, route smoke, or Next development log exposes a reusable runtime or visual regression;
+- a third-party UI package injects styles or a filesystem-backed route crosses a prerender boundary.
+
+Do not read when:
+
+- the issue is a one-off visual preference with no reusable failure mode.
+
+Keywords: visual QA, toast, CSS injection, viewport, prerender, Cache Components, route smoke
+
+Priority: High for visible runtime regressions.
+
+Scope notes: Reusable browser and Next.js development failures found after implementation.
+
 ## Agent delegation errors
 
 File: `agent-errors.md`

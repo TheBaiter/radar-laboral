@@ -18,7 +18,7 @@ async function main() {
     apifyUsage,
     onApifyConfigError: (reason) => logEvent("warn", "collect.apify_disabled", { reason }),
   });
-  const result = await collectJobs(connectors, { limit: 25 });
+  const result = await collectJobs(connectors, { limit: 25, timeoutMs: 30_000 });
   result.failures.forEach((failure) => logError("collect.connector_failed", failure.reason, { connector: failure.connectorId }));
 
   if (options.outputPath) {

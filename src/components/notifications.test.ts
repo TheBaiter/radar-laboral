@@ -23,6 +23,22 @@ describe("notification policy", () => {
     expect(toast).not.toHaveProperty("success");
   });
 
+  it("TC-079 appends the approved toast layout after the provider stylesheet", () => {
+    const append = vi.fn();
+    const style = { id: "", textContent: "" };
+    vi.stubGlobal("document", {
+      createElement: vi.fn(() => style),
+      head: { append },
+    });
+
+    notifyWarning("Falta una fuente");
+
+    expect(style.id).toBe("radar-toast-layout");
+    expect(style.textContent).toContain("top: 132px !important");
+    expect(append).toHaveBeenCalledWith(style);
+    vi.unstubAllGlobals();
+  });
+
   it("TC-031 deduplicates persistent warning conditions during one browser runtime", () => {
     notifyWarningOnce("test:persistent-warning", "Aviso persistente");
     notifyWarningOnce("test:persistent-warning", "Aviso persistente");

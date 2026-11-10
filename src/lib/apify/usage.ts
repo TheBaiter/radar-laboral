@@ -65,6 +65,8 @@ export type ApifyUsageSummary = {
   ledgerStatus: "missing" | "valid" | "invalid";
 };
 
+export type ApifyUsageLedger = { records: ApifyUsageRecord[]; status: "missing" | "valid" | "invalid" };
+
 export const defaultApifyUsagePath = resolve(process.cwd(), "data/agent-runs/apify-usage.json");
 
 function metricValue(metrics: Record<string, number | null | undefined> | null | undefined, key: string): number | undefined {
@@ -100,11 +102,11 @@ export function createApifyUsageRecord(run: ApifyRunUsageSource, itemCount: numb
 }
 
 /** Reads only valid local usage records so a malformed ledger never reaches the UI. */
-export async function readApifyUsageLedger(filePath = defaultApifyUsagePath): Promise<ApifyUsageRecord[]> {
-  return (await readLedger(filePath)).records;
+export async function readApifyUsageLedger(filePath = defaultApifyUsagePath): Promise<ApifyUsageLedger> {
+  return readLedger(filePath);
 }
 
-async function readLedger(filePath: string): Promise<{ records: ApifyUsageRecord[]; status: "missing" | "valid" | "invalid" }> {
+async function readLedger(filePath: string): Promise<ApifyUsageLedger> {
   try {
     const payload = JSON.parse(await readFile(filePath, "utf8")) as unknown;
     if (!Array.isArray(payload)) return { records: [], status: "invalid" };
@@ -127,9 +129,19 @@ export async function appendApifyUsageRecord(record: ApifyUsageRecord, filePath 
   for (let attempt = 0; attempt < 20 && !locked; attempt += 1) {
     try {
       await mkdir(lockPath);
+      await writeFile(`${lockPath}/owner.json`, JSON.stringify({ pid: process.pid, createdAt: Date.now() }), "utf8");
       locked = true;
     } catch (error) {
       if (!(error instanceof Error && "code" in error && error.code === "EEXIST")) throw error;
+      try {
+        const owner = JSON.parse(await readFile(`${lockPath}/owner.json`, "utf8")) as { createdAt?: number };
+        if (typeof owner.createdAt === "number" && Date.now() - owner.createdAt > 300_000) {
+          await rm(lockPath, { recursive: true, force: true });
+          continue;
+        }
+      } catch {
+        // An unowned or unreadable lock remains active and is never removed blindly.
+      }
       await new Promise((resolveDelay) => setTimeout(resolveDelay, 25));
     }
   }

@@ -43,17 +43,17 @@ describe("Apify usage ledger", () => {
     const first = createApifyUsageRecord(run, 4, "2026-11-10T00:02:00.000Z");
     await appendApifyUsageRecord(first, filePath);
     await appendApifyUsageRecord({ ...first, runId: "run-002", status: "FAILED", usageTotalUsd: null }, filePath);
-    expect((await readApifyUsageLedger(filePath)).map((record) => record.runId)).toEqual(["run-001", "run-002"]);
+    expect((await readApifyUsageLedger(filePath)).records.map((record) => record.runId)).toEqual(["run-001", "run-002"]);
   });
 
   it("TC-039 returns an empty ledger for a missing or malformed file", async () => {
     testDirectory = await createTestDirectory();
     const missing = join(testDirectory, "missing.json");
-    expect(await readApifyUsageLedger(missing)).toEqual([]);
+    expect(await readApifyUsageLedger(missing)).toEqual({ records: [], status: "missing" });
     const malformed = join(testDirectory, "malformed.json");
     await appendApifyUsageRecord(createApifyUsageRecord(run, 1), malformed);
     await (await import("node:fs/promises")).writeFile(malformed, "not-json", "utf8");
-    expect(await readApifyUsageLedger(malformed)).toEqual([]);
+    expect(await readApifyUsageLedger(malformed)).toEqual({ records: [], status: "invalid" });
     expect(await getApifyUsageSummary(malformed)).toMatchObject({ runCount: 0, ledgerStatus: "invalid" });
     await writeFile(malformed, "{}", "utf8");
     expect(await getApifyUsageSummary(malformed)).toMatchObject({ runCount: 0, ledgerStatus: "invalid" });
@@ -67,8 +67,21 @@ describe("Apify usage ledger", () => {
     const lockPath = `${filePath}.lock`;
     await mkdir(lockPath);
     await expect(appendApifyUsageRecord(createApifyUsageRecord(run, 1), filePath)).rejects.toThrow("bloquear");
+    await writeFile(join(lockPath, "owner.json"), JSON.stringify({ pid: process.pid, createdAt: Date.now() }), "utf8");
+    await expect(appendApifyUsageRecord(createApifyUsageRecord(run, 1), filePath)).rejects.toThrow("bloquear");
     await rm(lockPath, { recursive: true, force: true });
     await expect(appendApifyUsageRecord(createApifyUsageRecord(run, 1), join(testDirectory, `${"a".repeat(300)}.json`))).rejects.toThrow();
+  });
+
+  it("TC-076 recovers a stale lock using its recorded timestamp", async () => {
+    testDirectory = await createTestDirectory();
+    const filePath = join(testDirectory, "usage.json");
+    const lockPath = `${filePath}.lock`;
+    await mkdir(lockPath);
+    await writeFile(join(lockPath, "owner.json"), JSON.stringify({ pid: 1, createdAt: Date.now() - 301_000 }), "utf8");
+
+    await expect(appendApifyUsageRecord(createApifyUsageRecord(run, 1), filePath)).resolves.toBeUndefined();
+    expect((await readApifyUsageLedger(filePath)).records).toHaveLength(1);
   });
 
   it("TC-040 aggregates costs, compute units, transfer, and statuses", () => {

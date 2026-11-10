@@ -10,9 +10,13 @@ export const dataMode = process.env.RADAR_DATA_MODE === "supabase" ? "supabase" 
 
 export type JobsResult = { jobs: Job[]; origin: DataOrigin };
 
+/** Maps one persistence row into the UI job contract and drops invalid boundaries. */
 function mapRow(row: Record<string, unknown>): Job | null {
+  const rawId = row.id;
+  const id = typeof rawId === "string" || typeof rawId === "number" ? String(rawId) : "";
+  if (!id) return null;
   const parsed = jobSchema.safeParse({
-    id: String(row.id),
+    id,
     externalId: String(row.external_id ?? ""),
     source: String(row.source ?? "unknown"),
     sourceLabel: String(row.source_label ?? row.source ?? "Fuente"),
@@ -46,15 +50,18 @@ export async function getJobsWithOrigin(): Promise<JobsResult> {
   return { jobs: data.flatMap((row) => { const job = mapRow(row as Record<string, unknown>); return job ? [job] : []; }), origin: "supabase" };
 }
 
+/** Loads the current job projection for callers that do not need provenance. */
 export async function getJobs(): Promise<Job[]> {
   return (await getJobsWithOrigin()).jobs;
 }
 
+/** Resolves one job from the current projection without exposing persistence details. */
 export async function getJobById(id: string): Promise<Job | undefined> {
   const jobs = await getJobs();
   return jobs.find((job) => job.id === id);
 }
 
+/** Reports the configured source mode without making a network request. */
 export function getDataOrigin(): DataOrigin {
   return dataMode === "supabase" && hasSupabaseConfig ? "supabase" : "demo";
 }

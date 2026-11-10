@@ -44,4 +44,12 @@ describe("recoleccion compartida", () => {
     expect(connector.fetchJobs).toHaveBeenCalledWith({});
     await expect(collectJobs([])).resolves.toMatchObject({ jobs: [], received: 0, valid: 0, invalid: 0, duplicates: 0, failures: [] });
   });
+
+  it("TC-072 gives providers a bounded signal when a collection deadline is configured", async () => {
+    const connector: JobConnector = { id: "bounded", label: "Bounded", endpoint: "https://example.com", capabilities: [], fetchJobs: vi.fn().mockResolvedValue([]) };
+
+    await collectJobs([connector], { limit: 1, timeoutMs: 1000 });
+
+    expect(connector.fetchJobs).toHaveBeenCalledWith({ limit: 1, signal: expect.any(AbortSignal) });
+  });
 });

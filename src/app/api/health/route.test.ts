@@ -3,7 +3,7 @@ import { GET } from "./route";
 
 describe("GET /api/health", () => {
   it("TC-010 returns service status and current data origin", async () => {
-    const response = GET();
+    const response = await GET();
     const body = await response.json();
 
     expect(response.status).toBe(200);

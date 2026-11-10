@@ -6,7 +6,7 @@ export default function SettingsPage() {
   return <AppShell current="settings">
     <PageTopbar eyebrow="Configuración" />
     <PageFrame>
-      <PageHeader eyebrow="Tu perfil de búsqueda" title="Decidí qué merece tu atención." description="Estos criterios alimentarán la puntuación de coincidencia y los próximos conectores." />
+    <PageHeader eyebrow="Tu perfil de búsqueda" title="Decidí qué merece tu atención." description="Guardá tu foco de búsqueda como contexto local para revisar y preparar próximos lotes." />
       <SettingsForm />
     </PageFrame>
   </AppShell>;

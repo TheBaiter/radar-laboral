@@ -1,6 +1,6 @@
-import { PageTopbar } from "@/components/app-shell";
-import { PageFrame } from "@/components/ui";
+import { AppShell, PageTopbar } from "@/components/app-shell";
+import { PageFrame, PageSkeleton } from "@/components/ui";
 
 export default function Loading() {
-  return <><PageTopbar eyebrow="Cargando" /><PageFrame><div className="surface-card min-h-[320px] animate-pulse bg-white/70" aria-label="Cargando contenido" /></PageFrame></>;
+  return <AppShell current="dashboard"><PageTopbar eyebrow="Cargando" /><PageFrame><PageSkeleton /></PageFrame></AppShell>;
 }

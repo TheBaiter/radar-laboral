@@ -7,6 +7,13 @@ export type NormalizedJob = z.infer<typeof normalizedJobSchema>;
 
 export type ConnectorContext = { query?: string; limit?: number; signal?: AbortSignal };
 
+export class ConnectorHttpError extends Error {
+  constructor(readonly status: number, readonly hostname: string, readonly retryAfter: string | null) {
+    super(`HTTP ${status} al consultar ${hostname}`);
+    this.name = "ConnectorHttpError";
+  }
+}
+
 export type JobConnector = {
   id: string;
   label: string;
@@ -17,7 +24,7 @@ export type JobConnector = {
 
 export async function fetchJson(url: string, signal?: AbortSignal): Promise<unknown> {
   const response = await fetch(url, { headers: { Accept: "application/json", "User-Agent": "radar-laboral/0.1" }, signal, cache: "no-store" });
-  if (!response.ok) throw new Error(`HTTP ${response.status} al consultar ${new URL(url).hostname}`);
+  if (!response.ok) throw new ConnectorHttpError(response.status, new URL(url).hostname, response.headers.get("retry-after"));
   return response.json();
 }
 
@@ -25,7 +32,8 @@ export function asWorkMode(value: string | null | undefined): NormalizedJob["wor
   const normalized = normalizeText(value).toLowerCase();
   if (normalized.includes("hybrid") || normalized.includes("híbr")) return "Híbrido";
   if (normalized.includes("on-site") || normalized.includes("onsite") || normalized.includes("presencial")) return "Presencial";
-  return "Remoto";
+  if (normalized.includes("remote") || normalized.includes("remoto") || normalized.includes("worldwide")) return "Remoto";
+  return "No informado";
 }
 
 export function createNormalizedJob(input: Omit<NormalizedJob, "description" | "discoveredAt" | "isNew" | "matchScore" | "sourceLabel" | "workMode"> & { description?: string; workMode?: NormalizedJob["workMode"] }): NormalizedJob {

@@ -39,6 +39,8 @@ npm run collect
 
 The command calls the configured connectors with a bounded limit, validates the normalized output, removes duplicates, and upserts into Supabase only when the server-side configuration is present. Without that configuration it reports `persistence_skipped`; it does not silently replace the demo snapshot with live data.
 
+When a collection context provides `timeoutMs`, each provider receives a bounded `AbortSignal`. The current CLI uses a 30-second provider deadline so a stalled source cannot keep the local workflow open indefinitely. Unknown provider work-mode values are normalized to `No informado` rather than guessed as remote.
+
 Apify is not called by default. Read `Agent/core/apify-and-usage.md` before enabling it. Live mode requires an allowlisted actor, a per-run charge cap, and a cumulative budget. Each observed run is recorded in the ignored local usage ledger.
 
 ## Mode B: agent-assisted collection

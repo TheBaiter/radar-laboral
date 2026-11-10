@@ -16,6 +16,12 @@ function readStorage(key: string, fallback: string) {
   try { return window.localStorage.getItem(key) ?? fallback; } catch { return fallback; }
 }
 
+/** Converts same-key and localStorage.clear events into one safe snapshot value. */
+export function getStorageEventValue(key: string, event: Pick<StorageEvent, "key" | "newValue">): string | null {
+  if (event.key !== null && event.key !== key) return null;
+  return event.key === null ? (key === settingsKey ? "null" : "[]") : event.newValue ?? (key === settingsKey ? "null" : "[]");
+}
+
 function getSavedSnapshot() {
   if (!savedInitialized) { savedSnapshot = readStorage(savedJobsKey, "[]"); savedInitialized = true; }
   return savedSnapshot;
@@ -29,8 +35,9 @@ function getSettingsSnapshot() {
 function subscribeToStorage(key: string, listeners: Set<() => void>, update: (value: string) => void, callback: () => void) {
   listeners.add(callback);
   const onStorage = (event: StorageEvent) => {
-    if (event.key !== key) return;
-    update(event.newValue ?? (key === settingsKey ? "null" : "[]"));
+    const nextValue = getStorageEventValue(key, event);
+    if (nextValue === null) return;
+    update(nextValue);
     listeners.forEach((listener) => listener());
   };
   window.addEventListener("storage", onStorage);
@@ -71,15 +78,14 @@ const settingsStorageSchema = z.object({
   technologies: z.string().trim().max(500),
   locations: z.string().trim().max(500),
   mode: z.enum(["Remoto e híbrido", "Solo remoto", "Cualquier modalidad"]),
-  dailySearch: z.boolean(),
-  retainRaw: z.boolean(),
 });
 
 export function saveSettings(value: unknown) {
   const parsed = settingsStorageSchema.safeParse(value);
   if (!parsed.success) return false;
-  settingsSnapshot = JSON.stringify(parsed.data);
-  try { window.localStorage.setItem(settingsKey, settingsSnapshot); } catch { /* Optional until Supabase is configured. */ }
+  const serialized = JSON.stringify(parsed.data);
+  try { window.localStorage.setItem(settingsKey, serialized); } catch { return false; }
+  settingsSnapshot = serialized;
   settingsListeners.forEach((listener) => listener());
   return true;
 }

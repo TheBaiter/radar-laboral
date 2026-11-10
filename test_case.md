@@ -6,7 +6,7 @@ This file is the maintained inventory of automated checks for Radar Laboral. Upd
 
 ## Current gate
 
-The current coverage gate includes fifteen stable modules:
+The current coverage gate includes twenty-one stable modules:
 
 - `src/lib/jobs/normalize.ts`
 - `src/lib/conventions.ts`
@@ -16,24 +16,30 @@ The current coverage gate includes fifteen stable modules:
 - `src/lib/jobs/batch.ts`
 - `src/lib/jobs/collection.ts`
 - `src/lib/jobs/collection-command.ts`
+- `src/lib/jobs/query.ts`
+- `src/lib/jobs/repository.ts`
+- `src/lib/connectors/remotive.ts`
+- `src/lib/connectors/jobicy.ts`
+- `src/lib/connectors/remoteok.ts`
 - `src/app/api/health/route.ts`
 - `src/app/api/jobs/route.ts`
 - `src/lib/apify/config.ts`
 - `src/lib/apify/usage.ts`
 - `src/lib/apify/client.ts`
+- `src/lib/apify/readiness.ts`
 - `src/lib/connectors/apify.ts`
 - `src/lib/connectors/index.ts`
 
 Current evidence:
 
-- 16 test files passed.
-- 55 tests passed.
-- Statements: 100% (378/378).
-- Branches: 100% (332/332).
-- Functions: 100% (68/68).
-- Lines: 100% (319/319).
-- Last verified: `2026-11-10` in the current working tree; final commit is recorded in the latest review below.
-- Commands: `npm run validate:conventions`, `npm test`, `npm run test:coverage`, `npm run lint`, `npm run typecheck`, `npm run demo:validate`.
+- 21 test files passed.
+- 79 tests passed.
+- Statements: 100% (506/506).
+- Branches: 100% (504/504).
+- Functions: 100% (90/90).
+- Lines: 100% (406/406).
+- Last verified: `2026-11-10` in the current working tree; the current commit is recorded in the latest review below.
+- Commands: `npm run validate:conventions`, `npm test`, `npm run test:coverage`, `npm run lint`, `npm run typecheck`, `npm run build`, `npm run demo:validate`, and `npm run apify:usage`.
 
 This is 100% of the current coverage gate, not a claim that every React component, public connector network call, Supabase branch, Apify account response, or browser flow is fully covered.
 
@@ -46,7 +52,7 @@ This is 100% of the current coverage gate, not a claim that every React componen
 | TC-003 | Deduplication | Deduplicate by provider and external identity | `src/lib/jobs/normalize.test.ts` - `TC-003 deduplicates jobs by provider and external identity` |
 | TC-004 | Demo snapshot | Load a validated deterministic snapshot | `src/lib/jobs/demo.test.ts` - `TC-004 loads a validated deterministic snapshot` |
 | TC-005 | Demo contract | Accept the minimum agent payload and reject an invalid URL | `src/lib/jobs/demo.test.ts` - `TC-005 accepts the minimum agent payload and rejects an invalid URL` |
-| TC-006 | Connector contract | Map work modes to safe values | `src/lib/connectors/contracts.test.ts` - `TC-006 maps work modes to safe values` |
+| TC-006 | Connector contract | Map work modes to safe values and preserve unknown values as not informed | `src/lib/connectors/contracts.test.ts` - `TC-006 maps work modes to safe values` |
 | TC-007 | Connector contract | Create a normalized job with safe metadata | `src/lib/connectors/contracts.test.ts` - `TC-007 creates a normalized job with safe metadata` |
 | TC-008 | Connector HTTP | Preserve explicit mode and accept JSON responses | `src/lib/connectors/contracts.test.ts` - `TC-008 preserves explicit mode and accepts JSON responses` |
 | TC-009 | Connector HTTP | Report a readable provider HTTP error | `src/lib/connectors/contracts.test.ts` - `TC-009 reports a readable provider HTTP error` |
@@ -96,6 +102,30 @@ This is 100% of the current coverage gate, not a claim that every React componen
 | TC-053 | Apify client | Use the official `apify-client` adapter when no test transport is injected | `src/lib/apify/client.test.ts` - `TC-053 uses the official apify-client adapter when no REST test transport is injected` |
 | TC-054 | Apify client | Preserve SDK run receipts across polling and dataset failures | `src/lib/apify/client.test.ts` - `TC-054 preserves SDK run receipts across polling and dataset failures` |
 | TC-055 | Apify connector | Enforce the per-command run limit without retrying | `src/lib/connectors/apify.test.ts` - `TC-055 enforces the per-command run limit without retrying` |
+| TC-056 | Job query contract | Build one searchable projection from job identity fields | `src/lib/jobs/query.test.ts` - `TC-056 builds one searchable projection from job identity fields` |
+| TC-057 | Job query contract | Match query, source aliases, mode, new, tag, and saved filters | `src/lib/jobs/query.test.ts` - `TC-057 matches query, source aliases, mode, new, tag, and saved filters` |
+| TC-058 | Job query contract | Filter without mutating the source collection | `src/lib/jobs/query.test.ts` - `TC-058 filters without mutating the source collection` |
+| TC-059 | Job query contract | Sort by match or publication date without mutating the input | `src/lib/jobs/query.test.ts` - `TC-059 sorts by match or publication date without mutating the input` |
+| TC-060 | Job query contract | Count each source in first-seen order | `src/lib/jobs/query.test.ts` - `TC-060 counts each source in first-seen order` |
+| TC-061 | Repository boundary | Use the local demo projection when Supabase is not configured | `src/lib/jobs/repository.test.ts` - `TC-061 uses the local demo projection when Supabase is not configured` |
+| TC-062 | Repository boundary | Map valid rows and discard rows that fail the job contract | `src/lib/jobs/repository.test.ts` - `TC-062 maps valid rows and discards rows that fail the job contract` |
+| TC-063 | Repository boundary | Return a visible fallback when the persistence query fails | `src/lib/jobs/repository.test.ts` - `TC-063 returns a visible fallback when the persistence query fails` |
+| TC-064 | Provider adapters | Normalize Remotive responses and ignore malformed items | `src/lib/connectors/adapters.test.ts` - `TC-064 normalizes Remotive responses and ignores malformed items` |
+| TC-065 | Provider adapters | Normalize Jobicy salary ranges and apply the capped request | `src/lib/connectors/adapters.test.ts` - `TC-065 normalizes Jobicy salary ranges and applies the capped request` |
+| TC-066 | Provider adapters | Skip the Remote OK legal header and incomplete rows | `src/lib/connectors/adapters.test.ts` - `TC-066 skips the Remote OK legal header and incomplete rows` |
+| TC-067 | Apify readiness | Report disabled without live mode | `src/lib/apify/readiness.test.ts` - `TC-067 reports disabled without live mode` |
+| TC-068 | Apify readiness | Report ready only when the ledger and budget are safe | `src/lib/apify/readiness.test.ts` - `TC-068 reports ready only when the ledger and budget are safe` |
+| TC-069 | Apify readiness | Block invalid, unknown-cost, and exhausted usage | `src/lib/apify/readiness.test.ts` - `TC-069 blocks invalid, unknown-cost, and exhausted usage` |
+| TC-070 | Apify readiness | Block malformed live configuration with the reason | `src/lib/apify/readiness.test.ts` - `TC-070 blocks malformed live configuration with the reason` |
+| TC-071 | Apify config | Reject an Apify base URL outside the trusted HTTPS host | `src/lib/apify/config.test.ts` - `TC-071 rejects an Apify base URL outside the trusted HTTPS host` |
+| TC-072 | Collection boundary | Give providers a bounded signal when a collection deadline is configured | `src/lib/jobs/collection.test.ts` - `TC-072 gives providers a bounded signal when a collection deadline is configured` |
+| TC-073 | Local preferences | Report a successful browser write | `src/components/local-preferences.test.ts` - `TC-073 reports a successful browser write` |
+| TC-074 | Local preferences | Report a storage failure instead of claiming success | `src/components/local-preferences.test.ts` - `TC-074 reports a storage failure instead of claiming success` |
+| TC-075 | Local preferences | Reject an invalid settings payload before touching storage | `src/components/local-preferences.test.ts` - `TC-075 rejects an invalid settings payload before touching storage` |
+| TC-076 | Apify usage ledger | Recover a stale lock using its recorded timestamp | `src/lib/apify/usage.test.ts` - `TC-076 recovers a stale lock using its recorded timestamp` |
+| TC-077 | Local preferences | Ignore unrelated and apply same-key storage events | `src/components/local-preferences.test.ts` - `TC-077 ignores unrelated storage events and applies same-key changes` |
+| TC-078 | Local preferences | Reset saved and settings snapshots after localStorage.clear | `src/components/local-preferences.test.ts` - `TC-078 resets saved and settings snapshots after localStorage.clear` |
+| TC-079 | Notifications | Reapply the approved toast layout after the provider injects its stylesheet | `src/components/notifications.test.ts` - `TC-079 appends the approved toast layout after the provider stylesheet` |
 
 ## Commands and hook ownership
 
@@ -253,3 +283,40 @@ Use `Agent/review-template.md` and record:
 - Validation: `npm run validate:conventions`, `npm run lint`, `npm run typecheck`, `npm test`, `npm run test:coverage`, `npm run build`, and `npm run demo:validate` passed. Typecheck and build were rerun sequentially after a parallel-artifact race was detected. Coverage is 100% for the ten-module gate. Visual QA was completed at both requested viewports.
 - Known gap: the two requested read-only subagent reports remain unavailable because of the session thread limit.
 - Final status: `PARTIAL`.
+
+## Latest development review: repository fortification and regression closure
+
+- Date: `2026-11-10`
+- Commit: latest validated commit on `main` (reported in the delivery summary)
+- Intended outcome: fortify the local-only Next.js workspace without changing its almost-static product shape: reuse existing owners, make data and UI paths modular, close Apify and storage edge cases, preserve the no-account scope, and leave reproducible tests, hooks, documentation, and visual evidence.
+- User or system problem: the working tree had accumulated overlapping query logic, incomplete readiness signals, stale route assumptions, weak storage/ledger failure handling, generic loading/error states, and documentation that did not yet reflect the current test and review surface.
+- Changed scope: shared job query helpers, repository and provider adapter tests, Apify readiness/config/ledger hardening, bounded collection requests, local preference failure semantics, route runtime markers, responsive toast layout, UI copy and controls, Agent error memory, this test inventory, and routed docs.
+- Reuse decision: `REUSE` the existing `PageFrame`, `AppShell`, `Icon`, `Tooltip`, `DataOriginNotice`, structured logger, connector contract, and `nextjs-toast-notify` owner; `CUSTOM` only the shared query/readiness contracts and small testable boundary helpers where no existing owner existed. No new UI library or duplicate tooltip/toast system was added.
+- Result presentation decision: keep floating cards for the small processed snapshot. A DataTable remains deferred until density, bulk actions, stable columns, or pagination justify it.
+- Reviewer count: `2` completed.
+- Reviewer A: `Aquinas` audited architecture, data boundaries, Apify readiness, ledger locks, timeout, route behavior, tests, and maintainability.
+- Reviewer B: `Hilbert` audited visual intent, copy, hierarchy, tooltips, compact actions, provenance, states, responsive behavior, and user-facing overlap risks.
+- Findings and disposition:
+  - `R-017`: Apify readiness, trusted host, ledger status, live factory requirements, stale locks, and effective origin could disagree; fixed with one readiness owner, trusted `https://api.apify.com`, explicit usage status, recorder requirements, stale-lock recovery, and awaited origin resolution.
+  - `R-018`: query/filter logic was repeated across dashboard, explorer, and API; fixed with `src/lib/jobs/query.ts` and reused projections/counts.
+  - `R-019`: provider responses, collection deadlines, unknown work modes, and repository rows had weak boundary coverage; fixed with adapter tests, a bounded `AbortSignal`, `No informado`, repository tests, and `ConnectorHttpError` metadata.
+  - `R-020`: local preferences and browser storage could claim success or retain stale state after `clear`; fixed with write-first return semantics and explicit storage-event handling.
+  - `R-021`: settings retained obsolete scheduler/raw-retention wording and icon-only controls lacked complete reset/focus semantics; fixed by removing unsupported controls, reusing the refresh/close icon owners, and keeping Radix Tooltip names.
+  - `R-022`: the approved toast package injects CSS after app CSS and initially covered the mobile shell; fixed by applying the local layout override after provider injection and testing the wrapper.
+  - `R-023`: `/providers` read the local ledger during Cache Components prerender; fixed with the same local dynamic boundary used by `/runs`, then verified with a `200` request and no new dev-log error.
+  - `R-024`: two test-attempt assertion mistakes were recorded in `Agent/error-memory/errors/test-errors.md` with prevention rules.
+- `R-025`: the latest Apify SDK tree pulled a vulnerable `basic-ftp` release transitively; fixed with the compatible root `overrides.basic-ftp=6.2.6` policy and verified `npm audit --omit=dev --audit-level=high` at zero vulnerabilities. The remaining seven moderate advisories are development-only ESLint/TypeScript transitive dependencies and are documented rather than force-downgraded.
+- Validation: `npm test` passed 21 files / 79 tests; `npm run test:coverage` passed 100% for 21 covered modules (506/506 statements, 504/504 branches, 90/90 functions, 406/406 lines); lint, conventions, typecheck, build, demo validation, Apify usage summary, production audit, and Git whitespace checks passed. The exact visual checks and route evidence are recorded in `Agent/ui-plan.md`.
+- Subagent review status: both reports were received before delivery. Their suggestions were applied or explicitly documented above; no review was counted as approval without evidence.
+- Final status: `PASS` for the local fortification scope. Live Apify execution, Supabase persistence, and forced error-boundary browser recovery remain intentionally outside this local fixture gate and are recorded as separate follow-up cases.
+
+## UI compliance receipt - intensive UI questioning
+
+- Request intent: keep the job radar calm, compact, almost static, and easy to review while making search, filters, tags, provenance, warnings, settings, and usage states truthful.
+- Deep review required: `YES`; this change touched shared shell, controls, responsive states, data provenance, notification placement, and route framing.
+- Active packs: `core-preflight`, `core-pre-development`, `cross-page-consistency`, `search`, `faceted-filtering`, `sorting`, `tags-and-taxonomy`, `focus-and-keyboard`, `button-and-action`, `tooltip-and-disclosure`, `state-design`, `provenance`, `interface-language`, `feedback`, `viewport`, `loading`, `empty`, `status`, `iconography`, and `performance`.
+- Pack result: all applicable questions answered; no `OWNER_REQUIRED` or unresolved applicability blocker remained. Search, filter, sort, tag, focus, tooltip, toast, provenance, state, and viewport decisions were recorded in `Agent/ui-plan.md` and the current review above.
+- Reuse receipt: existing local Radix Tooltip wrapper, Lucide-backed `Icon`, shell/frame primitives, card owners, query contract, and notification wrapper were reused. No native `title`, alternate tooltip, success toast, or parallel design system was introduced.
+- Rendered evidence: fresh CUA tab at `1366x768` and `390x844`; home, jobs, saved jobs, settings, providers, and runs were checked. Search `React` returned 2, reset restored 5, the reset Tooltip appeared on focus, all inspected routes had no horizontal overflow, and the corrected toast stayed inside the mobile viewport below the shell.
+- Console evidence: the earlier `/providers` Cache Components error was fixed with `connection()`; post-fix `GET /providers` returned `200` and produced no new dev-server error entry. React DevTools/HMR informational entries are expected and not errors.
+- Screenshot handling: captures were shown in the Codex QA session and are not committed as repository artifacts.
