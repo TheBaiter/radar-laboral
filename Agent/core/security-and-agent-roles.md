@@ -16,7 +16,7 @@ This document routes security, connector, and agent-process rules.
 ## Rules
 
 - Do not commit secrets, tokens, passwords, private resumes, personal data, or service-role keys.
-- Apify and other configured tools may be used by the agent for collection when access is available and the user requested research. Keep their credentials outside Git, and record the actual source/tool provenance.
+- Use public APIs and authorized tools. Apify remains disabled and must not be used until explicitly approved by the user. Keep credentials outside Git and record actual source/tool provenance.
 - Apify live mode must use an explicit actor allowlist, per-run charge cap, cumulative budget, and server-only Bearer header. Unknown recorded cost blocks the next live run.
 - The app is local and private. Do not add account, login, sign-up, password, role, billing, analytics, or public-deployment flows.
 - Use only the user's authorized CV, history, skills, and preferences context. Never write private profile data into Agent docs, logs, fixtures, or Git.
