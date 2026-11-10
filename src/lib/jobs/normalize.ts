@@ -8,6 +8,11 @@ export function canonicalizeUrl(value: string): string {
   try {
     const url = new URL(value);
     url.hash = "";
+    // Remove only well-known marketing trackers; retain functional query parameters.
+    for (const key of [...url.searchParams.keys()]) {
+      if (/^utm_/i.test(key) || /^(gclid|fbclid|msclkid)$/i.test(key)) url.searchParams.delete(key);
+    }
+    url.searchParams.sort();
     return url.toString().replace(/\/$/, "");
   } catch {
     return value.trim();
