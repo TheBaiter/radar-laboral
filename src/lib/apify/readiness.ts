@@ -18,7 +18,7 @@ const emptyUsage: Pick<ApifyUsageSummary, "totalUsd" | "unknownCostRuns" | "ledg
 export function getApifyReadiness(environment: Record<string, string | undefined> = process.env, usage: Pick<ApifyUsageSummary, "totalUsd" | "unknownCostRuns" | "ledgerStatus"> = emptyUsage): ApifyReadiness {
   try {
     const config = getApifyConfig(environment);
-    if (config.runMode !== "live") return { state: "disabled", reason: "Apify permanece deshabilitado hasta habilitar el modo live." , config };
+    if (config.runMode !== "live") return { state: "disabled", reason: "Apify permanece deshabilitado hasta habilitar el modo live.", config };
     if (usage.ledgerStatus === "invalid") return { state: "blocked", reason: "Apify bloqueado: el registro local de uso no se puede leer.", config };
     if (usage.unknownCostRuns > 0) return { state: "blocked", reason: "Apify bloqueado: existe una ejecución previa sin coste reportado.", config };
     const remainingBudgetUsd = config.budgetUsd! - usage.totalUsd;
