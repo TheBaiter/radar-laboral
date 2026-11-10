@@ -1,5 +1,9 @@
 # Apify And Usage Control
 
+## Current delivery freeze
+
+Apify is reserved for a separate future user-approved scope. Even with valid credentials, do not enable or run it during this delivery. No Actor calls, credit consumption, or billing tests are authorized. The live-mode contract below is documentation for future work, not permission to execute it.
+
 ## Purpose
 
 This document owns the optional Apify Actor adapter, explicit spend gates, local usage ledger, and cost visibility.
