@@ -12,6 +12,10 @@ Radar Laboral is a private single-user LOCAL catalog. Its ONLY functions are to 
 
 ## Manual collection
 
+
+The **agent running this repository** only performs collection-related work. This is distinct from **ChatGPT conversational assistance**: that service can independently inspect a CV or submit a specifically authorized application using its own connectors, but it is NOT an API or submodule owned by Radar Laboral. Do not create a bridge or attempt to reuse ChatGPT credentials from a local script.
+
+
 1. Read `AGENTS.md`, `Agent/README.md`, `Agent/INDEX.md` and task-relevant documents.
 2. On explicit user instruction or manual CLI invocation, use `npm run collect` with optional query and result limit; never schedule collection or enable Apify.
 3. Check provider terms, API availability, limits and allowed domains. Do not evade access restrictions.
