@@ -127,6 +127,20 @@ El recolector solo recupera anuncios. No conoce el CV, no filtra por experiencia
 
 La revisión debe confirmar ubicación elegible, requisitos, idioma y vigencia; no asumir que remoto significa Argentina, ni inventar salarios. Para persistir: configurar Supabase local, establecer `RADAR_DATA_MODE=supabase`, procesar el lote y ejecutar `npm run agent:ingest -- data/agent-staging/backend.processed.json`. Si la base de datos no está disponible, el comando falla sin reemplazar el demo.
 
+## Extraccion HTML / JSON-LD bajo demanda
+
+En paginas corporativas que **permitan expresamente la recopilacion automatizada**, puede utilizarse el parser estatico de `schema.org/JobPosting` sin Puppeteer ni Apify.
+
+1. Verificar previamente los terminos del dominio.
+2. Agregar el hostname exacto a `RADAR_ALLOWED_JOB_HOSTS` dentro de `.env.local`.
+3. Ejecutar:
+
+```bash
+npm run scrape:jobposting -- --url https://careers.example.com/jobs/backend --output data/agent-staging/empresa.json
+```
+
+La extraccion solo acepta HTTPS, no sigue redirecciones, rechaza IP literales/locales y limita el HTML a 1 MB. Genera un lote `agent-input`; no evalua vacantes ni las persiste sin revision. Si no encuentra JSON-LD valido, informa el fallo. No constituye permiso para hacer scraping a portales restringidos.
+
 ## Fuentes y reglas
 
 - [Remotive Remote Jobs API](https://github.com/remotive-com/remote-jobs-api): API pública, límite recomendado de pocas consultas diarias y enlace original obligatorio.
