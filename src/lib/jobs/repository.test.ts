@@ -22,6 +22,7 @@ const validRow = {
 function mockClient(result: { data: unknown[] | null; error: Error | null }) {
   const query = {
     select: vi.fn().mockReturnThis(),
+    eq: vi.fn().mockReturnThis(),
     order: vi.fn().mockReturnThis(),
     limit: vi.fn().mockResolvedValue(result),
   };
@@ -59,10 +60,11 @@ describe("job repository boundary", () => {
     const result = await repository.getJobsWithOrigin();
 
     expect(result.origin).toBe("supabase");
-    expect(result.jobs).toHaveLength(3);
+    expect(result.jobs).toHaveLength(2);
     expect(result.jobs[0]).toMatchObject({ id: "supabase-1", sourceLabel: "Remotive", matchScore: 88 });
-    expect(result.jobs[2]).toMatchObject({ id: "supabase-2", source: "unknown", sourceLabel: "Fuente", title: "Sin título", workMode: "No informado", tags: [], matchScore: 0, isNew: false });
+    expect(result.jobs[1]).toMatchObject({ id: "salary-1", salary: "USD 90" });
     expect(client.from).toHaveBeenCalledWith("jobs");
+    expect(client.from("jobs").select).toHaveBeenCalledWith("*");
     expect(repository.getDataOrigin()).toBe("supabase");
     await expect(repository.getJobById("supabase-1")).resolves.toMatchObject({ title: "Backend Engineer" });
   });

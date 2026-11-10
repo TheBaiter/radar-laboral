@@ -22,7 +22,7 @@ const settingsSchema = z.object({
 
 const defaults: Settings = { roles: "Backend Developer, Full Stack, .NET", technologies: "TypeScript, React, Node.js, C#, SQL", locations: "Argentina, LATAM, remoto internacional", mode: "Remoto e híbrido" };
 
-/** Owns local preference editing and reports validation/storage failures inline and via the approved error toast. */
+/** Owns local preference editing; validation stays inline and storage failures use the approved error toast. */
 export function SettingsForm() {
   useEffect(() => {
     notifyWarningOnce("settings:local-persistence", "Las preferencias se guardan solo en este navegador hasta conectar la persistencia.");
@@ -50,7 +50,6 @@ export function SettingsForm() {
     if (!settings.roles.trim() || !settings.technologies.trim()) {
       const message = "Completá puestos de interés y tecnologías para guardar las preferencias.";
       setError(message);
-      notifyError("Revisá los campos requeridos para guardar.");
       setSaved(false);
       return;
     }
@@ -59,7 +58,6 @@ export function SettingsForm() {
     if (!parsed.success) {
       const message = "Revisá los valores de configuración e intentá nuevamente.";
       setError(message);
-      notifyError("No se pudieron validar las preferencias.");
       setSaved(false);
       return;
     }

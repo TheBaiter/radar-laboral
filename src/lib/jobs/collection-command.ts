@@ -40,3 +40,14 @@ export function resolveProjectPath(inputPath: string, projectRoot: string): stri
   }
   return outputPath;
 }
+
+/** Keeps collector output inside the ignored staging directory, not just anywhere in the checkout. */
+export function resolveStagingPath(inputPath: string, projectRoot: string): string {
+  const outputPath = resolveProjectPath(inputPath, projectRoot);
+  const stagingRoot = resolve(projectRoot, "data", "agent-staging");
+  const relativePath = relative(stagingRoot, outputPath);
+  if (isAbsolute(relativePath) || relativePath.startsWith("..")) {
+    throw new Error("La ruta debe permanecer dentro de data/agent-staging");
+  }
+  return outputPath;
+}

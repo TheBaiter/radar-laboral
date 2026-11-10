@@ -39,3 +39,27 @@
 - Root cause: the block was removed without re-evaluating the parent flex layout and the semantic relationship of the surviving navigation item.
 - Fix: moved `Configuracion` into the existing `Navigation` owner through `includeSettings`; removed the orphaned flex spacer and duplicate link markup.
 - Prevention: after deleting a shell island, inspect its parent layout, remaining siblings, responsive variants, and visual hierarchy. Remove empty flex anchors, margins, and duplicated owners in the same change. Recheck the shell at desktop and mobile widths.
+
+## RUNTIME006 - Default QA viewport policy drifted into mobile-by-default guidance
+
+- Date: 2026-11-10
+- Symptom: repository guidance required desktop and mobile visual QA for every visible change, despite the agreed default being desktop-only unless mobile was explicitly requested or the change was responsive.
+- Root cause: historical responsive evidence and current acceptance policy were written together without distinguishing the default validation scope from optional mobile coverage.
+- Fix: updated `AGENTS.md`, `Agent/core/ui-and-forms.md`, `Agent/ui-plan.md`, and `Agent/recommended-codex-customization.md` to make `1366x768` the default and gate mobile QA behind an explicit request or responsive scope.
+- Prevention: document the required default viewport separately from historical mobile evidence, and do not expand QA scope beyond the user request unless the code change itself is responsive.
+
+## RUNTIME007 - Toast messages rendered as a single-line strip
+
+- Date: 2026-11-10
+- Symptom: the approved toast provider rendered a short warning on one line and allowed its package geometry to compete with the page shell, making the feedback look like a horizontal strip instead of a readable floating card.
+- Root cause: the provider owns a flex content row and injects its stylesheet after application CSS. The repository override constrained only the outer container, did not set a readable message width, and did not give each toast its own containing block for the close and progress elements. Settings validation also duplicated the same failure as inline text and a toast.
+- Fix: the existing notification owner now injects its override before emitting, mounts a fixed body-level layer above shell chrome, uses the semantic `--layer-toast` token, bounds message text to a readable width with normal wrapping, anchors each toast, and leaves field validation inline while retaining toasts for storage or unexpected failures. Duplicate global toast geometry was removed.
+- Prevention: inspect computed styles and a fresh screenshot at 1366x768 after provider emission. Verify short and long messages, message wrapping, stacking, close/progress anchoring, pointer behavior, and the absence of duplicate inline/toast validation feedback. Keep the package wrapped by the existing owner; do not add a second provider or notification system.
+
+## RUNTIME008 - Viewport control was called on the tab instead of the browser
+
+- Date: 2026-11-10
+- Symptom: a desktop QA call failed because `setViewport` was not a tab method.
+- Root cause: the browser capability API was not consulted before applying the requested viewport.
+- Fix: read the CUA viewport capability, call `set({ width: 1366, height: 768 })` on the browser capability, and use the tab only for navigation and observation.
+- Prevention: use `rewriteDocumentation` or the capability documentation whenever a CUA surface exposes optional browser controls.

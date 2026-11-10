@@ -52,4 +52,23 @@ describe("recoleccion compartida", () => {
 
     expect(connector.fetchJobs).toHaveBeenCalledWith({ limit: 1, signal: expect.any(AbortSignal) });
   });
+
+  it("TC-096 preserves adapter discard metrics in the shared collection result", async () => {
+    const job = makeJob("adapter-valid");
+    const connector: JobConnector = { id: "adapter", label: "Adapter", endpoint: "https://example.com", capabilities: [], fetchJobs: vi.fn().mockResolvedValue({ jobs: [job], received: 3, invalid: 2 }) };
+
+    await expect(collectJobs([connector])).resolves.toMatchObject({ received: 3, valid: 1, invalid: 2, duplicates: 0, jobs: [expect.objectContaining({ externalId: "adapter-valid" })] });
+  });
+
+  it("TC-104 excludes an all-invalid provider from stale-row cleanup while accepting an empty response", async () => {
+    const invalidOnly: JobConnector = { id: "invalid-only", label: "Invalid only", endpoint: "https://example.com", capabilities: [], fetchJobs: vi.fn().mockResolvedValue({ jobs: [], received: 3, invalid: 3 }) };
+    const empty: JobConnector = { id: "empty", label: "Empty", endpoint: "https://example.com", capabilities: [], fetchJobs: vi.fn().mockResolvedValue([]) };
+
+    const result = await collectJobs([invalidOnly, empty]);
+
+    expect(result.sourceStats).toEqual([
+      { connectorId: "invalid-only", received: 3, valid: 0, invalid: 3, complete: false },
+      { connectorId: "empty", received: 0, valid: 0, invalid: 0, complete: true },
+    ]);
+  });
 });

@@ -15,7 +15,7 @@
       "salary": "USD 65k — 85k",
       "postedAt": "2026-11-08T15:00:00.000Z",
       "discoveredAt": "2026-11-09T10:30:00.000Z",
-      "url": "https://remotive.com/",
+      "url": "https://remotive.com/remote-jobs/demo-remotive-1",
       "description": "Construí productos web con TypeScript, React y Node.js junto a un equipo distribuido.",
       "tags": [
         "TypeScript",
@@ -38,7 +38,7 @@
       "salary": "USD 45k — 60k",
       "postedAt": "2026-11-07T13:00:00.000Z",
       "discoveredAt": "2026-11-09T10:30:00.000Z",
-      "url": "https://jobicy.com/",
+      "url": "https://jobicy.com/jobs/demo-jobicy-2",
       "description": "Diseñá integraciones robustas para plataformas de comercio y sistemas ERP.",
       "tags": [
         "C#",
@@ -61,7 +61,7 @@
       "salary": "USD 70k — 95k",
       "postedAt": "2026-11-06T09:00:00.000Z",
       "discoveredAt": "2026-11-09T10:30:00.000Z",
-      "url": "https://remoteok.com/",
+      "url": "https://remoteok.com/demo-remoteok-3",
       "description": "Mantené APIs y automatizaciones que sostienen productos de salud digital.",
       "tags": [
         "Node.js",
@@ -84,7 +84,7 @@
       "salary": null,
       "postedAt": "2026-11-05T11:00:00.000Z",
       "discoveredAt": "2026-11-09T10:30:00.000Z",
-      "url": "https://remotive.com/",
+      "url": "https://remotive.com/remote-jobs/demo-remotive-4",
       "description": "Convertí problemas de producto en interfaces claras, rápidas y accesibles.",
       "tags": [
         "React",
@@ -107,7 +107,7 @@
       "salary": "A convenir",
       "postedAt": "2026-11-04T16:00:00.000Z",
       "discoveredAt": "2026-11-09T10:30:00.000Z",
-      "url": "https://jobicy.com/",
+      "url": "https://jobicy.com/jobs/demo-jobicy-5",
       "description": "Acompañá la evolución de herramientas internas y automatizaciones de negocio.",
       "tags": [
         "ERP",

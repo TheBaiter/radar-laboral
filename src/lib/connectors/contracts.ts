@@ -7,6 +7,12 @@ export type NormalizedJob = z.infer<typeof normalizedJobSchema>;
 
 export type ConnectorContext = { query?: string; limit?: number; signal?: AbortSignal };
 
+export type ConnectorFetchResult = {
+  jobs: NormalizedJob[];
+  received: number;
+  invalid: number;
+};
+
 export class ConnectorHttpError extends Error {
   constructor(readonly status: number, readonly hostname: string, readonly retryAfter: string | null) {
     super(`HTTP ${status} al consultar ${hostname}`);
@@ -19,8 +25,10 @@ export type JobConnector = {
   label: string;
   endpoint: string;
   capabilities: string[];
-  fetchJobs: (context?: ConnectorContext) => Promise<NormalizedJob[]>;
+  fetchJobs: (context?: ConnectorContext) => Promise<NormalizedJob[] | ConnectorFetchResult>;
 };
+
+export type NormalizedJobInput = Omit<NormalizedJob, "description" | "discoveredAt" | "isNew" | "matchScore" | "sourceLabel" | "workMode"> & { description?: string; sourceLabel?: string; workMode?: NormalizedJob["workMode"] };
 
 export async function fetchJson(url: string, signal?: AbortSignal): Promise<unknown> {
   const response = await fetch(url, { headers: { Accept: "application/json", "User-Agent": "radar-laboral/0.1" }, signal, cache: "no-store" });
@@ -36,7 +44,31 @@ export function asWorkMode(value: string | null | undefined): NormalizedJob["wor
   return "No informado";
 }
 
-export function createNormalizedJob(input: Omit<NormalizedJob, "description" | "discoveredAt" | "isNew" | "matchScore" | "sourceLabel" | "workMode"> & { description?: string; workMode?: NormalizedJob["workMode"] }): NormalizedJob {
+export function createNormalizedJob(input: NormalizedJobInput): NormalizedJob {
   const discoveredAt = new Date().toISOString();
-  return normalizedJobSchema.parse({ ...input, sourceLabel: input.source, description: stripHtml(input.description), discoveredAt, workMode: input.workMode ?? "No informado", matchScore: 0, isNew: false });
+  return normalizedJobSchema.parse({
+    ...input,
+    externalId: input.externalId.trim(),
+    source: input.source.trim(),
+    sourceLabel: input.sourceLabel?.trim() || input.source.trim(),
+    title: input.title.trim(),
+    company: input.company.trim(),
+    location: input.location.trim() || "No informado",
+    salary: input.salary?.trim() || null,
+    description: stripHtml(input.description),
+    tags: input.tags.map((tag) => tag.trim()).filter(Boolean),
+    discoveredAt,
+    workMode: input.workMode ?? "No informado",
+    matchScore: 0,
+    isNew: false,
+  });
+}
+
+/** Keeps one malformed provider row from discarding the rest of a provider response. */
+export function tryCreateNormalizedJob(input: NormalizedJobInput): NormalizedJob | null {
+  try {
+    return createNormalizedJob(input);
+  } catch {
+    return null;
+  }
 }

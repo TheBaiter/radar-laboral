@@ -6,7 +6,7 @@ This file is the maintained inventory of automated checks for Radar Laboral. Upd
 
 ## Current gate
 
-The current coverage gate includes twenty-one stable modules:
+The current coverage gate includes twenty-two stable modules:
 
 - `src/lib/jobs/normalize.ts`
 - `src/lib/conventions.ts`
@@ -29,15 +29,16 @@ The current coverage gate includes twenty-one stable modules:
 - `src/lib/apify/readiness.ts`
 - `src/lib/connectors/apify.ts`
 - `src/lib/connectors/index.ts`
+- `src/lib/supabase/admin.ts`
 
 Current evidence:
 
-- 21 test files passed.
-- 81 tests passed.
-- Statements: 100% (510/510).
-- Branches: 100% (508/508).
-- Functions: 100% (91/91).
-- Lines: 100% (409/409).
+- 22 test files passed.
+- 105 tests passed.
+- Statements: 100% (667/667).
+- Branches: 100% (637/637).
+- Functions: 100% (115/115).
+- Lines: 100% (534/534).
 - Last verified: `2026-11-10` in the current working tree; the current commit is recorded in the latest review below.
 - Commands: `npm run validate:conventions`, `npm test`, `npm run test:coverage`, `npm run lint`, `npm run typecheck`, `npm run build`, `npm run demo:validate`, and `npm run apify:usage`.
 
@@ -49,7 +50,7 @@ This is 100% of the current coverage gate, not a claim that every React componen
 | --- | --- | --- | --- |
 | TC-001 | Normalization | Normalize whitespace, HTML, and null values | `src/lib/jobs/normalize.test.ts` - `TC-001 normalizes whitespace, HTML, and null values` |
 | TC-002 | URLs | Canonicalize URLs and preserve invalid input safely | `src/lib/jobs/normalize.test.ts` - `TC-002 canonicalizes URLs and safely preserves invalid input` |
-| TC-003 | Deduplication | Deduplicate by provider and external identity | `src/lib/jobs/normalize.test.ts` - `TC-003 deduplicates jobs by provider and external identity` |
+| TC-003 | Deduplication | Deduplicate by provider identity and canonical URL | `src/lib/jobs/normalize.test.ts` - `TC-003 deduplicates jobs by provider and external identity` |
 | TC-004 | Demo snapshot | Load a validated deterministic snapshot | `src/lib/jobs/demo.test.ts` - `TC-004 loads a validated deterministic snapshot` |
 | TC-005 | Demo contract | Accept the minimum agent payload and reject an invalid URL | `src/lib/jobs/demo.test.ts` - `TC-005 accepts the minimum agent payload and rejects an invalid URL` |
 | TC-006 | Connector contract | Map work modes to safe values and preserve unknown values as not informed | `src/lib/connectors/contracts.test.ts` - `TC-006 maps work modes to safe values` |
@@ -125,9 +126,33 @@ This is 100% of the current coverage gate, not a claim that every React componen
 | TC-076 | Apify usage ledger | Recover a stale lock using its recorded timestamp | `src/lib/apify/usage.test.ts` - `TC-076 recovers a stale lock using its recorded timestamp` |
 | TC-077 | Local preferences | Ignore unrelated and apply same-key storage events | `src/components/local-preferences.test.ts` - `TC-077 ignores unrelated storage events and applies same-key changes` |
 | TC-078 | Local preferences | Reset saved and settings snapshots after localStorage.clear | `src/components/local-preferences.test.ts` - `TC-078 resets saved and settings snapshots after localStorage.clear` |
-| TC-079 | Notifications | Reapply the approved toast layout after the provider injects its stylesheet | `src/components/notifications.test.ts` - `TC-079 appends the approved toast layout after the provider stylesheet` |
+| TC-079 | Notifications | Reapply the global wrapping toast layer after the provider injects its stylesheet | `src/components/notifications.test.ts` - `TC-079 appends the global wrapping toast layer after the provider stylesheet` |
 | TC-080 | UI conventions | Reject demo, account, or session copy from rendered UI | `src/lib/conventions.test.ts` - `TC-080 rejects demo, account, or session copy from rendered UI` |
 | TC-081 | UI conventions | Allow external provider billing context without treating it as a local account | `src/lib/conventions.test.ts` - `TC-081 allows external provider billing context` |
+| TC-082 | Batch contract | Reject blank required text and invalid dates before ingestion | `src/lib/jobs/batch.test.ts` - `TC-082 rejects blank text and invalid dates before ingestion` |
+| TC-083 | Batch compatibility | Keep the legacy compatibility path out of agent ingestion | `src/lib/jobs/batch.test.ts` - `TC-083 keeps the legacy compatibility path out of agent ingestion` |
+| TC-084 | Supabase persistence | Skip empty or unconfigured persistence | `src/lib/supabase/admin.test.ts` - `TC-084 skips empty or unconfigured persistence without creating a client` |
+| TC-085 | Supabase persistence | Upsert sources, jobs, and source links with expected conflicts | `src/lib/supabase/admin.test.ts` - `TC-085 upserts sources, jobs, and source links with the expected conflicts` |
+| TC-086 | Supabase persistence | Propagate a source upsert failure | `src/lib/supabase/admin.test.ts` - `TC-086 propagates a source persistence failure` |
+| TC-087 | Supabase persistence | Report source lookup errors and missing source rows | `src/lib/supabase/admin.test.ts` - `TC-087 reports a source lookup failure or missing source rows` |
+| TC-088 | Supabase persistence | Report job upsert errors and missing saved jobs | `src/lib/supabase/admin.test.ts` - `TC-088 reports a job upsert failure or missing saved jobs` |
+| TC-089 | Supabase persistence | Propagate source-link persistence errors | `src/lib/supabase/admin.test.ts` - `TC-089 reports a source-link persistence failure` |
+| TC-090 | Supabase persistence | Skip links without a matching source ID | `src/lib/supabase/admin.test.ts` - `TC-090 skips links when a saved job has no matching source` |
+| TC-091 | Notifications | Apply warning/error live-region semantics and keyboard dismissal to provider toasts | `src/components/notifications.test.ts` - `TC-091 upgrades provider roles and makes toast dismissal keyboard accessible` |
+| TC-092 | Local preferences | Report a successful saved-job write | `src/components/local-preferences.test.ts` - `TC-092 reports a successful saved-job write` |
+| TC-093 | Local preferences | Keep saved state unchanged when the browser write fails | `src/components/local-preferences.test.ts` - `TC-093 keeps saved state unchanged when the browser write fails` |
+| TC-094 | Supabase persistence | Deduplicate canonical URLs and deactivate stale rows only for complete sources | `src/lib/supabase/admin.test.ts` - `TC-094 deduplicates canonical URLs and deactivates stale rows only for complete sources` |
+| TC-095 | Structured logging | Preserve provider retry metadata in structured errors | `src/lib/logging.test.ts` - `TC-095 preserves provider retry metadata in structured errors` |
+| TC-096 | Collection boundary | Preserve adapter discard metrics in the shared result | `src/lib/jobs/collection.test.ts` - `TC-096 preserves adapter discard metrics in the shared collection result` |
+| TC-097 | Apify connector | Forward collection abort signals through the HTTP port | `src/lib/connectors/apify.test.ts` - `TC-097 forwards the collection abort signal through the HTTP Apify port` |
+| TC-098 | Supabase persistence | Deactivate a completed source with an empty response | `src/lib/supabase/admin.test.ts` - `TC-098 deactivates a completed source even when its response is empty` |
+| TC-099 | Apify client | Abort SDK requests before they keep a collection open | `src/lib/apify/client.test.ts` - `TC-099 aborts an SDK request before it can keep a collection open` |
+| TC-100 | Supabase persistence | Report stale-row cleanup failures and accept an empty cleanup response | `src/lib/supabase/admin.test.ts` - `TC-100 reports stale-row cleanup failures and accepts an empty cleanup response` |
+| TC-101 | Supabase persistence | Skip an existing cross-source canonical URL without failing the batch | `src/lib/supabase/admin.test.ts` - `TC-101 skips an existing cross-source canonical URL instead of failing the whole persistence run` |
+| TC-102 | Apify connector | Use the native cancellable fetch for deadline-bound live collection | `src/lib/connectors/apify.test.ts` - `TC-102 uses the native cancellable fetch when live collection has a deadline` |
+| TC-103 | Supabase persistence | Preserve same-identity updates and report canonical lookup failures | `src/lib/supabase/admin.test.ts` - `TC-103 preserves same-identity updates and reports canonical lookup failures` |
+| TC-104 | Collection boundary | Exclude all-invalid provider responses from stale-row cleanup | `src/lib/jobs/collection.test.ts` - `TC-104 excludes an all-invalid provider from stale-row cleanup while accepting an empty response` |
+| TC-105 | Apify client | Preserve an observed run receipt when REST or SDK polling is cancelled | `src/lib/apify/client.test.ts` - `TC-105 preserves the observed REST run receipt when polling is cancelled` |
 
 ## Commands and hook ownership
 
@@ -150,13 +175,13 @@ npm run demo:validate
 
 These areas are intentionally outside the current 100% gate and should be added incrementally with stable tests:
 
-1. `src/lib/jobs/repository.ts`: Supabase success, fallback, row validation, and missing ID branches using mocked clients.
-2. Provider adapters: Remotive, Jobicy, and Remote OK response mapping with mocked `fetch` and no network.
-3. `scripts/collect.ts` and `scripts/agent-ingest.ts`: filesystem, structured event, and configured Supabase integration checks without live provider calls.
-4. `src/components/local-preferences.ts`: local storage parsing, corrupted values, and save/remove behavior using a browser test environment.
-5. Browser-level checks for search, filters, responsive navigation, focus, and data provenance.
+1. `scripts/collect.ts` and `scripts/agent-ingest.ts`: filesystem, structured event, and configured Supabase integration checks without live provider calls.
+2. Supabase migration compatibility and a safe local integration test against a configured instance.
+3. `src/components/local-preferences.ts`: local storage parsing, corrupted values, and save/remove behavior using a browser test environment.
+4. Browser-level checks for search, filters, focus, and data provenance.
+5. Responsive navigation and mobile behavior only when a responsive change or explicit mobile request is in scope.
 6. Compact-control checks for icon-only decisions, accessible names, Tooltips, focus-visible state, hit targets, and justified borders/backgrounds/shadows.
-7. Browser-level Tooltip focus/hover/mobile behavior and global error-boundary notification recovery.
+7. Browser-level Tooltip focus/hover behavior and global error-boundary notification recovery.
 
 ## Review rule
 
@@ -387,3 +412,170 @@ Use `Agent/review-template.md` and record:
 - Reusable error: recorded as `RUNTIME005` in `Agent/error-memory/errors/runtime-qa-errors.md`.
 - Reviewer assignment: `Pauli` completed a read-only shell/provenance audit and confirmed the old identity block is absent from the current source and fresh route output. A second visual/product audit was requested but timed out and was not counted as approval.
 - Review status: one reviewer completed, which satisfies the repository minimum; the second optional reviewer remains unavailable and is recorded honestly as reduced coverage.
+
+## Latest development review: collection, validation, and persistence-boundary audit
+
+- Date: `2026-11-10`
+- Intended outcome: verify the end-to-end local data path, make manual provider collection trustworthy, prevent malformed or duplicate records from reaching ingestion, and document the actual persistence limits before connecting external data.
+- Changed scope: connector normalization and malformed-row isolation, canonical URL deduplication, strict job and batch schemas, legacy-envelope guarding for agent ingestion, staging-path containment, Remote OK feed handling, Jobicy capability metadata, demo URL fixtures, Supabase admin boundary coverage, and the typecheck script's Next route type generation.
+- Reuse decision: `REUSE` the existing connector contract, Zod schemas, batch envelope, collection command, structured logger, and local demo projection. No second scraper, repository, or notification path was added.
+- Reviewer count: `2` completed read-only reports.
+- Reviewer A (`Dalton`) audited architecture, tests, connector behavior, data boundaries, deduplication, persistence, and failure isolation.
+- Reviewer B (`Godel`) audited product intent, route behavior, copy, hierarchy, visual risks, and the default QA scope.
+- Findings and disposition:
+  - `R-032`: cross-provider duplicates could survive when only the source/external ID differed; fixed by deduplicating on canonical URL as well as provider identity.
+  - `R-033`: blank required fields and invalid provider dates could enter the pipeline or discard an entire provider; fixed with non-empty/date schemas, timezone normalization for source timestamps, and per-row safe normalization.
+  - `R-034`: malformed versioned input could fall through to the legacy envelope; fixed with a versioned-envelope guard and an explicit `allowLegacy: false` agent-ingest path.
+  - `R-035`: collector output could be written outside the ignored staging area; fixed with a staging-root boundary and tests.
+  - `R-036`: Remote OK could discard a valid first item or invent the current time for missing dates; fixed by detecting the legal header and using an epoch fallback.
+  - `R-037`: Jobicy advertised cursor support without implementing pagination; corrected the capability metadata to describe filters.
+  - `R-038`: the repository guidance drifted into mobile-by-default QA; corrected the canonical rule to desktop `1366x768` by default, with mobile only for an explicit request or responsive scope.
+- Manual collector evidence: the real public JSON connectors returned 63 records (25 Jobicy, 25 Remote OK, 13 Remotive), with 62 valid, 62 unique, 1 invalid, 0 duplicates, and 0 connector failures. A staged `agent-input` batch was produced and then removed after validation. The one invalid live row was discarded at the connector boundary and did not stop the other providers.
+- Persistence evidence: the direct collector completed with `persisted=0` and `persistence_skipped=missing_supabase_service_role_key`. No Supabase write is claimed or considered verified because `.env.local` and the Supabase CLI were unavailable in this workspace.
+- Runtime evidence: `/api/health`, `/api/jobs`, filtered `/api/jobs?q=React`, `/`, `/jobs`, `/providers`, `/runs`, and `/settings` returned the expected local responses; the fresh development log had no post-fix error entries. Desktop visual QA was completed at `1366x768`; mobile was not part of the default recheck.
+- Validation: `npm run validate:conventions` passed (`filesScanned=72`); `npm run lint` passed; `npm run typecheck` passed after `next typegen`; `npm test` passed (22 files / 90 tests); `npm run test:coverage` passed (565/565 statements, 558/558 branches, 102/102 functions, 447/447 lines); `npm run build` passed; `npm run demo:validate` passed (5 jobs / 3 sources); `npm run apify:usage` passed with `ledgerStatus=missing`; production audit passed with 0 vulnerabilities; `git diff --check` passed. The coverage gate remains 100% for 22 stable modules, not for a live Supabase instance, live Apify calls, live provider contracts, or every browser interaction.
+- Final status: `PARTIAL` until Supabase persistence is configured and verified with a safe integration test. Local collection, normalization, staging, demo projection, and route/API smoke are validated.
+
+## Latest development review: global toast layer and accessible wrapping
+
+- Date: `2026-11-10`
+- Commit: working tree after the latest source and documentation changes; no new commit created by this task.
+- Intended outcome: make warning and error toasts readable multi-line floating cards in one global layer above the shell, while keeping field validation contextual and the approved provider as the single notification owner.
+- User or system problem: provider-injected flex styles allowed toast copy to render as a one-line strip, and the generated close control was not keyboard reachable.
+- Changed scope: `src/components/notifications.ts`, `src/components/notifications.test.ts`, `src/components/settings-form.tsx`, `src/app/globals.css`, `Agent/ui-plan.md`, and `Agent/error-memory/errors/runtime-qa-errors.md`.
+- Owner module or layer: the existing `src/components/notifications.ts` wrapper around `nextjs-toast-notify`, which mounts its container in `document.body`.
+- Inputs and outputs: warning/error messages still enter through `notifyWarning`, `notifyWarningOnce`, and `notifyError`; output is a fixed, bounded overlay with readable wrapping, provider-compatible stacking, and accessible dismissal.
+- Side effects: settings field validation now remains inline only; storage and unexpected failures still use the error toast. No account, persistence, collection, or external message behavior changed.
+- Public contract: no success toast, no second provider, no second notification library, and no claim that a toast is a persisted record.
+- Test case IDs: `TC-079` and `TC-081`.
+
+### Existing capability check
+
+- Inspected the existing notification wrapper, provider CSS and DOM, settings form, global CSS, convention validator, package types, and current test inventory before editing.
+- Reuse decision: `WRAP` the installed `nextjs-toast-notify` owner; add no new provider or UI library.
+- Generic work avoided: duplicate global toast rules were removed from `globals.css`; the package continues to own rendering and dismissal timing.
+- Maintenance owner: `src/components/notifications.ts`.
+- Accessibility impact: short and long copy wraps within a 280px message measure; warnings use `status/polite`; errors use `alert/assertive`; the close control has a name, tab stop, focus treatment, and Enter/Space support.
+- Toast policy: warnings and errors only; field validation stays inline and routine success stays inline.
+- UI questioning receipt: requested outcome and owner were identified; floating-surface, status, feedback, action-feedback, interface-language, viewport, shared-ownership, and validation packs were applied; deep-core review completed; no `OWNER_REQUIRED` decision remained.
+
+### Reviewer assignment
+
+- Reviewer count: `2` completed.
+- Reviewer A (`Ohm`): architecture, ownership, DOM mechanics, accessibility, tests, failures, and gaps.
+- Reviewer B (`Faraday`): product intent, hierarchy, language, wrapping, overlay prominence, and visual QA.
+- Reviewer reports received: both reports received before final validation.
+
+### Findings and disposition
+
+| ID | Severity | Finding | Disposition | Evidence |
+| --- | --- | --- | --- | --- |
+| F-01 | P1 | Notification ownership was already centralized. | Kept and reinforced; no duplicate provider added. | `notifications.ts`; conventions test; both reviewer reports |
+| F-02 | P1 | The overlay needed an explicit global layer above shell chrome. | Fixed with body-mounted fixed positioning, `--layer-toast`, z-index, pointer-events, and provider-order override. | `notifications.ts`; runtime metrics at 1366x768 |
+| F-03 | P1 | Toast copy could render as a one-line strip. | Fixed with bounded 460px container, 280px message measure, min-width reset, normal wrapping, and overflow protection. | Screenshot and computed DOM metrics at 1366x768 |
+| F-04 | P1 | Package close control was an unfocusable `i` element. | Fixed in the existing owner with button semantics, accessible label, focus styling, and Enter/Space dismissal. | `TC-081`; runtime keyboard dismissal removed the toast |
+| F-05 | P1 | Warnings inherited assertive alert semantics. | Fixed warnings to `status/polite`; errors remain `alert/assertive`; duplicate settings validation toast removed. | `TC-081`; settings form source; runtime DOM inspection |
+| F-06 | P2 | Provider timer does not pause on hover or focus. | Deferred as existing package behavior; recovery remains inline for settings errors and no new timer policy was requested. | Reviewer report; existing provider contract |
+| F-07 | P2 | Source-only CSS tests were insufficient for provider DOM behavior. | Closed for this scope with focused unit cases plus browser runtime checks for real DOM, layering, wrapping, semantics, and keyboard dismissal. | `TC-079`, `TC-081`, CUA runtime evidence |
+
+### Validation
+
+- `npm.cmd run validate:conventions` — PASS (`filesScanned=72`).
+- `npm.cmd run lint` — PASS with no warnings.
+- `npm.cmd run typecheck` — PASS (`next typegen` and `tsc --noEmit`).
+- `npm.cmd test` — PASS (22 files, 103 tests).
+- `npm.cmd run test:coverage` — PASS (100%: 651/651 statements, 626/626 branches, 115/115 functions, 520/520 lines; 22 covered files).
+- `npm.cmd run build` — PASS (Next.js 16.4.6, all routes generated).
+- `npm.cmd run demo:validate` — PASS (5 jobs, 3 sources).
+- `git diff --check` — PASS.
+- Visual/runtime evidence: fresh local CUA tab at `1366x768`; the real warning rendered as a floating card with a 460px container, 280px text width, 70px text height, `position: fixed`, `z-index: 2147483000`, `role=status`, `aria-live=polite`, and a keyboard-dismissed close control. Browser console returned no warning or error entries.
+- Intentionally skipped: mobile visual QA, because the repository rule is desktop `1366x768` by default and the user explicitly asked not to do mobile. No responsive behavior was added.
+
+### Final status
+
+- `PASS` for the toast-layer correction. The local provider, wrapping, global layering, accessibility semantics, inline-validation ownership, tests, coverage, build, and desktop runtime evidence are closed. Live external persistence and provider collection remain outside this change and are not claimed here.
+
+## Development review: functional and data-flow closure
+
+### Change identity
+
+- Date: `2026-11-10`
+- Commit: working tree; no commit created because the checkout already contains user changes.
+- Intended outcome: close functional gaps in collection, validation, staging, persistence, provider status, runtime routing, and local saved-state behavior without claiming unavailable external integrations.
+- User or system problem: scrapers and storage needed evidence that data is collected, validated, deduplicated, staged safely, persisted truthfully, and rendered without stale or misleading state.
+- Changed scope: connector contracts/adapters, collection metrics, Apify transport cancellation, staging path guards, Supabase persistence/repository, provider status copy, runtime route boundary, decorative accessibility, saved-job persistence, toast ownership, and Agent memory/docs.
+- Owner modules: `src/lib/connectors/`, `src/lib/jobs/`, `scripts/collect.ts`, `scripts/agent-ingest.ts`, `src/lib/supabase/`, `src/app/providers/page.tsx`, `src/app/runs/page.tsx`, `src/components/`, and routed `Agent/` docs.
+- Test case IDs: `TC-022`, `TC-064` through `TC-072`, `TC-084` through `TC-103`.
+
+### Existing capability check
+
+- Inspected the existing connector contract, shared collector, batch validator, notification provider, local preference owner, repository, Supabase migration, Apify client, route shell, and current Agent routing documents.
+- Reused the existing provider, structured logging owner, data-origin UI, Supabase client boundary, and toast provider. No second notification system, database client, or UI primitive was added.
+- The additions are narrow boundary contracts: adapter metrics, canonical-conflict protection, source cleanup, abort propagation, and truth-preserving status copy. They are not generic data abstractions or duplicated UI owners.
+- Reuse decision: `REUSE` for existing owners; `CUSTOM` for the minimal `ConnectorFetchResult`, `PersistJobsOptions`, `abortable`, and staging safety checks.
+- Candidate sources: `LOCAL` and `NONE`; no tooltip, shadcn, Radix, Lucide, or external UI dependency was needed for this review.
+- Accessibility impact: decorative company initials are hidden from the accessibility tree; the existing toast close control remains named, keyboard accessible, and above shell chrome.
+- Toast policy: warnings and errors only through `src/components/notifications.ts`; field validation remains inline; no success toast was added.
+- Structured logging: `src/lib/logging.ts`; collection now reports `deactivated` and `canonicalConflicts`, and provider HTTP errors retain status, hostname, and retry-after metadata.
+
+### Reviewer assignment
+
+- Reviewer count: `2` completed.
+- Reviewer A: architecture, data flow, persistence collisions/retention, scripts, Apify limits, metrics, tests, failures, and route closure.
+- Reviewer B: runtime routes, provider status language, accessibility, toast regression, desktop QA, and user-facing intent.
+- Reviewer reports received: initial and final read-only reports from both reviewers; missing fresh visual capture from Reviewer B was replaced by the lead's fresh CUA run at `1366x768`.
+
+### Findings and disposition
+
+| ID | Severity | Finding | Disposition | Evidence |
+| --- | --- | --- | --- | --- |
+| R-001 | P1 | Existing Supabase rows could collide on unique `canonical_url` while upsert conflicted only on source identity. | Fixed by prechecking canonical URLs and reporting/skipping cross-source conflicts instead of failing the batch. | `src/lib/supabase/admin.ts`; `TC-101`, `TC-103` |
+| R-002 | P1 | Stale offers were never deactivated and inactive rows were not filtered. | Fixed: complete successful sources deactivate unseen active rows; failed sources are excluded; repository reads active rows only. | `src/lib/supabase/admin.ts`; `src/lib/jobs/repository.ts`; `TC-094`, `TC-098`, `TC-100` |
+| R-003 | P1 | `/providers` could trigger a Next.js dynamic prerender diagnostic. | Fixed with the route's explicit `instant = false` boundary and verified in build, HTTP smoke, and desktop runtime. | `src/app/providers/page.tsx`; Next dev log; CUA `1366x768` |
+| R-004 | P1 | Adapter-dropped malformed rows were invisible in collection metrics. | Fixed with `ConnectorFetchResult` and real received/invalid counts for Remotive, Jobicy, Remote OK, and Apify. | `src/lib/connectors/`; `src/lib/jobs/collection.ts`; `TC-064` to `TC-066`, `TC-096`; live collect 63/63 |
+| R-005 | P1 | Saved-job state could update in memory even when localStorage failed. | Fixed by writing storage before notifying listeners and showing an error without claiming success. | `src/components/local-preferences.ts`; `src/components/save-job-button.tsx`; `TC-092`, `TC-093` |
+| R-006 | P2 | Collection path validation happened after provider calls and agent ingest accepted any project path. | Fixed: output is validated before network calls; ingest is restricted to staging and realpath-checked; symlink output files are rejected. | `scripts/collect.ts`; `scripts/agent-ingest.ts`; `src/lib/jobs/collection-command.ts`; live staging/guard runs |
+| R-007 | P2 | Apify deadline signal did not reach the production connector transport. | Fixed for live connector collection by using cancellable native fetch; SDK promises also stop blocking the caller through `abortable`. | `src/lib/connectors/apify.ts`; `src/lib/apify/client.ts`; `TC-097`, `TC-099`, `TC-102` |
+| R-008 | P2 | Provider labels and status copy could imply availability that had not been checked. | Fixed with human-readable source labels and `Configurada`/`Se verifica al ejecutar`; Apify states now distinguish disabled, blocked, unobserved, and ready. | connector adapters; `src/app/providers/page.tsx`; CUA AX at 1366x768 |
+| R-009 | P2 | Decorative company initials polluted the accessibility tree and the `/runs` empty CTA pointed at unrelated settings copy. | Fixed with `aria-hidden` and by removing the misleading CTA. | `src/components/ui.tsx`; `src/app/runs/page.tsx`; CUA AX |
+| R-010 | P2 | Source-run history table is defined but collection does not yet write source-run rows. | Deferred and kept explicit: `/runs` says history will connect when Supabase is configured and does not invent production executions. | `supabase/migrations/0001_initial.sql`; `src/app/runs/page.tsx`; honest-status contract |
+| R-011 | P2 | Supabase multi-step writes are not transactional from the client boundary. | Deferred to a configured Supabase integration/RPC decision; no live credentials or instance were available to verify a transaction owner safely. | Reviewer A; `src/lib/supabase/admin.ts`; no live Supabase config |
+
+### Validation
+
+- `npm.cmd test` — PASS: 22 files, 103 tests.
+- `npm.cmd run test:coverage` — PASS: 100% of the configured gate, 651/651 statements, 626/626 branches, 115/115 functions, 520/520 lines.
+- `npm.cmd run validate:conventions` — PASS, `filesScanned=72`.
+- `npm.cmd run lint` — PASS with no warnings.
+- `npm.cmd run typecheck` — PASS.
+- `npm.cmd run build` — PASS, Next.js 16.4.6, all routes generated.
+- `npm.cmd run demo:validate` — PASS, 5 jobs and 3 sources.
+- `npm.cmd audit --omit=dev --audit-level=high` — PASS, 0 production vulnerabilities. The known moderate dev-only advisory remains documented in `Agent/core/env-scripts-quality.md`.
+- `npm.cmd run collect -- --output data/agent-staging/audit-20261110-git-final.json` — PASS: 3 connectors, 63 received, 62 valid, 62 unique, 1 invalid, 0 duplicates; labels `Remotive`, `Jobicy`, `Remote OK`; artifact removed after inspection.
+- `npm.cmd run collect` — PASS: 3 connectors, 63 received, 62 valid, 62 unique, 1 invalid, 0 failures, `persisted=0`, `deactivated=0`, `canonicalConflicts=0`, followed by the truthful `persistence_skipped` warning because Supabase service credentials are absent.
+- `npm.cmd run agent:ingest -- data/demo/jobs.json` — FAIL as intended before read/write: path rejected outside `data/agent-staging`.
+- `npm.cmd run apify:usage` — PASS: no ledger, 0 observed runs, 0 observed cost.
+- HTTP smoke against localhost: `/`, `/jobs`, `/jobs?view=saved`, `/providers`, `/runs`, `/settings`, `/jobs/not-found`, `/api/health`, and `/api/jobs?q=React` all responded as expected; API health reported `dataOrigin=demo`, React returned 2 jobs, and the not-found response included the noindex marker.
+- Desktop visual/runtime QA at `1366x768`: no overlap, clipping, stale imagery, hidden text, or console errors; provider statuses, runs copy, settings state, saved state, route navigation, search/reset, and toast layering were observed.
+- Intentionally skipped: mobile QA per the repository/user rule; live Supabase persistence, source-run writes, and billable Apify execution because credentials/instance/ledger are unavailable. No external application, message, account, or deployment action was performed.
+
+### Final status
+
+- `PARTIAL`: the local demo, manual scraper, validation, staging, saved-state, routing, accessibility, toast, and failure-isolation paths are closed with evidence. Live Supabase persistence and source-run history still need a configured local Supabase instance plus migration/integration validation before they can be claimed active.
+
+## Follow-up review: retention quality, cancellation receipts, and Git delivery
+
+- Date: `2026-11-10`
+- Commit: `7fbdc6c` on `codex/system-audit` before the documentation-only amend.
+- Intended outcome: respond to the final read-only reviewer pass before publishing the complete working tree, while preserving honest boundaries for unavailable external systems.
+- Reviewer count: `2` completed read-only reports. Reviewer A audited data retention, staging, Apify transport, persistence, and observability. Reviewer B audited desktop runtime, toast layering, provider copy, accessibility, routes, and product intent. Neither reviewer edited files or performed Git writes.
+- Findings and disposition:
+  - `R-012` P1: an all-invalid provider response could qualify for stale-row cleanup. Fixed with per-source collection statistics and a cleanup gate that accepts only a valid row or an explicitly empty successful response; `TC-104` covers the contract.
+  - `R-013` P2: cancellation after an Apify run receipt could lose the receipt during polling. Fixed by wrapping REST and SDK polling cancellation in `ApifyRunError` with the observed run; `TC-105` covers REST cancellation, SDK cancellation, and non-abort polling failure. Cancellation before a run ID exists remains inherently unreceiptable and is documented.
+  - `R-014` P2: Remote OK treated any malformed first item as its legal header. Fixed by recognizing the legal marker explicitly; `TC-066` now covers a malformed first item without a header.
+  - `R-015` P2: `job_sources.last_seen_at` was not refreshed. Fixed by including the collection timestamp in source-link upserts and asserting the payload in `TC-085`.
+  - `R-016` P2: the Apify documentation overstated the production SDK transport. Corrected to document the native cancellable REST path, the injectable test transport, and the retained SDK boundary.
+  - `R-017` P2: the reviewer requested a fresh accessibility-tree confirmation for decorative company initials. The source contract remains correct with `aria-hidden="true"`; this is retained as a browser/assistive-technology follow-up rather than changed speculatively.
+  - `R-018` P2: `source_runs` persistence and transactional Supabase writes remain external integration gaps. They are not claimed active without a configured Supabase instance and migration-backed integration test.
+- Validation after remediation: `npm.cmd test` — PASS, 22 files / 105 tests; `npm.cmd run test:coverage` — PASS, 100% (667/667 statements, 637/637 branches, 115/115 functions, 534/534 lines). The full lint, typecheck, build, conventions, demo, production audit, collector, HTTP smoke, desktop QA, and Husky gates are rerun before the final commit/push and recorded with their final commit below.
+- Scope note: mobile QA remains intentionally skipped under the desktop-default repository/user rule. No external message, application, account, deployment, or paid Apify execution was performed.

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseCollectArgs, resolveProjectPath } from "./collection-command";
+import { parseCollectArgs, resolveProjectPath, resolveStagingPath } from "./collection-command";
 
 describe("contrato del comando collect", () => {
   it("TC-028 parses the optional staging output", () => {
@@ -20,5 +20,7 @@ describe("contrato del comando collect", () => {
     expect(resolveProjectPath("data/agent-staging/run.json", "D:\\Programas\\radar-laboral")).toBe("D:\\Programas\\radar-laboral\\data\\agent-staging\\run.json");
     expect(() => resolveProjectPath("..\\outside.json", "D:\\Programas\\radar-laboral")).toThrow("dentro del proyecto");
     expect(() => resolveProjectPath("D:\\other\\outside.json", "C:\\project")).toThrow("dentro del proyecto");
+    expect(resolveStagingPath("data/agent-staging/run.json", "D:\\Programas\\radar-laboral")).toBe("D:\\Programas\\radar-laboral\\data\\agent-staging\\run.json");
+    expect(() => resolveStagingPath("data/demo/jobs.json", "D:\\Programas\\radar-laboral")).toThrow("data/agent-staging");
   });
 });

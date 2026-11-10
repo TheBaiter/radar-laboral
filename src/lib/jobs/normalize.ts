@@ -20,9 +20,14 @@ export function jobKey(job: Pick<Job, "source" | "externalId" | "url">): string 
 
 export function dedupeJobs(jobs: Job[]): Job[] {
   const unique = new Map<string, Job>();
+  const seen = new Set<string>();
   for (const job of jobs) {
-    const key = jobKey(job);
-    if (!unique.has(key)) unique.set(key, job);
+    const identityKey = jobKey(job);
+    const urlKey = `url:${canonicalizeUrl(job.url).toLowerCase()}`;
+    if (seen.has(identityKey) || seen.has(urlKey)) continue;
+    unique.set(identityKey, job);
+    seen.add(identityKey);
+    seen.add(urlKey);
   }
   return [...unique.values()];
 }

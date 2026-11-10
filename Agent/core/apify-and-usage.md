@@ -25,11 +25,11 @@ This document owns the optional Apify Actor adapter, explicit spend gates, local
 - The configured actor must be in the explicit allowlist. The per-run cap is reduced to the remaining cumulative budget.
 - The base URL is not user-controlled: runtime requests are restricted to `https://api.apify.com` over HTTPS.
 - A previous run with unknown dollar usage blocks the next live run. This prevents the local ledger from silently undercounting spend.
-- No automatic retry is used for an Actor start. A known run ID is preserved when a later dataset read fails.
+- No automatic retry is used for an Actor start. A known run ID is preserved when a later poll or dataset read fails, including cancellation after the run receipt is observed. Cancellation before Apify returns a run ID cannot produce a receipt and remains an external limitation.
 
 ## Official application integration
 
-The application follows Apify's agent guidance for code that outlives an interactive session: it uses the official `apify-client` package server-side with the token from `.env.local`. The REST-shaped transport remains injectable only for deterministic unit tests; the default runtime adapter does not call Apify through the browser or the UI.
+The application keeps the official `apify-client` package server-side for the SDK boundary, but the production connector deliberately uses the server-side REST-shaped transport so the collection deadline can reach native `fetch` cancellation. The transport remains injectable for deterministic tests, and `runApifyActor` retains the SDK path when no fetcher is supplied. The default runtime adapter never calls Apify through the browser or the UI.
 
 ## Environment contract
 

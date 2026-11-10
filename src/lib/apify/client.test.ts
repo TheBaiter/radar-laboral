@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { ApifyRunError, createApifyClient, runApifyActor, type ApifyClientFactory, type ApifyFetch } from "./client";
+import { abortable, ApifyRunError, createApifyClient, runApifyActor, type ApifyClientFactory, type ApifyFetch } from "./client";
 import type { ApifyConfig } from "./config";
 
 const config: ApifyConfig = { runMode: "live", apiToken: "test-token", actorId: "owner~actor", baseUrl: "https://api.apify.com", maxTotalChargeUsd: 0.5, budgetUsd: 1, allowedActors: ["owner~actor"], maxRunsPerCommand: 1, maxItems: 25, timeoutSecs: 300, waitForFinishSecs: 0, maxPolls: 1, input: {} };
@@ -87,5 +87,77 @@ describe("Apify REST client", () => {
 
     const invalidRunFactory = vi.fn<ApifyClientFactory>().mockReturnValue({ actor: () => ({ call: vi.fn().mockResolvedValue(null) }), run: () => ({ get: vi.fn() }), dataset: () => ({ listItems: vi.fn() }) });
     await expect(runApifyActor(config, {}, undefined, invalidRunFactory)).rejects.toThrow("run válido");
+  });
+
+  it("TC-099 aborts an SDK request before it can keep a collection open", async () => {
+    const alreadyAborted = new AbortController();
+    alreadyAborted.abort(new Error("cancelled before start"));
+    const factory = vi.fn<ApifyClientFactory>().mockReturnValue({ actor: () => ({ call: vi.fn().mockReturnValue(new Promise(() => undefined)) }), run: () => ({ get: vi.fn() }), dataset: () => ({ listItems: vi.fn() }) });
+    await expect(runApifyActor(config, {}, undefined, factory, alreadyAborted.signal)).rejects.toThrow("cancelled before start");
+
+    const controller = new AbortController();
+    const pending = runApifyActor(config, {}, undefined, factory, controller.signal);
+    controller.abort("cancelled during request");
+    await expect(pending).rejects.toThrow("cancelada");
+
+    const directAlreadyAborted = new AbortController();
+    directAlreadyAborted.abort(new Error("direct cancellation"));
+    await expect(abortable(Promise.resolve("ignored"), directAlreadyAborted.signal)).rejects.toThrow("direct cancellation");
+    const directCompleteController = new AbortController();
+    await expect(abortable(Promise.resolve("complete"), directCompleteController.signal)).resolves.toBe("complete");
+    const directFallbackAlreadyAborted = new AbortController();
+    directFallbackAlreadyAborted.abort("fallback cancellation");
+    await expect(abortable(Promise.resolve("ignored"), directFallbackAlreadyAborted.signal)).rejects.toThrow("cancelada");
+    const directController = new AbortController();
+    const directPending = abortable(new Promise(() => undefined), directController.signal);
+    directController.abort("direct cancellation");
+    await expect(directPending).rejects.toThrow("cancelada");
+    const directErrorController = new AbortController();
+    const directErrorPending = abortable(new Promise(() => undefined), directErrorController.signal);
+    directErrorController.abort(new Error("direct error cancellation"));
+    await expect(directErrorPending).rejects.toThrow("direct error cancellation");
+  });
+
+  it("TC-105 preserves the observed REST run receipt when polling is cancelled", async () => {
+    const controller = new AbortController();
+    const fetcher = vi.fn<ApifyFetch>()
+      .mockResolvedValueOnce(response(runPayload({ status: "RUNNING" })))
+      .mockImplementationOnce((_url, init) => new Promise<Response>((_resolve, reject) => {
+        if (init?.signal?.aborted) {
+          reject(new Error("request cancelled"));
+          return;
+        }
+        init?.signal?.addEventListener("abort", () => reject(new Error("request cancelled")), { once: true });
+      }));
+    const pending = runApifyActor({ ...config, maxPolls: 1 }, {}, fetcher, undefined, controller.signal);
+
+    controller.abort("cancelled after run receipt");
+
+    await expect(pending).rejects.toMatchObject({ name: "ApifyRunError", run: expect.objectContaining({ id: "run-001" }) });
+
+    const failedPoll = vi.fn<ApifyFetch>()
+      .mockResolvedValueOnce(response(runPayload({ status: "RUNNING" })))
+      .mockResolvedValueOnce(response({ message: "poll failed" }, false, 500));
+    await expect(runApifyActor({ ...config, maxPolls: 1 }, {}, failedPoll)).rejects.toThrow("HTTP 500");
+
+    const sdkAbortController = new AbortController();
+    let resolvePollStarted: (() => void) | undefined;
+    const pollStarted = new Promise<void>((resolve) => { resolvePollStarted = resolve; });
+    const sdkPoll = vi.fn().mockImplementation(() => new Promise<unknown>((_resolve, reject) => {
+      resolvePollStarted?.();
+      if (sdkAbortController.signal.aborted) {
+        reject(new Error("poll cancelled"));
+        return;
+      }
+      sdkAbortController.signal.addEventListener("abort", () => reject(new Error("poll cancelled")), { once: true });
+    }));
+    const sdkAbortFactory = vi.fn<ApifyClientFactory>().mockReturnValue({ actor: () => ({ call: vi.fn().mockResolvedValue(runPayload({ status: "RUNNING" })) }), run: () => ({ get: sdkPoll }), dataset: () => ({ listItems: vi.fn() }) });
+    const sdkPending = runApifyActor({ ...config, maxPolls: 1 }, {}, undefined, sdkAbortFactory, sdkAbortController.signal);
+    await pollStarted;
+    sdkAbortController.abort("sdk poll cancelled");
+    await expect(sdkPending).rejects.toMatchObject({ name: "ApifyRunError", run: expect.objectContaining({ id: "run-001" }) });
+
+    const sdkFailureFactory = vi.fn<ApifyClientFactory>().mockReturnValue({ actor: () => ({ call: vi.fn().mockResolvedValue(runPayload({ status: "RUNNING" })) }), run: () => ({ get: vi.fn().mockRejectedValue(new Error("sdk poll failed")) }), dataset: () => ({ listItems: vi.fn() }) });
+    await expect(runApifyActor({ ...config, maxPolls: 1 }, {}, undefined, sdkFailureFactory)).rejects.toThrow("sdk poll failed");
   });
 });

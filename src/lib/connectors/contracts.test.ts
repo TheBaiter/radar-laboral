@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { asWorkMode, ConnectorHttpError, createNormalizedJob, fetchJson } from "./contracts";
+import { asWorkMode, ConnectorHttpError, createNormalizedJob, fetchJson, tryCreateNormalizedJob } from "./contracts";
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -19,10 +19,18 @@ describe("contrato común de conectores", () => {
   });
 
   it("TC-007 creates a normalized job with safe metadata", () => {
-    const job = createNormalizedJob({ externalId: "1", source: "test", title: "Role", company: "Company", location: "Remote", salary: null, postedAt: "2026-11-09T00:00:00.000Z", url: "https://example.com/job/1", tags: [], description: "<p>Text</p>" });
+    const job = createNormalizedJob({ externalId: " 1 ", source: " test ", title: " Role ", company: " Company ", location: " Remote ", salary: " ", postedAt: "2026-11-09T00:00:00.000Z", url: "https://example.com/job/1", tags: [" React ", ""], description: "<p>Text</p>" });
     expect(job.description).toBe("Text");
     expect(job.discoveredAt).toBeTruthy();
     expect(job.sourceLabel).toBe("test");
+    expect(createNormalizedJob({ externalId: "5", source: "remoteok", sourceLabel: "Remote OK", title: "Role", company: "Company", location: "Remote", salary: null, postedAt: "2026-11-09T00:00:00.000Z", url: "https://example.com/job/5", tags: [], description: "Plain" }).sourceLabel).toBe("Remote OK");
+    expect(job.title).toBe("Role");
+    expect(job.salary).toBeNull();
+    expect(job.tags).toEqual(["React"]);
+    expect(createNormalizedJob({ externalId: "4", source: "test", title: "Role", company: "Company", location: "Remote", salary: null, postedAt: "2026-11-08T21:47:58", url: "https://example.com/job/4", tags: [], description: "Plain" }).postedAt).toBe("2026-11-08T21:47:58.000Z");
+    expect(createNormalizedJob({ externalId: "3", source: "test", title: "Role", company: "Company", location: "   ", salary: null, postedAt: "2026-11-09T00:00:00.000Z", url: "https://example.com/job/3", tags: [], description: "Plain" }).location).toBe("No informado");
+    expect(() => createNormalizedJob({ externalId: "2", source: "test", title: "Role", company: "Company", location: "Remote", salary: null, postedAt: "not-a-date", url: "https://example.com/job/2", tags: [], description: "Plain" })).toThrow();
+    expect(tryCreateNormalizedJob({ externalId: "2", source: "test", title: "Role", company: "Company", location: "Remote", salary: null, postedAt: "not-a-date", url: "https://example.com/job/2", tags: [], description: "Plain" })).toBeNull();
   });
 
   it("TC-008 preserves explicit mode and accepts JSON responses", async () => {

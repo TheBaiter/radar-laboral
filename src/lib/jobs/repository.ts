@@ -45,7 +45,7 @@ export async function getJobsWithOrigin(): Promise<JobsResult> {
     process.env.SUPABASE_SERVICE_ROLE_KEY!,
     { auth: { persistSession: false, autoRefreshToken: false } },
   );
-  const { data, error } = await client.from("jobs").select("*").order("published_at", { ascending: false }).limit(100);
+  const { data, error } = await client.from("jobs").select("*").eq("is_active", true).order("published_at", { ascending: false }).limit(100);
   if (error || !data) return { jobs: demoJobs, origin: "fallback" };
   return { jobs: data.flatMap((row) => { const job = mapRow(row as Record<string, unknown>); return job ? [job] : []; }), origin: "supabase" };
 }

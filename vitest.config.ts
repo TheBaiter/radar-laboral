@@ -31,6 +31,7 @@ export default defineConfig({
         "src/lib/apify/readiness.ts",
         "src/lib/connectors/apify.ts",
         "src/lib/connectors/index.ts",
+        "src/lib/supabase/admin.ts",
       ],
       thresholds: { lines: 100, functions: 100, statements: 100, branches: 100 },
     },

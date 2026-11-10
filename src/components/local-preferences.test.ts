@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { getStorageEventValue, saveSettings } from "./local-preferences";
+import { getStorageEventValue, saveSettings, updateSavedJob } from "./local-preferences";
 
 const validSettings = { roles: "Frontend", technologies: "React", locations: "Argentina", mode: "Remoto e híbrido" };
 
@@ -37,5 +37,26 @@ describe("local preferences persistence", () => {
   it("TC-078 resets saved and settings snapshots after localStorage.clear", () => {
     expect(getStorageEventValue("radar-laboral:v1:saved-jobs", { key: null, newValue: null })).toBe("[]");
     expect(getStorageEventValue("radar-laboral:v1:settings", { key: null, newValue: null })).toBe("null");
+  });
+
+  it("TC-092 reports a successful saved-job write", () => {
+    const storage = { setItem: vi.fn() };
+    vi.stubGlobal("window", { localStorage: storage });
+
+    expect(updateSavedJob("job-092", true)).toBe(true);
+    expect(storage.setItem).toHaveBeenCalledWith("radar-laboral:v1:saved-jobs", expect.stringContaining("job-092"));
+  });
+
+  it("TC-093 keeps saved state unchanged when the browser write fails", () => {
+    const blockedStorage = { setItem: vi.fn(() => { throw new Error("storage blocked"); }) };
+    vi.stubGlobal("window", { localStorage: blockedStorage });
+
+    expect(updateSavedJob("job-093", true)).toBe(false);
+    expect(blockedStorage.setItem).toHaveBeenCalledTimes(1);
+
+    const workingStorage = { setItem: vi.fn() };
+    vi.stubGlobal("window", { localStorage: workingStorage });
+    expect(updateSavedJob("job-094", true)).toBe(true);
+    expect(workingStorage.setItem.mock.calls[0]?.[1]).not.toContain("job-093");
   });
 });

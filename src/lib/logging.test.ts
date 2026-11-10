@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { ConnectorHttpError } from "./connectors/contracts";
 import { logError, logEvent } from "./logging";
 
 describe("structured logging", () => {
@@ -33,6 +34,14 @@ describe("structured logging", () => {
     Object.defineProperty(withoutStack, "stack", { value: undefined });
     logError("app.failed", withoutStack);
     expect(JSON.parse(error.mock.calls[2][0]).context.error).toEqual({ name: "Error", message: "without stack" });
+  });
+
+  it("TC-095 preserves provider retry metadata in structured errors", () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => undefined);
+
+    logError("connector.failed", new ConnectorHttpError(429, "example.com", "30"));
+
+    expect(JSON.parse(error.mock.calls[0][0]).context.error).toMatchObject({ name: "ConnectorHttpError", status: "429", hostname: "example.com", retryAfter: "30" });
   });
 });
 

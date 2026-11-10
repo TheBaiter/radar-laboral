@@ -36,6 +36,7 @@ export function normalizeApifyItem(value: unknown): NormalizedJob | null {
     return createNormalizedJob({
       externalId: asText(item, ["externalId", "id", "jobId"]) ?? url,
       source: "apify",
+      sourceLabel: "Apify",
       title,
       company,
       location: asText(item, ["location", "candidateRequiredLocation", "jobGeo"]) ?? "No informado",
@@ -67,12 +68,15 @@ export function createApifyConnector(config: ApifyConfig, options: { recordUsage
       runCount += 1;
       const input = { ...config.input, ...(context.query ? { query: context.query } : {}), ...(context.limit ? { limit: Math.min(context.limit, config.maxItems) } : {}) };
       try {
-        const result = await runApifyActor(config, input, options.fetcher);
+        // The REST transport is the cancellable production path when collection supplies its deadline.
+        const transport = options.fetcher ?? globalThis.fetch;
+        const result = await runApifyActor(config, input, transport, undefined, context.signal);
         await options.recordUsage?.(createApifyUsageRecord(result.run, result.items.length));
-        return result.items.flatMap((item) => {
+      const jobs = result.items.flatMap((item) => {
           const normalized = normalizeApifyItem(item);
           return normalized ? [normalized] : [];
         });
+      return { jobs, received: result.items.length, invalid: result.items.length - jobs.length };
       } catch (error) {
         if (error instanceof ApifyRunError) await options.recordUsage?.(createApifyUsageRecord(error.run, 0));
         throw error;

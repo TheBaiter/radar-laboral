@@ -18,7 +18,7 @@ This document routes frontend behavior, visible state, and interaction ownership
 
 - The home is the primary almost-static surface: one hero, compact metrics, search, filters, tags, and floating cards.
 - Desktop uses a shared sidebar, topbar, content gutter, and constrained content width.
-- Mobile uses a compact navigation row below the topbar.
+- Mobile uses a compact navigation row below the topbar when responsive QA is in scope.
 - Each job has one primary detail link. Save is the only independent action.
 - Demo or fallback provenance must remain explicit and derived from the repository result.
 - Search, source, sort, view, and saved state are component state unless a persistence layer is verified.
@@ -41,4 +41,4 @@ This document routes frontend behavior, visible state, and interaction ownership
 
 ## Validation
 
-Read `ui-plan.md` for the current visual decisions and evidence. Run the UI skill preflight, test at 1366x768 and a mobile viewport, inspect focus and overflow, and check browser console output.
+Read `ui-plan.md` for the current visual decisions and evidence. Run the UI skill preflight, test at 1366x768, and add a mobile viewport only when explicitly requested or when the change is specifically responsive. Inspect focus and overflow, and check browser console output.

@@ -39,7 +39,13 @@ npm run collect
 
 The command calls the configured connectors with a bounded limit, validates the normalized output, removes duplicates, and upserts into Supabase only when the server-side configuration is present. Without that configuration it reports `persistence_skipped`; it does not silently replace the demo snapshot with live data.
 
-When a collection context provides `timeoutMs`, each provider receives a bounded `AbortSignal`. The current CLI uses a 30-second provider deadline so a stalled source cannot keep the local workflow open indefinitely. Unknown provider work-mode values are normalized to `No informado` rather than guessed as remote.
+Staged output is resolved after its parent directory is created and realpathed; an output file that is itself a symlink is rejected so collection cannot write through staging to another location.
+
+When a collection context provides `timeoutMs`, each provider receives a bounded `AbortSignal`. The current CLI uses a 30-second provider deadline so a stalled source cannot keep the local workflow open indefinitely. Unknown provider work-mode values are normalized to `No informado` rather than guessed as remote. A source is eligible for stale-row cleanup only when it returns at least one valid row or an explicitly empty successful response; an all-invalid response is kept out of cleanup so bad source data cannot hide prior offers.
+
+When Supabase persistence is enabled, a completed source updates `last_seen_at` and reactivates rows it returned. Rows not seen in that completed source are marked inactive and the repository reads only active rows. A failed source is excluded from that cleanup, so one provider outage does not hide its previous offers. Agent-reviewed batches do not deactivate sources because they are filtered snapshots, not complete provider responses.
+
+Before the job upsert, persistence checks existing canonical URLs. A cross-source collision is reported in `canonicalConflicts` and skipped instead of violating the database unique constraint or failing the complete batch.
 
 Apify is not called by default. Read `Agent/core/apify-and-usage.md` before enabling it. Live mode requires an allowlisted actor, a per-run charge cap, and a cumulative budget. Each observed run is recorded in the ignored local usage ledger.
 
@@ -74,7 +80,7 @@ Use this mode for `Revisa postulaciones para mi`.
    npm run agent:ingest -- data/agent-staging/<run-id>.processed.json
    ```
 
-   The command validates and deduplicates again, persists to Supabase when configured, and writes the validated local demo projection for fallback and local review. It rejects a raw `agent-input` batch so unreviewed collection output cannot enter the UI through this path.
+   The command validates and deduplicates again, persists to Supabase when configured, and writes the validated local demo projection for fallback and local review. The input path must resolve inside `data/agent-staging/`, including after symlink resolution. It rejects a raw `agent-input` batch so unreviewed collection output cannot enter the UI through this path.
 
 The agent reports the actual tool state: `available and used`, `configured but not used`, `unavailable`, or `not configured`. Apify is used only when it is actually available and authorized in the current session.
 

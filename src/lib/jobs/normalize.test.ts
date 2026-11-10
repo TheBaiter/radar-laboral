@@ -16,12 +16,14 @@ describe("normalización de ofertas", () => {
     expect(canonicalizeUrl("not a url")).toBe("not a url");
   });
 
-  it("TC-003 deduplicates jobs by provider and external identity", () => {
+  it("TC-003 deduplicates jobs by provider identity and canonical URL", () => {
     const duplicate = { ...fixtureJobs[0], title: "Mismo puesto actualizado" };
+    const sameUrlDifferentIdentity = { ...fixtureJobs[1], source: "otro-proveedor", externalId: "different-id", url: fixtureJobs[0].url };
     const jobs = dedupeJobs([fixtureJobs[0], duplicate, fixtureJobs[1]]);
     expect(jobs).toHaveLength(2);
     expect(jobKey(fixtureJobs[0])).toBe(jobKey(duplicate));
     expect(jobKey({ ...fixtureJobs[0], externalId: "" })).toContain("remotive:");
     expect(dedupeJobs([])).toEqual([]);
+    expect(dedupeJobs([fixtureJobs[0], sameUrlDifferentIdentity])).toHaveLength(1);
   });
 });

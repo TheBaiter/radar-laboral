@@ -15,7 +15,7 @@ For error memory, start at `Agent/error-memory/errors/INDEX.md`, search only the
 
 For QA credentials, ask before writing any credential value. Store only approved local, demo, or test access information; otherwise document environment variable names and setup instructions.
 
-Read source code before editing. Use `apply_patch`. Before delivery, inspect the diff and run checks appropriate to the change. For UI work, use `$intensive-ui-questioning`, validate at 1366x768 and mobile, and inspect console errors, overlap, clipping, stale content, and data provenance.
+Read source code before editing. Use `apply_patch`. Before delivery, inspect the diff and run checks appropriate to the change. For UI work, use `$intensive-ui-questioning`, validate at 1366x768 by default, and add mobile only when explicitly requested or when the change is responsive. Inspect console errors, overlap, clipping, stale content, and data provenance.
 
 Architecture and intent:
 

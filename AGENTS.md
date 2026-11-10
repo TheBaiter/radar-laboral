@@ -100,7 +100,7 @@ Before delivery, read the relevant Agent documents, inspect the diff, create the
 - Source, API, repository, connector, or script change: coverage.
 - Build, dependency, configuration, or route change: build.
 - Demo data or ingestion change: demo validation.
-- Visible UI change: runtime smoke and visual QA at desktop and mobile sizes.
+- Visible UI change: runtime smoke and visual QA at the required desktop size; add mobile QA only when the user requests it or the change is specifically responsive.
 
 Record the command, result, date, commit, and intentionally skipped checks in `test_case.md`. Previous evidence cannot be reused after source changes.
 
@@ -114,7 +114,7 @@ npm run build
 npm run demo:validate
 ```
 
-When UI is changed, run the local server, smoke the relevant interaction, and perform visual QA at 1366x768 plus a mobile viewport. Check for overlap, clipping, stale images, hidden text, console errors, and false data claims.
+When UI is changed, run the local server, smoke the relevant interaction, and perform visual QA at 1366x768. Add a mobile viewport only when the user requests mobile validation or the change affects responsive behavior. Check for overlap, clipping, stale images, hidden text, console errors, and false data claims.
 
 ## Current architecture
 

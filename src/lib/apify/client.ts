@@ -49,6 +49,17 @@ async function requestJson(fetcher: ApifyFetch, url: string, config: ApifyConfig
   return response.json();
 }
 
+/** Adds caller cancellation to SDK promises that do not expose a native signal option. */
+export function abortable<T>(promise: Promise<T>, signal?: AbortSignal): Promise<T> {
+  if (!signal) return promise;
+  if (signal.aborted) return Promise.reject(signal.reason instanceof Error ? signal.reason : new Error("La consulta a Apify fue cancelada"));
+  return new Promise<T>((resolve, reject) => {
+    const onAbort = () => reject(signal.reason instanceof Error ? signal.reason : new Error("La consulta a Apify fue cancelada"));
+    signal.addEventListener("abort", onAbort, { once: true });
+    promise.then(resolve, reject).finally(() => signal.removeEventListener("abort", onAbort));
+  });
+}
+
 function buildRunUrl(config: ApifyConfig): string {
   const url = new URL(`/v2/actors/${encodeURIComponent(config.actorId!)}/runs`, config.baseUrl);
   url.searchParams.set("waitForFinish", String(config.waitForFinishSecs));
@@ -58,12 +69,17 @@ function buildRunUrl(config: ApifyConfig): string {
   return url.toString();
 }
 
-async function waitForRun(fetcher: ApifyFetch, config: ApifyConfig, run: ApifyRun): Promise<ApifyRun> {
+async function waitForRun(fetcher: ApifyFetch, config: ApifyConfig, run: ApifyRun, signal?: AbortSignal): Promise<ApifyRun> {
   let current = run;
   for (let attempt = 0; attempt < config.maxPolls && !isTerminal(current.status); attempt += 1) {
     const url = new URL(`/v2/actor-runs/${encodeURIComponent(current.id)}`, config.baseUrl);
     url.searchParams.set("waitForFinish", String(config.waitForFinishSecs));
-    current = apifyRunSchema.parse(await requestJson(fetcher, url.toString(), config));
+    try {
+      current = apifyRunSchema.parse(await requestJson(fetcher, url.toString(), config, { signal }));
+    } catch (error) {
+      if (signal?.aborted) throw new ApifyRunError("Apify fue cancelado después de iniciar el Actor", current);
+      throw error;
+    }
   }
   return current;
 }
@@ -87,17 +103,23 @@ export function createApifyClient(config: ApifyConfig): ApifyClientPort {
   return new ApifyClient({ token: config.apiToken, baseUrl: config.baseUrl, timeoutSecs: config.timeoutSecs }) as unknown as ApifyClientPort;
 }
 
-async function runWithSdk(config: ApifyConfig, input: Record<string, unknown>, createClient: ApifyClientFactory): Promise<{ run: ApifyRun; items: unknown[] }> {
+async function runWithSdk(config: ApifyConfig, input: Record<string, unknown>, createClient: ApifyClientFactory, signal?: AbortSignal): Promise<{ run: ApifyRun; items: unknown[] }> {
   const client = createClient(config);
-  let current = parseSdkRun(await client.actor(config.actorId!).call(input, {
+  let current = parseSdkRun(await abortable(client.actor(config.actorId!).call(input, {
     waitSecs: config.waitForFinishSecs,
     maxTotalChargeUsd: config.maxTotalChargeUsd,
     maxItems: config.maxItems,
     timeout: config.timeoutSecs,
     log: null,
-  }));
+  }), signal));
   for (let attempt = 0; attempt < config.maxPolls && !isTerminal(current.status); attempt += 1) {
-    const next = await client.run(current.id).get({ waitForFinish: config.waitForFinishSecs });
+    let next: unknown | undefined;
+    try {
+      next = await abortable(client.run(current.id).get({ waitForFinish: config.waitForFinishSecs }), signal);
+    } catch (error) {
+      if (signal?.aborted) throw new ApifyRunError("Apify fue cancelado después de iniciar el Actor", current);
+      throw error;
+    }
     if (!next) throw new ApifyRunError("Apify no devolvió el run durante la espera", current);
     current = parseSdkRun(next);
   }
@@ -105,7 +127,7 @@ async function runWithSdk(config: ApifyConfig, input: Record<string, unknown>, c
   if (!current.defaultDatasetId) throw new ApifyRunError("Apify no devolvió un dataset por defecto", current);
   let dataset: { items: unknown[] };
   try {
-    dataset = await client.dataset(current.defaultDatasetId).listItems({ clean: true, limit: config.maxItems });
+    dataset = await abortable(client.dataset(current.defaultDatasetId).listItems({ clean: true, limit: config.maxItems }), signal);
   } catch {
     throw new ApifyRunError("Apify no pudo leer el dataset después de ejecutar el Actor", current);
   }
@@ -114,12 +136,12 @@ async function runWithSdk(config: ApifyConfig, input: Record<string, unknown>, c
 }
 
 /** Starts an explicitly enabled Actor, waits within the configured bound, and fetches its default dataset. */
-export async function runApifyActor(config: ApifyConfig, input: Record<string, unknown>, fetcher?: ApifyFetch, createClient: ApifyClientFactory = createApifyClient): Promise<{ run: ApifyRun; items: unknown[] }> {
+export async function runApifyActor(config: ApifyConfig, input: Record<string, unknown>, fetcher?: ApifyFetch, createClient: ApifyClientFactory = createApifyClient, signal?: AbortSignal): Promise<{ run: ApifyRun; items: unknown[] }> {
   if (config.runMode !== "live" || !config.apiToken || !config.actorId || !config.maxTotalChargeUsd) {
     throw new Error("Apify no está habilitado en modo live");
   }
-  if (!fetcher) return runWithSdk(config, input, createClient);
-  const run = await waitForRun(fetcher, config, apifyRunSchema.parse(await requestJson(fetcher, buildRunUrl(config), config, { method: "POST", body: JSON.stringify(input) })));
+  if (!fetcher) return runWithSdk(config, input, createClient, signal);
+  const run = await waitForRun(fetcher, config, apifyRunSchema.parse(await requestJson(fetcher, buildRunUrl(config), config, { method: "POST", body: JSON.stringify(input), signal })), signal);
   if (run.status !== "SUCCEEDED") throw new ApifyRunError(`Apify terminó con estado ${run.status}`, run);
   if (!run.defaultDatasetId) throw new ApifyRunError("Apify no devolvió un dataset por defecto", run);
 
@@ -129,7 +151,7 @@ export async function runApifyActor(config: ApifyConfig, input: Record<string, u
   datasetUrl.searchParams.set("limit", String(config.maxItems));
   let items: unknown;
   try {
-    items = await requestJson(fetcher, datasetUrl.toString(), config);
+    items = await requestJson(fetcher, datasetUrl.toString(), config, { signal });
   } catch {
     throw new ApifyRunError("Apify no pudo leer el dataset después de ejecutar el Actor", run);
   }

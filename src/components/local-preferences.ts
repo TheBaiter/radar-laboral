@@ -54,12 +54,15 @@ export function useSavedJobIds() {
   }, [snapshot]);
 }
 
-export function updateSavedJob(id: string, saved: boolean) {
+/** Persists one saved-job change before notifying subscribers, so UI state never claims an uncommitted write. */
+export function updateSavedJob(id: string, saved: boolean): boolean {
   const ids = new Set(parseStringArray(savedSnapshot, "[]"));
   if (saved) ids.add(id); else ids.delete(id);
-  savedSnapshot = JSON.stringify([...ids]);
-  try { window.localStorage.setItem(savedJobsKey, savedSnapshot); } catch { /* Optional until Supabase is configured. */ }
+  const nextSnapshot = JSON.stringify([...ids]);
+  try { window.localStorage.setItem(savedJobsKey, nextSnapshot); } catch { return false; }
+  savedSnapshot = nextSnapshot;
   savedListeners.forEach((listener) => listener());
+  return true;
 }
 
 function parseStringArray(snapshot: string, fallback: string) {

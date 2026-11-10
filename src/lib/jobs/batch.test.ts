@@ -52,7 +52,18 @@ describe("contrato de lotes de postulaciones", () => {
 
   it("TC-027 rejects malformed envelopes and batches without valid jobs", () => {
     expect(() => prepareJobBatch({})).toThrow("Lote invalido: se esperaba");
+    expect(() => prepareJobBatch({ version: 1, mode: "agent-input", generatedAt: "not-a-date", jobs: [baseJob] })).toThrow("Lote invalido: se esperaba");
     expect(() => prepareJobBatch({ version: 1, mode: "agent-processed", generatedAt: "2026-11-09T00:00:00.000Z", jobs: [{ ...baseJob, url: "bad" }] })).toThrow("no contiene postulaciones validas");
     expect(() => prepareJobBatch({ version: 1, mode: "agent-input", generatedAt: "2026-11-09T00:00:00.000Z", jobs: [] })).toThrow("no contiene postulaciones validas");
+  });
+
+  it("TC-082 rejects blank text and invalid dates before ingestion", () => {
+    expect(() => prepareJobBatch({ version: 1, mode: "agent-processed", generatedAt: "2026-11-09T00:00:00.000Z", jobs: [{ ...baseJob, title: "   " }] })).toThrow("no contiene postulaciones validas");
+    expect(() => prepareJobBatch({ version: 1, mode: "agent-processed", generatedAt: "2026-11-09T00:00:00.000Z", jobs: [{ ...baseJob, postedAt: "not-a-date" }] })).toThrow("no contiene postulaciones validas");
+  });
+
+  it("TC-083 keeps the legacy compatibility path out of agent ingestion", () => {
+    expect(() => prepareJobBatch({ jobs: [baseJob] }, { allowLegacy: false })).toThrow("requiere un sobre versionado");
+    expect(prepareJobBatch({ jobs: [baseJob] }).mode).toBe("agent-processed");
   });
 });

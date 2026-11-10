@@ -40,7 +40,7 @@ export function Icon({ name, size = 18, className = "" }: { name: IconName; size
 
 export function CompanyMark({ company, size = "md" }: { company: string; size?: "sm" | "md" | "lg" }) {
   const sizes = { sm: "h-9 w-9 rounded-xl text-[11px]", md: "h-11 w-11 rounded-xl text-[12px]", lg: "h-14 w-14 rounded-2xl text-[15px]" };
-  return <span className={`company-mark grid shrink-0 place-items-center bg-[var(--surface-soft)] font-bold text-[var(--signal-dark)] ${sizes[size]}`}>{company.slice(0, 2).toUpperCase()}</span>;
+  return <span aria-hidden="true" className={`company-mark grid shrink-0 place-items-center bg-[var(--surface-soft)] font-bold text-[var(--signal-dark)] ${sizes[size]}`}>{company.slice(0, 2).toUpperCase()}</span>;
 }
 
 export function PageFrame({ children, wide = false, className = "" }: { children: ReactNode; wide?: boolean; className?: string }) {

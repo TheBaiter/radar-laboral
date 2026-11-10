@@ -45,6 +45,7 @@ Keep floating cards as the canonical result view for the current demo: the datas
 - Keep hit targets usable but avoid painting full borders, backgrounds, shadows, or hover rectangles unless they communicate state, hierarchy, grouping, or discoverability.
 - Use only the local Radix Tooltip wrapper for concise explanations of icon-only controls. Accessible names remain on the controls.
 - Use `nextjs-toast-notify` only for warnings and errors. Routine success is represented by the updated inline state; field errors stay next to their fields.
+- The notification wrapper owns one body-mounted fixed overlay above shell chrome. Its messages wrap within a readable line length, while field validation remains inline.
 
 ## Current primitive decision
 
@@ -63,8 +64,9 @@ Keep floating cards as the canonical result view for the current demo: the datas
 ## Required QA
 
 - Run the `$intensive-ui-questioning` preflight and relevant packs.
-- Validate the home at 1366x768 and 390x844.
-- Check the demo notice, search, filters, tags, metrics, floating cards, focus states, and mobile navigation.
+- Validate the home at 1366x768 by default. Use 390x844 only when the user requests mobile validation or the change is specifically responsive.
+- Mobile captures recorded in the historical evidence below do not change this default QA scope.
+- Check the demo notice, search, filters, tags, metrics, floating cards, focus states, and mobile navigation when responsive QA is in scope.
 - Smoke search `React` and the `Nuevas` filter.
 - Check for overlap, clipping, hidden text, stale images, irrelevant copy, duplicate actions, and browser console errors.
 - Check runtime `/api/health` and `/api/jobs?q=React` when data flow is part of the change.
@@ -94,13 +96,17 @@ Last verified against the current working tree on `2026-11-10`. The capture arti
 | `/jobs` | 390x844 | PASS: `React` returned 2 offers; reset restored 5; no horizontal overflow | No browser error entries in the fresh capture |
 | `/jobs` | keyboard focus | PASS: Radix Tooltip showed `Limpiar filtros`; the icon-only reset kept an accessible name | No browser error entries in the fresh capture |
 | `/jobs?view=saved` | 1366x768 | PASS: saved view showed 2 locally saved demo opportunities with the same compact card owner | No new errors after route smoke |
-| `/settings` | 390x844 | PASS: clean settings state had no legacy scheduler/raw-retention copy; validation emitted the approved error toast and inline recovery state | Toast stayed below the mobile shell and inside the viewport after the provider-style override |
+| `/settings` | 390x844 | HISTORICAL: clean settings state had no legacy scheduler/raw-retention copy; this pre-dates the current inline-only validation correction | Do not reuse this mobile capture as current evidence |
 | `/providers` | 390x844 | PASS: Apify appeared as `Deshabilitado`; connector cards stacked with no horizontal overflow | `GET /providers` returned 200 after the dynamic-route fix; no new server log errors |
 | `/runs` | 390x844 | PASS: `Sin ejecuciones`, subtotal `—`, zero CU, and usage metrics remained readable | No horizontal overflow; no new server log errors |
 
 Smoke details: `/api/health` returned demo origin; `/api/jobs?q=React` returned two offers. Toasts are emitted only for warnings/errors; routine success remains inline. Apify usage QA used the missing-ledger state and did not execute an Actor. The dev server had an earlier `/providers` prerender error before the final `connection()` fix; a post-fix request returned `200` with no new error log entries.
 
 Latest visual QA: `2026-11-10`, explicit viewport overrides `1366x768` and `390x844`, fresh in-app browser tab. A mobile overflow was found in `/providers`, fixed with a reusable `min-w-0` constraint on the card owner, and rechecked PASS. A provider stylesheet precedence issue was also found in the settings toast path; the notification wrapper now reapplies the approved offset after package injection and the corrected mobile toast was rechecked inside the viewport.
+
+Latest current-state QA: `2026-11-10`, explicit desktop viewport `1366x768`, after the global toast correction. `/settings` rendered the local-persistence warning as a bounded multi-line body-level overlay with no overlap or clipping; computed styles confirmed fixed positioning, the toast layer token, readable wrapping, `status/polite` semantics, and keyboard dismissal. Browser console had no warning or error entries. Mobile was intentionally not rechecked under the default QA rule.
+
+Latest functional desktop QA: `2026-11-10`, explicit viewport `1366x768`, after the collection/persistence review. `/providers` showed `Configurada` plus `Se verifica al ejecutar` for public feeds and `Deshabilitada` plus `Sin ejecuciones observadas` for default Apify; `/runs`, `/settings`, and `/` rendered without overlap or clipping. The browser console returned no warning or error entries. Mobile was intentionally not executed.
 
 ## Copy regression closure
 

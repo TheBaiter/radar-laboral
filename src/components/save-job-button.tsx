@@ -3,6 +3,7 @@
 import type { Job } from "@/lib/jobs/types";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/tooltip";
 import { updateSavedJob, useSavedJobIds } from "./local-preferences";
+import { notifyError } from "./notifications";
 import { Icon } from "./ui";
 
 export function SaveJobButton({ job, compact = false }: { job: Job; compact?: boolean }) {
@@ -10,7 +11,7 @@ export function SaveJobButton({ job, compact = false }: { job: Job; compact?: bo
   const saved = savedIds.includes(job.id);
 
   function toggleSaved() {
-    updateSavedJob(job.id, !saved);
+    if (!updateSavedJob(job.id, !saved)) notifyError("No se pudo actualizar esta oferta en este navegador.");
   }
 
   const button = <button type="button" onClick={toggleSaved} aria-pressed={saved} aria-label={saved ? `Quitar ${job.title} de guardados` : `Guardar ${job.title}`} className={`save-button ${compact ? "save-button-compact" : ""} ${saved ? "save-button-active" : ""}`}>
