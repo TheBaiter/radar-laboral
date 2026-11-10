@@ -33,6 +33,7 @@ function mapRow(row: Record<string, unknown>): Job | null {
     matchScore: Number(row.match_score ?? 0),
     isNew: Boolean(row.is_new),
     isFixture: false,
+    evaluation: row.evaluation ?? null,
   });
   return parsed.success ? parsed.data : null;
 }
