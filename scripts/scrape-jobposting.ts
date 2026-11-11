@@ -14,11 +14,16 @@ nextEnv.loadEnvConfig(process.cwd());
  */
 async function main() {
   const args = process.argv.slice(2);
-  if (args.length !== 4 || args[0] !== "--url" || args[2] !== "--output") {
+  const [urlArg, outputArg] = args.length === 4 && args[0] === "--url" && args[2] === "--output"
+    ? [args[1], args[3]]
+    : args.length === 2
+      ? args
+      : [null, null];
+  if (!urlArg || !outputArg) {
     throw new Error("Uso: npm run scrape:jobposting -- --url https://empresa.com/oferta --output data/agent-staging/empresa.json");
   }
   const allowedHosts = (process.env.RADAR_ALLOWED_JOB_HOSTS ?? "").split(",");
-  const url = assertAllowedJobUrl(args[1], allowedHosts);
+  const url = assertAllowedJobUrl(urlArg, allowedHosts);
   const response = await fetch(url, {
     redirect: "manual",
     headers: { Accept: "text/html", "User-Agent": "RadarLaboral/0.1 (private research)" },
@@ -33,10 +38,10 @@ async function main() {
   const html = await readJobPostingHtml(response);
   const jobs = parseJobPostingHtml(html, url.toString());
   if (!jobs.length) throw new Error("No se encontró un JobPosting estructurado válido");
-  const output = resolveProjectPath(args[3], process.cwd());
+  const output = resolveProjectPath(outputArg, process.cwd());
   await mkdir(dirname(output), { recursive: true });
   await writeFile(output, `${JSON.stringify(createJobBatch(jobs, "collected"), null, 2)}\n`, "utf8");
-  logEvent("info", "scrape.jobposting.staged", { host: url.hostname, jobs: jobs.length, output: args[3] });
+  logEvent("info", "scrape.jobposting.staged", { host: url.hostname, jobs: jobs.length, output: outputArg });
 }
 
 main().catch((error) => { logError("scrape.jobposting.failed", error); process.exitCode = 1; });

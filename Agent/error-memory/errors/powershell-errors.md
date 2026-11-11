@@ -84,6 +84,32 @@ PowerShell, Node.js, Chrome/Next validation commands
 Last updated:
 2026-11-11
 
+## PS006 - npm 11 dropped scrape CLI flag names
+
+Category:
+PowerShell and Windows command errors
+
+Keywords:
+npm 11, scrape:jobposting, --url, --output, argument forwarding
+
+Symptoms:
+`npm run scrape:jobposting -- --url URL --output FILE` reached the script as two positional values, so the script rejected the invocation and no staging file was created.
+
+Root cause:
+The installed npm wrapper parsed the flag/value pairs as npm options instead of preserving the script's four expected arguments.
+
+Fix:
+The manual scraper now accepts both the documented `--url/--output` form and the two positional values produced by this npm wrapper. The corrected real Ashby probe generated and inspected the staging batch.
+
+Avoid:
+When validating an npm CLI on Windows, inspect the command printed under the script header and assert that the output file exists before reading it.
+
+Affected tools or modules:
+PowerShell, npm 11, `scripts/scrape-jobposting.ts`
+
+Last updated:
+2026-11-11
+
 ## PS003 - Bash brace expansion is not PowerShell file expansion
 
 Category:

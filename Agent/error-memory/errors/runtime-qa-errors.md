@@ -79,3 +79,11 @@
 - Root cause: the probe searched `savedJobs`, while `GET /api/saved-jobs` returns the identifier list in `ids`.
 - Fix: inspected the route contract, reran the cycle using `ids`, and verified `saveConfigured=true`, one matching ID after save, and zero matching IDs after clear.
 - Prevention: derive manual smoke assertions from the route response contract and check the response body shape before declaring persistence failure.
+
+## RUNTIME011 - Job batch smoke read a non-existent URL field
+
+- Date: 2026-11-11
+- Symptom: the real JSON-LD staging probe reported a null URL even though the scraper had staged one job successfully.
+- Root cause: the normalized catalog contract uses `url`; the manual probe looked for `originalUrl`, which belongs to a different persistence concern.
+- Fix: inspected `NormalizedJob`/batch types, reran the probe using `jobs[0].url`, and confirmed the original HTTPS Ashby URL.
+- Prevention: derive smoke assertions from the normalized schema and fail on missing required fields instead of printing an optional/unknown property.

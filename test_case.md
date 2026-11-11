@@ -30,15 +30,15 @@ The current coverage gate includes twenty-one stable modules:
 - `src/lib/connectors/apify.ts`
 - `src/lib/connectors/index.ts`
 
-Current evidence:
+Current evidence (verified at commit `c3bb96a` before the bounded-reader follow-up):
 
-- 21 test files passed.
-- 81 tests passed.
-- Statements: 100% (510/510).
-- Branches: 100% (508/508).
-- Functions: 100% (91/91).
-- Lines: 100% (409/409).
-- Last verified: `2026-11-10` in the current working tree; the current commit is recorded in the latest review below.
+- 24 test files passed.
+- 96 tests passed.
+- Statements: 100% (591/591).
+- Branches: 100% (616/616).
+- Functions: 100% (98/98).
+- Lines: 100% (463/463).
+- Last verified: `2026-11-11` at `c3bb96a`; the bounded-reader follow-up is recorded in the latest section below.
 - Commands: `npm run validate:conventions`, `npm test`, `npm run test:coverage`, `npm run lint`, `npm run typecheck`, `npm run build`, `npm run demo:validate`, and `npm run apify:usage`.
 
 This is 100% of the current coverage gate, not a claim that every React component, public connector network call, Supabase branch, Apify account response, or browser flow is fully covered.
@@ -690,6 +690,9 @@ This is the earlier remote-review snapshot. Its pending-validation statements ar
 - `src/lib/connectors/jobposting.ts` — PASS: `TC-105` covers array organizations, multiple applicant locations, scalar/numeric-string salary values, and period formatting; `TC-106` covers the streamed byte limit.
 - `scripts/scrape-jobposting.ts` — PASS: the manual importer now uses the bounded reader after the response content-type/declared-size checks; the real Ashby probe still staged one normalized offer.
 - `src/lib/connectors/catalog.ts` — PASS: Jobicy now describes the implemented seven-day, single-page feed and no longer advertises unsupported cursor pagination.
+- Bounded-reader follow-up — PASS: `TC-106` now exercises multipart stream cancellation when the byte cap is crossed and confirms the empty-body behavior without an unbounded `response.text()` fallback.
+- CLI compatibility follow-up — PASS after correcting npm 11 argument forwarding: `scrape:jobposting` accepts the documented flags and the positional pair npm supplied in this Windows environment; the real Ashby staging file was then asserted before inspection and removed.
+- JSON-LD smoke assertion — PASS: the final staging probe checked the normalized required `jobs[0].url` field (not a persistence-only `originalUrl` name) and confirmed the original Ashby HTTPS URL.
 - The complete post-fix quality gate passed: conventions, lint, typecheck, `npm test` (`96` tests), coverage (`100%`), build, and demo validation.
 
 ### Desktop visual evidence

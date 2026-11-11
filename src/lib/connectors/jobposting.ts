@@ -65,11 +65,7 @@ function validHttpUrl(value: unknown, fallback: string): string | null {
 
 /** Reads a fetch body without allowing an oversized HTML response into memory. */
 export async function readJobPostingHtml(response: Response, maxBytes = MAX_JOBPOSTING_HTML_BYTES): Promise<string> {
-  if (!response.body) {
-    const html = await response.text();
-    if (new TextEncoder().encode(html).byteLength > maxBytes) throw new Error("HTML demasiado grande");
-    return html;
-  }
+  if (!response.body) return "";
 
   const reader = response.body.getReader();
   const chunks: Uint8Array[] = [];
