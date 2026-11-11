@@ -30,7 +30,7 @@ The current coverage gate includes twenty-one stable modules:
 - `src/lib/connectors/apify.ts`
 - `src/lib/connectors/index.ts`
 
-Current evidence (verified at commit `c3bb96a` before the bounded-reader follow-up):
+Current evidence (verified at commit `c2bb512`):
 
 - 24 test files passed.
 - 96 tests passed.
@@ -38,7 +38,7 @@ Current evidence (verified at commit `c3bb96a` before the bounded-reader follow-
 - Branches: 100% (616/616).
 - Functions: 100% (98/98).
 - Lines: 100% (463/463).
-- Last verified: `2026-11-11` at `c3bb96a`; the bounded-reader follow-up is recorded in the latest section below.
+- Last verified: `2026-11-11` at `c2bb512`; the bounded-reader and CLI follow-ups are included below.
 - Commands: `npm run validate:conventions`, `npm test`, `npm run test:coverage`, `npm run lint`, `npm run typecheck`, `npm run build`, `npm run demo:validate`, and `npm run apify:usage`.
 
 This is 100% of the current coverage gate, not a claim that every React component, public connector network call, Supabase branch, Apify account response, or browser flow is fully covered.
