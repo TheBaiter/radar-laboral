@@ -702,7 +702,26 @@ This is the earlier remote-review snapshot. Its pending-validation statements ar
 
 ### Review and limitations
 
-- Read-only reviewer was requested again, but its isolated checkout inspected only remote `b5f7f5a` and therefore did not see these uncommitted post-fix files; it returned `PARTIAL` with the pre-fix findings. This is reduced review coverage, not approval. The local diff and post-fix tests above are the direct evidence for the corrected files.
+- Earlier reviewer attempts were partial because they inspected pre-fix snapshots; those reports remain historical and are not treated as approval. The final read-only reviewer refreshed against `origin/main` at `bc55e4c` and returned `PASS`, confirming the bounded reader, multipart cancellation, npm 11 argument compatibility, Jobicy capability correction, and current evidence heading.
 - Chrome CUA inventory did not expose the user's personal Chrome session; the desktop evidence came from the installed local Chrome executable in controlled headless/incognito mode.
 - Supabase is a local Docker validation only; no hosted Supabase credentials or persistent `.env.local` were added.
 - The parser validation proves the tested public Ashby path, not blanket permission for other domains. LinkedIn, Bumeran, and any page requiring login, CAPTCHA, or bypass remain excluded.
+
+### Final development review record - 2026-11-11
+
+- Date: `2026-11-11`.
+- Commit: `bc55e4c` on `main` (documentation-only follow-up to code commit `c2bb512`).
+- Intended outcome: complete the catalog validation with truthful source parsing, bounded manual extraction, real persistence evidence, and a current review record.
+- User/system problem: the previous record contained pre-fix evidence and understated the final reviewer result.
+- Changed scope: public offer collection, JSON-LD parsing, bounded HTML reading, manual CLI argument handling, connector capability documentation, validation inventory, and reusable error memory. No new UI surface or out-of-scope personal workflow.
+- Owner: Radar Laboral. Reason: preserve accurate collection, storage, provenance, and catalog presentation. Out-of-scope check: no CV, Gmail/Drive, personal scoring, application, recurring scheduler, GitHub Actions, or Apify use.
+- Inputs/outputs: public provider responses and one allowlisted public Ashby JobPosting input become validated normalized offers, staging batches, Supabase rows, and Next.js catalog responses. No private input or external side effect.
+- Public contract: manual collection only; Zod validation, normalized source URL/provenance, deduplication, bounded static JobPosting extraction, and explicit demo/Supabase origin.
+- Test cases: `TC-105` array/scalar JobPosting variants; `TC-106` multipart byte-limit cancellation; full connector, Supabase, Next.js, saved-offer, demo, and desktop QA evidence above.
+- Existing capability check: reused the existing connector contract, parser, batch contract, structured logger, Supabase repository, `PageFrame`, `AppShell`, local Radix Tooltip wrapper, notification owner, and catalog card presentation. No duplicate UI owner or dependency was added.
+- Review assignment: one read-only reviewer checked architecture, modularity, tests, failures, gaps, simplification, readability, product intent, and documentation against `origin/main`.
+- Reviewer report: `PASS` at `bc55e4c`; prior `PARTIAL` reports were explicitly superseded as stale-snapshot coverage, not approval.
+- Findings and disposition: bounded-reader fallback — fixed; multipart cancellation coverage — fixed; npm 11 positional forwarding — fixed; Jobicy cursor capability drift — fixed; stale current-evidence heading — fixed. Remaining limits are recorded, not hidden: local Supabase only, one authorized public Ashby target, and no mobile/responsive acceptance by scope.
+- Validation: `npm ci`, conventions, lint, typecheck, `npm test` (24 files/96 tests), coverage (100% of the 21-file gate), build, demo validation, production audit, five real connectors, local migrations/SQL/Next.js, real saved-offer cycle, real JSON-LD staging, and Chrome desktop `1366x768`.
+- Intentionally skipped: mobile/responsive QA because the user explicitly blocked that scope; Apify Actors because they are frozen; restricted/login/CAPTCHA sources because no bypass is authorized; hosted Supabase because no credentials were provided.
+- Final status: `PASS` for the current catalog scope, with the above limitations explicitly retained.
