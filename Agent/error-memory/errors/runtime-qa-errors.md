@@ -55,3 +55,27 @@
 - Root cause: the summary included the full limitation explanation instead of the required short headline.
 - Fix: resend a concise summary and preserve the detailed viewport limitation in `Agent/ui-plan.md` and `test_case.md`.
 - Prevention: keep CUA completion summaries under 80 characters; put evidence and limitations in repository records.
+
+## RUNTIME008 - Chrome profile inside the watched project triggered Turbopack panic
+
+- Date: 2026-11-11
+- Symptom: Next development briefly panicked while rendering `/` because Turbopack tried to read a locked Chrome `Network/Cookies` file under `data/agent-staging`.
+- Root cause: the visual harness used persistent Chrome profiles inside the Next.js project, so the dev file watcher scanned browser state while Chrome held a database lock.
+- Fix: stopped the dev server, removed the exact temporary profiles, restarted cleanly, and reran Chrome in incognito mode without a persistent profile. The fresh desktop capture then produced exact `1366x768` PNGs and clean route logs.
+- Prevention: never store browser profiles inside a watched project; use incognito or an external disposable profile only when policy permits, and remove every capture/profile after inspection.
+
+## RUNTIME009 - Supabase credentials did not switch Next.js out of demo mode
+
+- Date: 2026-11-11
+- Symptom: a Next.js smoke run had valid local Supabase URL/key variables but reported `dataOrigin=demo` and `jobOrigin=demo`.
+- Root cause: `RADAR_DATA_MODE` defaults to `demo`; credentials alone do not select the Supabase repository.
+- Fix: reran the smoke with `RADAR_DATA_MODE=supabase` and asserted `/api/health` before accepting any database result. The corrected run reported `dataOrigin=supabase` and read persisted jobs.
+- Prevention: every Supabase smoke command must set the data mode explicitly and fail validation when health or jobs origin is not `supabase`.
+
+## RUNTIME010 - Saved-jobs smoke read the wrong response field
+
+- Date: 2026-11-11
+- Symptom: the first manual saved-job probe reported that a saved offer was missing even though both API writes returned `200`.
+- Root cause: the probe searched `savedJobs`, while `GET /api/saved-jobs` returns the identifier list in `ids`.
+- Fix: inspected the route contract, reran the cycle using `ids`, and verified `saveConfigured=true`, one matching ID after save, and zero matching IDs after clear.
+- Prevention: derive manual smoke assertions from the route response contract and check the response body shape before declaring persistence failure.

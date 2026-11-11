@@ -3,9 +3,18 @@ import { createNormalizedJob, asWorkMode, type NormalizedJob } from "./contracts
 import { canonicalizeUrl } from "@/lib/jobs/normalize";
 
 type RecordValue = Record<string, unknown>;
+export const MAX_JOBPOSTING_HTML_BYTES = 1_000_000;
 
 function asObject(value: unknown): RecordValue | null {
   return value && typeof value === "object" && !Array.isArray(value) ? value as RecordValue : null;
+}
+function objectList(value: unknown): RecordValue[] {
+  if (Array.isArray(value)) return value.flatMap((entry) => {
+    const object = asObject(entry);
+    return object ? [object] : [];
+  });
+  const object = asObject(value);
+  return object ? [object] : [];
 }
 function text(value: unknown): string | null {
   return typeof value === "string" && value.trim() ? value.trim() : null;
@@ -20,25 +29,31 @@ function jobNodes(value: unknown): RecordValue[] {
   return [...graph, ...(types.some((part) => typeof part === "string" && /(?:^|\/)JobPosting$/i.test(part)) ? [obj] : [])];
 }
 function countryOrLocation(value: unknown): string {
-  const obj = asObject(Array.isArray(value) ? value[0] : value);
-  const address = asObject(obj?.address);
-  const location = [address?.addressLocality, address?.addressRegion, address?.addressCountry]
-    .flatMap((part) => text(part) ? [text(part)!] : []);
-  return location.join(", ") || "No informado";
+  const locations = objectList(value).flatMap((obj) => {
+    const address = asObject(obj.address);
+    return [address?.addressLocality, address?.addressRegion, address?.addressCountry]
+      .flatMap((part) => text(part) ? [text(part)!] : []);
+  });
+  return locations.join(", ") || "No informado";
 }
 function applicantLocation(value: unknown): string | null {
-  const entry = asObject(Array.isArray(value) ? value[0] : value);
-  return text(entry?.name) ?? null;
+  const locations = objectList(value).flatMap((entry) => text(entry.name) ? [text(entry.name)!] : []);
+  return locations.join("; ") || null;
+}
+function numberValue(value: unknown): number | null {
+  if (typeof value === "number" && Number.isFinite(value)) return value;
+  if (typeof value === "string" && value.trim() && Number.isFinite(Number(value))) return Number(value);
+  return null;
 }
 function salary(value: unknown): string | null {
   const obj = asObject(value);
   const amount = asObject(obj?.value);
-  const min = typeof amount?.minValue === "number" ? amount.minValue : null;
-  const max = typeof amount?.maxValue === "number" ? amount.maxValue : null;
-  const exact = typeof amount?.value === "number" ? amount.value : null;
+  const min = numberValue(amount?.minValue) ?? numberValue(obj?.minValue);
+  const max = numberValue(amount?.maxValue) ?? numberValue(obj?.maxValue);
+  const exact = numberValue(amount?.value) ?? numberValue(obj?.value) ?? numberValue(value);
   const found = [min, max].filter((n): n is number => n !== null);
   if (found.length === 0 && exact === null) return null;
-  return `${text(obj?.currency) ?? "Moneda no informada"} ${found.length ? found.join(" - ") : exact} / ${text(amount?.unitText) ?? "periodo no informado"}`;
+  return `${text(obj?.currency) ?? "Moneda no informada"} ${found.length ? found.join(" - ") : exact} / ${text(amount?.unitText) ?? text(obj?.unitText) ?? "periodo no informado"}`;
 }
 function validHttpUrl(value: unknown, fallback: string): string | null {
   const v = text(value) ?? fallback;
@@ -46,6 +61,42 @@ function validHttpUrl(value: unknown, fallback: string): string | null {
     const url = new URL(v);
     return url.protocol === "https:" || url.protocol === "http:" ? url.toString() : null;
   } catch { return null; }
+}
+
+/** Reads a fetch body without allowing an oversized HTML response into memory. */
+export async function readJobPostingHtml(response: Response, maxBytes = MAX_JOBPOSTING_HTML_BYTES): Promise<string> {
+  if (!response.body) {
+    const html = await response.text();
+    if (new TextEncoder().encode(html).byteLength > maxBytes) throw new Error("HTML demasiado grande");
+    return html;
+  }
+
+  const reader = response.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let totalBytes = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      if (!value) continue;
+      totalBytes += value.byteLength;
+      if (totalBytes > maxBytes) {
+        await reader.cancel();
+        throw new Error("HTML demasiado grande");
+      }
+      chunks.push(value);
+    }
+  } finally {
+    reader.releaseLock();
+  }
+
+  const bytes = new Uint8Array(totalBytes);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return new TextDecoder().decode(bytes);
 }
 
 /** Parses only explicit schema.org/JobPosting scripts; not a general-purpose scraper. */
@@ -60,7 +111,7 @@ export function parseJobPostingHtml(html: string, pageUrl: string): NormalizedJo
     try { json = JSON.parse(match[1]); } catch { continue; }
     for (const item of jobNodes(json)) {
       const title = text(item.title);
-      const organization = asObject(item.hiringOrganization);
+      const organization = objectList(item.hiringOrganization)[0] ?? null;
       const company = text(organization?.name);
       const url = validHttpUrl(item.url, page);
       if (!title || !company || !url) continue;

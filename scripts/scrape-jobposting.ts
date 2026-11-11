@@ -1,7 +1,7 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import { dirname } from "node:path";
 import nextEnv from "@next/env";
-import { assertAllowedJobUrl, parseJobPostingHtml } from "../src/lib/connectors/jobposting";
+import { assertAllowedJobUrl, parseJobPostingHtml, readJobPostingHtml } from "../src/lib/connectors/jobposting";
 import { createJobBatch } from "../src/lib/jobs/batch";
 import { resolveProjectPath } from "../src/lib/jobs/collection-command";
 import { logError, logEvent } from "../src/lib/logging";
@@ -30,8 +30,7 @@ async function main() {
   if (!mime.toLowerCase().includes("text/html")) throw new Error("La fuente no devolvió HTML");
   const reportedLength = Number(response.headers.get("content-length") ?? 0);
   if (reportedLength > 1_000_000) throw new Error("HTML demasiado grande");
-  const html = await response.text();
-  if (html.length > 1_000_000) throw new Error("HTML demasiado grande");
+  const html = await readJobPostingHtml(response);
   const jobs = parseJobPostingHtml(html, url.toString());
   if (!jobs.length) throw new Error("No se encontró un JobPosting estructurado válido");
   const output = resolveProjectPath(args[3], process.cwd());

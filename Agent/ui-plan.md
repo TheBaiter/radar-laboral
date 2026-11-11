@@ -153,4 +153,11 @@ The latest source changes require a fresh browser pass at measured desktop `1366
 - The source/runtime route smoke passed against Supabase data: `/`, `/jobs`, `/jobs/1`, `/providers`, `/runs`, and `/settings` returned `200`; `/api/health` reported `supabase`; `/api/jobs?q=Backend` returned six catalog records with `origin=supabase`.
 - Rendered HTML scans found no active `matchScore`, personal evaluation, compatibility, or application-action copy on home, detail, and runs.
 - A fresh in-app browser capture was attempted after the server restart, but navigation timed out and the CUA transport closed. This is recorded as `RUNTIME006`; it is not visual PASS evidence.
-- Exact measured desktop `1366x768` evidence remains `PENDING`. Mobile evidence is intentionally not requested for this scope. Do not reuse the earlier exact-size captures from a superseded source state.
+- Exact measured desktop `1366x768` evidence was `PENDING` at that checkpoint and is superseded by the current desktop QA section below. Mobile evidence is intentionally not requested for this scope.
+
+## Current desktop QA - 2026-11-11
+
+- Owner: Radar Laboral. Reason: verify the catalog presentation and data-origin copy at the supported desktop size. Out-of-scope check: no CV, Gmail/Drive, personal scoring, applications, scheduler, GitHub Actions, or Apify use.
+- Chrome executable QA: fresh headless Chrome captures were generated and inspected at exactly `1366x768` for `/`, `/jobs`, `/providers`, and `/runs`. The captures showed the sidebar/topbar hierarchy, provenance notice, filters, offer cards, provider cards, and demo history without visible overlap, clipping, hidden headings, stale imagery, or fabricated scoring/application copy.
+- Server evidence: a clean `npm run dev` log for the same routes contained only HTTP `200` responses after the capture. No browser profile was persisted inside the repository; the temporary captures were removed after inspection.
+- Exact desktop status: `PASS` for the observed routes at `1366x768`. Mobile/responsive implementation and QA remain `BLOCKED/NOT_APPLICABLE` by product scope and are not acceptance criteria.

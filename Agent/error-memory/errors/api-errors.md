@@ -28,3 +28,29 @@ src/lib/connectors/getonbrd.ts, src/lib/connectors/public-providers.test.ts
 
 Last updated:
 2026-11-10
+
+## API002 - Jobicy cursor capability was declared without being implemented
+
+Category:
+External provider API errors
+
+Keywords:
+Jobicy, cursor pagination, capability catalog, provider contract
+
+Symptoms:
+The provider catalog advertised `Cursor`, but the adapter only requested one page with `count` and ignored the API's `nextCursor`.
+
+Root cause:
+The documented provider capability was copied into the catalog before the connector implemented cursor traversal.
+
+Fix:
+Describe the adapter honestly as a single-page seven-day feed and keep the opaque cursor API as future work until pagination is implemented and tested.
+
+Avoid:
+Do not advertise pagination, retry, or filtering capabilities that the live adapter does not execute. Compare provider documentation with the actual request/response path before closing a connector issue.
+
+Affected modules:
+`src/lib/connectors/jobicy.ts`, `src/lib/connectors/catalog.ts`
+
+Last updated:
+2026-11-11

@@ -58,6 +58,32 @@ PowerShell, `Invoke-WebRequest`
 Last updated:
 2026-11-10
 
+## PS005 - Inline Node regex escaping failed through the PowerShell wrapper
+
+Category:
+PowerShell and Node command errors
+
+Keywords:
+PowerShell, node -e, regex, escaping, validation command
+
+Symptoms:
+An inline Node validation command failed before execution with `SyntaxError: Invalid regular expression flags`.
+
+Root cause:
+Backslashes for a JavaScript regular expression were escaped once for the PowerShell/tool string and then interpreted again by Node.
+
+Fix:
+Replace the unnecessary regex with explicit string checks for the one-off validation, then rerun the command and inspect its exit status.
+
+Avoid:
+Do not embed multiline or regex-heavy JavaScript in a quoted `node -e` command. Use a project script or a simpler expression when the check is temporary.
+
+Affected tools or modules:
+PowerShell, Node.js, Chrome/Next validation commands
+
+Last updated:
+2026-11-11
+
 ## PS003 - Bash brace expansion is not PowerShell file expansion
 
 Category:

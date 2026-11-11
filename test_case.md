@@ -394,6 +394,8 @@ Use `Agent/review-template.md` and record:
 - TC-089: static `schema.org/JobPosting` parser extracts a posting with location, salary, and provenance.
 - TC-090: parser ignores malformed JSON and duplicate/missing-company entries.
 - TC-091: URL allowlist rejects unapproved HTTP/IP/credentials targets.
+- TC-105: static `schema.org/JobPosting` parser accepts array organizations, multiple applicant locations, and scalar salaries.
+- TC-106: manual JobPosting HTML reader bounds streamed response bytes before collecting the body.
 - New manual integration probe: `npm run verify:supabase` (requires local Docker/Supabase; creates and removes only its own synthetic entries).
 - Historical GitHub-only note: these additions had not been executed in that remote session. The next section supersedes that status with the local Windows validation evidence; no Apify usage occurred.
 
@@ -643,3 +645,61 @@ This is the earlier remote-review snapshot. Its pending-validation statements ar
 - Mobile and responsive implementation/QA are blocked and are not acceptance requirements for this delivery. Existing responsive rules are historical compatibility code; no new mobile behavior should be added without explicit scope reopening.
 - The visual pending item is therefore only measured desktop `1366x768`; the previous mobile viewport item is superseded and must not be counted as a failure.
 - Browser clarification: the available Codex browser surface is not automatically the user's personal browser and did not expose a measured viewport override in the prior capture. No exact desktop size is claimed until a controllable measured surface is available.
+
+## 2026-11-11 - Fresh real-source, Supabase, and desktop validation
+
+### Change identity
+
+- Owner: Radar Laboral. Reason: validate public offer collection, persistence, and catalog presentation against the updated issue contract.
+- Out-of-scope check: no CV, Gmail/Drive, personal scoring, applications, recurring scheduler, GitHub Actions, or Apify Actor execution.
+- The initial validation below established the baseline; source fixes were then applied for common JSON-LD variants and bounded HTML reads. Final targeted tests and the full quality gate were rerun after those fixes.
+
+### Git and dependency evidence
+
+- `git pull --no-rebase origin main` — PASS: `main` was aligned with `origin/main` at `b5f7f5a`; all subsequent source edits were made in the actual `main` worktree.
+- `git ls-remote --heads origin` — PASS: only `refs/heads/main` exists; no unauthorized branch remains.
+- `npm ci` — PASS; npm reported seven moderate development-chain advisories plus deprecation/install-script warnings. No secret file was created.
+- `npm audit --omit=dev --audit-level=high` — PASS: `0` production vulnerabilities.
+- `npm run validate:conventions` — PASS (`80` files).
+- `npm run lint` — PASS.
+- `npm run typecheck` — PASS.
+- `npm test` — PASS (`24` files, `96` tests), including `TC-105` and `TC-106` for array/scalar JSON-LD variants and streamed byte limits.
+- `npm run test:coverage` — PASS (`100%`: `591/591` statements, `616/616` branches, `98/98` functions, `463/463` lines across `21` files).
+- `npm run build` — PASS on Next.js `16.4.6`.
+- `npm run demo:validate` — PASS (`5` jobs, `3` sources).
+
+### Real connector and JSON-LD evidence
+
+- Direct manual collection against the five public connectors — PASS: Remotive, Jobicy, Remote OK, Himalayas, and Get on Board each returned `3` normalized offers for `Backend`; the batch reported `received=15`, `valid=15`, `unique=15`, `invalid=0`, `duplicates=0`, `failed=0`, and `0` invalid URLs. The staging batch was inspected and removed.
+- `npm run scrape:jobposting` against `https://jobs.ashbyhq.com/wolfjaw-careers/1cd44061-26c9-4cad-b542-6f9820986f16` with private `RADAR_ALLOWED_JOB_HOSTS=jobs.ashbyhq.com` — PASS: one real `JobPosting` staged and parsed as `Engineer - General Application`, `Wolfjaw Studios`, `United States`, `Remoto`, with the original HTTPS URL and published date. The staging batch was removed.
+- Access boundary: the target was public, returned HTTP 200 HTML without login/CAPTCHA, and its `robots.txt` disallowed only `/meeting/`, `/b/`, and `/api/`, not the tested job path. No domain was added to tracked configuration. No LinkedIn, Bumeran, or restricted portal was automated; no bypass behavior was used.
+- Apify — PASS for the restriction: `npm run apify:usage` reported `runCount=0`, `totalUsd=0`, and `ledgerStatus=missing`; no Actor or credit was consumed.
+
+### Supabase and Next.js evidence
+
+- `npx supabase start` — PASS with Docker `29.7.2` and Supabase CLI `3.1.0`; credentials remained process-local and were not written to `.env.local` or Git.
+- `npx supabase db reset --yes` — PASS: migrations `0001_initial.sql` through `0005_catalog_scope_legacy_columns.sql` applied; no `supabase/seed.sql` was present.
+- `npm run verify:supabase` with the local status variables — PASS: `jobs=1`, `sourceLinks=2`, `concurrentJobs=1`, `concurrentSourceLinks=1`, `readOrigin=supabase`.
+- Two direct real collects plus one exact `npm run collect -- --query Backend --limit 3` run — PASS: each reported five connectors, `15/15` valid and unique, `failed=0`, and `persisted=15`.
+- PostgreSQL readback — PASS: latest post-fix query returned `jobs=15`, `canonical_urls=15`, `job_sources=15`, `source_runs=25`, `sources=5`, `null_evaluation=15`, and `attributed_source_urls=15`. Reingestion did not duplicate jobs or source links; the higher run count reflects repeated manual validation runs.
+- Next.js with `RADAR_DATA_MODE=supabase` — PASS: `/api/health` returned `dataOrigin=supabase`; `/api/jobs?q=Backend` returned `200` with `origin=supabase` and `8` matching jobs; `/`, `/jobs`, `/runs`, and `/settings` returned `200` with no server error/panic.
+- Saved-offer compatibility path — PASS: real PUT/GET/clear cycle returned `200`, found one matching ID after save, and removed it again. This remains a catalog marker, not a submitted application.
+
+### Post-fix source validation
+
+- `src/lib/connectors/jobposting.ts` — PASS: `TC-105` covers array organizations, multiple applicant locations, scalar/numeric-string salary values, and period formatting; `TC-106` covers the streamed byte limit.
+- `scripts/scrape-jobposting.ts` — PASS: the manual importer now uses the bounded reader after the response content-type/declared-size checks; the real Ashby probe still staged one normalized offer.
+- `src/lib/connectors/catalog.ts` — PASS: Jobicy now describes the implemented seven-day, single-page feed and no longer advertises unsupported cursor pagination.
+- The complete post-fix quality gate passed: conventions, lint, typecheck, `npm test` (`96` tests), coverage (`100%`), build, and demo validation.
+
+### Desktop visual evidence
+
+- Chrome executable generated and inspected fresh captures at exact `1366x768` for `/`, `/jobs`, `/providers`, and `/runs`. The observed surfaces had no visible overlap, clipping, hidden headings, stale images, or false score/application copy; server logs contained only successful `200` route requests.
+- Mobile/responsive implementation and QA — `BLOCKED/NOT_APPLICABLE` by explicit product scope. No mobile acceptance claim is made.
+
+### Review and limitations
+
+- Read-only reviewer was requested again, but its isolated checkout inspected only remote `b5f7f5a` and therefore did not see these uncommitted post-fix files; it returned `PARTIAL` with the pre-fix findings. This is reduced review coverage, not approval. The local diff and post-fix tests above are the direct evidence for the corrected files.
+- Chrome CUA inventory did not expose the user's personal Chrome session; the desktop evidence came from the installed local Chrome executable in controlled headless/incognito mode.
+- Supabase is a local Docker validation only; no hosted Supabase credentials or persistent `.env.local` were added.
+- The parser validation proves the tested public Ashby path, not blanket permission for other domains. LinkedIn, Bumeran, and any page requiring login, CAPTCHA, or bypass remain excluded.

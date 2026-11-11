@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { assertAllowedJobUrl, parseJobPostingHtml } from "./jobposting";
+import { assertAllowedJobUrl, parseJobPostingHtml, readJobPostingHtml } from "./jobposting";
 
 describe("manual allowlisted JobPosting HTML", () => {
   it("TC-089 parses schema.org JobPosting in a graph, without running JavaScript", () => {
@@ -41,11 +41,31 @@ describe("manual allowlisted JobPosting HTML", () => {
     expect(parseJobPostingHtml(html, "javascript:alert(1)")).toEqual([]);
   });
 
+  it("TC-105 accepts common array and scalar JobPosting variants", () => {
+    const html = `<script type="application/ld+json">${JSON.stringify({
+      "@type": "JobPosting",
+      title: "Data Engineer",
+      hiringOrganization: [{ "@type": "Organization", name: "Array Corp" }],
+      applicantLocationRequirements: [{ name: "Argentina" }, { name: "Chile" }],
+      baseSalary: { currency: "USD", value: 150000, unitText: "YEAR" },
+      url: "https://jobs.example.com/data-engineer",
+    })}</script>`;
+
+    expect(parseJobPostingHtml(html, "https://jobs.example.com/data-engineer")[0]).toMatchObject({
+      company: "Array Corp", location: "Argentina; Chile", salary: "USD 150000 / YEAR",
+    });
+  });
+
   it("TC-091 refuses unapproved domains and private/local IP targets", () => {
     expect(assertAllowedJobUrl("https://careers.example.com/jobs/1", ["careers.example.com"]).hostname).toBe("careers.example.com");
     expect(() => assertAllowedJobUrl("https://other.example.com/job", ["careers.example.com"])).toThrow("Fuente no autorizada");
     expect(() => assertAllowedJobUrl("https://127.0.0.1/job", ["127.0.0.1"])).toThrow("Fuente no autorizada");
     expect(() => assertAllowedJobUrl("http://careers.example.com/job", ["careers.example.com"])).toThrow("Fuente no autorizada");
     expect(() => assertAllowedJobUrl("https://user:pass@careers.example.com/job", ["careers.example.com"])).toThrow("Fuente no autorizada");
+  });
+
+  it("TC-106 bounds streamed HTML before collecting the full response", async () => {
+    await expect(readJobPostingHtml(new Response(new Uint8Array(1_000_001)))).rejects.toThrow("HTML demasiado grande");
+    await expect(readJobPostingHtml(new Response("<html>ok</html>"))).resolves.toBe("<html>ok</html>");
   });
 });

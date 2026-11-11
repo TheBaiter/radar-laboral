@@ -8,7 +8,7 @@ export type ConnectorCatalogEntry = {
 
 export const connectorCatalog: ConnectorCatalogEntry[] = [
   { id: "remotive", label: "Remotive", endpoint: "remotive.com/api/remote-jobs", description: "API pública de oportunidades remotas. Se consulta con límites conservadores y conserva el enlace original.", capabilities: ["JSON", "Software dev", "Sin API key"] },
-  { id: "jobicy", label: "Jobicy", endpoint: "jobicy.com/api/jobs", description: "Feed público con filtros por industria, ubicación y etiqueta. La integración no solicita enlaces ATS comerciales.", capabilities: ["JSON", "Cursor", "Atribución"] },
+  { id: "jobicy", label: "Jobicy", endpoint: "jobicy.com/api/jobs", description: "Feed público de los últimos siete días con filtros por industria, ubicación y etiqueta. Esta integración usa una sola página por consulta y conserva el enlace original.", capabilities: ["JSON", "Feed 7 días", "Atribución"] },
   { id: "remoteok", label: "Remote OK", endpoint: "remoteok.com/api", description: "Feed JSON público para roles remotos. El primer elemento legal del feed se descarta antes de normalizar.", capabilities: ["JSON", "Tags", "Sin API key"] },
   { id: "himalayas", label: "Himalayas", endpoint: "himalayas.app/jobs/api/search", description: "API publica de empleos remotos que admiten Argentina. Requiere conservar el applicationLink original.", capabilities: ["JSON", "Remoto", "Argentina"] },
   { id: "getonbrd", label: "Get on Board", endpoint: "getonbrd.com/api/v0/categories/programming/jobs", description: "API publica para empleos de tecnologia y programacion en LATAM.", capabilities: ["JSON", "LATAM", "Programacion"] },
