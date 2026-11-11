@@ -622,10 +622,13 @@ This is the earlier remote-review snapshot. Its pending-validation statements ar
 
 ## 2026-11-10 - Concurrent persistence regression and correction
 
+- Commit: `f939d8e` (`fix: reconcile concurrent Supabase persistence`), pushed to `main`.
 - Initial real probe — FAIL: two simultaneous `persistJobs` calls for the same normalized offer produced one job and one link, but one call rejected with PostgreSQL `23505` on `jobs_source_external_id_key`.
 - Root cause — the persistence path used a select-then-insert sequence and did not reconcile a unique-constraint winner inserted by another manual run.
 - Correction — `src/lib/supabase/admin.ts` now rereads source/external identity and canonical URL after a `23505`, reconciles the winning row, preserves same-origin refreshes and cross-source provenance, and still throws identity conflicts or non-unique database errors.
 - Regression verification — `npm run verify:supabase` PASS with `jobs=1`, `sourceLinks=2`, `concurrentJobs=1`, `concurrentSourceLinks=1`, and `readOrigin=supabase`; the synthetic rows were removed.
+- Post-fix real collections — PASS: two `npm run collect -- --query Backend --limit 3` executions each reported 5 connectors, 15 received, 15 valid, 15 unique, 0 invalid, 0 duplicate, 0 failed, and 15 persisted. SQL readback reported `jobs=20`, `canonical_urls=20`, `job_sources=20`, and 20 non-empty attributed `source_url` values; synthetic verification rows and saved-job smoke data were removed.
+- Next.js smoke after the fix — PASS: main routes returned 200, `/api/health` and `/api/jobs` reported `supabase`, and a real saved-job PUT/GET/clear cycle returned 200 / found / cleared. Rendered home, detail, and runs contained no active score, personal-evaluation, compatibility, or application-action copy.
 - Scope — no RPC, worker, scheduler, Apify, CV, personal scoring, or application flow was added. The code remains sequential within a batch; a database RPC is still required before high-volume multi-worker ingestion.
 - Error memory — recorded as `SUPABASE001` in `Agent/error-memory/errors/supabase-errors.md`.
 - Review status — the requested read-only persistence architecture review returned `PARTIAL` with conditions, not approval. It identified the `job_sources` race/orphan risk; the implementation was strengthened with a non-overwriting insert/reconciliation path and the integration verifier was expanded. The earlier documentation-only reviewer still did not return and remains covered by `AG001`.
