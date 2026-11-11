@@ -1,0 +1,33 @@
+# Supabase Persistence Error Patterns
+
+## SUPABASE001 - Select-then-insert race duplicated a manual persistence attempt
+
+Category:
+Supabase persistence and database concurrency errors
+
+Keywords:
+Supabase, PostgreSQL, persistJobs, unique violation, concurrent collection, deduplication
+
+Symptoms:
+Two manual persistence calls for the same normalized offer raced after both reads saw no row. One call succeeded and the other failed with PostgreSQL error `23505` on `jobs_source_external_id_key`.
+
+Context:
+The first real concurrency probe against local Supabase ran two `persistJobs` calls with the same offer at once. The old implementation was sequential within one batch but did not reconcile another manual writer.
+
+Root cause:
+The code performed a select-then-insert sequence without handling a unique constraint winner created between those operations. The database correctly kept one row, but the losing request surfaced an avoidable failure.
+
+Fix:
+On a `23505` from the catalog insert, reread both source/external identity and canonical URL, select the winning row, apply the same-origin refresh or cross-source last-seen update, and continue provenance reconciliation. Source links now use a checked insert/retry instead of an overwriting upsert; a newly created unlinked job is cleaned up when a later link conflict is detected. `verify:supabase` now exercises concurrent same-source retry, concurrent cross-source URL dedupe, source attribution, and the Next.js projection.
+
+Avoid:
+Do not treat a pre-insert read as a concurrency guarantee. Do not swallow every insert error: only reconcile a unique violation and continue rejecting identity conflicts or other database errors. Use a database RPC before introducing high-volume or multi-worker ingestion.
+
+Affected tools or modules:
+Supabase admin persistence, local PostgreSQL verification
+
+Related files:
+src/lib/supabase/admin.ts, scripts/verify-supabase.ts, test_case.md
+
+Last updated:
+2026-11-10

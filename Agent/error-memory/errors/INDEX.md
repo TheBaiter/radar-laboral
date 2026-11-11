@@ -150,3 +150,22 @@ Keywords: provider API, connector, payload, schema, JSON, normalization, attribu
 Priority: High for live collection changes.
 
 Scope notes: Reusable public-provider contract drift and safe adapter handling.
+
+## Supabase persistence and database errors
+
+File: `supabase-errors.md`
+
+Read when:
+
+- a Supabase migration, PostgreSQL constraint, persistence, deduplication, provenance, or concurrent manual write fails;
+- `verify:supabase` reports a database error or a read/write mismatch.
+
+Do not read when:
+
+- the issue is only a public provider payload or HTTP contract failure.
+
+Keywords: Supabase, PostgreSQL, persistence, deduplication, unique violation, concurrency, job_sources
+
+Priority: High for database persistence and end-to-end validation.
+
+Scope notes: Local Supabase schema, service-role persistence, idempotency, and database verification.

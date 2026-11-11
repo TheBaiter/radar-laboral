@@ -601,7 +601,7 @@ This is the earlier remote-review snapshot. Its pending-validation statements ar
 
 ### Final status
 
-`PARTIAL` — all available non-Apify validation paths were executed and documented; no false success is claimed for the missing authorized JSON-LD target, exact visual viewport capture, or concurrency-specific transaction proof.
+`PARTIAL` at that validation checkpoint — all available non-Apify paths then executed were documented; no false success was claimed for the missing authorized JSON-LD target, exact visual viewport capture, or concurrency-specific transaction proof. The concurrency gap is superseded by the verification below.
 
 ## 2026-11-10 - Documentation consistency and reviewer recheck
 
@@ -619,3 +619,17 @@ This is the earlier remote-review snapshot. Its pending-validation statements ar
 - Findings: R-042 (P2) stale visual section could be misread as current evidence — fixed by explicit historical/superseded labeling; R-043 (P2) fresh independent reviewer report unavailable — deferred honestly and not counted as approval.
 - Validation: `git diff --check` PASS; full pre-commit/pre-push hooks run for the documentation commit.
 - Final status: `PARTIAL` because exact measured viewport evidence, an authorized corporate JSON-LD target, concurrency-specific proof, and a fresh reviewer report remain unavailable.
+
+## 2026-11-10 - Concurrent persistence regression and correction
+
+- Initial real probe — FAIL: two simultaneous `persistJobs` calls for the same normalized offer produced one job and one link, but one call rejected with PostgreSQL `23505` on `jobs_source_external_id_key`.
+- Root cause — the persistence path used a select-then-insert sequence and did not reconcile a unique-constraint winner inserted by another manual run.
+- Correction — `src/lib/supabase/admin.ts` now rereads source/external identity and canonical URL after a `23505`, reconciles the winning row, preserves same-origin refreshes and cross-source provenance, and still throws identity conflicts or non-unique database errors.
+- Regression verification — `npm run verify:supabase` PASS with `jobs=1`, `sourceLinks=2`, `concurrentJobs=1`, `concurrentSourceLinks=1`, and `readOrigin=supabase`; the synthetic rows were removed.
+- Scope — no RPC, worker, scheduler, Apify, CV, personal scoring, or application flow was added. The code remains sequential within a batch; a database RPC is still required before high-volume multi-worker ingestion.
+- Error memory — recorded as `SUPABASE001` in `Agent/error-memory/errors/supabase-errors.md`.
+- Review status — the requested read-only persistence architecture review returned `PARTIAL` with conditions, not approval. It identified the `job_sources` race/orphan risk; the implementation was strengthened with a non-overwriting insert/reconciliation path and the integration verifier was expanded. The earlier documentation-only reviewer still did not return and remains covered by `AG001`.
+
+### Updated final status
+
+`PARTIAL` — the concurrent manual persistence regression is fixed and verified. Exact measured visual viewports and an authorized corporate JSON-LD target remain unavailable; the documentation-only reviewer report is still missing, while the persistence reviewer returned a conditional `PARTIAL` report. Apify remains intentionally unexecuted.

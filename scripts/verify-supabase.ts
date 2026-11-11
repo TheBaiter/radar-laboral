@@ -6,13 +6,15 @@ import { logError, logEvent } from "../src/lib/logging";
 
 /**
  * Verifies the catalog persistence boundary with synthetic, removable records.
- * It proves cross-source URL dedupe and the Next.js repository projection without
- * creating an evaluation, profile, application, or external side effect.
+ * It proves cross-source URL dedupe, concurrent manual retry reconciliation, and
+ * the Next.js repository projection without creating an evaluation, profile,
+ * application, or external side effect.
  */
 async function main() {
   if (!hasSupabaseAdminConfig) throw new Error("Configure la instancia Supabase local antes de ejecutar verify:supabase");
   const token = randomUUID();
   const canonicalUrl = `https://example.org/radar-verify/${token}`;
+  const concurrentUrl = `https://example.org/radar-verify/concurrent/${token}`;
   const slugA = `radar-verify-a-${token}`;
   const slugB = `radar-verify-b-${token}`;
   const now = new Date().toISOString();
@@ -25,11 +27,14 @@ async function main() {
     salary: null, postedAt: now, url: canonicalUrl,
     tags: ["TypeScript"], description: "This is a controlled catalog fixture.",
   };
-  const first = createNormalizedJob({ ...common, source: slugA, externalId: "A" });
-  const second = createNormalizedJob({ ...common, source: slugB, externalId: "B" });
+  const firstUrl = `${canonicalUrl}?utm_source=source-a`;
+  const secondUrl = `${canonicalUrl}?utm_source=source-b`;
+  const first = createNormalizedJob({ ...common, source: slugA, externalId: "A", url: firstUrl });
+  const second = createNormalizedJob({ ...common, source: slugB, externalId: "B", url: secondUrl });
+  const concurrent = createNormalizedJob({ ...common, source: "remotive", sourceLabel: "Remotive", externalId: `concurrent-${token}`, url: concurrentUrl });
 
   try {
-    await persistJobs([first, second]);
+    await Promise.all([persistJobs([first]), persistJobs([second])]);
     await persistJobs([first, second]);
     const { data: rows, error: jobsError } = await client.from("jobs")
       .select("id,canonical_url").eq("canonical_url", canonicalUrl);
@@ -37,9 +42,22 @@ async function main() {
       throw jobsError ?? new Error(`Se esperaban 1 oferta y hay ${rows?.length ?? 0}`);
     }
     const { data: links, error: linksError } = await client.from("job_sources")
-      .select("source_id,external_id").eq("job_id", rows[0].id);
-    if (linksError || !links || links.length !== 2) {
+      .select("source_id,external_id,source_url").eq("job_id", rows[0].id);
+    const sourceUrls = new Set((links ?? []).map((link) => link.source_url));
+    if (linksError || !links || links.length !== 2 || !sourceUrls.has(firstUrl) || !sourceUrls.has(secondUrl)) {
       throw linksError ?? new Error(`Se esperaban 2 procedencias y hay ${links?.length ?? 0}`);
+    }
+
+    await Promise.all([persistJobs([concurrent]), persistJobs([concurrent])]);
+    const { data: concurrentRows, error: concurrentJobsError } = await client.from("jobs")
+      .select("id,canonical_url").eq("canonical_url", concurrentUrl);
+    if (concurrentJobsError || !concurrentRows || concurrentRows.length !== 1) {
+      throw concurrentJobsError ?? new Error(`La ingesta concurrente dejó ${concurrentRows?.length ?? 0} ofertas`);
+    }
+    const { data: concurrentLinks, error: concurrentLinksError } = await client.from("job_sources")
+      .select("source_id,external_id,source_url").eq("job_id", concurrentRows[0].id);
+    if (concurrentLinksError || !concurrentLinks || concurrentLinks.length !== 1 || typeof concurrentLinks[0]?.source_url !== "string") {
+      throw concurrentLinksError ?? new Error(`La ingesta concurrente dejó ${concurrentLinks?.length ?? 0} procedencias`);
     }
 
     process.env.RADAR_DATA_MODE = "supabase";
@@ -48,9 +66,9 @@ async function main() {
     if (projection.origin !== "supabase" || !projection.jobs.some((job) => job.url === canonicalUrl)) {
       throw new Error("La capa de lectura de Next.js no puede encontrar la oferta guardada");
     }
-    logEvent("info", "verify.supabase.ok", { jobs: rows.length, sourceLinks: links.length, readOrigin: projection.origin });
+    logEvent("info", "verify.supabase.ok", { jobs: rows.length, sourceLinks: links.length, concurrentJobs: concurrentRows.length, concurrentSourceLinks: concurrentLinks.length, readOrigin: projection.origin });
   } finally {
-    const { error: cleanupJobError } = await client.from("jobs").delete().eq("canonical_url", canonicalUrl);
+    const { error: cleanupJobError } = await client.from("jobs").delete().in("canonical_url", [canonicalUrl, concurrentUrl]);
     const { error: cleanupSourcesError } = await client.from("sources").delete().in("slug", [slugA, slugB]);
     if (cleanupJobError || cleanupSourcesError) {
       logError("verify.supabase.cleanup_failed", cleanupJobError ?? cleanupSourcesError);

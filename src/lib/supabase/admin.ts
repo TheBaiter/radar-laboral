@@ -20,11 +20,89 @@ export function getSupabaseAdminClient() {
   );
 }
 
+type SupabaseAdminClient = NonNullable<ReturnType<typeof getSupabaseAdminClient>>;
+type JobIdentity = { id: string; source: string; external_id: string };
+type SourceLinkIdentity = { job_id: string; source_id: string; external_id: string };
+
+function isUniqueViolation(reason: unknown): boolean {
+  return typeof reason === "object" && reason !== null && (reason as { code?: unknown }).code === "23505";
+}
+
+async function readJobIdentity(client: SupabaseAdminClient, source: string, externalId: string, url: string) {
+  const { data: sameSource, error: sourceLookupError } = await client.from("jobs")
+    .select("id,source,external_id").eq("source", source).eq("external_id", externalId).maybeSingle();
+  if (sourceLookupError) throw sourceLookupError;
+  const { data: sameUrl, error: urlLookupError } = await client.from("jobs")
+    .select("id,source,external_id").eq("canonical_url", url).maybeSingle();
+  if (urlLookupError) throw urlLookupError;
+  return { sameSource: sameSource as JobIdentity | null, sameUrl: sameUrl as JobIdentity | null };
+}
+
+async function readSourceLink(client: SupabaseAdminClient, sourceId: string, externalId: string) {
+  const { data, error } = await client.from("job_sources")
+    .select("job_id,source_id,external_id").eq("source_id", sourceId).eq("external_id", externalId).maybeSingle();
+  if (error) throw error;
+  return data as SourceLinkIdentity | null;
+}
+
+function chooseJobIdentity(sameSource: JobIdentity | null, sameUrl: JobIdentity | null) {
+  if (sameSource && sameUrl && sameSource.id !== sameUrl.id) {
+    throw new Error("Identidades en conflicto: el ID externo y la URL apuntan a ofertas distintas");
+  }
+  return sameSource ?? sameUrl;
+}
+
+function sourceLinkConflict() {
+  return new Error("Identidades en conflicto: un ID externo ya pertenece a otra oferta");
+}
+
+async function persistSourceLink(
+  client: SupabaseAdminClient,
+  sourceId: string,
+  externalId: string,
+  jobId: string,
+  sourceUrl: string,
+  now: string,
+) {
+  const payload = { job_id: jobId, source_id: sourceId, external_id: externalId, source_url: sourceUrl, last_seen_at: now };
+  const existing = await readSourceLink(client, sourceId, externalId);
+  if (existing && existing.job_id !== jobId) throw sourceLinkConflict();
+  if (existing) {
+    const { error } = await client.from("job_sources").update({ source_url: sourceUrl, last_seen_at: now })
+      .eq("source_id", sourceId).eq("external_id", externalId);
+    if (error) throw error;
+    return;
+  }
+
+  const { error } = await client.from("job_sources").insert(payload);
+  if (!error) return;
+  if (!isUniqueViolation(error)) throw error;
+
+  const winner = await readSourceLink(client, sourceId, externalId);
+  if (!winner) throw error;
+  if (winner.job_id !== jobId) throw sourceLinkConflict();
+  const { error: updateError } = await client.from("job_sources")
+    .update({ source_url: sourceUrl, last_seen_at: now })
+    .eq("source_id", sourceId).eq("external_id", externalId);
+  if (updateError) throw updateError;
+}
+
+async function removeUnlinkedJob(client: SupabaseAdminClient, jobId: string) {
+  const { data: links, error: linkError } = await client.from("job_sources")
+    .select("job_id").eq("job_id", jobId).limit(1);
+  if (linkError) throw linkError;
+  if (links?.length) return;
+  const { error } = await client.from("jobs").delete().eq("id", jobId);
+  if (error) throw error;
+}
+
 /**
  * Persists source observations without losing a job's primary identity.
  * A second provider linking to the same canonical URL adds provenance rather than
  * overwriting jobs.source/external_id. This path is deliberately sequential for
- * the private, on-demand MVP; use a database RPC if concurrent writers are added.
+ * the private, on-demand MVP. A concurrent manual writer that wins the unique
+ * insert race is reread and reconciled; a database RPC would still be needed
+ * before introducing high-volume or multi-worker ingestion.
  */
 export async function persistJobs(jobs: NormalizedJob[]): Promise<{ insertedOrUpdated: number }> {
   if (!hasSupabaseAdminConfig || jobs.length === 0) return { insertedOrUpdated: 0 };
@@ -48,24 +126,16 @@ export async function persistJobs(jobs: NormalizedJob[]): Promise<{ insertedOrUp
     }
 
     const url = canonicalizeUrl(job.url);
-    const { data: sameSource, error: sourceLookupError } = await client.from("jobs")
-      .select("id,source,external_id").eq("source", job.source).eq("external_id", job.externalId).maybeSingle();
-    if (sourceLookupError) throw sourceLookupError;
-    const { data: sameUrl, error: urlLookupError } = await client.from("jobs")
-      .select("id,source,external_id").eq("canonical_url", url).maybeSingle();
-    if (urlLookupError) throw urlLookupError;
-
-    if (sameSource && sameUrl && sameSource.id !== sameUrl.id) {
-      throw new Error("Identidades en conflicto: el ID externo y la URL apuntan a ofertas distintas");
-    }
-
+    const { sameSource, sameUrl } = await readJobIdentity(client, job.source, job.externalId, url);
+    const existingLink = await readSourceLink(client, sourceId, job.externalId);
     const now = new Date().toISOString();
-    const existing = sameSource ?? sameUrl;
+    const existing = chooseJobIdentity(sameSource, sameUrl);
+    if (existingLink && (!existing || existingLink.job_id !== existing.id)) throw sourceLinkConflict();
     let jobId: string;
+    let createdJobId: string | null = null;
 
-    if (existing) {
-      jobId = existing.id as string;
-      const sameOrigin = existing.source === job.source && existing.external_id === job.externalId;
+    const updateExistingJob = async (existingJob: JobIdentity) => {
+      const sameOrigin = existingJob.source === job.source && existingJob.external_id === job.externalId;
       const updates = sameOrigin
         ? {
             title: job.title, company_name: job.company, location_text: job.location,
@@ -75,8 +145,13 @@ export async function persistJobs(jobs: NormalizedJob[]): Promise<{ insertedOrUp
             last_seen_at: now, updated_at: now,
           }
         : { last_seen_at: now, updated_at: now };
-      const { error } = await client.from("jobs").update(updates).eq("id", jobId);
+      const { error } = await client.from("jobs").update(updates).eq("id", existingJob.id);
       if (error) throw error;
+      return existingJob.id;
+    };
+
+    if (existing) {
+      jobId = await updateExistingJob(existing);
     } else {
       const row = {
         source: job.source, source_label: job.sourceLabel, external_id: job.externalId,
@@ -87,20 +162,33 @@ export async function persistJobs(jobs: NormalizedJob[]): Promise<{ insertedOrUp
         last_seen_at: now, is_active: true, is_new: true,
       };
       const { data: inserted, error } = await client.from("jobs").insert(row).select("id").single();
-      if (error || !inserted) throw error ?? new Error("No se pudo guardar la oferta");
-      jobId = inserted.id as string;
+      if (!error && inserted) {
+        jobId = inserted.id as string;
+        createdJobId = jobId;
+      } else if (error && isUniqueViolation(error)) {
+        // Another manual run may have inserted this identity after the initial read.
+        // Reconcile the winner instead of turning an idempotent retry into a failed run.
+        const retryIdentity = await readJobIdentity(client, job.source, job.externalId, url);
+        const retryExisting = chooseJobIdentity(retryIdentity.sameSource, retryIdentity.sameUrl);
+        if (!retryExisting) throw error;
+        jobId = await updateExistingJob(retryExisting);
+      } else {
+        throw error ?? new Error("No se pudo guardar la oferta");
+      }
     }
 
-    const { data: oldLink, error: lookupError } = await client.from("job_sources")
-      .select("job_id").eq("source_id", sourceId).eq("external_id", job.externalId).maybeSingle();
-    if (lookupError) throw lookupError;
-    if (oldLink && oldLink.job_id !== jobId) {
-      throw new Error("Identidades en conflicto: un ID externo ya pertenece a otra oferta");
+    try {
+      await persistSourceLink(client, sourceId, job.externalId, jobId, job.url, now);
+    } catch (error) {
+      if (createdJobId) {
+        try {
+          await removeUnlinkedJob(client, createdJobId);
+        } catch (cleanupError) {
+          throw new Error(`No se pudo reconciliar la procedencia y tampoco limpiar la oferta creada: ${String(cleanupError)}`);
+        }
+      }
+      throw error;
     }
-
-    const { error: linkError } = await client.from("job_sources")
-      .upsert({ job_id: jobId, source_id: sourceId, external_id: job.externalId, source_url: job.url, last_seen_at: now }, { onConflict: "source_id,external_id" });
-    if (linkError) throw linkError;
     insertedOrUpdated += 1;
   }
   return { insertedOrUpdated };
