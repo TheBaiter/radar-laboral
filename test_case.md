@@ -463,7 +463,7 @@ This is the earlier remote-review snapshot. Its pending-validation statements ar
 
 ### Known gaps and issue status
 
-- Issues `#1` through `#11` were updated with the executed commands, fixes, live-provider counts, and limitations. Issue `#6` was independently changed by the user during this run to `closed/not_planned` as out of scope; it was not closed by this task. The remaining issues stay open because the P0 Supabase/PostgreSQL acceptance and the full local end-to-end demonstration still lack evidence; issue `#10` also remains open because an authorized corporate page was not supplied.
+- Issues `#1` through `#11` were updated with the executed commands, fixes, live-provider counts, and limitations. The out-of-scope issue records were subsequently removed at the user's request; their responsibility boundary is retained in `AGENTS.md` and the epic. This historical checkpoint predates the final local Supabase, authorized-page, and desktop evidence below.
 - The implementation is `PARTIAL`: local code, contracts, provider adapters, demo mode, and browser wiring are validated; real Supabase persistence and exact final-viewport QA remain environment-dependent pending work.
 
 ### Final status
@@ -599,7 +599,7 @@ This is the earlier remote-review snapshot. Its pending-validation statements ar
 ### Issue closure disposition
 
 - Issues `#4`, `#5`, `#7`, and `#9` were closed as completed after their acceptance evidence was rechecked.
-- Issues `#1`, `#2`, `#3`, `#8`, `#10`, `#11`, and `#15` were closed at the user's request after final evidence comments. Their viewport, authorized-domain, concurrency, and review limitations remain explicitly documented; closure does not claim those unexecuted checks passed. Issues `#4`, `#5`, `#7`, and `#9` were also closed as completed, while #6/#12/#13/#14 remain closed/not_planned. Apify is the only intentionally unavailable credential-dependent path.
+- Issues `#1`, `#2`, `#3`, `#8`, `#10`, `#11`, and `#15` were closed at the user's request after final evidence comments. Their viewport, authorized-domain, concurrency, and review limitations remain explicitly documented; closure does not claim those unexecuted checks passed. Issues `#4`, `#5`, `#7`, and `#9` were also closed as completed. The out-of-scope issue records were later deleted at the user's request; their boundary is documented in the canonical scope files. Apify is the only intentionally unavailable credential-dependent path.
 
 ### Final status
 
