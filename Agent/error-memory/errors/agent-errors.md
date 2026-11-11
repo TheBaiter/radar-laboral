@@ -142,6 +142,35 @@ test_case.md, Agent/review-template.md
 Last updated:
 2026-11-10
 
+## AG011 - Read-only reviewer exceeded bounded waits
+
+Category:
+Agent delegation errors
+
+Keywords:
+subagent, reviewer, timeout, bounded wait, partial review, no approval
+
+Symptoms:
+A requested documentation/scope reviewer stayed in `running` state through two bounded waits and returned no report, so it had to be closed without a finding or approval.
+
+Root cause:
+The delegated read-only audit did not reach a terminal response within the available wait windows. The missing report is an evidence gap, not evidence that the audit passed.
+
+Fix:
+Close the still-running reviewer, record the missing report as `PARTIAL`, and continue only with local source inspection, executable checks, and any separate reviewer report that actually returns.
+
+Avoid:
+Do not claim reviewer approval from a timeout, reuse an older report as current, or keep polling indefinitely. Keep the bounded-wait evidence in `test_case.md` and leave the final status honest.
+
+Affected tools or modules:
+multi_agent_v1, Agent/review-template.md
+
+Related files:
+test_case.md, Agent/ui-plan.md
+
+Last updated:
+2026-11-10
+
 ## AG008 - npm 11 boolean placeholders hide forwarded option values
 
 Category:
