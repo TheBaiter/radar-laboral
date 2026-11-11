@@ -16,7 +16,7 @@ This is the routed visual QA and interaction ownership document for the almost-s
 
 ## Product shape
 
-The home is the primary product surface: one page with a restrained editorial signal, compact metrics, search, quick filters, tags, and floating job cards. The UI presents collected catalog data and its provenance; it does not evaluate a person or manage applications.
+The home is the primary desktop product surface: one page with a restrained editorial signal, compact metrics, search, quick filters, tags, and floating job cards. The UI presents collected catalog data and its provenance; it does not evaluate a person or manage applications. Mobile/responsive work is blocked for the current delivery.
 
 ## Visual decisions
 
@@ -28,8 +28,8 @@ The home is the primary product surface: one page with a restrained editorial si
 
 ## Layout frame
 
-- Desktop: shared sidebar, topbar, content gutter, and constrained content width.
-- Mobile: compact navigation row below the topbar.
+- Desktop: supported target with shared sidebar, topbar, content gutter, and constrained content width.
+- Mobile/responsive: blocked and out of scope; existing legacy rules are not an acceptance target and must not be extended without explicit scope reopening.
 - Search, source, sort, view, and saved-offer state remain local UI state unless persistence is verified.
 - Each result has one primary detail link; save has its own accessible name.
 
@@ -56,7 +56,7 @@ Keep floating cards as the canonical result view for the current catalog: the da
 ## Data and provenance
 
 - Offers show published catalog metadata only. No match percentage, evaluation state, personal reason, application state, or fabricated compatibility appears.
-- New visual changes require a fresh desktop/mobile browser QA pass; this GitHub-only session cannot produce local browser evidence.
+- New visual changes require a fresh desktop browser QA pass; mobile/responsive QA is intentionally blocked for this delivery.
 
 - Demo mode is explicit and points to the processed local snapshot.
 - Fallback mode is reserved for a Supabase failure.
@@ -66,8 +66,8 @@ Keep floating cards as the canonical result view for the current catalog: the da
 ## Required QA
 
 - Run the `$intensive-ui-questioning` preflight and relevant packs.
-- Validate the home at 1366x768 and 390x844.
-- Check the demo notice, search, filters, tags, metrics, floating cards, focus states, and mobile navigation.
+- Validate the home at 1366x768 only.
+- Check the demo notice, search, filters, tags, metrics, floating cards, focus states, desktop navigation, overlap, clipping, and browser console.
 - Smoke search `React` and the `Nuevas` filter.
 - Check for overlap, clipping, hidden text, stale images, irrelevant copy, duplicate actions, and browser console errors.
 - Check runtime `/api/health` and `/api/jobs?q=React` when data flow is part of the change.
@@ -146,11 +146,11 @@ Reopen layout, state ownership, provenance, and responsive checks after any mate
 
 The updated issue contract supersedes earlier evidence that described personal evaluation, pending scores, or profile preferences. The current UI owner is the offer catalog: technical filters, source provenance, original URLs, manual run history, and optional saved-offer markers. The old score/evaluation/detail-copy checks are historical and must not be reused as acceptance evidence.
 
-The latest source changes still require a fresh browser pass at measured `1366x768` and `390x844`. Until that pass is available, visual status for the scope reconciliation is `PENDING`, not PASS.
+The latest source changes require a fresh browser pass at measured desktop `1366x768`. Mobile/responsive evidence is intentionally `BLOCKED/NOT_APPLICABLE` under the current scope and must not be reported as a failed acceptance gate.
 
 ## Final validation rerun - 2026-11-10
 
 - The source/runtime route smoke passed against Supabase data: `/`, `/jobs`, `/jobs/1`, `/providers`, `/runs`, and `/settings` returned `200`; `/api/health` reported `supabase`; `/api/jobs?q=Backend` returned six catalog records with `origin=supabase`.
 - Rendered HTML scans found no active `matchScore`, personal evaluation, compatibility, or application-action copy on home, detail, and runs.
 - A fresh in-app browser capture was attempted after the server restart, but navigation timed out and the CUA transport closed. This is recorded as `RUNTIME006`; it is not visual PASS evidence.
-- Exact measured `1366x768` and mobile evidence therefore remains `PENDING`. Do not reuse the earlier exact-size captures from a superseded source state.
+- Exact measured desktop `1366x768` evidence remains `PENDING`. Mobile evidence is intentionally not requested for this scope. Do not reuse the earlier exact-size captures from a superseded source state.

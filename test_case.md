@@ -636,3 +636,10 @@ This is the earlier remote-review snapshot. Its pending-validation statements ar
 ### Updated final status
 
 `PARTIAL` — the concurrent manual persistence regression is fixed and verified. Exact measured visual viewports and an authorized corporate JSON-LD target remain unavailable; the documentation-only reviewer report is still missing, while the persistence reviewer returned a conditional `PARTIAL` report. Apify remains intentionally unexecuted.
+
+## 2026-11-10 - Desktop-only visual scope clarification
+
+- Product decision: the supported presentation target is the desktop dashboard at `1366x768`.
+- Mobile and responsive implementation/QA are blocked and are not acceptance requirements for this delivery. Existing responsive rules are historical compatibility code; no new mobile behavior should be added without explicit scope reopening.
+- The visual pending item is therefore only measured desktop `1366x768`; the previous mobile viewport item is superseded and must not be counted as a failure.
+- Browser clarification: the available Codex browser surface is not automatically the user's personal browser and did not expose a measured viewport override in the prior capture. No exact desktop size is claimed until a controllable measured surface is available.

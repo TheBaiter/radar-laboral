@@ -17,8 +17,8 @@ This document routes frontend behavior, visible state, and interaction ownership
 ## UI contract
 
 - The home is the primary almost-static surface: one hero, compact metrics, search, filters, tags, and floating cards.
-- Desktop uses a shared sidebar, topbar, content gutter, and constrained content width.
-- Mobile uses a compact navigation row below the topbar.
+- Desktop is the supported presentation target and uses a shared sidebar, topbar, content gutter, and constrained content width.
+- Mobile and responsive layout are blocked/out of scope for the current delivery; do not add new mobile behavior or use mobile QA as an acceptance gate.
 - Each job has one primary detail link. Save is the only independent action.
 - Demo or fallback provenance must remain explicit and derived from the repository result.
 - Search, source, sort, view, and saved state are component state unless a persistence layer is verified.
@@ -41,4 +41,4 @@ This document routes frontend behavior, visible state, and interaction ownership
 
 ## Validation
 
-Read `ui-plan.md` for the current visual decisions and evidence. Run the UI skill preflight, test at 1366x768 and a mobile viewport, inspect focus and overflow, and check browser console output.
+Read `ui-plan.md` for the current visual decisions and evidence. Run the UI skill preflight, test the supported desktop viewport at 1366x768, inspect focus and overflow, and check browser console output. Treat mobile/responsive checks as blocked unless the user explicitly reopens them.
