@@ -1,11 +1,19 @@
 import { z } from "zod";
 import { jobSchema } from "@/lib/jobs/types";
 import { normalizeText, stripHtml } from "@/lib/jobs/normalize";
+import type { CollectionMethod, CollectionSource } from "@/lib/jobs/search-contract";
 
 export const normalizedJobSchema = jobSchema.omit({ id: true, isFixture: true });
 export type NormalizedJob = z.infer<typeof normalizedJobSchema>;
 
-export type ConnectorContext = { query?: string; limit?: number; signal?: AbortSignal };
+export type ConnectorContext = {
+  query?: string;
+  keywords?: string[];
+  locations?: string[];
+  workModes?: string[];
+  limit?: number;
+  signal?: AbortSignal;
+};
 
 export class ConnectorHttpError extends Error {
   constructor(readonly status: number, readonly hostname: string, readonly retryAfter: string | null) {
@@ -16,6 +24,9 @@ export class ConnectorHttpError extends Error {
 
 export type JobConnector = {
   id: string;
+  sourceId?: CollectionSource;
+  transport: CollectionMethod;
+  provider: "native" | "apify";
   label: string;
   endpoint: string;
   capabilities: string[];

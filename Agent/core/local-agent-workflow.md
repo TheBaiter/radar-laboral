@@ -7,21 +7,22 @@ This document defines the local ownership boundary for collection and catalog pr
 ## Product boundary
 
 - Radar Laboral is a private local job-offer catalog.
-- It collects offers on demand, validates and normalizes public source data, deduplicates it, persists it, and shows it locally.
+- It collects offers on demand, validates and normalizes public source data, deduplicates it, persists it, and shows it locally. Technical search criteria and explicit offer selections are catalog data; they do not contain private applicant context.
 - The UI exposes technical filters, source provenance, original URLs, and technical run history.
-- CV, private professional context, personal scoring, Gmail, Drive, application sending, ChatGPT bridging, cron, and Apify live are outside this repository.
+- CV, private professional context, personal scoring, Gmail, Drive, application sending, ChatGPT bridging, cron, and Apify live are outside this repository. Minimal statuses reported by an external operator may be stored only as verified catalog metadata.
 
 ## Canonical flow
 
-1. Invoke `npm run collect` with explicit technical parameters.
-2. Call configured public connectors or an explicitly authorized static JobPosting page.
-3. Validate external data with Zod, normalize fields, and deduplicate by provider identity and canonical URL.
-4. Persist directly to Supabase when configured, or report that persistence was skipped.
-5. Read the repository projection in Next.js and show the source and original URL.
+1. Build a versioned technical search input from the shared contract.
+2. Invoke the shared collection engine from `npm run collect`; a future local UI action must reuse the same runner.
+3. Call configured public connectors or an explicitly authorized static JobPosting page.
+4. Validate external data with Zod, normalize fields, and deduplicate by provider identity and canonical URL.
+5. Persist directly to Supabase when configured, or report that persistence was skipped.
+6. Read the repository projection in Next.js and show the source and original URL.
 
 ## Manual collection rules
 
-The agent running this repository performs collection-related work only. On explicit user instruction or manual CLI invocation, it may use `npm run collect` with an optional query and result limit. It must never schedule collection or enable Apify.
+The agent running this repository performs collection-related work only. On explicit user instruction, it may use `npm run collect` with the same versioned criteria used by the local UI. It must never schedule collection or enable Apify.
 
 Check provider terms, API availability, limits, and allowed domains. Do not evade access restrictions. Preserve source URL, external ID, observation time, and provenance. One failed provider must not stop the others; respect limits and `429`/`Retry-After`.
 
@@ -35,7 +36,7 @@ Check provider terms, API availability, limits, and allowed domains. Do not evad
 
 ## Compatibility
 
-Legacy `agent-input`, `agent-processed`, `search_profiles`, evaluation, `match_score`, `saved_jobs`, and applications schema elements may remain for data safety. They are not active product requirements. The legacy importer validates catalog fields only and must not reintroduce personal evaluation. Any cleanup or schema change must preserve existing data and be validated.
+Legacy `agent-input`, `agent-processed`, `search_profiles`, evaluation, `match_score`, `saved_jobs`, and applications schema elements may remain for data safety. `search_profiles` is not a personal profile requirement; future configuration must be technical only. Existing saved markers must not be silently relabeled as selected offers. The legacy importer validates catalog fields only and must not reintroduce personal evaluation. Any cleanup or schema change must preserve existing data and be validated.
 
 ## Retention and truthfulness
 

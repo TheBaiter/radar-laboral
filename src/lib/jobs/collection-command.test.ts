@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseCollectArgs, resolveProjectPath } from "./collection-command";
+import { collectOptionsToSearchCriteria, parseCollectArgs, resolveProjectPath } from "./collection-command";
 
 describe("contrato del comando collect", () => {
   it("TC-028 parses the optional staging output", () => {
@@ -35,5 +35,44 @@ describe("contrato del comando collect", () => {
     expect(resolveProjectPath("data/agent-staging/run.json", "D:\\Programas\\radar-laboral")).toBe("D:\\Programas\\radar-laboral\\data\\agent-staging\\run.json");
     expect(() => resolveProjectPath("..\\outside.json", "D:\\Programas\\radar-laboral")).toThrow("dentro del proyecto");
     expect(() => resolveProjectPath("D:\\other\\outside.json", "C:\\project")).toThrow("dentro del proyecto");
+  });
+
+  it("TC-102 parses source and mechanism lists into the shared search contract", () => {
+    const options = parseCollectArgs(["--sources", "remotive,jobicy", "--methods", "api", "--keywords", ".NET,C#", "--locations", "Argentina", "--work-modes", "Remoto", "--source-mode", "selected-sources"]);
+    expect(options).toMatchObject({ sources: ["remotive", "jobicy"], methods: ["api"], keywords: [".NET", "C#"], locations: ["Argentina"], workModes: ["Remoto"], sourceMode: "selected-sources" });
+    expect(collectOptionsToSearchCriteria(options)).toMatchObject({ version: 1, sourceMode: "selected-sources", sources: ["remotive", "jobicy"], methods: ["api"], locations: ["Argentina"], workModes: ["Remoto"], limit: 25 });
+  });
+
+  it("TC-103 rejects unknown sources or mechanisms before any provider call", () => {
+    expect(() => collectOptionsToSearchCriteria(parseCollectArgs(["--sources", "unknown"]))).toThrow("Configuracion de busqueda invalida");
+    expect(() => collectOptionsToSearchCriteria(parseCollectArgs(["--methods", "browser"]))).toThrow("Configuracion de busqueda invalida");
+    expect(() => parseCollectArgs(["--locations", ","])).toThrow("Valor invalido para --locations");
+  });
+
+  it("TC-111 forwards extended environment configuration when flags are absent", () => {
+    const options = parseCollectArgs([], {
+      RADAR_COLLECT_SOURCES: "remotive",
+      RADAR_COLLECT_METHODS: "api",
+      RADAR_COLLECT_KEYWORDS: ".NET,C#",
+      RADAR_COLLECT_LOCATIONS: "Argentina",
+      RADAR_COLLECT_WORK_MODES: "Remoto",
+      RADAR_COLLECT_SOURCE_MODE: "selected-sources",
+    });
+    expect(collectOptionsToSearchCriteria(options)).toMatchObject({ sources: ["remotive"], methods: ["api"], keywords: [".NET", "C#"], locations: ["Argentina"], workModes: ["Remoto"], sourceMode: "selected-sources" });
+  });
+
+  it("TC-116 reconstructs npm-forwarded lists and rejects conflicting source mode", () => {
+    const options = parseCollectArgs(["remotive", "authorized-scraping"], {
+      npm_config_sources: "true",
+      npm_config_methods: "true",
+    });
+    expect(options).toEqual({ sources: ["remotive"], methods: ["authorized-scraping"] });
+    expect(parseCollectArgs(["Backend", "20"], { npm_config_query: "true", npm_config_limit: "true" }))
+      .toEqual({ query: "Backend", limit: 20 });
+    expect(parseCollectArgs(["Backend"], { npm_config_query: "20" })).toEqual({ query: "Backend" });
+    expect(parseCollectArgs(["Backend"], { npm_config_query: "false" })).toEqual({ query: "Backend" });
+    expect(() => collectOptionsToSearchCriteria(parseCollectArgs(["remotive"], { npm_config_sources: "true", npm_config_methods: "true" })))
+      .toThrow("Configuracion de busqueda invalida");
+    expect(() => collectOptionsToSearchCriteria({ sources: ["remotive"], sourceMode: "all-enabled" })).toThrow("selected-sources");
   });
 });

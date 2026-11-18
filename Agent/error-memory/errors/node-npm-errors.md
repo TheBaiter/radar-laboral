@@ -1,5 +1,63 @@
 # Node And npm Error Patterns
 
+## NPM007 - npm scripts unavailable before dependency bootstrap
+
+Category:
+Node and npm errors
+
+Keywords:
+npm ci, node_modules, Vitest, TypeScript, ESLint
+
+Symptoms:
+The repository quality commands could not start because local executables were not installed in the worktree.
+
+Root cause:
+The worktree had no usable `node_modules` installation after checkout.
+
+Fix:
+Run `npm ci` from the repository root, then rerun the command that first exposed the missing dependency.
+
+Avoid:
+Do not interpret a missing local executable as a source failure; bootstrap the locked dependency tree before diagnosing code.
+
+Affected tools or modules:
+npm, Vitest, TypeScript, ESLint
+
+Related files:
+package-lock.json, test_case.md
+
+Last updated:
+2026-11-18
+
+## NPM008 - npm-forwarded list values were mistaken for a query
+
+Category:
+Node and npm errors
+
+Keywords:
+npm 11, collect, npm_config, sources, methods, positional arguments
+
+Symptoms:
+When npm forwarded list flags as `npm_config_* = true`, the first positional source value was also inferred as the search query.
+
+Root cause:
+The compatibility parser used a query/limit fallback for every forwarded invocation instead of only when npm had forwarded the corresponding query or limit flag.
+
+Fix:
+Track whether query and limit were actually configured, reconstruct all forwarded flags in their declared order, and test list-only, query/limit, and invalid combinations.
+
+Avoid:
+Do not infer a legacy positional query from arbitrary values when npm has forwarded a different named flag. Preserve the named flag order and validate the reconstructed contract before provider calls.
+
+Affected tools or modules:
+npm 11, `src/lib/jobs/collection-command.ts`
+
+Related files:
+`src/lib/jobs/collection-command.test.ts`, `Agent/core/env-scripts-quality.md`
+
+Last updated:
+2026-11-18
+
 ## NPM001 - Vitest peer dependency mismatch
 
 Category:

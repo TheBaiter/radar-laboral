@@ -2,6 +2,35 @@
 
 No reusable Git error pattern is currently recorded for this repository.
 
+## GIT006 - Local branch already attached to another worktree
+
+Category:
+Git worktree errors
+
+Keywords:
+git switch, branch already used, worktree, detached HEAD
+
+Symptoms:
+Switching to the local `main` branch was refused because another worktree already had that branch checked out.
+
+Root cause:
+Git prevents two worktrees from simultaneously attaching the same branch ref.
+
+Fix:
+Keep the current worktree detached at the intended base commit, commit normally, and push the detached commit with an explicit non-force refspec such as `HEAD:main` after checking the remote.
+
+Avoid:
+Do not delete the other worktree or force-update a branch ref to bypass the ownership check; preserve the worktree topology and let a normal push reject remote divergence.
+
+Affected tools or modules:
+Git worktrees, `main`
+
+Related files:
+`test_case.md`
+
+Last updated:
+2026-11-18
+
 When adding one, follow `TEMPLATE.md`, keep it concise, and update `INDEX.md` only if routing changes.
 
 ## 2026-11-10 - GitHub-only patch review errors (GIT001, GIT002)

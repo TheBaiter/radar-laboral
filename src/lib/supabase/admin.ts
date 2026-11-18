@@ -5,6 +5,7 @@ import type { JobConnector } from "@/lib/connectors/contracts";
 import { canonicalizeUrl } from "@/lib/jobs/normalize";
 import type { CollectionResult } from "@/lib/jobs/collection";
 import type { NormalizedJob } from "@/lib/connectors/contracts";
+import type { SearchCriteria } from "@/lib/jobs/search-contract";
 
 // Standalone Node collector scripts must load .env.local just like Next.js.
 nextEnv.loadEnvConfig(process.cwd());
@@ -23,6 +24,30 @@ export function getSupabaseAdminClient() {
 type SupabaseAdminClient = NonNullable<ReturnType<typeof getSupabaseAdminClient>>;
 type JobIdentity = { id: string; source: string; external_id: string };
 type SourceLinkIdentity = { job_id: string; source_id: string; external_id: string };
+type SourceRunConnector = Pick<JobConnector, "id" | "label" | "endpoint" | "sourceId" | "transport" | "provider">;
+export type SourceRunDiagnostics = {
+  state: "ready" | "partial" | "blocked";
+  skippedSources: Array<{ source: string; reason: string }>;
+  unavailableMethods: string[];
+  unsupportedFilters: string[];
+};
+
+/** Adds the effective source/method/provider receipt without copying credentials or raw provider payloads. */
+export function buildSourceRunCriteria(
+  criteria: SearchCriteria,
+  connector: Pick<JobConnector, "id" | "sourceId" | "transport" | "provider">,
+  diagnostics?: SourceRunDiagnostics,
+): Record<string, unknown> {
+  return {
+    ...criteria,
+    execution: {
+      source: connector.sourceId ?? connector.id,
+      method: connector.transport,
+      provider: connector.provider,
+    },
+    ...(diagnostics ? { diagnostics } : {}),
+  };
+}
 
 function isUniqueViolation(reason: unknown): boolean {
   return typeof reason === "object" && reason !== null && (reason as { code?: unknown }).code === "23505";
@@ -199,10 +224,11 @@ function errorMessage(reason: unknown): string {
 }
 
 export async function recordSourceRuns(
-  connectors: readonly Pick<JobConnector, "id" | "label" | "endpoint">[],
+  connectors: readonly SourceRunConnector[],
   result: CollectionResult,
   startedAt: string,
-  query: string | null,
+  criteria: SearchCriteria,
+  diagnostics?: SourceRunDiagnostics,
 ): Promise<number> {
   const client = getSupabaseAdminClient();
   if (!client) return 0;
@@ -210,9 +236,10 @@ export async function recordSourceRuns(
   const failuresByConnector = new Map(result.failures.map((failure) => [failure.connectorId, failure.reason]));
   let recorded = 0;
   for (const connector of connectors) {
-    const catalog = connectorCatalog.find((entry) => entry.id === connector.id);
+    const sourceSlug = connector.sourceId ?? connector.id;
+    const catalog = connectorCatalog.find((entry) => entry.id === sourceSlug);
     const { data: source, error: sourceError } = await client.from("sources")
-      .upsert({ slug: connector.id, name: connector.label, endpoint: catalog?.endpoint ?? connector.endpoint }, { onConflict: "slug" })
+      .upsert({ slug: sourceSlug, name: connector.label, endpoint: catalog?.endpoint ?? connector.endpoint }, { onConflict: "slug" })
       .select("id").single();
     if (sourceError || !source) throw sourceError ?? new Error("No se pudo registrar la fuente");
     const stats = statsByConnector.get(connector.id) ?? { connectorId: connector.id, received: 0, valid: 0, invalid: 0 };
@@ -227,7 +254,7 @@ export async function recordSourceRuns(
       updated_count: 0,
       error_count: stats.invalid + (failure ? 1 : 0),
       error_message: failure ? errorMessage(failure) : null,
-      criteria: query ? { query } : {},
+      criteria: buildSourceRunCriteria(criteria, connector, diagnostics),
     });
     if (error) throw error;
     recorded += 1;

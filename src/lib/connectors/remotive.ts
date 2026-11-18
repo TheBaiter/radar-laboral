@@ -4,7 +4,7 @@ import { createNormalizedJob, fetchJson, type ConnectorContext, type JobConnecto
 const responseSchema = z.object({ jobs: z.array(z.unknown()) });
 const itemSchema = z.object({ id: z.union([z.string(), z.number()]), url: z.string().url(), title: z.string(), company_name: z.string(), candidate_required_location: z.string().nullish(), salary: z.string().nullish(), publication_date: z.string(), description: z.string().nullish(), tags: z.array(z.string()).nullish() });
 
-export const remotiveConnector: JobConnector = { id: "remotive", label: "Remotive", endpoint: "https://remotive.com/api/remote-jobs", capabilities: ["JSON", "Software dev", "Sin API key"], async fetchJobs(context: ConnectorContext = {}) {
+export const remotiveConnector: JobConnector = { id: "remotive", sourceId: "remotive", transport: "api", provider: "native", label: "Remotive", endpoint: "https://remotive.com/api/remote-jobs", capabilities: ["JSON", "Software dev", "Sin API key"], async fetchJobs(context: ConnectorContext = {}) {
   const wanted = Math.max(1, Math.min(context.limit ?? 50, 100));
   const params = new URLSearchParams({ category: "software-dev", limit: String(wanted) });
   if (context.query) params.set("search", context.query);

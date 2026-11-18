@@ -23,6 +23,17 @@ The collector is manual and supports technical query and limit parameters.
 ```text
 npm run collect -- --query "Backend .NET" --limit 25
 npm run collect -- --output data/agent-staging/run.json
+```
+
+The extended contract accepts comma-separated technical values before any provider call, for example:
+
+```text
+npm run collect -- --query "Backend .NET" --limit 25 --sources remotive,jobicy --methods api --source-mode selected-sources
+```
+
+The runner records the normalized criteria snapshot. It does not claim that keyword, location, or work-mode filters were applied when the selected connector does not support them.
+
+```text
 npm run legacy:ingest -- data/agent-staging/run.json
 npm run demo:ingest -- data/agent-staging/run.json
 ```

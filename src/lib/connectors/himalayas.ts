@@ -38,6 +38,9 @@ function salaryText(job: z.infer<typeof itemSchema>): string | null {
 /** Official search endpoint; country=AR includes worldwide jobs eligible for Argentina. */
 export const himalayasConnector: JobConnector = {
   id: "himalayas",
+  sourceId: "himalayas",
+  transport: "api",
+  provider: "native",
   label: "Himalayas",
   endpoint: "https://himalayas.app/jobs/api/search",
   capabilities: ["JSON", "Argentina", "Remoto", "Atribucion"],

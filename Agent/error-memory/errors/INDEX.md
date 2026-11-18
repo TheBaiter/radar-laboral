@@ -39,6 +39,25 @@ Priority: High for terminal work on Windows.
 
 Scope notes: Windows command execution and path handling.
 
+## Documentation errors
+
+File: `documentation-errors.md`
+
+Read when:
+
+- an Agent or project Markdown document has a malformed structure, stale contract, or misleading command example;
+- a documentation patch changes fenced examples or routed guidance.
+
+Do not read when:
+
+- the issue is only source code or test behavior.
+
+Keywords: documentation, Markdown, fenced code, Agent docs, stale guidance
+
+Priority: Medium for repository guidance changes.
+
+Scope notes: Agent-facing and project-facing documentation structure and truthfulness.
+
 ## Frontend and Next.js errors
 
 File: `frontend-errors.md`

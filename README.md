@@ -2,9 +2,9 @@
 
 > Read `AGENTS.md` and `Agent/README.md` before changing this repository.
 
-Radar Laboral is a private local catalog of job offers. Its responsibility ends at manual collection, validation, normalization, deduplication, Supabase persistence, and Next.js presentation with source provenance and original URLs.
+Radar Laboral is a private local catalog of job offers. Its responsibility includes technical search criteria, explicit manual collection, validation, normalization, deduplication, Supabase persistence, offer selection data, and Next.js presentation with source provenance and original URLs.
 
-CVs, private professional profiles, personal scoring, Gmail, Drive, application sending, application tracking, ChatGPT bridging, accounts, cron, GitHub Actions, and Apify live are outside this repository.
+CVs, private professional profiles, personal scoring, Gmail, Drive, application sending, autonomous application workflows, ChatGPT bridging, accounts, cron, GitHub Actions, and Apify live are outside this repository. `saved`, `selected`, and externally verified `sent` statuses remain distinct; a status is never evidence by itself.
 
 ## Implemented
 
@@ -16,6 +16,7 @@ CVs, private professional profiles, personal scoring, Gmail, Drive, application 
 - Static JSON-LD JobPosting parser for an explicitly authorized HTTPS corporate page.
 - Local Supabase migrations and a removable integration verifier.
 - Apify adapter remains disabled and no Actor is executed.
+- The versioned search contract is shared by the manual CLI and the future local UI runner; LinkedIn remains unavailable until an authorized access path is verified.
 
 ## Local start
 
@@ -36,6 +37,14 @@ npm run collect -- --query "Backend .NET" --limit 25
 ```
 
 The command calls the configured public connectors, validates and deduplicates offers, and persists directly to Supabase when configured. It records technical source-run history. A connector failure is isolated and reported.
+
+The same technical contract accepts source and method selection without changing the legacy flags:
+
+```bash
+npm run collect -- --query "Backend .NET" --limit 25 --sources remotive,jobicy --methods api --source-mode selected-sources
+```
+
+`source` means the job site, `method` means API/feed, authorized scraping, or Apify, and `provider` means the executor. Unsupported filters are recorded as not applied; unavailable sources and blocked methods are reported without executing them.
 
 To stage a catalog batch without claiming persistence:
 

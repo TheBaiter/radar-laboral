@@ -14,6 +14,7 @@ The repository does not read CVs, store private professional profiles, calculate
 | --- | --- | --- |
 | Provider calls | `src/lib/connectors/` | Public API/feed or explicitly authorized HTML/JSON-LD; validate source data and isolate failures. |
 | Multi-provider collection | `src/lib/jobs/collection.ts` | Run providers with bounded requests, normalize, and deduplicate. |
+| Search contract and runner | `src/lib/jobs/search-contract.ts`, `src/lib/jobs/collection-service.ts` | Validate technical criteria, select enabled sources/methods, report blocked choices, and call the same collector for UI/CLI. |
 | Batch validation | `src/lib/jobs/batch.ts` | Validate versioned envelopes and catalog fields; never invent personal evaluation. |
 | Manual CLI | `scripts/collect.ts` | Run on demand, optionally stage a catalog batch, and emit structured events. |
 | Supabase writes | `src/lib/supabase/admin.ts` | Idempotent upserts of offers and all source links when configured. |
@@ -28,6 +29,10 @@ npm run collect -- --query "Backend .NET" --limit 25
 ```
 
 The command calls enabled public connectors with bounded requests. A source may fail without blocking the others. If no Supabase configuration is available, it reports that persistence was skipped and does not replace the demo snapshot.
+
+The versioned search contract keeps these concepts separate: `source` is the job site, `method` is API/feed, authorized scraping, or Apify, and `provider` is the executor. Current public connectors implement only `api`. LinkedIn is represented as unavailable until an authorized access path is verified. Apify is never added by the default factory and no Actor is run by this contract.
+
+The same contract is consumable by the CLI and a future local server handler. `--query` and `--limit` remain compatible; source, method, location, work mode, keyword, and source-mode values are validated before any provider call. Unsupported keyword/location/work-mode filters are retained in the run snapshot and reported as not applied rather than silently claimed as enforced.
 
 With `--output`, the command writes a versioned catalog batch for replay or inspection. It is not a personal review hand-off and must not contain private context.
 
@@ -54,7 +59,7 @@ The parser is HTTPS-only, exact-host allowlisted, bounded, and does not follow r
 ## Security and diagnostics
 
 - Keep useful per-run counts: fetched, valid, unique, failures, reasons, origins, and timestamps.
-- No cron, unattended polling, email sending, application form completion, or application-state tracking.
+- No cron, unattended polling, email sending, application form completion, or autonomous application workflow. A later external status report may be stored as catalog metadata, but it is not a send action.
 - Respect provider terms, rate limits, `429`, and `Retry-After`.
 - Trace manually: provider -> schema -> normalize -> dedupe -> Supabase -> repository -> API/UI.
 - Record reproducible evidence and current limitations in `test_case.md`.

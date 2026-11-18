@@ -12,7 +12,7 @@ Route broad orientation for changes to Radar Laboral structure, data flow, or pr
 
 ## Product and stack
 
-Radar Laboral is a private local catalog of normalized software job offers. Its responsibility ends at manual collection, validation, normalization, deduplication, Supabase persistence, and Next.js presentation with source provenance and original URLs.
+Radar Laboral is a private local catalog of normalized software job offers. Its current implementation covers manual CLI collection, technical search criteria, validation, normalization, deduplication, Supabase persistence, and Next.js presentation with source provenance and original URLs. Explicit selection/status storage remains reserved catalog scope for the tracked #18/#19 work; it is not an application workflow.
 
 - Next.js 16 App Router
 - React and strict TypeScript
@@ -26,10 +26,10 @@ Radar Laboral is a private local catalog of normalized software job offers. Its 
 - `AGENTS.md`: canonical repository contract.
 - `Agent/INDEX.md`: task router.
 - `data/demo/jobs.json`: canonical demo snapshot.
-- `src/lib/jobs/`: contract, normalization, demo validation, query, and repository.
-- `src/lib/connectors/`: provider contracts and implementations.
+- `src/lib/jobs/`: contract, normalization, demo validation, query, repository, versioned search criteria, source catalog, and shared collection service.
+- `src/lib/connectors/`: provider contracts and implementations for the five native public sources; the Apify adapter remains frozen and unselected by the factory.
 - `supabase/migrations/`: versioned database schema.
-- `scripts/collect.ts`: manual connector collection and direct persistence.
+- `scripts/collect.ts`: manual CLI entry point over the shared search/collection service and direct persistence.
 - `scripts/agent-ingest.ts`: legacy compatibility for old catalog batch files only.
 
 ## Main routes

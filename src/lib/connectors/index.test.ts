@@ -13,4 +13,8 @@ describe("connector factory", () => {
     expect(connectors.map((connector) => connector.id)).toEqual(["remotive", "jobicy", "remoteok", "himalayas", "getonbrd"]);
     expect(onError).toHaveBeenCalledWith(expect.stringContaining("no se ejecutan Actors"));
   });
+
+  it("TC-109 exposes source, transport, and provider metadata for the shared planner", () => {
+    expect(createConnectors()[0]).toMatchObject({ sourceId: "remotive", transport: "api", provider: "native" });
+  });
 });

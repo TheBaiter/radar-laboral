@@ -59,6 +59,8 @@ export function createApifyConnector(config: ApifyConfig, options: { recordUsage
   let runCount = 0;
   return {
     id: "apify",
+    transport: "apify",
+    provider: "apify",
     label: "Apify",
     endpoint: `${config.baseUrl}/v2/actors/${config.actorId}/runs`,
     capabilities: ["Actor", "Dataset", "Tope de gasto"],

@@ -4,7 +4,7 @@ import { createNormalizedJob, fetchJson, type ConnectorContext, type JobConnecto
 const responseSchema = z.object({ jobs: z.array(z.unknown()) });
 const itemSchema = z.object({ id: z.union([z.string(), z.number()]), url: z.string().url(), jobTitle: z.string(), companyName: z.string(), jobGeo: z.string().nullish(), jobDescription: z.string().nullish(), jobIndustry: z.array(z.string()).nullish(), pubDate: z.string(), salaryMin: z.number().nullish(), salaryMax: z.number().nullish(), salaryCurrency: z.string().nullish(), salaryPeriod: z.string().nullish() });
 
-export const jobicyConnector: JobConnector = { id: "jobicy", label: "Jobicy", endpoint: "https://jobicy.com/api/jobs", capabilities: ["JSON", "Cursor", "Atribución"], async fetchJobs(context: ConnectorContext = {}) {
+export const jobicyConnector: JobConnector = { id: "jobicy", sourceId: "jobicy", transport: "api", provider: "native", label: "Jobicy", endpoint: "https://jobicy.com/api/jobs", capabilities: ["JSON", "Cursor", "Atribución"], async fetchJobs(context: ConnectorContext = {}) {
   const wanted = Math.max(1, Math.min(context.limit ?? 50, 100));
   const params = new URLSearchParams({ count: String(wanted), industry: "engineering" });
   if (context.query) params.set("tag", context.query);

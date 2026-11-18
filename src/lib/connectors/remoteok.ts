@@ -3,7 +3,7 @@ import { createNormalizedJob, fetchJson, type ConnectorContext, type JobConnecto
 
 const itemSchema = z.object({ id: z.union([z.string(), z.number()]), slug: z.string().nullish(), url: z.string().url().nullish(), position: z.string(), company: z.string(), location: z.string().nullish(), description: z.string().nullish(), tags: z.array(z.string()).nullish(), date: z.string().nullish(), salary_min: z.number().nullish(), salary_max: z.number().nullish() });
 
-export const remoteOkConnector: JobConnector = { id: "remoteok", label: "Remote OK", endpoint: "https://remoteok.com/api", capabilities: ["JSON", "Tags", "Sin API key"], async fetchJobs(context: ConnectorContext = {}) {
+export const remoteOkConnector: JobConnector = { id: "remoteok", sourceId: "remoteok", transport: "api", provider: "native", label: "Remote OK", endpoint: "https://remoteok.com/api", capabilities: ["JSON", "Tags", "Sin API key"], async fetchJobs(context: ConnectorContext = {}) {
   const payload = await fetchJson("https://remoteok.com/api", context.signal);
   if (!Array.isArray(payload)) throw new Error("Remote OK devolvió un formato inesperado");
   const wanted = Math.max(1, Math.min(context.limit ?? 50, 100));

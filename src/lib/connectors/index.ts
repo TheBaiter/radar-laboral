@@ -10,11 +10,11 @@ export type ConnectorFactoryOptions = {
   onApifyConfigError?: (message: string) => void;
 };
 
-/** Builds only the free public connector list; Apify is frozen for this product scope. */
+/** Builds the public connector list; Apify remains frozen unless a separate scope authorizes it. */
 export function createConnectors(options: ConnectorFactoryOptions = {}): JobConnector[] {
-  const result: JobConnector[] = [remotiveConnector, jobicyConnector, remoteOkConnector, himalayasConnector, getOnBoardConnector];
+  const available: JobConnector[] = [remotiveConnector, jobicyConnector, remoteOkConnector, himalayasConnector, getOnBoardConnector];
   if ((options.environment ?? process.env).APIFY_RUN_MODE === "live") options.onApifyConfigError?.("Apify bloqueado por alcance: no se ejecutan Actors ni se consumen créditos");
-  return result;
+  return available;
 }
 
 export const connectors: JobConnector[] = createConnectors();

@@ -6,7 +6,7 @@ This file is the maintained inventory of automated checks for Radar Laboral. Upd
 
 ## Current gate
 
-The current coverage gate includes twenty-one stable modules:
+The current coverage gate includes twenty-four stable modules:
 
 - `src/lib/jobs/normalize.ts`
 - `src/lib/conventions.ts`
@@ -16,6 +16,9 @@ The current coverage gate includes twenty-one stable modules:
 - `src/lib/jobs/batch.ts`
 - `src/lib/jobs/collection.ts`
 - `src/lib/jobs/collection-command.ts`
+- `src/lib/jobs/collection-service.ts`
+- `src/lib/jobs/search-catalog.ts`
+- `src/lib/jobs/search-contract.ts`
 - `src/lib/jobs/query.ts`
 - `src/lib/jobs/repository.ts`
 - `src/lib/connectors/remotive.ts`
@@ -30,7 +33,7 @@ The current coverage gate includes twenty-one stable modules:
 - `src/lib/connectors/apify.ts`
 - `src/lib/connectors/index.ts`
 
-Current evidence (verified at commit `c2bb512`):
+Current evidence before the 2026-11-18 backend checkpoint:
 
 - 24 test files passed.
 - 96 tests passed.
@@ -41,7 +44,7 @@ Current evidence (verified at commit `c2bb512`):
 - Last verified: `2026-11-11` at `c2bb512`; the bounded-reader and CLI follow-ups are included below.
 - Commands: `npm run validate:conventions`, `npm test`, `npm run test:coverage`, `npm run lint`, `npm run typecheck`, `npm run build`, `npm run demo:validate`, and `npm run apify:usage`.
 
-This is 100% of the current coverage gate, not a claim that every React component, public connector network call, Supabase branch, Apify account response, or browser flow is fully covered.
+This is 100% of the current coverage gate, not a claim that every React component, public connector network call, Supabase branch, Apify account response, or browser flow is fully covered. The checkpoint below supersedes these counts after its final commit.
 
 ## Covered unit cases
 
@@ -128,6 +131,22 @@ This is 100% of the current coverage gate, not a claim that every React componen
 | TC-079 | Notifications | Reapply the approved toast layout after the provider injects its stylesheet | `src/components/notifications.test.ts` - `TC-079 appends the approved toast layout after the provider stylesheet` |
 | TC-080 | UI conventions | Reject demo, account, or session copy from rendered UI | `src/lib/conventions.test.ts` - `TC-080 rejects demo, account, or session copy from rendered UI` |
 | TC-081 | UI conventions | Allow external provider billing context without treating it as a local account | `src/lib/conventions.test.ts` - `TC-081 allows external provider billing context` |
+| TC-102 | Collection CLI | Parse technical source, method, keyword, location, and work-mode lists | `src/lib/jobs/collection-command.test.ts` - `TC-102 parses source and mechanism lists into the shared search contract` |
+| TC-103 | Collection CLI | Reject unknown sources, methods, and empty list values before provider calls | `src/lib/jobs/collection-command.test.ts` - `TC-103 rejects unknown sources or mechanisms before any provider call` |
+| TC-104 | Search contract | Apply versioned technical defaults without personal fields | `src/lib/jobs/search-contract.test.ts` - `TC-104 applies safe technical defaults without personal fields` |
+| TC-105 | Search contract | Validate source, method, provider options, and unknown keys | `src/lib/jobs/search-contract.test.ts` - `TC-105 validates source, mechanism, provider options, and unknown keys` |
+| TC-106 | Collection service | Select one enabled source through the shared planner | `src/lib/jobs/collection-service.test.ts` - `TC-106 selects one enabled source without changing the connector algorithm` |
+| TC-107 | Collection service | Report unavailable sources and frozen mechanisms | `src/lib/jobs/collection-service.test.ts` - `TC-107 reports unavailable LinkedIn and unimplemented mechanisms` |
+| TC-108 | Collection service | Preserve unsupported filters and block runs with no connector | `src/lib/jobs/collection-service.test.ts` - `TC-108 keeps unsupported filters visible and runs no providers when none are selected` |
+| TC-109 | Connector factory | Expose source, transport, and provider metadata | `src/lib/connectors/index.test.ts` - `TC-109 exposes source, transport, and provider metadata for the shared planner` |
+| TC-110 | Collection service | Pass every technical filter through the shared execution context | `src/lib/jobs/collection-service.test.ts` - `TC-110 passes every technical filter through the shared execution context` |
+| TC-111 | Collection CLI | Forward extended environment configuration when flags are absent | `src/lib/jobs/collection-command.test.ts` - `TC-111 forwards extended environment configuration when flags are absent` |
+| TC-112 | Collection boundary | Reject a normalized job whose source conflicts with connector provenance | `src/lib/jobs/collection.test.ts` - `TC-112 rejects a normalized job whose source conflicts with connector provenance` |
+| TC-113 | Collection service | Support connector fixtures that use the legacy ID as source identity | `src/lib/jobs/collection-service.test.ts` - `TC-113 supports a connector fixture without explicit source metadata` |
+| TC-114 | Supabase run receipt | Snapshot requested criteria and effective execution metadata | `src/lib/supabase/admin.test.ts` - `TC-114 records requested criteria and effective source execution metadata` |
+| TC-115 | Search source catalog | Keep five native sources enabled and LinkedIn unavailable | `src/lib/jobs/search-catalog.test.ts` - `TC-115 keeps native sources enabled and LinkedIn explicitly unavailable` |
+| TC-116 | Collection CLI | Reconstruct npm-forwarded lists and reject conflicting source mode | `src/lib/jobs/collection-command.test.ts` - `TC-116 reconstructs npm-forwarded lists and rejects conflicting source mode` |
+| TC-117 | Collection service | Do not execute an injected connector for an unavailable source | `src/lib/jobs/collection-service.test.ts` - `TC-117 does not execute an injected connector for an unavailable source` |
 
 ## Commands and hook ownership
 

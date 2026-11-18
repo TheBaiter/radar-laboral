@@ -58,6 +58,9 @@ function salaryText(attrs: z.infer<typeof recordSchema>["attributes"]): string |
 /** Official public category feed; no account or private recruiter API is used. */
 export const getOnBoardConnector: JobConnector = {
   id: "getonbrd",
+  sourceId: "getonbrd",
+  transport: "api",
+  provider: "native",
   label: "Get on Board",
   endpoint: "https://www.getonbrd.com/api/v0/categories/programming/jobs",
   capabilities: ["JSON", "LATAM", "Programacion", "Sin API key"],

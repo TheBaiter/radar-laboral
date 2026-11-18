@@ -52,7 +52,7 @@ export async function collectJobs(connectors: readonly JobConnector[], context: 
     const stats = { connectorId: connector.id, received: result.value.length, valid: 0, invalid: 0 };
     result.value.forEach((candidate) => {
       const parsed = normalizedJobSchema.safeParse(candidate);
-      if (!parsed.success) {
+      if (!parsed.success || (connector.sourceId !== undefined && parsed.data.source !== connector.sourceId)) {
         invalid += 1;
         stats.invalid += 1;
         return;

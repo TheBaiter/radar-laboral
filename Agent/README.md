@@ -3,7 +3,7 @@
 
 ## Non-negotiable product ownership check
 
-Before routing any work, confirm that Radar Laboral ONLY collects, stores and displays job advertisements. The user's CV, personal AI evaluation, Gmail/Drive connectors, and actual applications are handled by ChatGPT outside this project. Reject out-of-scope implementation requests until the user explicitly changes the scope; do not infer new features from legacy schema/docs. Read the canonical owner gate in `AGENTS.md` and track cleanup in issue #15.
+Before routing any work, confirm that Radar Laboral collects, stores and displays job advertisements plus technical search criteria. Explicit selections and minimal verified statuses are reserved catalog scope tracked by #18/#19, not active application workflows. The user's CV, personal AI evaluation, Gmail/Drive connectors, and actual applications are handled by ChatGPT outside this project. Reject out-of-scope implementation requests until the user explicitly changes the scope; do not infer new features from legacy schema/docs. Read the canonical owner gate in `AGENTS.md` and preserve the historical decisions in issues #1 and #15.
 
 This folder contains task-routed operational memory for agents working in Radar Laboral.
 
@@ -36,7 +36,7 @@ Do not read the whole Agent folder by default. AGENTS.md is the canonical contra
 
 ## Project snapshot
 
-Radar Laboral is a private local Next.js 16 catalog for collecting, validating, normalizing, deduplicating, storing, and showing job offers. There is no account or public deployment scope. Manual collection uses npm run collect and can persist directly to Supabase. The legacy importer is compatibility-only and never evaluates a person.
+Radar Laboral is a private local Next.js 16 catalog for collecting, validating, normalizing, deduplicating, storing, and showing job offers. It also owns technical search criteria, explicit offer selection, and minimal verified status data. There is no account or public deployment scope. Manual collection uses one shared search/collection contract from `npm run collect` or a future local UI action. The legacy importer is compatibility-only and never evaluates a person.
 
 ## Main routes
 
@@ -45,13 +45,13 @@ Radar Laboral is a private local Next.js 16 catalog for collecting, validating, 
 - /jobs/[id]: offer detail with source and original URL.
 - /providers: connector status.
 - /runs: technical collection history.
-- /settings: manual collection instructions.
+- /settings: technical search configuration and explicit manual collection entry point (the current screen remains instructional until #25).
 
 ## Data flow
 
-manual collect -> public connector or authorized JobPosting parser -> Zod validation -> normalization -> deduplication -> optional Supabase persistence -> repository -> API/server components -> local catalog UI
+technical search criteria -> explicit CLI invocation today (future local UI handler) -> shared collection engine -> public connector or authorized JobPosting parser -> Zod validation -> normalization -> deduplication -> optional Supabase persistence -> repository -> API/server components -> local catalog UI
 
-Demo data is clearly labeled and is never evidence of real persistence.
+Demo data is clearly labeled and is never evidence of real persistence. A saved review marker is not a selected offer, and a selected offer is not a sent application.
 
 ## Test contract
 

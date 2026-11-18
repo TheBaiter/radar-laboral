@@ -22,8 +22,8 @@ describe("recoleccion compartida", () => {
     const first = makeJob("one");
     const duplicate = { ...first, title: "Updated title" };
     const invalid = { ...first, externalId: "invalid", url: "not-a-url" } as typeof first;
-    const successful: JobConnector = { id: "ok", label: "OK", endpoint: "https://example.com", capabilities: [], fetchJobs: vi.fn().mockResolvedValue([first, duplicate, invalid]) };
-    const failed: JobConnector = { id: "down", label: "Down", endpoint: "https://down.example.com", capabilities: [], fetchJobs: vi.fn().mockRejectedValue(new Error("provider down")) };
+    const successful: JobConnector = { id: "ok", transport: "api", provider: "native", label: "OK", endpoint: "https://example.com", capabilities: [], fetchJobs: vi.fn().mockResolvedValue([first, duplicate, invalid]) };
+    const failed: JobConnector = { id: "down", transport: "api", provider: "native", label: "Down", endpoint: "https://down.example.com", capabilities: [], fetchJobs: vi.fn().mockRejectedValue(new Error("provider down")) };
 
     const result = await collectJobs([successful, failed], { limit: 3 });
 
@@ -42,7 +42,7 @@ describe("recoleccion compartida", () => {
   });
 
   it("TC-023 supports an empty connector list and the default context", async () => {
-    const connector: JobConnector = { id: "empty", label: "Empty", endpoint: "https://example.com", capabilities: [], fetchJobs: vi.fn().mockResolvedValue([]) };
+    const connector: JobConnector = { id: "empty", transport: "api", provider: "native", label: "Empty", endpoint: "https://example.com", capabilities: [], fetchJobs: vi.fn().mockResolvedValue([]) };
 
     await expect(collectJobs([connector])).resolves.toMatchObject({ jobs: [], received: 0, valid: 0, invalid: 0, duplicates: 0, failures: [] });
     expect(connector.fetchJobs).toHaveBeenCalledWith({});
@@ -50,10 +50,18 @@ describe("recoleccion compartida", () => {
   });
 
   it("TC-072 gives providers a bounded signal when a collection deadline is configured", async () => {
-    const connector: JobConnector = { id: "bounded", label: "Bounded", endpoint: "https://example.com", capabilities: [], fetchJobs: vi.fn().mockResolvedValue([]) };
+    const connector: JobConnector = { id: "bounded", transport: "api", provider: "native", label: "Bounded", endpoint: "https://example.com", capabilities: [], fetchJobs: vi.fn().mockResolvedValue([]) };
 
     await collectJobs([connector], { limit: 1, timeoutMs: 1000 });
 
     expect(connector.fetchJobs).toHaveBeenCalledWith({ limit: 1, signal: expect.any(AbortSignal) });
+  });
+
+  it("TC-112 rejects a normalized offer attributed to another connector source", async () => {
+    const connector: JobConnector = { id: "source-check", sourceId: "remotive", transport: "api", provider: "native", label: "Source check", endpoint: "https://example.com", capabilities: [], fetchJobs: vi.fn().mockResolvedValue([{ ...makeJob("wrong-source"), source: "jobicy" }]) };
+    const result = await collectJobs([connector]);
+    expect(result.jobs).toEqual([]);
+    expect(result.invalid).toBe(1);
+    expect(result.connectorStats).toEqual([{ connectorId: "source-check", received: 1, valid: 0, invalid: 1 }]);
   });
 });

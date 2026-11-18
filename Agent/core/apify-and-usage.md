@@ -54,13 +54,9 @@ APIFY_MAX_POLLS=5
 APIFY_INPUT_JSON={"query":"","limit":25}
 ```
 
-To enable a real run, change only the local file to `APIFY_RUN_MODE=live` after reviewing the actor, input, per-run cap, and cumulative budget. The command is:
+For a future separately authorized delivery, the local file could use `APIFY_RUN_MODE=live` only after reviewing the Actor, input, per-run cap, and cumulative budget. That is not an instruction for the current delivery: the current factory always keeps Apify out and no real command is authorized here. A future command must be documented and authorized in that separate scope.
 
-```text
-npm run collect
-```
-
-The normal collector still isolates provider failures. Apify is appended only when the live contract passes; otherwise the three public connectors continue and a structured `collect.apify_disabled` event explains the gate.
+The normal collector still isolates provider failures. This delivery never appends Apify: the five native public connectors continue and a structured `collect.apify_disabled` event explains the frozen gate when live mode is requested.
 
 ## Dataset contract
 

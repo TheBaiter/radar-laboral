@@ -1,0 +1,33 @@
+import { describe, expect, it } from "vitest";
+import { parseSearchCriteria, searchCriteriaSchema } from "./search-contract";
+
+describe("contrato versionado de busqueda", () => {
+  it("TC-104 applies safe technical defaults without personal fields", () => {
+    expect(parseSearchCriteria({ version: 1 })).toMatchObject({
+      version: 1,
+      limit: 25,
+      sourceMode: "all-enabled",
+      sources: ["remotive", "jobicy", "remoteok", "himalayas", "getonbrd"],
+      methods: ["api"],
+      keywords: [],
+      locations: [],
+      workModes: [],
+      providerOptions: {},
+    });
+  });
+
+  it("TC-105 validates source, mechanism, provider options, and unknown keys", () => {
+    expect(parseSearchCriteria({
+      version: 1,
+      sourceMode: "selected-sources",
+      sources: ["linkedin"],
+      methods: ["api"],
+      providerOptions: { apify: { actorId: "owner~actor", source: "linkedin" } },
+    }).sources).toEqual(["linkedin"]);
+    expect(() => parseSearchCriteria({ version: 1, sources: ["unknown"] })).toThrow("Configuracion de busqueda invalida");
+    expect(() => parseSearchCriteria({ version: 1, methods: ["browser"] })).toThrow("Configuracion de busqueda invalida");
+    expect(() => parseSearchCriteria({ version: 1, unexpected: true })).toThrow("Configuracion de busqueda invalida");
+    expect(() => parseSearchCriteria({ version: 1, sourceMode: "all-enabled", sources: ["remotive"] })).toThrow("sources solo se puede usar");
+    expect(searchCriteriaSchema.safeParse({ version: 1, locations: ["Argentina", "Argentina"] }).success).toBe(true);
+  });
+});
