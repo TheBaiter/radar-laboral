@@ -744,3 +744,59 @@ This is the earlier remote-review snapshot. Its pending-validation statements ar
 - Validation: `npm ci`, conventions, lint, typecheck, `npm test` (24 files/96 tests), coverage (100% of the 21-file gate), build, demo validation, production audit, five real connectors, local migrations/SQL/Next.js, real saved-offer cycle, real JSON-LD staging, and Chrome desktop `1366x768`.
 - Intentionally skipped: mobile/responsive QA because the user explicitly blocked that scope; Apify Actors because they are frozen; restricted/login/CAPTCHA sources because no bypass is authorized; hosted Supabase because no credentials were provided.
 - Final status: `PASS` for the current catalog scope, with the above limitations explicitly retained.
+
+## 2026-11-18 - Shared technical search contract and manual runner
+
+### Change identity
+
+- Owner: `Radar Laboral`.
+- Reason: validate technical search criteria, source/method selection, provenance, and blocked-run behavior for the on-demand job catalog.
+- Out-of-scope check: no CV, Gmail/Drive, personal scoring, application sending/tracking, scheduler, GitHub Actions, live Apify, or UI design work.
+- Commit: `d399fe1` (`feat: add shared technical search contract`), pushed to `origin/main` from the detached worktree with `HEAD:main`.
+- Changed scope: versioned search contract, source catalog, shared planning/execution service, extended manual CLI compatibility, connector metadata, provenance validation, source-run criteria diagnostics, documentation reconciliation, error memory, and regression inventory.
+- Inputs/outputs: validated technical criteria become a selected connector plan, normalized collection context, structured blocked/partial diagnostics, normalized catalog offers, optional staging output, and optional Supabase source-run criteria. No private applicant data is accepted.
+- Side effects: only explicit manual collection can call public connectors; no provider call occurs for blocked source/method selections. Apify remains outside the factory and no Actor was run.
+- Public contract: `version=1`; `source`, `method`, and `provider` remain distinct; native sources implement `api`; LinkedIn is unavailable until an authorized path is verified; unsupported technical filters are reported as not applied.
+- Test cases: `TC-102` through `TC-117` cover CLI conversion, npm 11 forwarding, source/method validation, planner states, provenance, source catalog, run diagnostics, and unavailable-source blocking.
+
+### Existing capability check and review
+
+- Reused `src/lib/jobs/collection.ts` as the execution owner, the existing connector factory/catalog, the existing `source_runs.criteria` JSONB field, Zod boundaries, structured logging, and the legacy CLI flags. No second collection algorithm, database migration, UI runner, or provider owner was added.
+- The current `/settings` surface remains instructional; the shared service is ready for the separately tracked future UI work in #25. Offer `selected`/`sent` behavior remains future catalog scope in #18/#19 and is not represented as an active application workflow.
+- Reviewer A: the architecture/read-only report returned `PARTIAL` and found npm 11 list forwarding, blocked exit signaling, partial diagnostics, unavailable-source injection, and ambiguous source mode. All findings were fixed in `collection-command.ts`, `scripts/collect.ts`, `admin.ts`, `collection-service.ts`, and the search contract; the fixes are covered by `TC-114`, `TC-116`, and `TC-117` plus the blocked CLI smoke.
+- Reviewer B: the scope/documentation report returned `PARTIAL` and found stale current-vs-future UI wording, incomplete project overview scope, a misleading Apify activation instruction, and missing checkpoint evidence. These were fixed in the routed Agent docs, `README.md`, `Agent/core/apify-and-usage.md`, and this section.
+- A final post-fix refresh was requested from a third read-only reviewer but returned no report before the agent was closed. It is recorded as missing coverage, not approval.
+
+### Findings and disposition
+
+- `R-001` P1 npm-forwarded list values could be mistaken for a query — fixed by reconstructing all named flags in order and guarding query/limit fallback; recorded as `NPM008`.
+- `R-002` P1 blocked execution needed a reliable non-zero path — fixed with an explicit numeric return and process exit; smoke emits `collect.blocked` and returns non-zero in this environment.
+- `R-003` P2 partial diagnostics were only logged — fixed by including state, skipped sources, unavailable methods, and unsupported filters in the `source_runs.criteria` snapshot for executed connectors.
+- `R-004` P2 injected unavailable sources could be selected in `all-enabled` — fixed by filtering against the enabled source catalog and covered by `TC-117`.
+- `R-005` P2 `sources` combined with `sourceMode=all-enabled` was ambiguous — fixed by rejecting the combination in the shared contract and CLI adapter.
+- `R-006` P2 current/future UI and Apify documentation was ambiguous — fixed; no UI source or visual surface changed.
+
+### Validation evidence
+
+- `npm ci` — PASS; installed the locked dependency tree. Development-chain advisories remain documented; no secret file was created.
+- `npm run validate:conventions` — PASS (`87` files).
+- `npm run lint` — PASS.
+- `npm run typecheck` — PASS.
+- `npm test` — PASS (`28` files, `112` tests).
+- `npm run test:coverage` — PASS (`100%`: `679/679` statements, `696/696` branches, `121/121` functions, `528/528` lines across `24` modules).
+- `npm run build` — PASS on Next.js `16.4.6`; route generation completed without errors.
+- `npm run demo:validate` — PASS (`5` jobs, `3` demo sources).
+- `npm run collect -- --sources remotive --methods authorized-scraping` — PASS for the blocked-path assertion: emitted `collect.blocked`, made no provider call, and returned non-zero.
+- `npm run collect -- --sources linkedin --methods api --source-mode selected-sources` — PASS for the unavailable-source assertion: emitted the deterministic unavailable reason, made no provider call, and returned non-zero.
+- Git hooks — PASS: pre-commit ran conventions, lint, typecheck, and tests; pre-push ran conventions, coverage, build, and demo validation.
+- Git hygiene — PASS: `git diff --check` clean, no `.env.local`, credentials, staging batch, or private data added.
+
+### Intentionally skipped and known gaps
+
+- Visual QA and `intensive-ui-questioning` — not applicable by explicit user scope; no UI design or visible component was changed.
+- Live public-provider collection, live Apify, hosted Supabase, and full Supabase insertion round-trip — not run in this backend contract stage; no real persistence or live offer success is claimed.
+- Final post-fix read-only refresh report — unavailable and recorded as `PARTIAL`, while the two concrete pre-delivery review reports and all local gates remain available evidence.
+
+### Final status
+
+`PARTIAL` — the backend contract, CLI runner, safety gates, documentation, tests, hooks, commit, and push are complete; final reviewer refresh and external live-system evidence remain intentionally absent.
