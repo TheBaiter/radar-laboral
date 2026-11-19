@@ -16,7 +16,15 @@ function emit(next: SelectedSnapshot) {
   state = next;
   listeners.forEach((listener) => listener());
 }
-function subscribe(listener: () => void) { listeners.add(listener); return () => { listeners.delete(listener); }; }
+function onWindowFocus() { void refreshSelectedOffers(); }
+function subscribe(listener: () => void) {
+  if (listeners.size === 0 && typeof window !== "undefined") window.addEventListener("focus", onWindowFocus);
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+    if (listeners.size === 0 && typeof window !== "undefined") window.removeEventListener("focus", onWindowFocus);
+  };
+}
 function getSnapshot() { return state; }
 function serverSnapshot() { return initial; }
 
