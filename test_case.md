@@ -1098,7 +1098,7 @@ The Ashby connector first requests `includeCompensation=true`. Some public board
 
 ## 2026-11-19 - Issue #32 completion rerun
 
-- Commit: `4d18680` (`fix: finish local Supabase and visual QA`), pending push with the final documentation follow-up.
+- Source/QA commit: `4d18680` (`fix: finish local Supabase and visual QA`); this final evidence record was completed and pushed with the documentation follow-up.
 
 ### Supabase persistence and deduplication
 
