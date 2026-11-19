@@ -32,6 +32,16 @@ Before writing code or accepting a new request, explicitly name the **owner** an
 
 **Required before closing any task:** inspect diff, routes, DB schema, UI text, and tests for accidental scope drift. Document whether old evaluation/application fields are inert compatibility only and avoid destructive cleanup. Use precise labels: an **oferta laboral** is a listing; a **postulación** is a submitted action and is not a Radar Laboral record. Add/maintain executable regression checks where appropriate. See [scope guard #15](https://github.com/TheBaiter/radar-laboral/issues/15).
 
+## Current delivery priority — data-first phase (2026-11-19)
+
+**Current user decision:** prioritize coverage, freshness, validity, and actual Supabase persistence of real job offers BEFORE preparing emails, reading CVs, Gmail/Drive integration, or application automation. This is a phase-specific priority, not a permanent ban on future user-authorized external work.
+
+- Current P0 parent: [data-first epic #35](https://github.com/TheBaiter/radar-laboral/issues/35). First obtain a real source-by-source baseline (#36), then improve verified Greenhouse/Lever/Ashby company-board coverage (#37); integrate allowed corporate JobPosting extraction afterward (#38) where domain permissions are proven.
+- Reuse existing CLI/UI collection, source catalog, filters, provenance, deduplication, and run history. Do not build a second collector or use demo results as evidence of coverage. Quantify fetched, valid, fresh/verified, duplicate, newly persisted, excluded, and blocked/failed by source, always with a timestamp and reproducible search criteria.
+- #21 remains the source-research track; #24/#25 already have working code and must be audited against acceptance criteria before any new implementation. Apify #26 stays research-only; LinkedIn #27 requires a permitted access path. No scraping of restricted employment portals merely because an operator runs locally.
+- Operator/application issue #29 and CV/Gmail/Drive work are **P3 deferred**, not canceled; do not work on them until the user explicitly resumes that phase. ChatGPT and Codex do not automatically inherit each other's app/localhost access.
+- Remain on manual, user-invoked runs; no cron, background monitoring, paid Actors, AI integration, outbound emails, or application submissions under this phase.
+
 ## First-read contract
 
 - Read this file and `Agent/README.md` before any important task.

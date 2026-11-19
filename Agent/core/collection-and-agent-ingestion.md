@@ -4,6 +4,12 @@
 
 Read this document when changing connectors, collection scripts, batch validation, staging, or Supabase ingestion. Do not read it for a visual-only change or use it to plan CV handling, personal evaluation, or applications.
 
+## Current data-acquisition checkpoint (2026-11-19)
+
+Primary work for this phase is the [data-first epic #35](https://github.com/TheBaiter/radar-laboral/issues/35): [#36](https://github.com/TheBaiter/radar-laboral/issues/36) establishes an observed real-source coverage baseline; [#37](https://github.com/TheBaiter/radar-laboral/issues/37) improves verified company-board registry and ATS coverage; [#38](https://github.com/TheBaiter/radar-laboral/issues/38) reuses the authorized static JobPosting parser if a source permits access.
+
+Measure live outcomes before introducing more layers. Distinguish no postings, partial/blocked filters, unavailable provider, duplicate results, demo-only data, and a failed Supabase write. Existing Greenhouse/Lever/Ashby connectors require configured real company boards and are not global employer search APIs. Postulation/CV/Gmail workflows are deliberately postponed, not an input to the collection engine.
+
 ## Ownership and scope
 
 Owner: Radar Laboral. The product need is to collect, validate, normalize, deduplicate, store, and show job offers under explicit manual demand.
