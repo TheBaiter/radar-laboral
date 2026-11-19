@@ -65,6 +65,7 @@ create table public.catalog_operation_keys (
   idempotency_key text primary key,
   operation_kind text not null check (operation_kind in ('selection','external_status')),
   payload_hash char(64) not null,
+  result_receipt jsonb not null,
   created_at timestamptz not null default now()
 );
 
@@ -87,7 +88,6 @@ declare
   v_previous bigint := 0;
   v_hash char(64);
   v_key public.catalog_operation_keys%rowtype;
-  v_event public.offer_selection_events%rowtype;
   v_now timestamptz := now();
 begin
   if p_job_id is null or p_state not in ('selected','cleared') or p_expected_version is null or p_expected_version < 0
@@ -105,17 +105,28 @@ begin
   if found then
     if v_key.operation_kind <> 'selection' or v_key.payload_hash <> v_hash
     then raise exception 'CONFLICT' using errcode = 'P0001'; end if;
-    select * into v_event from public.offer_selection_events where idempotency_key = p_idempotency_key;
-    if not found then raise exception 'CONFLICT' using errcode = 'P0001'; end if;
-    return jsonb_build_object('jobId',v_event.job_id,'selectionState',v_event.selection_state,'selectionVersion',v_event.new_version,'updatedAt',v_event.observed_at,'replayed',true);
+    return v_key.result_receipt || jsonb_build_object('replayed',true);
   end if;
 
   select * into v_current from public.offer_selections where job_id = p_job_id;
   if found then v_previous := v_current.version; end if;
   if v_previous <> p_expected_version then raise exception 'CONFLICT' using errcode = 'P0001'; end if;
 
-  insert into public.catalog_operation_keys(idempotency_key,operation_kind,payload_hash)
-  values (p_idempotency_key,'selection',v_hash);
+  -- Reapplying the same selection state is a documented no-op, even with a
+  -- fresh idempotency key. Record its receipt, but do not inflate version/history.
+  if v_previous > 0 and v_current.selection_state = p_state then
+    insert into public.catalog_operation_keys(idempotency_key,operation_kind,payload_hash,result_receipt)
+    values (p_idempotency_key,'selection',v_hash,
+      jsonb_build_object('jobId',p_job_id,'selectionState',p_state,
+      'selectionVersion',v_previous,'updatedAt',v_current.updated_at,'replayed',false));
+    return jsonb_build_object('jobId',p_job_id,'selectionState',p_state,
+      'selectionVersion',v_previous,'updatedAt',v_current.updated_at,'replayed',false);
+  end if;
+
+  insert into public.catalog_operation_keys(idempotency_key,operation_kind,payload_hash,result_receipt)
+  values (p_idempotency_key,'selection',v_hash,
+    jsonb_build_object('jobId',p_job_id,'selectionState',p_state,
+      'selectionVersion',v_previous+1,'updatedAt',v_now,'replayed',false));
   insert into public.offer_selection_events(job_id,selection_state,idempotency_key,payload_hash,observed_at,previous_version,new_version)
   values (p_job_id,p_state,p_idempotency_key,v_hash,v_now,v_previous,v_previous+1);
 
@@ -140,7 +151,6 @@ declare
   v_previous bigint := 0;
   v_hash char(64);
   v_key public.catalog_operation_keys%rowtype;
-  v_event public.offer_external_status_events%rowtype;
   v_event_id uuid;
   v_now timestamptz := coalesce(p_observed_at,now());
 begin
@@ -172,19 +182,18 @@ begin
   if found then
     if v_key.operation_kind <> 'external_status' or v_key.payload_hash <> v_hash
     then raise exception 'CONFLICT' using errcode='P0001'; end if;
-    select * into v_event from public.offer_external_status_events where idempotency_key=p_idempotency_key;
-    if not found then raise exception 'CONFLICT' using errcode='P0001'; end if;
-    return jsonb_build_object('jobId',v_event.job_id,'externalStatus',v_event.status,
-      'statusVersion',v_event.new_version,'evidenceSource',v_event.evidence_source,
-      'evidenceRef',v_event.evidence_ref,'observedAt',v_event.observed_at,'replayed',true);
+    return v_key.result_receipt || jsonb_build_object('replayed',true);
   end if;
 
   select * into v_current from public.offer_external_status where job_id=p_job_id;
   if found then v_previous := v_current.version; end if;
   if v_previous <> p_expected_version then raise exception 'CONFLICT' using errcode='P0001'; end if;
 
-  insert into public.catalog_operation_keys(idempotency_key,operation_kind,payload_hash)
-    values (p_idempotency_key,'external_status',v_hash);
+  insert into public.catalog_operation_keys(idempotency_key,operation_kind,payload_hash,result_receipt)
+    values (p_idempotency_key,'external_status',v_hash,
+      jsonb_build_object('jobId',p_job_id,'externalStatus',p_status,
+        'statusVersion',v_previous+1,'evidenceSource',p_evidence_source,
+        'evidenceRef',p_evidence_ref,'observedAt',v_now,'replayed',false));
   insert into public.offer_external_status_events(job_id,status,channel,attempt_id,evidence_source,
     evidence_ref,reason_code,observed_at,idempotency_key,payload_hash,previous_version,new_version)
     values (p_job_id,p_status,p_channel,p_attempt_id,p_evidence_source,p_evidence_ref,

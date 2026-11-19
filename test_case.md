@@ -1141,6 +1141,8 @@ Key safety rules: current projection and append-only event per mutation; stable 
 
 **Validation status: PARTIAL; local QA required.** These changes were authored via the connected GitHub API; this session could not execute npm, Vitest, Next.js UI, PostgreSQL migrations or Supabase on the user's machine. No PASS is asserted for tests, coverage, build, SQL concurrency, exact viewport or browser console. Do not reuse the older #32 ATS evidence for this different implementation.
 
+Required no-op regression: select once; submit a second selected request with a NEW key and matching current version; confirm no version increment and no second selection event; replay the second key and confirm replayed receipt. The receipt table retains both keys. Clear/reselect must create real version increments.
+
 Local agent must run `npm ci`, `npm run validate:conventions`, `npm run lint`, `npm run typecheck`, `npm test`, `npm run test:coverage`, `npm run build`, `npm run demo:validate`, `supabase start`, `supabase db reset`, `npm run verify:supabase` and new selection/status SQL integration tests. Use synthetic real Supabase offers: select, repeat same key, conflicting key, stale version, clear/reselect, inactive selection, unrelated legacy markers preserved, report status with evidence, retry after unknown response, wrong evidence rejected, job deletion restricted, cursor paging and unavailable DB. Perform 1366x768 browser smoke with screenshots and two read-only subagent reviews; record exact runtime evidence and any correction before closing QA issue.
 
 When independent local QA is complete, update the issue and this log with commits/commands/counts/screenshots/reviewer verdict. Until then, neither #18 nor #19 may be marked implementation-PASS.
