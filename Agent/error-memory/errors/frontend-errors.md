@@ -31,3 +31,32 @@ src/app/jobs/page.tsx, src/app/jobs/[id]/page.tsx
 
 Last updated:
 2026-11-09
+
+## FE002 - Next route-aware helper unavailable before type generation
+
+Category:
+Frontend and Next.js errors
+
+Keywords:
+Next.js 16, LayoutProps, next typegen, typecheck
+
+Symptoms:
+`npm run typecheck` reports that the global `LayoutProps` helper is not defined in an App Router layout.
+
+Root cause:
+Next.js 16 generates route-aware global helpers during `next dev`, `next build`, or `next typegen`; a fresh checkout with dependencies installed may not have generated `.next/types` yet.
+
+Fix:
+Run `npx next typegen` from the repository before repeating the typecheck. Keep the route helper usage aligned with the generated route contract.
+
+Avoid:
+Do not replace the Next.js 16 route-aware helper with an untyped prop just to make a fresh checkout typecheck.
+
+Affected tools or modules:
+Next.js 16, TypeScript, App Router layouts
+
+Related files:
+src/app/layout.tsx, tsconfig.json
+
+Last updated:
+2026-11-18

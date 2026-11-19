@@ -44,12 +44,20 @@ export const himalayasConnector: JobConnector = {
   label: "Himalayas",
   endpoint: "https://himalayas.app/jobs/api/search",
   capabilities: ["JSON", "Argentina", "Remoto", "Atribucion"],
+  filterSupport: {
+    // Himalayas documents q as a free-text search parameter.
+    keywords: () => "partial",
+    // This adapter intentionally scopes the public search to Argentina plus worldwide roles.
+    locations: () => "partial",
+    workModes: (values) => values.every((value) => value === "Remoto") ? "exact" : "partial",
+  },
   async fetchJobs(context = {}) {
     const wanted = Math.max(1, Math.min(context.limit ?? 20, 60));
     const jobs: ReturnType<typeof createNormalizedJob>[] = [];
     for (let page = 1; jobs.length < wanted && page <= Math.ceil(wanted / 20); page++) {
       const params = new URLSearchParams({ country: "AR", sort: "recent", page: String(page) });
-      if (context.query) params.set("q", context.query);
+      const terms = [context.query, ...(context.keywords ?? [])].filter((value): value is string => Boolean(value?.trim()));
+      if (terms.length > 0) params.set("q", terms.join(" "));
       const response = responseSchema.parse(await fetchJson(`${this.endpoint}?${params}`, context.signal));
       for (const value of response.jobs) {
         const parsed = itemSchema.safeParse(value);

@@ -47,6 +47,8 @@ describe("contrato del comando collect", () => {
     expect(() => collectOptionsToSearchCriteria(parseCollectArgs(["--sources", "unknown"]))).toThrow("Configuracion de busqueda invalida");
     expect(() => collectOptionsToSearchCriteria(parseCollectArgs(["--methods", "browser"]))).toThrow("Configuracion de busqueda invalida");
     expect(() => parseCollectArgs(["--locations", ","])).toThrow("Valor invalido para --locations");
+    expect(() => collectOptionsToSearchCriteria(parseCollectArgs(["--source-mode", "selected-sources"]))).toThrow("selected-sources requiere");
+    expect(() => collectOptionsToSearchCriteria({ sourceMode: "selected-sources" })).toThrow("selected-sources requiere");
   });
 
   it("TC-111 forwards extended environment configuration when flags are absent", () => {

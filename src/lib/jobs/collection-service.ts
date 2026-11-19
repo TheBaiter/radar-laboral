@@ -6,7 +6,7 @@ import { searchSourceCatalog } from "./search-catalog";
 
 export type SkippedSearchSource = {
   source: string;
-  reason: "unavailable" | "method_not_available";
+  reason: "unavailable" | "method_not_available" | "filter_not_supported";
 };
 
 export type CollectionPlan = {
@@ -36,31 +36,52 @@ export function buildCollectionPlan(input: unknown, options: CollectionServiceOp
     environment: options.environment,
     onApifyConfigError: options.onApifyConfigError,
   });
-  const connectors = selectConnectors(allConnectors, criteria);
+  const candidateConnectors = selectConnectors(allConnectors, criteria);
   const selectedSourceIds = criteria.sourceMode === "all-enabled"
     ? searchSourceCatalog.filter((source) => source.availability === "enabled").map((source) => source.id)
     : criteria.sources;
   const skippedSources = selectedSourceIds.flatMap((source): SkippedSearchSource[] => {
     const catalogEntry = searchSourceCatalog.find((entry) => entry.id === source);
     if (!catalogEntry || catalogEntry.availability === "unavailable") return [{ source, reason: "unavailable" }];
-    if (!connectors.some((connector) => (connector.sourceId ?? connector.id) === source)) return [{ source, reason: "method_not_available" }];
+    if (!candidateConnectors.some((connector) => (connector.sourceId ?? connector.id) === source)) return [{ source, reason: "method_not_available" }];
     return [];
   });
   const implementedMethods = new Set(allConnectors.map((connector) => connector.transport));
   const unavailableMethods = criteria.methods.filter((method) => !implementedMethods.has(method));
-  const unsupportedFilters: SearchFilterField[] = [];
-  if (criteria.keywords.length > 0) unsupportedFilters.push("keywords");
-  if (criteria.locations.length > 0) unsupportedFilters.push("locations");
-  if (criteria.workModes.length > 0) unsupportedFilters.push("workModes");
-  // The schema guarantees at least one selected source, so an empty connector set
-  // is always a blocked execution rather than a partial one.
+  const filterValues: Record<SearchFilterField, readonly string[]> = {
+    keywords: criteria.keywords,
+    locations: criteria.locations,
+    workModes: criteria.workModes,
+  };
+  const unsupportedFilters = (Object.entries(filterValues) as Array<[SearchFilterField, readonly string[]]>).flatMap(([field, values]) => {
+    if (values.length === 0) return [];
+    // With no executable connector, every requested filter is unapplied. This
+    // keeps the blocked diagnostic honest for method/source mismatches too.
+    if (candidateConnectors.length === 0) return [field];
+    const supportedByEveryConnector = candidateConnectors.every((connector) => connector.filterSupport?.[field]?.(values) === "exact");
+    return supportedByEveryConnector ? [] : [field];
+  });
+  const filterUnsupportedSources = candidateConnectors
+    .filter((connector) => (Object.entries(filterValues) as Array<[SearchFilterField, readonly string[]]>).some(([field, values]) => values.length > 0 && connector.filterSupport?.[field]?.(values) !== "exact"))
+    .map((connector) => connector.sourceId ?? connector.id)
+    .filter((source, index, sources) => sources.indexOf(source) === index);
+  const connectors = criteria.sourceMode === "all-enabled"
+    ? candidateConnectors.filter((connector) => !filterUnsupportedSources.includes(connector.sourceId ?? connector.id))
+    : filterUnsupportedSources.length > 0 ? [] : candidateConnectors;
+  const skippedWithUnsupportedFilters = filterUnsupportedSources.map((source): SkippedSearchSource => ({ source, reason: "filter_not_supported" }));
+  const allSkippedSources = [...skippedSources, ...skippedWithUnsupportedFilters.filter((skipped) => !skippedSources.some((existing) => existing.source === skipped.source))];
+  // A plan with unsupported criteria must not call a provider and must not
+  // persist an unfiltered result as an exact match. `all-enabled` may continue
+  // with only sources that can apply every requested filter, as an explicit
+  // partial plan; an explicitly selected unsupported source blocks the run.
   const hasBlockedSelection = connectors.length === 0;
-  const state = hasBlockedSelection ? "blocked" : skippedSources.length > 0 || unavailableMethods.length > 0 ? "partial" : "ready";
-  return { criteria, connectors, skippedSources, unavailableMethods, unsupportedFilters, state };
+  const state = hasBlockedSelection ? "blocked" : allSkippedSources.length > 0 || unavailableMethods.length > 0 || unsupportedFilters.length > 0 ? "partial" : "ready";
+  return { criteria, connectors, skippedSources: allSkippedSources, unavailableMethods, unsupportedFilters, state };
 }
 /** Executes one explicit collection using the plan and collector shared with the CLI. */
 export async function executeCollection(input: unknown, options: CollectionServiceOptions = {}): Promise<CollectionPlan & { result: CollectionResult }> {
   const plan = buildCollectionPlan(input, options);
+  if (plan.state === "blocked") return { ...plan, result: await collectJobs([]) };
   const context: CollectionContext = {
     limit: plan.criteria.limit,
     timeoutMs: options.timeoutMs,

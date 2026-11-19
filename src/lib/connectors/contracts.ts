@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { jobSchema } from "@/lib/jobs/types";
 import { normalizeText, stripHtml } from "@/lib/jobs/normalize";
-import type { CollectionMethod, CollectionSource } from "@/lib/jobs/search-contract";
+import type { CollectionMethod, CollectionSource, SearchFilterField } from "@/lib/jobs/search-contract";
 
 export const normalizedJobSchema = jobSchema.omit({ id: true, isFixture: true });
 export type NormalizedJob = z.infer<typeof normalizedJobSchema>;
@@ -14,6 +14,9 @@ export type ConnectorContext = {
   limit?: number;
   signal?: AbortSignal;
 };
+
+export type ConnectorFilterSupportLevel = "exact" | "partial";
+export type ConnectorFilterSupport = Partial<Record<SearchFilterField, (values: readonly string[]) => ConnectorFilterSupportLevel>>;
 
 export class ConnectorHttpError extends Error {
   constructor(readonly status: number, readonly hostname: string, readonly retryAfter: string | null) {
@@ -30,6 +33,12 @@ export type JobConnector = {
   label: string;
   endpoint: string;
   capabilities: string[];
+  /**
+   * Declares which technical filters this connector applies with validated
+   * semantics. `partial` is descriptive only: the planner omits it from exact
+   * runs so provider results cannot be presented as fully filtered.
+   */
+  filterSupport?: ConnectorFilterSupport;
   fetchJobs: (context?: ConnectorContext) => Promise<NormalizedJob[]>;
 };
 

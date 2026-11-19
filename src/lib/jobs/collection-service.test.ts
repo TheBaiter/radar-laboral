@@ -51,10 +51,15 @@ describe("servicio de recopilacion compartido", () => {
       label: "Test",
       endpoint: "https://example.com",
       capabilities: [],
+      filterSupport: {
+        keywords: () => "exact" as const,
+        locations: () => "exact" as const,
+        workModes: () => "exact" as const,
+      },
       fetchJobs: vi.fn().mockResolvedValue([]),
     };
     const execution = await executeCollection({ version: 1, query: "Backend", keywords: [".NET"], locations: ["Argentina"], workModes: ["Remoto"], sourceMode: "selected-sources", sources: ["remotive"], methods: ["api"] }, { connectors: [connector], timeoutMs: 1000 });
-    expect(execution.unsupportedFilters).toEqual(["keywords", "locations", "workModes"]);
+    expect(execution.unsupportedFilters).toEqual([]);
     expect(connector.fetchJobs).toHaveBeenCalledWith({ limit: 25, keywords: [".NET"], locations: ["Argentina"], workModes: ["Remoto"], query: "Backend", signal: expect.any(AbortSignal) });
   });
 
@@ -72,5 +77,83 @@ describe("servicio de recopilacion compartido", () => {
     expect(plan.skippedSources).toHaveLength(5);
     expect(plan.state).toBe("blocked");
     expect(connector.fetchJobs).not.toHaveBeenCalled();
+  });
+
+  it("TC-118 blocks a connector when a requested filter has no validated implementation", async () => {
+    const fetchJobs = vi.fn().mockResolvedValue([]);
+    const connector = {
+      id: "remotive",
+      sourceId: "remotive" as const,
+      transport: "api" as const,
+      provider: "native" as const,
+      label: "Remotive",
+      endpoint: "https://example.com",
+      capabilities: [],
+      filterSupport: { workModes: (values: readonly string[]) => values.every((value) => value === "Remoto") ? "exact" : "partial" },
+      fetchJobs,
+    };
+    const execution = await executeCollection({ version: 1, sourceMode: "selected-sources", sources: ["remotive"], methods: ["api"], workModes: ["Presencial"] }, { connectors: [connector] });
+    expect(execution.state).toBe("blocked");
+    expect(execution.unsupportedFilters).toEqual(["workModes"]);
+    expect(execution.result.jobs).toEqual([]);
+    expect(fetchJobs).not.toHaveBeenCalled();
+  });
+
+  it("TC-121 rejects incomplete selected-source input before inspecting connectors", () => {
+    const fetchJobs = vi.fn();
+    expect(() => buildCollectionPlan({ version: 1, sourceMode: "selected-sources" }, {
+      connectors: [{ id: "remotive", sourceId: "remotive", transport: "api", provider: "native", label: "Remotive", endpoint: "https://example.com", capabilities: [], fetchJobs }],
+    })).toThrow("selected-sources requiere");
+    expect(fetchJobs).not.toHaveBeenCalled();
+  });
+
+  it("TC-119 exposes validated provider filters instead of treating every source as equivalent", () => {
+    const jobicy = buildCollectionPlan({
+      version: 1,
+      sourceMode: "selected-sources",
+      sources: ["jobicy"],
+      methods: ["api"],
+      keywords: ["backend"],
+      locations: ["Argentina"],
+      workModes: ["Remoto"],
+    });
+    expect(jobicy.state).toBe("blocked");
+    expect(jobicy.unsupportedFilters).toEqual(["keywords", "locations"]);
+    const remoteOnly = buildCollectionPlan({ version: 1, sourceMode: "selected-sources", sources: ["jobicy"], methods: ["api"], workModes: ["Remoto"] });
+    expect(remoteOnly.state).toBe("ready");
+    const jobicyOnsite = buildCollectionPlan({ version: 1, sourceMode: "selected-sources", sources: ["jobicy"], methods: ["api"], workModes: ["Presencial"] });
+    expect(jobicyOnsite.state).toBe("blocked");
+    const remotive = buildCollectionPlan({ version: 1, sourceMode: "selected-sources", sources: ["remotive"], methods: ["api"], workModes: ["Presencial"] });
+    expect(remotive.state).toBe("blocked");
+    expect(remotive.unsupportedFilters).toEqual(["workModes"]);
+    const remoteOk = buildCollectionPlan({ version: 1, sourceMode: "selected-sources", sources: ["remoteok"], methods: ["api"], workModes: ["Presencial"] });
+    expect(remoteOk.state).toBe("blocked");
+    expect(remoteOk.unsupportedFilters).toEqual(["workModes"]);
+  });
+
+  it("TC-120 keeps all-enabled runs explicit when sources cannot apply a filter", () => {
+    const plan = buildCollectionPlan({ version: 1, sourceMode: "all-enabled", methods: ["api"], workModes: ["Remoto"] });
+    expect(plan.state).toBe("partial");
+    expect(plan.connectors.map((connector) => connector.id)).toEqual(["remotive", "jobicy", "remoteok", "himalayas"]);
+    expect(plan.skippedSources).toEqual(expect.arrayContaining([
+      { source: "getonbrd", reason: "filter_not_supported" },
+    ]));
+    expect(plan.unsupportedFilters).toEqual(["workModes"]);
+  });
+
+  it("TC-122 handles connector fixtures that use their id as source identity", () => {
+    const connector = {
+      id: "jobicy",
+      transport: "api" as const,
+      provider: "native" as const,
+      label: "Jobicy",
+      endpoint: "https://example.com",
+      capabilities: [],
+      filterSupport: { keywords: () => "partial" as const },
+      fetchJobs: vi.fn().mockResolvedValue([]),
+    };
+    const plan = buildCollectionPlan({ version: 1, sourceMode: "all-enabled", methods: ["api"], keywords: ["backend"] }, { connectors: [connector] });
+    expect(plan.state).toBe("blocked");
+    expect(plan.skippedSources).toEqual(expect.arrayContaining([{ source: "jobicy", reason: "filter_not_supported" }]));
   });
 });

@@ -85,13 +85,16 @@ describe("provider adapters", () => {
       .mockResolvedValueOnce(jsonResponse({ jobs: [] }));
     vi.stubGlobal("fetch", fetchMock);
 
-    const jobs = await jobicyConnector.fetchJobs({ query: "Node", limit: 500 });
+    const jobs = await jobicyConnector.fetchJobs({ query: "Node", keywords: ["Backend"], locations: ["Argentina"], limit: 500 });
 
     expect(jobs[0]).toMatchObject({ externalId: "j-1", salary: "USD 80 — 120 / year", location: "Remote" });
     expect(String(fetchMock.mock.calls[0][0])).toContain("count=100");
-    expect(String(fetchMock.mock.calls[0][0])).toContain("tag=Node");
+    expect(String(fetchMock.mock.calls[0][0])).toContain("tag=Node+Backend");
+    expect(String(fetchMock.mock.calls[0][0])).toContain("geo=argentina");
     await expect(jobicyConnector.fetchJobs({ limit: 10 })).resolves.toMatchObject([{ externalId: "j-2", location: "Argentina", salary: "— 90 /" }, { externalId: "j-3", salary: "USD 80 / year" }, { externalId: "j-4", salary: null }]);
     await expect(jobicyConnector.fetchJobs()).resolves.toEqual([]);
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(jsonResponse({ jobs: [] })));
+    await expect(jobicyConnector.fetchJobs({ locations: ["Mars"], limit: 1 })).resolves.toEqual([]);
   });
 
   it("TC-066 skips the Remote OK legal header and incomplete rows", async () => {

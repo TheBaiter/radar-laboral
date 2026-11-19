@@ -45,6 +45,9 @@ const rawSearchCriteriaSchema = z.object({
   if (criteria.sourceMode === "all-enabled" && criteria.sources !== undefined) {
     context.addIssue({ code: z.ZodIssueCode.custom, path: ["sources"], message: "sources solo se puede usar con sourceMode=selected-sources" });
   }
+  if (criteria.sourceMode === "selected-sources" && (!criteria.sources || criteria.sources.length === 0)) {
+    context.addIssue({ code: z.ZodIssueCode.custom, path: ["sources"], message: "selected-sources requiere una lista explicita y no vacia de sources" });
+  }
 });
 
 export const searchCriteriaSchema = rawSearchCriteriaSchema.transform((criteria) => ({

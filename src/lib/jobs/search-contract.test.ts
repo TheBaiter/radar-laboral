@@ -28,6 +28,8 @@ describe("contrato versionado de busqueda", () => {
     expect(() => parseSearchCriteria({ version: 1, methods: ["browser"] })).toThrow("Configuracion de busqueda invalida");
     expect(() => parseSearchCriteria({ version: 1, unexpected: true })).toThrow("Configuracion de busqueda invalida");
     expect(() => parseSearchCriteria({ version: 1, sourceMode: "all-enabled", sources: ["remotive"] })).toThrow("sources solo se puede usar");
+    expect(() => parseSearchCriteria({ version: 1, sourceMode: "selected-sources" })).toThrow("selected-sources requiere");
+    expect(() => parseSearchCriteria({ version: 1, sourceMode: "selected-sources", sources: [] })).toThrow("Configuracion de busqueda invalida");
     expect(searchCriteriaSchema.safeParse({ version: 1, locations: ["Argentina", "Argentina"] }).success).toBe(true);
   });
 });

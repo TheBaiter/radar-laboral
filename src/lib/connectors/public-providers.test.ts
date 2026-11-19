@@ -26,7 +26,7 @@ describe("official public job APIs", () => {
     }] }));
     vi.stubGlobal("fetch", fetchMock);
 
-    const result = await himalayasConnector.fetchJobs({ query: "backend", limit: 10 });
+    const result = await himalayasConnector.fetchJobs({ query: "backend", keywords: ["node"], locations: ["Argentina"], workModes: ["Remoto"], limit: 10 });
 
     expect(result).toHaveLength(1);
     expect(result[0]).toMatchObject({
@@ -36,7 +36,7 @@ describe("official public job APIs", () => {
       description: "Build APIs", workMode: "Remoto",
     });
     expect(fetchMock.mock.calls[0][0]).toContain("country=AR");
-    expect(fetchMock.mock.calls[0][0]).toContain("q=backend");
+    expect(fetchMock.mock.calls[0][0]).toContain("q=backend+node");
   });
 
   it("TC-084 skips expired and malformed Himalayas records", async () => {
