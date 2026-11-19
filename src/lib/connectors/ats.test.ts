@@ -8,6 +8,10 @@ const json = (value: unknown) => new Response(JSON.stringify(value), { headers: 
 describe("ATS public boards (no live HTTP)", () => {
   it("TC-170 parses only fixed-provider board slugs and blocks arbitrary URLs", () => {
     expect(parseAtsBoardReferences(["greenhouse:acme", "lever-eu:team_1", "ashby:Name-2"])).toHaveLength(3);
+    expect(parseAtsBoardReferences(["verified:gitlab", "verified:asana"])).toEqual([
+      { source: "greenhouse", board: "gitlab" },
+      { source: "greenhouse", board: "asana" },
+    ]);
     expect(() => parseAtsBoardReferences(["https://evil.test"])).toThrow();
     expect(() => parseAtsBoardReferences(["greenhouse:../../admin"])).toThrow();
     expect(() => parseAtsBoardReferences(["linkedin:company"])).toThrow();

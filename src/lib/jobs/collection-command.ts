@@ -121,6 +121,7 @@ export function collectOptionsToSearchCriteria(options: CollectCommandOptions): 
   if (options.sourceMode === "all-enabled" && options.sources) {
     throw new Error("Configuracion de busqueda invalida: sources solo se puede usar con sourceMode=selected-sources");
   }
+  const sourceMode = options.sourceMode ?? (options.sources ? "selected-sources" : "all-enabled");
   return parseSearchCriteria({
     version: 1,
     query: options.query,
@@ -128,8 +129,8 @@ export function collectOptionsToSearchCriteria(options: CollectCommandOptions): 
     locations: options.locations,
     workModes: options.workModes,
     limit: options.limit,
-    sourceMode: options.sourceMode ?? (options.sources ? "selected-sources" : "all-enabled"),
-    sources: options.sources,
+    sourceMode,
+    ...(sourceMode === "selected-sources" && options.sources ? { sources: options.sources } : {}),
     methods: options.methods,
     ...(options.atsBoards ? { providerOptions: { atsBoards: parseAtsBoardReferences(options.atsBoards) } } : {}),
   });

@@ -83,6 +83,32 @@ PowerShell, `rg`, Agent error-memory search.
 
 Last updated: 2026-11-19
 
+## PS015 - PowerShell comma expression split a CLI list into extra arguments
+
+Category:
+PowerShell and Windows command errors
+
+Keywords:
+PowerShell, comma-separated CLI value, collect, argument count
+
+Symptoms:
+`collect` rejected a valid option pair with `cada opcion requiere un valor` when a comma-separated source list was passed without quotes.
+
+Root cause:
+PowerShell treats an unquoted comma as an array expression, so `--sources lever,ashby` becomes multiple process arguments instead of one value.
+
+Fix:
+Quote comma-separated values, for example `--sources 'lever,ashby'` and `--ats-boards 'verified:caseware,verified:linear'`.
+
+Avoid:
+Do not use an unquoted comma list when testing the Windows CLI. Check the exact process argument shape before treating the parser as defective.
+
+Affected tools or modules:
+`scripts/collect.ts`, `src/lib/jobs/collection-command.ts`.
+
+Last updated:
+2026-11-19
+
 ## PS012 - StrictMode scalar output has no Count property
 
 Category:

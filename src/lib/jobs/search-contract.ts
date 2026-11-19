@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { workModeSchema } from "./types";
+import { resolveVerifiedAtsBoard } from "./verified-ats-boards";
 
 export const collectionSourceSchema = z.enum([
   "remotive",
@@ -35,11 +36,12 @@ export function parseAtsBoardReferences(references: readonly string[]): AtsBoard
   const seen = new Set<string>();
   const result: AtsBoardConfig[] = [];
   for (const input of references) {
-    const match = /^(greenhouse|lever|lever-eu|ashby):([A-Za-z0-9][A-Za-z0-9_-]{0,79})$/.exec(input.trim());
-    if (!match) throw new Error(`Tablero ATS invalido: ${input}. Formato: greenhouse:slug, lever:slug, lever-eu:slug o ashby:slug`);
+    const match = /^(verified|greenhouse|lever|lever-eu|ashby):([A-Za-z0-9][A-Za-z0-9_-]{0,79})$/.exec(input.trim());
+    if (!match) throw new Error(`Tablero ATS invalido: ${input}. Formato: verified:id, greenhouse:slug, lever:slug, lever-eu:slug o ashby:slug`);
+    const resolved = match[1] === "verified" ? resolveVerifiedAtsBoard(match[2]) : { source: match[1] === "lever-eu" ? "lever" : match[1], board: match[2] };
     const board = atsBoardConfigSchema.parse({
-      source: match[1] === "lever-eu" ? "lever" : match[1],
-      board: match[2],
+      source: resolved.source,
+      board: resolved.board,
       ...(match[1] === "lever-eu" ? { region: "eu" } : {}),
     });
     const key = `${board.source}:${board.region ?? "global"}:${board.board.toLowerCase()}`;

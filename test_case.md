@@ -1558,3 +1558,110 @@ Static inspection of the existing code discovered a provenance bug: unknown `pos
 
 QA status remains PARTIAL: local Supabase insert/update, date display at 1366x768 and the complete project gate were not executed in this GitHub-only authoring session; verify locally in issue #39.
 
+## 2026-11-19 - Real acquisition checkpoint for #39, #36, #37 and #40
+
+### Responsibility gate
+
+- Owner: `Radar Laboral`.
+- Reason: validate the assisted reviewed-link importer, collect current public offers through the existing native APIs, persist their catalog provenance in Supabase, and add a bounded allowlist for verified public ATS boards.
+- Out-of-scope check: no CV, Gmail/Drive, personal scoring, application sending, recurring scheduler, GitHub Actions, live Apify/credits, restricted-portal scraping, or JSON-LD extraction was added.
+
+### Issue #39: reviewed-link importer and publication-date provenance
+
+- Preview command: `npx tsx scripts/import-reviewed-offers.ts --file data/agent-staging/reviewed-offers.json` returned `operation=preview`, `origin=local-file`, `received=1`, `unique=1`, `duplicates=0`, `persisted=0` and did not call the network or database.
+- Real reviewed link: a public Greenhouse URL obtained from the authorized public board API was imported with `--persist`. The command returned `operation=persist`, `received=1`, `unique=1`, `duplicates=0`, `insertedOrUpdated=1`, source `manual-review`, host `job-boards.greenhouse.io`.
+- Direct Supabase read confirmed `published_at=null` and `discovered_at=2026-11-19T19:20:50-03:00` for `Enterprise Account Manager`. The detail render showed `Publicado / No informada`; discovery/review time was not presented as publication time.
+- `npm run verify:supabase` passed against the project-local stack with `jobs=1`, `sourceLinks=2`, `concurrentJobs=1`, `concurrentSourceLinks=1`, `readOrigin=supabase`.
+- Invalid/unknown/private/local/secret URL, future date, item/size/path/symlink/non-JSON constraints remain covered by TC-200 through TC-208. The imported real link is evidence of a catalog listing, not a postulation.
+
+### Issue #36: real native collection evidence
+
+All corrected runs used the direct `npx tsx scripts/collect.ts` entry point because npm 11 can rewrite CLI flags on Windows; no demo snapshot was used as real evidence. Supabase persistence used the project-local stack and explicit `RADAR_DATA_MODE=supabase` configuration.
+
+| Run | Sources/connectors | Received | Valid | Unique | Invalid | Duplicates | Failed | Persisted |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| A: `Backend`, limit 5 | Remotive, Jobicy, Remote OK, Himalayas, Get on Board | 25 | 25 | 25 | 0 | 0 | 0 | 25 |
+| B: `TypeScript`, Argentina, Remoto, limit 5 | Five native sources | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| C: `Fullstack`, Remoto, limit 5 | Remotive, Jobicy, Remote OK, Himalayas; Get on Board skipped | 15 | 15 | 15 | 0 | 0 | 0 | 15 |
+| A repeated: `Backend`, limit 5 | Remotive, Jobicy, Remote OK, Himalayas, Get on Board | 25 | 25 | 25 | 0 | 0 | 0 | 25 |
+
+- Run B was honestly `blocked`: all five current native connectors cannot apply the combined location/work-mode contract, so no provider request was made.
+- Run C was `partial`: Get on Board was skipped for unsupported `workModes`; the other four connectors completed without provider failures. Remote OK returned zero matching records for this query, while the other three returned five each.
+- Final local Supabase catalog after these runs and the importer/ATS evidence: `jobs=37`, `distinct canonical URLs=37`, `job_sources=37`, `distinct source identities=37`. Repeating the verified-board runs kept those totals unchanged, proving idempotent identity/deduplication at the database boundary.
+- Source-run aggregation read from Supabase now separates new and updated rows: Remotive `3 runs / 15 fetched / 5 inserted / 10 updated / 0 errors`; Jobicy `3 / 15 / 9 / 6 / 0`; Remote OK `3 / 10 / 5 / 5 / 0`; Himalayas `3 / 15 / 8 / 7 / 0`; Get on Board `2 / 10 / 5 / 5 / 0`; Greenhouse GitLab `2 / 2 / 1 / 1 / 0`; Greenhouse Asana `2 / 2 / 1 / 1 / 0`; Lever Caseware `2 / 2 / 1 / 1 / 0`; Ashby Linear `2 / 2 / 1 / 1 / 0`. `fetched` is provider output and inserted/updated are actual persistence outcomes for each recorded source run.
+- Quality limitation: Remotive, Jobicy and Himalayas accepted broad provider search results whose titles were not all exact query matches in a live `Fullstack` response. Their documented query semantics remain partial; the catalog records provenance but does not claim exact keyword relevance beyond the connector contract.
+- Data quality: native records with provider publication dates retained them; the two Greenhouse records and the manually reviewed record had `published_at=null`, which now renders `No informada`.
+- Provider limitations: Remotive is a remote-only public API and its search is broad; Jobicy is a single-page seven-day feed with partial keyword/location semantics; Remote OK is a remote feed with local query matching and no validated location parameter; Himalayas applies a public query/country request but still requires local quality review; Get on Board was usable for the baseline but did not support the combined `workModes` filter and was skipped in Run C. None of these limitations was hidden by presenting the result as exact matching.
+
+### Issue #37: more verified company boards
+
+- Added the typed local registry `src/lib/jobs/verified-ats-boards.ts` with provider, company label, board slug, official careers URL, verification source, verified date, active state, and last queried date.
+- The shared CLI/settings parser accepts `verified:gitlab`, `verified:asana`, `verified:caseware` and `verified:linear`. Bounded public probes measured `gitlab=3,863,357`, `asana=1,756,208`, `caseware=18,524` and `linear=448,777` bytes; real Greenhouse and mixed Lever/Ashby runs each returned `2 received / 2 valid / 2 unique / 0 invalid / 0 duplicates / 0 failed / 2 persisted`. Repeats did not increase the final 37-row catalog.
+- `verified:stripe` (`6,062,011` bytes) and `verified:cloudflare` (`8,906,036` bytes) are recorded inactive because they exceed the local 4 MB response bound. They are not falsely presented as configured successes. The historical Lever demo board is not in the product registry.
+- Existing fixed-host ATS behavior, filters, limits, redirects and per-board failure isolation remain owned by the existing connector. No arbitrary URL fetch or restricted portal extraction was introduced.
+
+### Issue #40: SmartRecruiters evaluation
+
+- Official public Posting API probe for company identifier `smartrecruiters`: list HTTP 200 with one active posting; detail HTTP 200 with posting metadata and public URLs.
+- Feasible design: per-company public list/detail API, `destination=PUBLIC`, bounded pagination/response size, fixed host allowlist, local normalization/filtering, and source provenance. There is no global discovery path in scope.
+- Deferred: no connector was added yet. The partner publication feed requires `X-SmartToken`, and Application API endpoints would create applications; both are outside the catalog boundary. A dedicated contract, registry entry, rate-limit tests and persisted QA run are still required.
+
+### Issue #38
+
+No new JSON-LD extraction was added. The existing staging-only parser remains outside the planner; any future expansion stays limited to corporate pages where the access method is explicitly allowed and must reuse the reviewed importer for structured handoff. No prohibited scraping or portal restriction bypass was implemented.
+
+### Validation evidence for this checkpoint
+
+| Command | Result |
+| --- | --- |
+| `npx vitest run src/lib/jobs/verified-ats-boards.test.ts src/lib/connectors/ats.test.ts src/lib/jobs/search-contract.test.ts src/lib/jobs/collection-command.test.ts src/lib/jobs/collection-service.test.ts` | PASS, 37 tests (initial registry/collection fix) |
+| `npm run validate:conventions` | PASS, 111 files scanned |
+| `npm run lint` | PASS |
+| `npm run typecheck` | PASS |
+| `npm test` | PASS, 37 files and 189 tests |
+| `npm run test:coverage` | PASS, 100% statements/branches/functions/lines, 28 modules fully covered |
+| `npm run build` | PASS, Next.js 16.4.6 route manifest generated |
+| `npm run demo:validate` | PASS, 5 demo offers and 3 demo sources; not real evidence |
+| `npm run verify:supabase` | PASS, local stack; includes `unknownPublication=true`, concurrent dedupe and repository read |
+| `git diff --check` | PASS |
+| Desktop detail smoke | PARTIAL: rendered persisted offer showed `No informada`; exact 1366x768 measurement was unavailable after the controlled browser surface stopped |
+
+### Review record
+
+- Date: 2026-11-19.
+- Commit: `d73abd2` (`fix: validate real catalog acquisition`), pending fast-forward publication to `main`.
+- Intended outcome: make real catalog acquisition and assisted import evidence reproducible, preserve publication-date provenance, and add only bounded verified-board configuration.
+- User/system problem: the real collection path had a double-parse bug for normalized all-enabled criteria, the importer needed live persistence/date proof, and company-board configuration had no verified local registry.
+- Changed scope: collection-service parsed-criteria entry point, CLI/manual runner wiring, common publication-date normalization, per-source persistence receipts, typecheck correction in the root layout, verified ATS registry/parser/tests, routed ATS documentation, and reusable Supabase/PowerShell error memory. No application workflow or UI design was added.
+- Owner module or layer: `src/lib/jobs`, `src/lib/connectors`, `scripts/collect.ts`, Supabase catalog persistence, and routed Agent documentation.
+- Inputs and outputs: technical search criteria, public provider responses, reviewed public job URL, normalized catalog rows, source links and source runs. No applicant data.
+- Side effects: bounded public GETs and explicit local Supabase catalog writes requested by the user; no external submissions or messages.
+- Public contract: five native public providers, optional verified ATS aliases, strict reviewed-link import, nullable unknown publication date, and provenance-first persistence.
+- Test case IDs: TC-013, TC-200 through TC-214, plus the real-run evidence above.
+- Existing capability check: reused `executeCollection` planning, `parseSearchCriteria`, existing ATS connectors, Supabase repository/upsert, `prepareJobBatch`, and the existing settings contract. The new parsed-criteria entry point avoids re-parsing an already normalized contract; the registry only resolves aliases and does not create a second connector.
+- Reuse decision: `REUSE` existing connector/parser/persistence owners; `CUSTOM` only the small typed verified-board registry and parsed-criteria execution boundary.
+- Generic work avoided: no scraper, browser automation, Apify actor, scheduler, SmartRecruiters application endpoint, CV flow, Gmail/Drive connector, or new visual primitive.
+- Maintenance owner: Radar Laboral catalog and connector layers.
+- Dependency and accessibility impact: no dependency or visible interaction change; the existing Radix tooltip/toast/logging owners remain unchanged.
+- Reviewer count: 2.
+- Reviewer A scope: architecture, modularity, tests, failures, gaps, simplification and readability.
+- Reviewer B scope: intent, language, hierarchy, redundancy, ambiguity and scope drift.
+- Reviewer reports received: Reviewer A returned `NO-GO/PARTIAL` with findings on date integrity, persistence metrics, board provenance, and documentation; Reviewer B returned `PARTIAL` with the same evidence gaps plus ATS-family coverage and CLI/UI communication. Findings were triaged below. Both reports were read-only and no report was treated as authorization for external actions.
+
+#### Reviewer findings and disposition
+
+| ID | Severity | Finding | Disposition | Evidence |
+| --- | --- | --- | --- | --- |
+| R-DATA-001 | P1 | Remote OK, Remotive and Jobicy could invent or pass invalid publication dates. | Fixed with shared `asPublicationDate`; absent/invalid values map to the unknown sentinel, never discovery time. | `src/lib/connectors/contracts.ts`; TC-013 and TC-213. |
+| R-DATA-002 | P1 | `source_runs` used valid count as inserted count and lost new/updated semantics. | Fixed with per-source persistence summary and `inserted_count`/`updated_count` receipts; clean local reset and rerun verified the aggregates. | `src/lib/supabase/admin.ts`; final Supabase source-run table above. |
+| R-DATA-003 | P1 | ATS source runs collapsed multiple boards under one provider slug. | Fixed by recording board connector IDs as source-run slugs while keeping job source family stable. | `source_runs` entries `greenhouse:global:gitlab`, `greenhouse:global:asana`, `lever:global:caseware`, `ashby:global:linear`. |
+| R-DATA-004 | P1 | Registry initially covered only Greenhouse active boards. | Fixed by adding active Caseware/Lever and Linear/Ashby records, each with live HTTP 200 probes and persisted repeat runs. | `verified-ats-boards.ts`; #37 real-run evidence. |
+| R-DATA-005 | P2 | Verified aliases were not discoverable in README. | Fixed by documenting active aliases and inactive behavior in README and routed ATS docs. | `README.md`; `Agent/core/public-ats-boards.md`. |
+| R-DATA-006 | P2 | Historical Lever demo could be mistaken for a product board. | Fixed by removing it from the product registry and documenting it as historical only. | `verified-ats-boards.ts`; routed ATS docs. |
+| R-DATA-007 | P2 | 429 state, transactional multi-source persistence, and dedupe-by-URL metrics need separate contracts. | Deferred and recorded as known gaps; current runs preserve provider failures and `Retry-After`, while no unsupported `rate_limited` schema or unsafe transactional claim was added. | Connector contract, source-run schema, and final limitations. |
+| R-DATA-008 | P2 | Exact 1366x768 visual measurement was unavailable after the controlled browser surface stopped. | Accepted as `PARTIAL`; the persisted detail was still inspected and showed `No informada`, with no observed overlap or clipping. | Visual smoke evidence and final status. |
+
+### Final status
+
+`PARTIAL`: final code/data gates and two read-only reviews passed after the corrections; #39, #36 and #37 have real local persistence evidence, while #40 remains an explicit evaluation and exact 1366x768 visual measurement is still a known gap.
+

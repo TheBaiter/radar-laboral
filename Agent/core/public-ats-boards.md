@@ -34,6 +34,19 @@ npm run collect -- --sources lever,ashby --methods api --source-mode selected-so
 ```
 These calls use the **same** `executeCollection` planner, filter contract, normalization, dedupe and Supabase persistence as the UI. Limit is **per configured company board**. No boards are queried by default, and merely saving configuration causes no network requests.
 
+## Verified board registry
+
+The shared parser also accepts `verified:<id>` aliases backed by `src/lib/jobs/verified-ats-boards.ts`. The registry is local configuration, not a discovery service: it stores the provider, company label, board slug, official careers URL, verification source, verification date, active flag, and last queried date. The same alias works in the CLI and the settings contract, and it still uses the existing fixed-host connector and per-board limit.
+
+Active aliases verified by bounded public API probes on 2026-11-19:
+
+- `verified:gitlab` -> Greenhouse `gitlab`
+- `verified:asana` -> Greenhouse `asana`
+- `verified:caseware` -> Lever `caseware`
+- `verified:linear` -> Ashby `linear`
+
+`verified:stripe` and `verified:cloudflare` are retained as inactive records because their `content=true` payloads exceeded the local 4 MB response bound. They are not queried through the verified alias until the connector has a tested pagination or detail strategy. The historical Lever demo board is not in the product registry and must not be used as a company board.
+
 ## Safety and data fidelity
 - Fixed HTTPS API hosts and validated slugs only. Redirects rejected, response bodies bounded, no arbitrary URL fetch or user-controlled proxy.
 - Exact textual filters compare the published title/company/location/description/tags. A displayed location text match is **not a guarantee of legal work eligibility or remote availability**.
@@ -42,6 +55,12 @@ These calls use the **same** `executeCollection` planner, filter contract, norma
 - Greenhouse company names are read from the board metadata; otherwise its label is explicitly a board slug. Lever/Ashby use the supplied board identifier until a verified company display name is available. Do not describe these as independently verified legal company names.
 - Upserts preserve canonical source URL and attribution via the existing Supabase repository. Demo/fallback does not prove persistence.
 - Do not add LinkedIn, Bumeran, Computrabajo, unauthorized scraping, Playwright bypasses or Apify Actors as part of this feature.
+
+## SmartRecruiters evaluation (#40)
+
+SmartRecruiters is feasible as a future read-only connector through the documented public Posting API. The supported shape is per-company list plus detail requests at `https://api.smartrecruiters.com/v1/companies/{companyIdentifier}/postings`, with `destination=PUBLIC`, bounded pagination, fixed host validation, and local matching after normalization. A company identifier must come from an official careers URL; there is no global discovery path in this repository.
+
+The public API was probed on 2026-11-19 for the `smartrecruiters` company identifier: HTTP 200, one active posting, and a detail response with posting metadata and public URLs. Do not use the `/feed/publications` partner endpoint because it requires `X-SmartToken`. Do not use SmartRecruiters Application API endpoints because they create applications and are outside Radar Laboral. Implementation remains deferred until the source registry, pagination, rate-limit behavior, and a real persisted QA run have a dedicated contract and tests.
 
 ## Local QA required after connector-only remote changes
 1. Read `AGENTS.md`, `Agent/README.md`, `Agent/INDEX.md` and this routed document.

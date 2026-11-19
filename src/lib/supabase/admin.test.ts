@@ -22,8 +22,17 @@ describe("snapshot de source_runs", () => {
       version: 1,
       sources: ["remotive"],
       methods: ["api"],
-      execution: { source: "remotive", method: "api", provider: "native" },
+      execution: { source: "remotive", sourceFamily: "remotive", method: "api", provider: "native" },
       diagnostics: { state: "partial", unavailableMethods: ["apify"] },
+    });
+  });
+
+  it("TC-214 preserves the configured ATS board identity in the run receipt", () => {
+    expect(buildSourceRunCriteria({
+      version: 1, limit: 1, sourceMode: "selected-sources", sources: ["greenhouse"], methods: ["api"],
+      keywords: [], locations: [], workModes: [], providerOptions: { atsBoards: [{ source: "greenhouse", board: "gitlab" }] },
+    }, { id: "greenhouse:global:gitlab", sourceId: "greenhouse", transport: "api", provider: "native" })).toMatchObject({
+      execution: { source: "greenhouse:global:gitlab", sourceFamily: "greenhouse" },
     });
   });
 });

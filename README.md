@@ -121,7 +121,7 @@ Work directly on `main`. Do not create branches, pull requests, or GitHub Action
 
 Public GET endpoints are available for **known company boards**, not a worldwide company index. Add board references in `/settings` and click `Guardar configuración`; this action does not fetch anything. `Buscar ofertas` uses the existing local collection endpoint and Supabase persistence boundary.
 
-Accepted board references: `greenhouse:board-slug`, `lever:site`, `lever-eu:site`, `ashby:job-board-name` (comma or newline separated in the UI). Use verified real slugs, not placeholders. Select corresponding sources when using explicit source selection; in all-enabled mode, a configured board is included automatically.
+Accepted board references: `verified:gitlab`, `verified:asana`, `verified:caseware`, `verified:linear`, `greenhouse:board-slug`, `lever:site`, `lever-eu:site`, `ashby:job-board-name` (comma or newline separated in the UI). The `verified:` aliases resolve through the local bounded registry; inactive records are rejected. Use verified real slugs, not placeholders. Select corresponding sources when using explicit source selection; in all-enabled mode, a configured board is included automatically.
 
 CLI example:
 ```bash

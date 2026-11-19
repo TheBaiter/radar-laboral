@@ -57,7 +57,7 @@ describe("runner manual server-local", () => {
     const outcome = await runManualCollection(criteria, dependencies({ persistJobs, recordSourceRuns }));
     expect(outcome).toMatchObject({ kind: "completed", origin: "supabase", persistedCount: 1, recordedRuns: 1 });
     expect(persistJobs).toHaveBeenCalledWith(expect.any(Array));
-    expect(recordSourceRuns).toHaveBeenCalledWith(expect.any(Array), expect.any(Object), expect.any(String), expect.objectContaining({ version: 1 }), expect.objectContaining({ state: "ready" }));
+    expect(recordSourceRuns).toHaveBeenCalledWith(expect.any(Array), expect.any(Object), expect.any(String), expect.objectContaining({ version: 1 }), expect.objectContaining({ state: "ready" }), expect.objectContaining({ insertedOrUpdated: 1 }));
   });
 
   it("TC-127 refuses a duplicate criteria key while the first run is active", async () => {

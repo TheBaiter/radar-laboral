@@ -32,6 +32,12 @@ export type SourceRunDiagnostics = {
   unsupportedFilters: string[];
 };
 
+export type SourcePersistenceStats = { inserted: number; updated: number };
+export type PersistenceSummary = {
+  insertedOrUpdated: number;
+  bySource: Record<string, SourcePersistenceStats>;
+};
+
 /** Adds the effective source/method/provider receipt without copying credentials or raw provider payloads. */
 export function buildSourceRunCriteria(
   criteria: SearchCriteria,
@@ -41,7 +47,8 @@ export function buildSourceRunCriteria(
   return {
     ...criteria,
     execution: {
-      source: connector.sourceId ?? connector.id,
+      source: connector.id,
+      sourceFamily: connector.sourceId ?? connector.id,
       method: connector.transport,
       provider: connector.provider,
     },
@@ -129,12 +136,13 @@ async function removeUnlinkedJob(client: SupabaseAdminClient, jobId: string) {
  * insert race is reread and reconciled; a database RPC would still be needed
  * before introducing high-volume or multi-worker ingestion.
  */
-export async function persistJobs(jobs: NormalizedJob[]): Promise<{ insertedOrUpdated: number }> {
-  if (!hasSupabaseAdminConfig || jobs.length === 0) return { insertedOrUpdated: 0 };
+export async function persistJobs(jobs: NormalizedJob[]): Promise<PersistenceSummary> {
+  if (!hasSupabaseAdminConfig || jobs.length === 0) return { insertedOrUpdated: 0, bySource: {} };
 
   const client = getSupabaseAdminClient();
-  if (!client) return { insertedOrUpdated: 0 };
+  if (!client) return { insertedOrUpdated: 0, bySource: {} };
   const sourceIdBySlug = new Map<string, string>();
+  const bySource: Record<string, SourcePersistenceStats> = {};
   let insertedOrUpdated = 0;
 
   for (const job of jobs) {
@@ -215,8 +223,13 @@ export async function persistJobs(jobs: NormalizedJob[]): Promise<{ insertedOrUp
       throw error;
     }
     insertedOrUpdated += 1;
+    const sourceKey = job.sourceLabel.toLowerCase();
+    const sourceStats = bySource[sourceKey] ?? { inserted: 0, updated: 0 };
+    if (createdJobId) sourceStats.inserted += 1;
+    else sourceStats.updated += 1;
+    bySource[sourceKey] = sourceStats;
   }
-  return { insertedOrUpdated };
+  return { insertedOrUpdated, bySource };
 }
 
 function errorMessage(reason: unknown): string {
@@ -229,6 +242,7 @@ export async function recordSourceRuns(
   startedAt: string,
   criteria: SearchCriteria,
   diagnostics?: SourceRunDiagnostics,
+  persistence?: PersistenceSummary,
 ): Promise<number> {
   const client = getSupabaseAdminClient();
   if (!client) return 0;
@@ -236,7 +250,7 @@ export async function recordSourceRuns(
   const failuresByConnector = new Map(result.failures.map((failure) => [failure.connectorId, failure.reason]));
   let recorded = 0;
   for (const connector of connectors) {
-    const sourceSlug = connector.sourceId ?? connector.id;
+    const sourceSlug = connector.sourceId && connector.id === connector.sourceId ? connector.sourceId : connector.id;
     const catalog = connectorCatalog.find((entry) => entry.id === sourceSlug);
     const { data: source, error: sourceError } = await client.from("sources")
       .upsert({ slug: sourceSlug, name: connector.label, endpoint: catalog?.endpoint ?? connector.endpoint }, { onConflict: "slug" })
@@ -250,8 +264,8 @@ export async function recordSourceRuns(
       started_at: startedAt,
       finished_at: new Date().toISOString(),
       fetched_count: stats.received,
-      inserted_count: stats.valid,
-      updated_count: 0,
+      inserted_count: persistence?.bySource[connector.label.toLowerCase()]?.inserted ?? 0,
+      updated_count: persistence?.bySource[connector.label.toLowerCase()]?.updated ?? 0,
       error_count: stats.invalid + (failure ? 1 : 0),
       error_message: failure ? errorMessage(failure) : null,
       criteria: buildSourceRunCriteria(criteria, connector, diagnostics),

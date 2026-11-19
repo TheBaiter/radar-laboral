@@ -49,6 +49,11 @@ describe("contrato del comando collect", () => {
     expect(collectOptionsToSearchCriteria(options)).toMatchObject({ version: 1, sourceMode: "selected-sources", sources: ["remotive", "jobicy"], methods: ["api"], locations: ["Argentina"], workModes: ["Remoto"], limit: 25 });
   });
 
+  it("TC-209 keeps the default all-enabled mode compatible with the search contract", () => {
+    expect(collectOptionsToSearchCriteria(parseCollectArgs(["--query", "Backend", "--limit", "5"])))
+      .toMatchObject({ sourceMode: "all-enabled", sources: ["remotive", "jobicy", "remoteok", "himalayas", "getonbrd"], query: "Backend", limit: 5 });
+  });
+
   it("TC-103 rejects unknown sources or mechanisms before any provider call", () => {
     expect(() => collectOptionsToSearchCriteria(parseCollectArgs(["--sources", "unknown"]))).toThrow("Configuracion de busqueda invalida");
     expect(() => collectOptionsToSearchCriteria(parseCollectArgs(["--methods", "browser"]))).toThrow("Configuracion de busqueda invalida");

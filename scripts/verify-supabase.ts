@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
-import { createNormalizedJob } from "../src/lib/connectors/contracts";
+import { createNormalizedJob, UNKNOWN_PUBLICATION_DATE } from "../src/lib/connectors/contracts";
 import { hasSupabaseAdminConfig, persistJobs } from "../src/lib/supabase/admin";
 import { logError, logEvent } from "../src/lib/logging";
 
@@ -15,6 +15,7 @@ async function main() {
   const token = randomUUID();
   const canonicalUrl = `https://example.org/radar-verify/${token}`;
   const concurrentUrl = `https://example.org/radar-verify/concurrent/${token}`;
+  const unknownPublicationUrl = `https://example.org/radar-verify/unknown-publication/${token}`;
   const slugA = `radar-verify-a-${token}`;
   const slugB = `radar-verify-b-${token}`;
   const now = new Date().toISOString();
@@ -32,6 +33,8 @@ async function main() {
   const first = createNormalizedJob({ ...common, source: slugA, externalId: "A", url: firstUrl });
   const second = createNormalizedJob({ ...common, source: slugB, externalId: "B", url: secondUrl });
   const concurrent = createNormalizedJob({ ...common, source: "remotive", sourceLabel: "Remotive", externalId: `concurrent-${token}`, url: concurrentUrl });
+  const unknownPublication = createNormalizedJob({ ...common, source: slugA, externalId: "unknown-publication", url: unknownPublicationUrl, postedAt: UNKNOWN_PUBLICATION_DATE });
+  const knownPublication = createNormalizedJob({ ...common, source: slugA, externalId: "unknown-publication", url: unknownPublicationUrl, postedAt: "2026-11-10T00:00:00.000Z" });
 
   try {
     await Promise.all([persistJobs([first]), persistJobs([second])]);
@@ -54,6 +57,20 @@ async function main() {
     if (concurrentJobsError || !concurrentRows || concurrentRows.length !== 1) {
       throw concurrentJobsError ?? new Error(`La ingesta concurrente dejó ${concurrentRows?.length ?? 0} ofertas`);
     }
+
+    await persistJobs([unknownPublication]);
+    const { data: unknownRows, error: unknownPublicationError } = await client.from("jobs")
+      .select("published_at,discovered_at").eq("canonical_url", unknownPublicationUrl);
+    if (unknownPublicationError || !unknownRows || unknownRows.length !== 1 || unknownRows[0].published_at !== null || typeof unknownRows[0].discovered_at !== "string") {
+      throw unknownPublicationError ?? new Error("La fecha de publicacion desconocida no se conservo como NULL");
+    }
+    await persistJobs([knownPublication, unknownPublication]);
+    const { data: preservedRows, error: preservedPublicationError } = await client.from("jobs")
+      .select("published_at").eq("canonical_url", unknownPublicationUrl);
+    const preservedPublishedAt = typeof preservedRows?.[0]?.published_at === "string" ? new Date(preservedRows[0].published_at).toISOString() : null;
+    if (preservedPublicationError || !preservedRows || preservedRows.length !== 1 || preservedPublishedAt !== new Date(knownPublication.postedAt).toISOString()) {
+      throw preservedPublicationError ?? new Error("Una reimportacion sin fecha borro una fecha publicada conocida");
+    }
     const { data: concurrentLinks, error: concurrentLinksError } = await client.from("job_sources")
       .select("source_id,external_id,source_url").eq("job_id", concurrentRows[0].id);
     if (concurrentLinksError || !concurrentLinks || concurrentLinks.length !== 1 || typeof concurrentLinks[0]?.source_url !== "string") {
@@ -66,9 +83,9 @@ async function main() {
     if (projection.origin !== "supabase" || !projection.jobs.some((job) => job.url === canonicalUrl)) {
       throw new Error("La capa de lectura de Next.js no puede encontrar la oferta guardada");
     }
-    logEvent("info", "verify.supabase.ok", { jobs: rows.length, sourceLinks: links.length, concurrentJobs: concurrentRows.length, concurrentSourceLinks: concurrentLinks.length, readOrigin: projection.origin });
+    logEvent("info", "verify.supabase.ok", { jobs: rows.length, sourceLinks: links.length, concurrentJobs: concurrentRows.length, concurrentSourceLinks: concurrentLinks.length, unknownPublication: true, readOrigin: projection.origin });
   } finally {
-    const { error: cleanupJobError } = await client.from("jobs").delete().in("canonical_url", [canonicalUrl, concurrentUrl]);
+    const { error: cleanupJobError } = await client.from("jobs").delete().in("canonical_url", [canonicalUrl, concurrentUrl, unknownPublicationUrl]);
     const { error: cleanupSourcesError } = await client.from("sources").delete().in("slug", [slugA, slugB]);
     if (cleanupJobError || cleanupSourcesError) {
       logError("verify.supabase.cleanup_failed", cleanupJobError ?? cleanupSourcesError);

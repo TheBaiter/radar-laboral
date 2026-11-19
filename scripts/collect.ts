@@ -2,8 +2,8 @@ import { mkdir, writeFile } from "node:fs/promises";
 import { dirname } from "node:path";
 import { createJobBatch } from "../src/lib/jobs/batch";
 import { collectOptionsToSearchCriteria, parseCollectArgs, resolveProjectPath } from "../src/lib/jobs/collection-command";
-import { executeCollection } from "../src/lib/jobs/collection-service";
-import { hasSupabaseAdminConfig, persistJobs, recordSourceRuns } from "../src/lib/supabase/admin";
+import { executeParsedCollection } from "../src/lib/jobs/collection-service";
+import { hasSupabaseAdminConfig, persistJobs, recordSourceRuns, type PersistenceSummary } from "../src/lib/supabase/admin";
 import { logError, logEvent } from "../src/lib/logging";
 
 async function main(): Promise<number> {
@@ -11,7 +11,7 @@ async function main(): Promise<number> {
   const startedAtIso = new Date(startedAt).toISOString();
   const options = parseCollectArgs(process.argv.slice(2), process.env);
   const criteria = collectOptionsToSearchCriteria(options);
-  const execution = await executeCollection(criteria, {
+  const execution = await executeParsedCollection(criteria, {
     environment: process.env,
     onApifyConfigError: (reason) => logEvent("warn", "collect.apify_disabled", { reason }),
     timeoutMs: 30_000,
@@ -40,13 +40,13 @@ async function main(): Promise<number> {
     const outputPath = resolveProjectPath(options.outputPath, process.cwd());
     await mkdir(dirname(outputPath), { recursive: true });
     await writeFile(outputPath, `${JSON.stringify(createJobBatch(result.jobs, "collected"), null, 2)}\n`, "utf8");
-    if (canPersist) await recordSourceRuns(connectors, result, startedAtIso, criteria, execution);
+    if (canPersist) await recordSourceRuns(connectors, result, startedAtIso, criteria, execution, { insertedOrUpdated: 0, bySource: {} });
     logEvent("info", "collect.staged", { connectors: connectors.length, received: result.received, valid: result.valid, unique: result.jobs.length, invalid: result.invalid, duplicates: result.duplicates, output: options.outputPath, criteria, durationMs: Date.now() - startedAt });
     return 0;
   }
 
-  const persistence = canPersist ? await persistJobs(result.jobs) : { insertedOrUpdated: 0 };
-  if (canPersist) await recordSourceRuns(connectors, result, startedAtIso, criteria, execution);
+  const persistence: PersistenceSummary = canPersist ? await persistJobs(result.jobs) : { insertedOrUpdated: 0, bySource: {} };
+  if (canPersist) await recordSourceRuns(connectors, result, startedAtIso, criteria, execution, persistence);
   logEvent("info", "collect.completed", { connectors: connectors.length, received: result.received, valid: result.valid, unique: result.jobs.length, invalid: result.invalid, duplicates: result.duplicates, failed: result.failures.length, persisted: persistence.insertedOrUpdated, criteria, durationMs: Date.now() - startedAt });
   if (!canPersist) logEvent("warn", "collect.persistence_skipped", { reason: "supabase_mode_or_admin_credentials_missing" });
   return 0;

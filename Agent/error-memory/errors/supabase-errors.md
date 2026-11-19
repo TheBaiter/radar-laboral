@@ -110,6 +110,32 @@ Supabase CLI, PostgreSQL, `0006_offer_selection_external_status.sql`, `0008_offe
 Last updated:
 2026-11-19
 
+## SB013 - Supabase timestamptz formatting caused a false-negative assertion
+
+Category:
+Supabase and PostgreSQL integration test errors
+
+Keywords:
+timestamptz, REST response, ISO string, publication preservation
+
+Symptoms:
+The live verifier reported that a known publication date had been erased even though the database value represented the same instant with a `+00:00` offset instead of the fixture's `.000Z` spelling.
+
+Root cause:
+The assertion compared serialized timestamp strings rather than instants.
+
+Fix:
+Parse both values and compare their normalized ISO representations. Keep the database null assertion for genuinely unknown publication dates separate.
+
+Avoid:
+Do not use literal string equality for PostgreSQL `timestamptz` values across REST and JavaScript boundaries.
+
+Affected tools or modules:
+`scripts/verify-supabase.ts`, Supabase REST reads of `jobs.published_at`.
+
+Last updated:
+2026-11-19
+
 ## SB009 - Direct status projection could diverge from its event
 
 Category:
@@ -187,7 +213,33 @@ Never infer a job's publication date from when the source was scanned or manuall
 Affected modules:
 `src/lib/supabase/admin.ts`, `src/lib/jobs/repository.ts`, `src/app/jobs/[id]/page.tsx`, `src/lib/jobs/repository.test.ts`.
 
-Status: Code correction published; local database/UI revalidation required.
+Status: Code correction published and revalidated against the project-local Supabase stack and rendered detail page on 2026-11-19. Exact 1366x768 measurement remains partial for this checkpoint.
 
 Last updated: 2026-11-19.
+
+## SB012 - Local collection used the wrong Supabase environment variable or key
+
+Category:
+Supabase and PostgreSQL integration setup
+
+Keywords:
+local Supabase, service role key, NEXT_PUBLIC_SUPABASE_URL, persistence skipped
+
+Symptoms:
+A real connector run can finish with valid offers but report `persistence_skipped`, or a verification command can fail before reading the local database, even while the project-local Supabase stack is running.
+
+Root cause:
+The repository reads `NEXT_PUBLIC_SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY`. Setting a similarly named `SUPABASE_URL`, copying a truncated local service key, or using a placeholder creates a false impression that the database is configured.
+
+Fix:
+Read the current project-local values from `npx supabase status -o json` in the same process, assign `API_URL` to `NEXT_PUBLIC_SUPABASE_URL` and `SERVICE_ROLE_KEY` to `SUPABASE_SERVICE_ROLE_KEY`, then rerun the command. Never persist those values in Agent docs, Git, or test fixtures.
+
+Avoid:
+Treat a successful provider fetch as persisted evidence until the command reports a positive persisted count and a direct Supabase read confirms jobs, source links, and source runs.
+
+Affected tools or modules:
+`scripts/collect.ts`, `scripts/verify-supabase.ts`, `src/lib/supabase/admin.ts`, local Supabase CLI status.
+
+Last updated:
+2026-11-19
 

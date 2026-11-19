@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { vi } from "vitest";
-import { buildCollectionPlan, executeCollection } from "./collection-service";
+import { buildCollectionPlan, executeCollection, executeParsedCollection } from "./collection-service";
+import { parseSearchCriteria } from "./search-contract";
 
 describe("servicio de recopilacion compartido", () => {
   it("TC-178 selects an ATS board only when explicitly configured", () => {
@@ -18,6 +19,13 @@ describe("servicio de recopilacion compartido", () => {
     expect(standard.connectors).toHaveLength(5);
     const extended = buildCollectionPlan({ version: 1, providerOptions: { atsBoards: [{ source: "lever", board: "example", region: "eu" }] } });
     expect(extended.connectors.map((connector) => connector.id)).toContain("lever:eu:example");
+  });
+
+  it("TC-210 executes already parsed all-enabled criteria without reintroducing default sources", async () => {
+    const criteria = parseSearchCriteria({ version: 1 });
+    const execution = await executeParsedCollection(criteria, { connectors: [] });
+    expect(execution.state).toBe("blocked");
+    expect(execution.criteria.sources).toEqual(["remotive", "jobicy", "remoteok", "himalayas", "getonbrd"]);
   });
 
   it("TC-106 selects one enabled source without changing the connector algorithm", () => {

@@ -2,21 +2,23 @@ import {
   hasSupabaseAdminConfig,
   persistJobs as persistCatalogJobs,
   recordSourceRuns as recordCatalogSourceRuns,
+  type PersistenceSummary,
   type SourceRunDiagnostics,
 } from "../supabase/admin";
 import type { JobConnector } from "../connectors/contracts";
-import { executeCollection, type CollectionPlan } from "./collection-service";
+import { executeParsedCollection, type CollectionPlan } from "./collection-service";
 import type { CollectionResult } from "./collection";
 import { parseSearchCriteria, type SearchCriteria } from "./search-contract";
 import type { Job } from "./types";
 
-type PersistJobs = (jobs: Job[]) => Promise<{ insertedOrUpdated: number }>;
+type PersistJobs = (jobs: Job[]) => Promise<{ insertedOrUpdated: number; bySource?: PersistenceSummary["bySource"] }>;
 type RecordSourceRuns = (
   connectors: readonly JobConnector[],
   result: CollectionResult,
   startedAt: string,
   criteria: SearchCriteria,
   diagnostics?: SourceRunDiagnostics,
+  persistence?: PersistenceSummary,
 ) => Promise<number>;
 
 export type ManualRunDependencies = {
@@ -83,7 +85,7 @@ export async function runParsedManualCollection(criteria: SearchCriteria, depend
 
   try {
     const startedAt = new Date().toISOString();
-    const execution = await executeCollection(criteria, {
+    const execution = await executeParsedCollection(criteria, {
       connectors: dependencies.connectors,
       environment,
       timeoutMs: dependencies.timeoutMs ?? 30_000,
@@ -93,7 +95,8 @@ export async function runParsedManualCollection(criteria: SearchCriteria, depend
     const persistJobs = dependencies.persistJobs ?? persistCatalogJobs;
     const recordSourceRuns = dependencies.recordSourceRuns ?? recordCatalogSourceRuns;
     const persistence = await persistJobs(execution.result.jobs);
-    const recordedRuns = await recordSourceRuns(execution.connectors, execution.result, startedAt, criteria, execution);
+    const persistenceSummary: PersistenceSummary = { insertedOrUpdated: persistence.insertedOrUpdated, bySource: persistence.bySource ?? {} };
+    const recordedRuns = await recordSourceRuns(execution.connectors, execution.result, startedAt, criteria, execution, persistenceSummary);
     return { kind: "completed", origin: "supabase", plan: execution, result: execution.result, persistedCount: persistence.insertedOrUpdated, recordedRuns };
   } finally {
     activeRuns.delete(key);

@@ -25,6 +25,15 @@ export class ConnectorHttpError extends Error {
   }
 }
 
+export const UNKNOWN_PUBLICATION_DATE = "1970-01-01T00:00:00.000Z";
+
+/** Converts provider dates without inventing discovery time when publication is absent or invalid. */
+export function asPublicationDate(value: string | null | undefined): string {
+  if (!value?.trim()) return UNKNOWN_PUBLICATION_DATE;
+  const timestamp = Date.parse(value);
+  return Number.isFinite(timestamp) ? new Date(timestamp).toISOString() : UNKNOWN_PUBLICATION_DATE;
+}
+
 export type JobConnector = {
   id: string;
   sourceId?: CollectionSource;

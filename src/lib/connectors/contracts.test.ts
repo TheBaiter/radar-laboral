@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { asWorkMode, ConnectorHttpError, createNormalizedJob, fetchJson } from "./contracts";
+import { asPublicationDate, asWorkMode, ConnectorHttpError, createNormalizedJob, fetchJson, UNKNOWN_PUBLICATION_DATE } from "./contracts";
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -16,6 +16,14 @@ describe("contrato común de conectores", () => {
     expect(asWorkMode("Argentina")).toBe("No informado");
     expect(asWorkMode(null)).toBe("No informado");
     expect(asWorkMode(undefined)).toBe("No informado");
+  });
+
+  it("TC-013 keeps missing and invalid publication dates unknown", () => {
+    expect(asPublicationDate("2026-11-09T00:00:00Z")).toBe("2026-11-09T00:00:00.000Z");
+    expect(asPublicationDate(null)).toBe(UNKNOWN_PUBLICATION_DATE);
+    expect(asPublicationDate(undefined)).toBe(UNKNOWN_PUBLICATION_DATE);
+    expect(asPublicationDate(" ")).toBe(UNKNOWN_PUBLICATION_DATE);
+    expect(asPublicationDate("not-a-date")).toBe(UNKNOWN_PUBLICATION_DATE);
   });
 
   it("TC-007 creates a normalized job with safe metadata", () => {

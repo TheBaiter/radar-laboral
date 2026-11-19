@@ -102,4 +102,22 @@ describe("official public job APIs", () => {
     expect(result).toHaveLength(1);
     expect(result[0]).toMatchObject({ sourceLabel: "Remote OK", location: "Worldwide" });
   });
+
+  it("TC-213 keeps missing provider publication dates unknown", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(fakeJson([
+      { legal: true },
+      { id: 1, url: "https://remoteok.com/remote-jobs/unknown", position: "Backend", company: "ACME", location: "", description: "Backend APIs", tags: [], date: null },
+    ])));
+    await expect(remoteOkConnector.fetchJobs({ limit: 1 })).resolves.toMatchObject([{ postedAt: "1970-01-01T00:00:00.000Z" }]);
+
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(fakeJson({ jobs: [
+      { id: 2, url: "https://remotive.com/remote-jobs/acme/unknown", title: "Backend", company_name: "ACME", candidate_required_location: "Worldwide", publication_date: null, description: "APIs", tags: [] },
+    ] })));
+    await expect(remotiveConnector.fetchJobs({ limit: 1 })).resolves.toMatchObject([{ postedAt: "1970-01-01T00:00:00.000Z" }]);
+
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(fakeJson({ jobs: [
+      { id: 3, url: "https://jobicy.com/jobs/unknown", jobTitle: "Backend", companyName: "ACME", jobGeo: "Remote", jobDescription: "APIs", jobIndustry: ["engineering"], pubDate: "not-a-date" },
+    ] })));
+    await expect(jobicyConnector.fetchJobs({ limit: 1 })).resolves.toMatchObject([{ postedAt: "1970-01-01T00:00:00.000Z" }]);
+  });
 });

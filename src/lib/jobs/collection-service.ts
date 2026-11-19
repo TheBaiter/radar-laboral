@@ -28,9 +28,7 @@ function selectConnectors(connectors: readonly JobConnector[], criteria: SearchC
     return sourceMatches && criteria.methods.includes(connector.transport);
   });
 }
-/** Builds the same validated connector plan for CLI and future local server callers. */
-export function buildCollectionPlan(input: unknown, options: CollectionServiceOptions = {}): CollectionPlan {
-  const criteria = parseSearchCriteria(input);
+function buildParsedCollectionPlan(criteria: SearchCriteria, options: CollectionServiceOptions = {}): CollectionPlan {
   const configuredAtsSources = new Set((criteria.providerOptions.atsBoards ?? []).map((board) => board.source));
   const enabledSourceIds = new Set(searchSourceCatalog
     .filter((source) => source.availability === "enabled" || (source.availability === "requires-configuration" && configuredAtsSources.has(source.id as "greenhouse" | "lever" | "ashby")))
@@ -83,9 +81,14 @@ export function buildCollectionPlan(input: unknown, options: CollectionServiceOp
   const state = hasBlockedSelection ? "blocked" : allSkippedSources.length > 0 || unavailableMethods.length > 0 || unsupportedFilters.length > 0 ? "partial" : "ready";
   return { criteria, connectors, skippedSources: allSkippedSources, unavailableMethods, unsupportedFilters, state };
 }
-/** Executes one explicit collection using the plan and collector shared with the CLI. */
-export async function executeCollection(input: unknown, options: CollectionServiceOptions = {}): Promise<CollectionPlan & { result: CollectionResult }> {
-  const plan = buildCollectionPlan(input, options);
+
+/** Builds the same validated connector plan for CLI and future local server callers. */
+export function buildCollectionPlan(input: unknown, options: CollectionServiceOptions = {}): CollectionPlan {
+  return buildParsedCollectionPlan(parseSearchCriteria(input), options);
+}
+
+async function executeParsedCollectionInternal(criteria: SearchCriteria, options: CollectionServiceOptions = {}): Promise<CollectionPlan & { result: CollectionResult }> {
+  const plan = buildParsedCollectionPlan(criteria, options);
   if (plan.state === "blocked") return { ...plan, result: await collectJobs([]) };
   const context: CollectionContext = {
     limit: plan.criteria.limit,
@@ -97,4 +100,14 @@ export async function executeCollection(input: unknown, options: CollectionServi
   };
   const result = await collectJobs(plan.connectors, context);
   return { ...plan, result };
+}
+
+/** Executes one raw, validated-on-entry collection using the shared planner. */
+export async function executeCollection(input: unknown, options: CollectionServiceOptions = {}): Promise<CollectionPlan & { result: CollectionResult }> {
+  return executeParsedCollectionInternal(parseSearchCriteria(input), options);
+}
+
+/** Executes a criteria object that already passed parseSearchCriteria at a caller boundary. */
+export async function executeParsedCollection(criteria: SearchCriteria, options: CollectionServiceOptions = {}): Promise<CollectionPlan & { result: CollectionResult }> {
+  return executeParsedCollectionInternal(criteria, options);
 }

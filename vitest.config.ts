@@ -22,6 +22,7 @@ export default defineConfig({
         "src/lib/jobs/manual-runner.ts",
         "src/lib/jobs/search-catalog.ts",
         "src/lib/jobs/search-contract.ts",
+        "src/lib/jobs/verified-ats-boards.ts",
         "src/lib/jobs/query.ts",
         "src/lib/jobs/repository.ts",
         "src/lib/connectors/remotive.ts",
