@@ -45,7 +45,7 @@ Radar Laboral is a private local Next.js 16 catalog for collecting, validating, 
 - /jobs/[id]: offer detail with source and original URL.
 - /providers: connector status.
 - /runs: technical collection history.
-- /settings: technical search configuration and explicit manual collection entry point (the current screen remains instructional until #25).
+- /settings: technical search configuration, browser-local preference storage, and an explicit manual collection entry point; it writes only when Supabase mode and admin credentials are configured.
 
 ## Data flow
 

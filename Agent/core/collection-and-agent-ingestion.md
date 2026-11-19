@@ -17,6 +17,7 @@ The repository does not read CVs, store private professional profiles, calculate
 | Search contract and runner | `src/lib/jobs/search-contract.ts`, `src/lib/jobs/collection-service.ts` | Validate technical criteria, select enabled sources/methods, report blocked choices, and call the same collector for UI/CLI. |
 | Batch validation | `src/lib/jobs/batch.ts` | Validate versioned envelopes and catalog fields; never invent personal evaluation. |
 | Manual CLI | `scripts/collect.ts` | Run on demand, optionally stage a catalog batch, and emit structured events. |
+| Local manual HTTP runner | `src/lib/jobs/manual-runner.ts`, `src/app/api/collections/run/route.ts` | Accept one explicit technical criteria payload, reuse the shared planner, and persist only when Supabase credentials and `RADAR_DATA_MODE=supabase` are both explicit. |
 | Supabase writes | `src/lib/supabase/admin.ts` | Idempotent upserts of offers and all source links when configured. |
 | UI projection | `src/lib/jobs/repository.ts` and Next.js | Show catalog metadata, provenance, original URLs, filters, and technical run history. |
 
@@ -33,6 +34,8 @@ The command calls enabled public connectors with bounded requests. A source may 
 The versioned search contract keeps these concepts separate: `source` is the job site, `method` is API/feed, authorized scraping, or Apify, and `provider` is the executor. Current public connectors implement only `api`. LinkedIn is represented as unavailable until an authorized access path is verified. Apify is never added by the default factory and no Actor is run by this contract.
 
 The same contract is consumable by the CLI and a future local server handler. `--query` and `--limit` remain compatible; source, method, location, work mode, keyword, and source-mode values are validated before any provider call. Connector metadata now distinguishes `exact` from `partial` filter semantics. A selected source with a missing or partial keyword/location/work-mode implementation is blocked before provider or Supabase side effects. `all-enabled` may skip those sources and run only exact-capable connectors, with `state=partial` and the skipped source recorded in diagnostics. Remote-only feeds can satisfy `workModes=[Remoto]` as an exact invariant; Jobicy and Himalayas keyword/location searches remain partial provider semantics and are not presented as exact matches.
+
+The local settings screen stores only technical criteria in browser local storage. `Guardar configuración` does not collect; `Buscar ofertas` sends the last saved criteria to the local route. The route rejects cross-origin requests, validates the raw payload once, and returns an explicit unavailable/duplicate/blocked/completed status. The in-memory duplicate key protects concurrent requests in one server process and canonicalizes list ordering; it is not a distributed lock. Supabase writes stay disabled while the app remains in demo mode, even if credentials are present.
 
 With `--output`, the command writes a versioned catalog batch for replay or inspection. It is not a personal review hand-off and must not contain private context.
 

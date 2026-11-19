@@ -29,6 +29,35 @@ Related files:
 Last updated:
 2026-11-18
 
+## TEST005 - Defensive route fixture violated the production enum
+
+Category:
+Test authoring errors
+
+Keywords:
+Vitest, TypeScript, SearchFilterField, defensive branch, fixture
+
+Symptoms:
+The test suite passed at runtime, but `npm run typecheck` failed because a defensive unknown filter value was inserted into a plan typed with the production `SearchFilterField` union.
+
+Root cause:
+The test intentionally exercised the route's unknown-key fallback but constructed a fully typed planner result without marking that malformed boundary fixture as exceptional.
+
+Fix:
+Keep the route formatter input read-only and string-based, and isolate the intentionally malformed planner fixture cast to the test value only. The production plan remains strictly typed.
+
+Avoid:
+Do not weaken the production search-filter union to make an invalid test fixture compile. Keep defensive branch tests explicit and localized.
+
+Affected tools or modules:
+TypeScript, Vitest, `src/app/api/collections/run/route.test.ts`
+
+Related files:
+`src/app/api/collections/run/route.ts`, `test_case.md`
+
+Last updated:
+2026-11-18
+
 ## TEST001 - Numeric date matcher applied to ISO strings
 
 Category:
@@ -57,6 +86,35 @@ test_case.md, Agent/core/env-scripts-quality.md
 
 Last updated:
 2026-11-09
+
+## TEST004 - Mock assertion used a different dependency instance
+
+Category:
+Test authoring errors
+
+Keywords:
+Vitest, mock, dependency fixture, assertion, collection runner
+
+Symptoms:
+A test asserted that a connector was not called, but the connector reference came from a different dependency object than the one passed to the function under test.
+
+Root cause:
+The fixture factory was invoked twice, so the assertion observed an unrelated mock and could pass without proving the behavior.
+
+Fix:
+Create one dependency object, pass that exact object to the runner, and assert against the connector mock retrieved from it.
+
+Avoid:
+Never call a mock-producing fixture factory separately for setup and assertion; keep the subject and observed mock in the same fixture instance.
+
+Affected tools or modules:
+Vitest, src/lib/jobs/manual-runner.test.ts
+
+Related files:
+test_case.md
+
+Last updated:
+2026-11-18
 
 ## TEST002 - Fixture expectation ignored the boundary default and formatter
 

@@ -22,6 +22,8 @@ This document routes frontend behavior, visible state, and interaction ownership
 - Each job has one primary detail link. Save is the only independent action.
 - Demo or fallback provenance must remain explicit and derived from the repository result.
 - Search, source, sort, view, and saved state are component state unless a persistence layer is verified.
+- `/settings` stores only technical search criteria in browser local storage. Saving is separate from execution; the execution control uses the last saved criteria and reports unavailable Supabase, blocked filters, duplicates, and completed runs inline.
+- Source controls come from `searchSourceCatalog`: five enabled native API sources are selectable, while LinkedIn is explanatory only. Do not expose Apify actors, tokens, or scraping controls in this surface.
 - Do not add workflow complexity to the frontend for agent processing that happens upstream.
 - Every visible addition must have a stated user intent and must be checked for existing, repetitive, redundant, or ambiguous patterns before implementation.
 - Prefer natural language, compact hierarchy, comfortable interaction, and restrained modern patterns. Do not introduce unusual UI or UX patterns without a documented reason.

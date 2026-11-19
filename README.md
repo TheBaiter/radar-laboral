@@ -16,7 +16,7 @@ CVs, private professional profiles, personal scoring, Gmail, Drive, application 
 - Static JSON-LD JobPosting parser for an explicitly authorized HTTPS corporate page.
 - Local Supabase migrations and a removable integration verifier.
 - Apify adapter remains disabled and no Actor is executed.
-- The versioned search contract is shared by the manual CLI and the future local UI runner; LinkedIn remains unavailable until an authorized access path is verified.
+- The versioned search contract is shared by the manual CLI and the local UI runner; LinkedIn remains unavailable until an authorized access path is verified.
 
 ## Local start
 
@@ -36,7 +36,9 @@ The normal flow is explicit and on demand:
 npm run collect -- --query "Backend .NET" --limit 25
 ```
 
-The command calls the configured public connectors, validates and deduplicates offers, and persists directly to Supabase when configured. It records technical source-run history. A connector failure is isolated and reported.
+The command calls the configured public connectors, validates and deduplicates offers, and persists directly to Supabase only when admin credentials and `RADAR_DATA_MODE=supabase` are both configured. It records technical source-run history. A connector failure is isolated and reported.
+
+The `/settings` page stores only technical criteria in this browser. `Guardar configuración` does not collect; `Buscar ofertas` sends the last saved criteria to the local route. The route reuses the same planner, rejects cross-origin requests, and reports unavailable persistence, duplicate runs, blocked filters, and partial execution without claiming demo data is real.
 
 The same technical contract accepts source and method selection without changing the legacy flags:
 

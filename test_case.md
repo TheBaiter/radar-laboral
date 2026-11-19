@@ -152,6 +152,29 @@ This is 100% of the current coverage gate, not a claim that every React componen
 | TC-120 | Collection service | Keep all-enabled filter omissions explicit and partial | `src/lib/jobs/collection-service.test.ts` - `TC-120 keeps all-enabled runs explicit when sources cannot apply a filter` |
 | TC-121 | Search contract | Reject selected-source criteria before inspecting connectors | `src/lib/jobs/collection-service.test.ts` - `TC-121 rejects incomplete selected-source input before inspecting connectors` |
 | TC-122 | Collection service | Preserve legacy connector source identity fallback in filter diagnostics | `src/lib/jobs/collection-service.test.ts` - `TC-122 handles connector fixtures that use their id as source identity` |
+| TC-123 | Manual runner | Require explicit Supabase mode and admin configuration | `src/lib/jobs/manual-runner.test.ts` - `TC-123 requires explicit Supabase mode and admin configuration` |
+| TC-124 | Manual runner | Refuse collection when Supabase is unavailable | `src/lib/jobs/manual-runner.test.ts` - `TC-124 refuses to collect when Supabase is unavailable` |
+| TC-125 | Manual runner | Block unsupported criteria before persistence | `src/lib/jobs/manual-runner.test.ts` - `TC-125 blocks unsupported criteria before persistence` |
+| TC-126 | Manual runner | Persist results and run receipts after completion | `src/lib/jobs/manual-runner.test.ts` - `TC-126 persists results and run receipts only after a completed collection` |
+| TC-127 | Manual runner | Reject duplicate active criteria | `src/lib/jobs/manual-runner.test.ts` - `TC-127 refuses a duplicate criteria key while the first run is active` |
+| TC-128 | Manual runner | Canonicalize list order for duplicate detection | `src/lib/jobs/manual-runner.test.ts` - `TC-128 treats equivalent list ordering as the same active run` |
+| TC-129 | Manual runner | Reject invalid criteria before persistence | `src/lib/jobs/manual-runner.test.ts` - `TC-129 rejects invalid criteria before the persistence boundary` |
+| TC-130 | Manual runner | Keep demo mode unavailable without an override | `src/lib/jobs/manual-runner.test.ts` - `TC-130 treats demo mode as unavailable without an injected persistence override` |
+| TC-131 | Manual runner | Use catalog persistence owners when dependencies are not injected | `src/lib/jobs/manual-runner.test.ts` - `TC-131 uses the catalog persistence owners when test dependencies do not override them` |
+| TC-132 | Collection route | Reject cross-origin requests | `src/app/api/collections/run/route.test.ts` - `TC-132 rejects cross-origin requests before parsing or running` |
+| TC-133 | Collection route | Reject malformed JSON | `src/app/api/collections/run/route.test.ts` - `TC-133 rejects malformed JSON before the collection boundary` |
+| TC-134 | Collection route | Reject non-object JSON | `src/app/api/collections/run/route.test.ts` - `TC-134 rejects a non-object JSON body` |
+| TC-135 | Collection route | Reject invalid search criteria | `src/app/api/collections/run/route.test.ts` - `TC-135 rejects an invalid search contract before provider or persistence work` |
+| TC-136 | Collection route | Report unavailable Supabase without collection | `src/app/api/collections/run/route.test.ts` - `TC-136 reports missing Supabase without running a disposable collection` |
+| TC-137 | Collection route | Map duplicate runs to conflict | `src/app/api/collections/run/route.test.ts` - `TC-137 maps a duplicate run to conflict` |
+| TC-138 | Collection route | Explain blocked technical filters for users | `src/app/api/collections/run/route.test.ts` - `TC-138 explains blocked technical filters` |
+| TC-139 | Collection route | Explain blocked source-method plans | `src/app/api/collections/run/route.test.ts` - `TC-139 explains a blocked source-method plan without filter details` |
+| TC-140 | Collection route | Preserve an unexpected blocked filter name | `src/app/api/collections/run/route.test.ts` - `TC-140 preserves an unexpected blocked filter name without leaking a blank message` |
+| TC-141 | Collection route | Return completed catalog summaries | `src/app/api/collections/run/route.test.ts` - `TC-141 returns the completed catalog summary` |
+| TC-142 | Collection route | Hide unexpected runner details behind a stable failure | `src/app/api/collections/run/route.test.ts` - `TC-142 hides unexpected runner errors behind a technical failure response` |
+| TC-143 | Settings contract | Normalize technical lists without identity data | `src/components/settings-form-contract.test.ts` - `TC-143 normalizes comma-separated technical values without identity data` |
+| TC-144 | Settings contract | Keep all-enabled criteria free of source lists | `src/components/settings-form-contract.test.ts` - `TC-144 keeps all-enabled criteria free of an implicit source list` |
+| TC-145 | Settings contract | Include sources only for explicit selected mode | `src/components/settings-form-contract.test.ts` - `TC-145 includes sources only when the user explicitly chooses selected mode` |
 
 ## Commands and hook ownership
 
@@ -856,3 +879,67 @@ This is the earlier remote-review snapshot. Its pending-validation statements ar
 ### Final status
 
 `PASS` for issue #24's local contract/planner hardening and regression gate. Issue #25, #18/#19, and #28-#31 remain open and are not implied to be implemented by this commit.
+
+## 2026-11-18 - Issue #25 local settings and manual collection runner
+
+### Development review record
+
+- Date: `2026-11-18` (America/Buenos_Aires).
+- Commit: `b0ecb04` (`feat: add local manual collection runner`), pushed to `origin/main`.
+- Owner: `Radar Laboral`.
+- Reason: connect technical catalog criteria to one explicit local manual collection action while preserving the shared planner, Supabase boundary, provenance, and demo separation.
+- Out-of-scope check: no CV, Gmail/Drive, personal scoring, application sending/tracking, scheduler, GitHub Actions, live Apify, account system, or ChatGPT-to-localhost bridge.
+- Intended outcome: `/settings` stores technical criteria in browser local storage; `Guardar configuración` never collects; `Buscar ofertas` uses the last saved criteria and calls the local route only after an explicit action.
+- Changed scope: `src/components/settings-form.tsx`, settings contract helper/tests, `src/lib/jobs/manual-runner.ts`, `src/app/api/collections/run/route.ts`, CLI persistence-mode guard, coverage gate, routed docs, and regression inventory.
+- Inputs and outputs: technical query, keyword/location/work-mode lists, limit, source mode, and native source IDs become a versioned validated criteria payload, a shared collection plan, normalized offers, source-run diagnostics, and an explicit HTTP result. No applicant data is accepted.
+- Side effects: browser local storage on save; provider calls, offer upserts, and source-run receipts only after explicit search and only when admin credentials plus `RADAR_DATA_MODE=supabase` are configured.
+- Public contract: raw HTTP criteria are validated once at the route boundary and passed as `SearchCriteria` to the runner; same-origin only; response statuses distinguish unavailable persistence (503), duplicate (409), blocked criteria (422), completed runs (200), and unexpected failures (503).
+- Test case IDs: `TC-123` through `TC-145`.
+
+### Existing capability check
+
+- Reused `searchSourceCatalog`, `defaultCollectionSources`, `parseSearchCriteria`, `executeCollection`, `collectJobs`, Supabase persistence owners, structured logging, existing field/button styles, and the existing AppShell/PageFrame/PageHeader primitives.
+- No second collection algorithm or provider owner was introduced. `runParsedManualCollection` exists only to prevent a validated HTTP boundary from transforming default sources twice; raw callers still use `runManualCollection`.
+- Reuse decision: `REUSE` shared planner and collector; `CUSTOM` the local runner lock/outcome boundary and the minimal settings form because no existing owner connected browser-local criteria to the manual route.
+- Maintenance owners: `src/lib/jobs/manual-runner.ts` owns local execution state; `src/app/api/collections/run/route.ts` owns HTTP validation/status mapping; `src/components/settings-form.tsx` owns the local criteria interaction; `src/lib/jobs/collection-service.ts` remains the sole provider planner.
+- Non-goals: no durable multi-worker lock, no transaction/RPC for offer writes plus source-run receipts, no live Apify, no LinkedIn checkbox, no scraping control, and no application workflow.
+- Accessibility/interaction: visible labels, fieldsets/legends, same-origin route, `aria-invalid` for limit errors, inline live feedback, explicit disabled/loading state, and no success toast. Existing shared focus styles remain the owner.
+- Result presentation: inline status near the actions; no duplicate history surface was added to `/settings`.
+
+### Reviewer assignment and findings
+
+- Reviewer count: `2` read-only subagents.
+- Reviewer A: `Nash`, architecture, modularity, tests, failures, gaps, simplification, readability, and intent. Report received as `PARTIAL`.
+- Reviewer B: `Ohm`, product intent, language, hierarchy, redundancy, ambiguity, and accessibility. Report received as `PARTIAL`; an earlier report was stale, so a refresh was requested and the changed findings were checked against the current code.
+
+| ID | Severity | Finding | Disposition | Evidence |
+| --- | --- | --- | --- | --- |
+| R-025-A | P1 | A route/runner boundary could transform `all-enabled` defaults twice | Fixed | `runParsedManualCollection`, route criteria hand-off, `TC-135/136`, 140 tests |
+| R-025-B | P1 | Save and search could be conflated when no local preference existed | Fixed | `readPreferences` returns null without storage; `canRun` requires saved values; smoke feedback |
+| R-025-C | P1 | Blocked and partial filter behavior was not understandable in the UI | Fixed | human filter labels in route, `partialRunNote`, source coverage copy, `TC-138/139/140` |
+| R-025-D | P2 | Demo mode could write when credentials were present | Fixed | runner/CLI require admin credentials and `RADAR_DATA_MODE=supabase`; `TC-123/130` |
+| R-025-E | P2 | Source selection and local criteria controls needed accessible grouping and validation | Fixed | fieldsets/legends, `aria-invalid`, inline limit error, running-state freeze |
+| R-025-F | P2 | New runner/route files were outside the coverage include list | Fixed | `vitest.config.ts`, 27 modules at 100% coverage, `TC-123..145` |
+| R-025-G | P1 | Offer persistence and source-run receipt insertion are not atomic | Deferred honestly | Existing sequential `persistJobs` then `recordSourceRuns`; requires a future Supabase transaction/RPC before multi-worker scale |
+| R-025-H | P2 | The duplicate lock is process-local and does not coordinate concurrent CLI/API processes | Deferred honestly | `activeRuns` canonicalizes list order and protects one server process; CLI remains a separate manual process |
+
+### Validation evidence
+
+- `npm run lint` — PASS.
+- `npm run typecheck` — PASS.
+- `npm test` — PASS (`31` files, `140` tests).
+- `npm run validate:conventions` — PASS (`93` files scanned).
+- `npm run test:coverage` — PASS (`100%`: `773/773` statements, `766/766` branches, `153/153` functions, `605/605` lines across `27` modules).
+- `npm run build` — PASS on Next.js `16.4.6`; `/settings` is static and `/api/collections/run` is dynamic.
+- `npm run demo:validate` — PASS (`5` jobs, `3` demo sources).
+- `git diff --check` — PASS.
+- CLI/API negative-path smoke — PASS: missing Supabase returns a deterministic persistence-unavailable response before provider calls; cross-origin, malformed JSON, invalid contract, duplicate, blocked, completed, and unexpected-error route mappings are covered by `TC-132..142`.
+- Desktop runtime smoke — PASS on the available controlled desktop browser surface: `/settings` rendered without overlap, clipping, stale images, or hidden action text; saving showed inline confirmation; explicit search returned the expected Supabase-unavailable feedback and the dev server recorded `GET /settings 200` and `POST /api/collections/run 503`. Exact viewport measurement was not exposed by this browser surface, so no exact `1366x768` pixel claim is made.
+- Mobile/responsive QA — intentionally skipped per the user’s reduced frontend scope and the repository’s desktop-only delivery boundary.
+
+### Known gaps and final status
+
+- No hosted Supabase write or live provider collection was claimed in this lot. The real persistence path remains gated by explicit local environment configuration.
+- `source_runs` can still be left absent if a later receipt insertion fails after offers were upserted; this is documented and not presented as transactional.
+- The in-memory lock does not prevent a separate CLI process from collecting the same criteria concurrently; this remains a future durable-run-state concern.
+- Final status: `PARTIAL` for #25. The local settings-to-run path, contract reuse, safety gates, tests, coverage, build, and demo validation are complete; durable cross-process execution coordination and atomic persistence remain intentionally open.

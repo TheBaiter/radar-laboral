@@ -44,6 +44,8 @@ The legacy importer is not the normal path and does not require or create evalua
 
 Set NEXT_PUBLIC_SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, and RADAR_DATA_MODE=supabase only in the local environment. Run supabase db reset and npm run verify:supabase. The verification creates removable synthetic catalog records and proves cross-source deduplication plus the Next.js repository read.
 
+The manual HTTP runner and CLI require both the admin credentials and `RADAR_DATA_MODE=supabase` before writing offers or source-run receipts. Demo mode must not write real catalog data even when stale credentials exist in the environment.
+
 ## Static JobPosting
 
 Use npm run scrape:jobposting only for an HTTPS corporate page whose terms explicitly allow the request. Configure the exact hostname in RADAR_ALLOWED_JOB_HOSTS. The parser is static, allowlisted, bounded, and produces a catalog batch. It does not bypass access controls or call Apify.

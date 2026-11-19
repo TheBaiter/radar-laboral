@@ -60,3 +60,32 @@ src/app/layout.tsx, tsconfig.json
 
 Last updated:
 2026-11-18
+
+## FE003 - React effect initialization rejected by the hooks lint rule
+
+Category:
+Frontend and Next.js errors
+
+Keywords:
+React hooks, setState in effect, hydration, localStorage, eslint
+
+Symptoms:
+The settings component failed `npm run lint` because it synchronously called `setState` while initializing browser preferences in a `useEffect`.
+
+Root cause:
+The effect was used to bridge SSR-safe initial values and browser local storage, but the update happened directly in the effect body and triggered `react-hooks/set-state-in-effect`.
+
+Fix:
+Defer the post-hydration local-storage state update to a microtask, keeping the server-safe initial render and the browser preference synchronization separate.
+
+Avoid:
+Do not read browser-only storage in the server render, and do not add a synchronous state cascade in an effect merely to silence hydration differences.
+
+Affected tools or modules:
+Next.js, React, ESLint
+
+Related files:
+src/components/settings-form.tsx
+
+Last updated:
+2026-11-18

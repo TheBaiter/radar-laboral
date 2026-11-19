@@ -39,7 +39,7 @@ Radar Laboral is a private local catalog of normalized software job offers. Its 
 - `/jobs/[id]`: job detail.
 - `/providers`: connector status.
 - `/runs`: technical collection history.
-- `/settings`: collection instructions and local configuration guidance.
+- `/settings`: technical criteria, browser-local preferences, and the explicit manual collection entry point; no personal profile or application workflow.
 
 ## Data flow
 
