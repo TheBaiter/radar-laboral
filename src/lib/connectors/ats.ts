@@ -113,7 +113,7 @@ async function greenhouseJobs(board: AtsBoardConfig, context: ConnectorContext):
       source: "greenhouse", sourceLabel: "Greenhouse / " + board.board,
       externalId: board.board + ":" + job.id, title: job.title, company, location,
       workMode: asWorkMode(location), salary: null,
-      postedAt: dateOrUnknown(job.first_published_at ?? job.updated_at),
+      postedAt: dateOrUnknown(job.first_published_at),
       url: job.absolute_url, description: job.content ?? "",
       tags: job.departments?.map((department) => department.name) ?? [],
     });
