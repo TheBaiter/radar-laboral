@@ -1496,7 +1496,7 @@ The documentation and synthetic procedure criteria for #28, #30, and #31 are com
 ### Review record
 
 - Date: 2026-11-19.
-- Commit: pending publication of this correction.
+- Commit: `bdaea56` (`fix: assert external operator simulation flows`).
 - Intended outcome: make the issue #34 simulator executable and honest, and keep #29's missing external prerequisites explicit.
 - User/system problem: the simulator could report passing cases without evaluating the behavior it claimed to protect.
 - Changed scope: one in-memory PowerShell simulator, routed boundary documentation, reusable PowerShell/agent error memory, and test evidence only.
