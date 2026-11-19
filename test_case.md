@@ -1341,7 +1341,7 @@ The real Supabase verifier runs the local `scripts/offer-cli.ts` subprocess with
 ### Final development review record
 
 - Date: 2026-11-19.
-- Commit: `e20a563` (final local validation commit; publication to `origin/main` follows from this detached worktree).
+- Commit: `b77ea16` (implementation and validation commit; the documentation closure commit follows from this detached worktree).
 - Intended outcome: finish the catalog-only selection and externally reported status validation for #18, #19, and #33 with a reproducible local Supabase gate and truthful desktop UI states.
 - User/system problem: previous evidence did not prove the live migration path, concurrent/idempotent writes, CLI error contracts, or the separation between selected and saved offers.
 - Changed scope: selection/status verification, incremental SQL hardening, local-origin validation, selected-view copy/accessibility, executable integration verifier, error memory, and test inventory only.
