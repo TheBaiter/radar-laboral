@@ -91,6 +91,8 @@ export function catalogErrorResponse(error: unknown) {
 export function mapCatalogError(error: unknown): CatalogError {
   if (error instanceof CatalogError) return error;
   const message = error && typeof error === "object" && "message" in error ? String(error.message) : "";
+  const code = error && typeof error === "object" && "code" in error ? String(error.code) : "";
+  if (code === "23505") return new CatalogError("CONFLICT", "Conflicto de version o idempotencia");
   if (message.includes("OFFER_NOT_FOUND")) return new CatalogError("OFFER_NOT_FOUND", "Oferta no encontrada");
   if (message.includes("CONFLICT") || message.includes("23505")) return new CatalogError("CONFLICT", "Conflicto de version o idempotencia");
   if (message.includes("INVALID_INPUT")) return new CatalogError("INVALID_INPUT", "Parametros invalidos");

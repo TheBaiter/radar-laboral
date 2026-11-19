@@ -50,6 +50,7 @@ describe("offer selection/external evidence boundaries", () => {
 
   it("TC-194 maps DB conflict conditions into stable non-sensitive errors", () => {
     expect(mapCatalogError({ message: "CONFLICT" }).code).toBe("CONFLICT");
+    expect(mapCatalogError({ code: "23505", message: "duplicate key value violates unique constraint" }).code).toBe("CONFLICT");
     expect(mapCatalogError({ message: "OFFER_NOT_FOUND" }).code).toBe("OFFER_NOT_FOUND");
     expect(catalogErrorResponse(new CatalogError("PERSISTENCE_UNAVAILABLE", "secret"))).toEqual({
       version: 1, error: { code: "PERSISTENCE_UNAVAILABLE", message: "Supabase no esta configurado en modo real" },

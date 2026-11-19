@@ -56,3 +56,28 @@ Related files:
 `src/lib/supabase/admin.ts`, `src/lib/jobs/offer-repository.ts`, `scripts/offer-cli.ts`.
 
 Last updated: 2026-11-19.
+
+## SUPABASE003 - Database unique violation code was not mapped to the stable conflict exit code
+
+Category:
+Supabase repository error handling
+
+Keywords:
+PostgREST, PostgreSQL, 23505, SQLSTATE, idempotency, CLI exit code
+
+Symptoms:
+A concurrent reuse of an idempotency key can produce PostgreSQL SQLSTATE 23505 without the literal digits in the error message. Message-only classification would report a generic database failure instead of a stable optimistic concurrency conflict.
+
+Root cause:
+The error mapper looked only at message text and did not inspect the structured `code` property.
+
+Fix:
+Match `code === "23505"` before falling back to curated SQL function messages; add a regression fixture proving the stable CONFLICT mapping.
+
+Avoid:
+Classify database errors by documented machine-readable SQLSTATE codes before interpreting human-readable messages; never leak raw SQL detail in public API or JSON CLI.
+
+Related files:
+`src/lib/jobs/offer-contract.ts`, `src/lib/jobs/offer-contract.test.ts`.
+
+Last updated: 2026-11-19.
