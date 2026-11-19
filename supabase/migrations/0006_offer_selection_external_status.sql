@@ -90,7 +90,7 @@ declare
   v_key public.catalog_operation_keys%rowtype;
   v_now timestamptz := now();
 begin
-  if p_job_id is null or p_state not in ('selected','cleared') or p_expected_version is null or p_expected_version < 0
+  if p_job_id is null or p_state is null or p_state not in ('selected','cleared') or p_expected_version is null or p_expected_version < 0
      or p_idempotency_key is null or p_idempotency_key !~ '^[A-Za-z0-9][A-Za-z0-9_-]{7,127}$'
   then raise exception 'INVALID_INPUT' using errcode = 'P0001'; end if;
   v_hash := encode(digest(jsonb_build_object(

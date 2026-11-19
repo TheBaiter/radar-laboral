@@ -8,6 +8,7 @@ type SelectedSnapshot = {
   ids: string[];
   statuses: Record<string, string>;
 };
+export type SelectedViewState = "loading" | "unavailable" | "error" | "empty" | "ready";
 const initial: SelectedSnapshot = { status: "loading", versions: {}, ids: [], statuses: {} };
 let state = initial;
 let fetched = false;
@@ -27,6 +28,14 @@ function subscribe(listener: () => void) {
 }
 function getSnapshot() { return state; }
 function serverSnapshot() { return initial; }
+
+/** Derives the selected-offer result state without treating loading/error as an empty result. */
+export function getSelectedViewState(snapshot: SelectedSnapshot): SelectedViewState {
+  if (snapshot.status === "loading") return "loading";
+  if (snapshot.status === "unavailable") return "unavailable";
+  if (snapshot.status === "error") return "error";
+  return snapshot.ids.length ? "ready" : "empty";
+}
 
 /** Remote-only selection projection: failure never falls back to saved/localStorage markers. */
 export async function refreshSelectedOffers() {

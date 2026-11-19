@@ -19,7 +19,7 @@ export const externalStatusSchema = z.enum([
 export const evidenceSourceSchema = z.enum(["operator_report", "gmail", "other"]);
 export const channelSchema = z.enum(["email", "portal", "other"]);
 export const reasonCodeSchema = z.enum([
-  "operator_confirmation_required", "delivery_failure", "reply_observed",
+  "operator_confirmation_required", "delivery_failure",
   "technical_failure", "operator_cancelled",
 ]);
 
@@ -38,9 +38,6 @@ export const externalStatusWriteSchema = z.object({
   const needsReason = ["manual_action_required", "delivery_failed", "failed", "cancelled"].includes(value.externalStatus);
   if (needsReason !== Boolean(value.reasonCode)) {
     context.addIssue({ code: "custom", path: ["reasonCode"], message: "El motivo es obligatorio solamente en estados de incidente" });
-  }
-  if (needsReason && value.reasonCode === "reply_observed") {
-    context.addIssue({ code: "custom", path: ["reasonCode"], message: "Motivo incompatible con incidente" });
   }
   if (value.evidenceSource === "gmail" && value.channel !== "email") {
     context.addIssue({ code: "custom", path: ["channel"], message: "La evidencia Gmail requiere canal email" });

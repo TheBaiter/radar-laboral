@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import {
   CatalogError, catalogErrorResponse, decodeSelectionCursor, encodeSelectionCursor,
   externalStatusWriteSchema, mapCatalogError, selectionWriteSchema,
@@ -6,6 +8,8 @@ import {
 
 const jobId = "00000000-0000-4000-8000-000000000001";
 const key = "operator_20261119_0001";
+const selectionMigration = readFileSync(fileURLToPath(new URL("../../../supabase/migrations/0006_offer_selection_external_status.sql", import.meta.url)), "utf8");
+const statusConstraintsMigration = readFileSync(fileURLToPath(new URL("../../../supabase/migrations/0007_offer_external_status_defense_in_depth.sql", import.meta.url)), "utf8");
 
 describe("offer selection/external evidence boundaries", () => {
   it("TC-190 validates explicit selection and rejects ambiguous versions/identities", () => {
@@ -55,5 +59,15 @@ describe("offer selection/external evidence boundaries", () => {
     expect(catalogErrorResponse(new CatalogError("PERSISTENCE_UNAVAILABLE", "secret"))).toEqual({
       version: 1, error: { code: "PERSISTENCE_UNAVAILABLE", message: "Supabase no esta configurado en modo real" },
     });
+  });
+
+  it("TC-200 rejects a null selection state at the SQL input boundary", () => {
+    expect(selectionMigration).toContain("p_state is null or p_state not in ('selected','cleared')");
+  });
+
+  it("TC-201 keeps direct status-table writes within the evidence contract", () => {
+    expect(statusConstraintsMigration).toContain("external_event_evidence_ref_format");
+    expect(statusConstraintsMigration).toContain("external_status_reason_consistency");
+    expect(statusConstraintsMigration).toContain("external_status_gmail_channel");
   });
 });
