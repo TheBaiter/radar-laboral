@@ -29,7 +29,7 @@ describe("ATS public boards (no live HTTP)", () => {
   });
 
   it("TC-172 maps Lever global/EU boards with stable provenance and local filters", async () => {
-    const fetcher = vi.fn(async () => json([{ id: "id-1", text: "TypeScript Engineer", hostedUrl: "https://jobs.lever.co/team/id-1", descriptionPlain: "Node.js", categories: { location: "Remote Argentina", team: "Platform" }, createdAt: 1750000000000 }]));
+    const fetcher = vi.fn(async (_input: URL) => json([{ id: "id-1", text: "TypeScript Engineer", hostedUrl: "https://jobs.lever.co/team/id-1", descriptionPlain: "Node.js", categories: { location: "Remote Argentina", team: "Platform" }, createdAt: 1750000000000 }]));
     vi.stubGlobal("fetch", fetcher);
     const [connector] = createAtsConnectors([{ source: "lever", board: "team", region: "eu" }]);
     const jobs = await connector.fetchJobs({ locations: ["Argentina"], keywords: ["Node.js"], workModes: ["Remoto"] });
@@ -39,7 +39,7 @@ describe("ATS public boards (no live HTTP)", () => {
   });
 
   it("TC-173 maps listed Ashby posts and published compensation only", async () => {
-    const fetcher = vi.fn(async () => json({ jobs: [
+    const fetcher = vi.fn(async (_input: URL) => json({ jobs: [
       { id: "j1", title: "Software Developer", location: "Argentina", isRemote: true, isListed: true, jobUrl: "https://jobs.ashbyhq.com/team/j1", compensation: { compensationTierSummary: "USD 100k" } },
       { id: "j2", title: "Unlisted", jobUrl: "https://jobs.ashbyhq.com/team/j2", isListed: false },
     ] }));
