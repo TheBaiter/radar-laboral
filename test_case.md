@@ -1026,6 +1026,7 @@ Required gate: `npm ci`, `npm run validate:conventions`, `npm run lint`, `npm ru
 
 ### Preflight and intended outcome
 
+- Commit: `09dd3e2` (`fix: complete public ATS validation evidence`), pushed to `origin/main`.
 - Owner: Radar Laboral.
 - Reason: prove the catalog-only collection path for public Greenhouse, Lever and Ashby boards, technical search criteria, Supabase persistence readiness, deduplication behavior, and the /settings form required by issue #32.
 - Out-of-scope check: no CV, Gmail/Drive, personal scoring, application sending, recurring scheduler, GitHub Actions, or live Apify/credits.

@@ -54,6 +54,7 @@ These calls use the **same** `executeCollection` planner, filter contract, norma
 
 ## Local validation rerun - 2026-11-19
 
+- **Commit:** `09dd3e2` (`fix: complete public ATS validation evidence`), pushed to `origin/main`.
 - **Owner:** Radar Laboral.
 - **Reason:** validate public ATS collection, normalization, source provenance, manual CLI behavior and the catalog settings form for issue #32.
 - **Out-of-scope check:** no CV, Gmail/Drive, personal scoring, application sending, recurring scheduler, or live Apify/credits.
