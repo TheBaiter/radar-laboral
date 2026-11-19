@@ -7,13 +7,13 @@ export type SearchSourceCatalogEntry = {
   endpoint: string;
   methods: CollectionMethod[];
   provider: CollectionProvider;
-  availability: "enabled" | "unavailable";
+  availability: "enabled" | "unavailable" | "requires-configuration";
   reason?: string;
 };
 
 const nativeSources: SearchSourceCatalogEntry[] = connectorCatalog.flatMap((entry) => {
   const source = collectionSourceSchema.safeParse(entry.id);
-  if (!source.success) return [];
+  if (!source.success || ["greenhouse", "lever", "ashby"].includes(entry.id)) return [];
   return [{
     id: source.data,
     label: entry.label,
@@ -30,6 +30,10 @@ const nativeSources: SearchSourceCatalogEntry[] = connectorCatalog.flatMap((entr
  */
 export const searchSourceCatalog: SearchSourceCatalogEntry[] = [
   ...nativeSources,
+  ...(["greenhouse", "lever", "ashby"] as const).map((id): SearchSourceCatalogEntry => {
+    const info = connectorCatalog.find((entry) => entry.id === id)!;
+    return { id, label: info.label, endpoint: info.endpoint, methods: ["api"], provider: "native", availability: "requires-configuration", reason: "Configura al menos un tablero publico de empresa" };
+  }),
   {
     id: "linkedin",
     label: "LinkedIn",

@@ -1,12 +1,12 @@
 'use client';
 
 import { useEffect, useState } from "react";
-import { defaultCollectionSources } from "@/lib/jobs/search-contract";
+import { defaultCollectionSources, parseSearchCriteria } from "@/lib/jobs/search-contract";
 import { searchSourceCatalog } from "@/lib/jobs/search-catalog";
 import { settingsToSearchCriteria, type SettingsFormValues } from "./settings-form-contract";
 
 const preferencesKey = "radar-laboral:v1:search-preferences";
-const enabledSources = searchSourceCatalog.filter((source) => source.availability === "enabled");
+const enabledSources = searchSourceCatalog.filter((source) => source.availability !== "unavailable");
 const workModeOptions = ["Remoto", "Híbrido", "Presencial"];
 
 const initialValues: SettingsFormValues = {
@@ -17,6 +17,7 @@ const initialValues: SettingsFormValues = {
   limit: 25,
   sourceMode: "all-enabled",
   sources: [...defaultCollectionSources],
+  atsBoards: "",
 };
 
 type Feedback = { tone: "success" | "error"; text: string } | null;
@@ -55,6 +56,7 @@ function readPreferences(): SettingsFormValues | null {
       limit: typeof stored.limit === "number" && Number.isInteger(stored.limit) ? stored.limit : initialValues.limit,
       sourceMode: stored.sourceMode === "selected-sources" ? "selected-sources" : initialValues.sourceMode,
       sources: Array.isArray(stored.sources) ? stored.sources.filter(isSource) : initialValues.sources,
+      atsBoards: typeof stored.atsBoards === "string" ? stored.atsBoards : "",
     };
   } catch {
     return null;
@@ -100,12 +102,16 @@ export function SettingsForm() {
       return;
     }
     try {
+      const normalized = parseSearchCriteria(settingsToSearchCriteria(values));
+      if (values.sourceMode === "selected-sources" && values.sources.some((source) => ["greenhouse", "lever", "ashby"].includes(source) && !normalized.providerOptions.atsBoards?.some((board) => board.source === source))) {
+        throw new Error("Cada ATS seleccionado requiere al menos un tablero configurado.");
+      }
       window.localStorage.setItem(preferencesKey, JSON.stringify(values));
       setSavedValues(values);
       setSaveFeedback({ tone: "success", text: "Configuración guardada en este navegador. Guardar no inicia una búsqueda." });
       setRunFeedback(null);
-    } catch {
-      setSaveFeedback({ tone: "error", text: "No se pudo guardar la configuración local." });
+    } catch (error) {
+      setSaveFeedback({ tone: "error", text: error instanceof Error ? error.message : "No se pudo guardar la configuración local." });
     }
   }
 
@@ -194,7 +200,7 @@ export function SettingsForm() {
         <div className="grid gap-3 md:grid-cols-2">
           <label className="flex gap-3 rounded-xl border border-[var(--line)] p-3 text-[12px]">
             <input type="radio" name="source-mode" aria-describedby="sources-help" checked={values.sourceMode === "all-enabled"} onChange={() => updateValue("sourceMode", "all-enabled")} />
-            <span><span className="block font-semibold">Todas las fuentes habilitadas</span><span className="mt-1 block text-[11px] leading-5 text-[var(--ink-muted)]">Intenta las cinco fuentes nativas e informa las que no apliquen filtros exactos.</span></span>
+            <span><span className="block font-semibold">Todas las fuentes habilitadas</span><span className="mt-1 block text-[11px] leading-5 text-[var(--ink-muted)]">Consulta las fuentes nativas y los tableros empresariales configurados; informa los filtros no admitidos.</span></span>
           </label>
           <label className="flex gap-3 rounded-xl border border-[var(--line)] p-3 text-[12px]">
             <input type="radio" name="source-mode" aria-describedby="sources-help" checked={values.sourceMode === "selected-sources"} onChange={() => updateValue("sourceMode", "selected-sources")} />
@@ -211,7 +217,12 @@ export function SettingsForm() {
           </label>)}
         </div>
       </fieldset>
-      <p id="sources-help" className="mt-4 border-t border-[var(--line)] pt-4 text-[11px] leading-5 text-[var(--ink-muted)]">Las palabras clave, ubicaciones y modalidades pueden tener cobertura parcial según la fuente. Si una fuente seleccionada no puede aplicar un filtro exactamente, la búsqueda se bloquea; con todas las fuentes, esa fuente se omite y el resultado lo informa. LinkedIn no está disponible: no hay una vía autorizada verificada. Apify y el scraping no se ejecutan.</p>
+      <div className="mt-5 rounded-xl bg-[var(--surface-soft)] p-4">
+        <label htmlFor="ats-boards" className="field-label">Tableros públicos de empresas (Greenhouse, Lever, Ashby)</label>
+        <textarea id="ats-boards" className="field-input mt-2 min-h-[100px] w-full" value={values.atsBoards ?? ""} onChange={(event) => updateValue("atsBoards", event.target.value)} placeholder={"greenhouse:empresa\nlever:empresa\nlever-eu:empresa\nashby:empresa"} aria-describedby="ats-boards-help" />
+        <p id="ats-boards-help" className="mt-2 text-[11px] leading-5 text-[var(--ink-muted)]">Un tablero por línea; utilizá el identificador real de la página de empleos de la empresa. Se guardan solo referencias públicas en este navegador. No se consultan automáticamente.</p>
+      </div>
+      <p id="sources-help" className="mt-4 border-t border-[var(--line)] pt-4 text-[11px] leading-5 text-[var(--ink-muted)]">Las palabras clave, ubicaciones y modalidades pueden tener cobertura parcial según la fuente. Si una fuente seleccionada no puede aplicar un filtro exactamente, la búsqueda se bloquea; con todas las fuentes, esa fuente se omite y el resultado lo informa. Los ATS necesitan tableros concretos. El filtro de ubicación compara texto publicado y no garantiza elegibilidad laboral. LinkedIn continúa no disponible; Apify y scraping general siguen bloqueados.</p>
     </section>
     </fieldset>
 

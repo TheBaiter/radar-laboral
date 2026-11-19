@@ -1,0 +1,53 @@
+# Public ATS Boards - Greenhouse, Lever, Ashby
+
+## When to read
+Read when adding, configuring, troubleshooting or validating public company board connectors. Do not read for external CV, application or email work.
+
+## Ownership and architecture
+Owner: Radar Laboral. These are read-only, company-specific public job posting APIs. There is **no global company search API**. The user supplies a board slug from an existing company's public careers board. No logins, keys, personal data, email sending, scraping, cron, Apify live or AI calls are involved.
+
+- Greenhouse: GET `https://boards-api.greenhouse.io/v1/boards/{slug}/jobs?content=true`; optional public GET `/v1/boards/{slug}` for company name.
+- Lever: GET `https://api.lever.co/v0/postings/{slug}?mode=json&skip=0&limit=100`; EU boards use `api.eu.lever.co`. Up to three bounded pages are scanned per board.
+- Ashby: GET `https://api.ashbyhq.com/posting-api/job-board/{slug}?includeCompensation=true`.
+
+Official sources:
+- https://docs.greenhouse.io/job-board
+- https://github.com/Lever/postings-api
+- https://developers.ashbyhq.com/docs/public-job-posting-api
+
+Public GET endpoints are documented without application credentials. Check rate limits and individual boards' conditions; public does not imply infinite quota. Never call application POST endpoints.
+
+## Configure from /settings
+Use the `Tableros de empresas` field, one board reference per line or comma:
+```text
+greenhouse:company-board-token
+lever:company-site
+lever-eu:company-europe
+ashby:company-jobs-page
+```
+Use **real slugs**, not these examples. The form saves only technical preferences in this browser. `Buscar ofertas` runs only when explicitly clicked and requires actual Supabase mode/credentials. In `Todas las fuentes habilitadas` mode the configured boards join the five existing native public sources. In `Fuentes seleccionadas`, select the exact ATS sources and enter at least one board for each selected ATS. An empty or invalid board reference is rejected, not replaced with random companies.
+
+## Configure from CLI
+```text
+npm run collect -- --sources greenhouse --methods api --source-mode selected-sources --ats-boards greenhouse:company-board-token --query Backend --limit 25
+npm run collect -- --sources lever,ashby --methods api --source-mode selected-sources --ats-boards lever:company-site,ashby:company-jobs-page --limit 25
+```
+These calls use the **same** `executeCollection` planner, filter contract, normalization, dedupe and Supabase persistence as the UI. Limit is **per configured company board**. No boards are queried by default, and merely saving configuration causes no network requests.
+
+## Safety and data fidelity
+- Fixed HTTPS API hosts and validated slugs only. Redirects rejected, response bodies bounded, no arbitrary URL fetch or user-controlled proxy.
+- Exact textual filters compare the published title/company/location/description/tags. A displayed location text match is **not a guarantee of legal work eligibility or remote availability**.
+- Unknown work mode remains `No informado`; an unknown publication date uses the existing legacy unknown-date sentinel rather than inventing today's publication date.
+- Each board gets its own connector failure result. Stable external IDs include the board slug and Lever region, preventing collisions.
+- Greenhouse company names are read from the board metadata; otherwise its label is explicitly a board slug. Lever/Ashby use the supplied board identifier until a verified company display name is available. Do not describe these as independently verified legal company names.
+- Upserts preserve canonical source URL and attribution via the existing Supabase repository. Demo/fallback does not prove persistence.
+- Do not add LinkedIn, Bumeran, Computrabajo, unauthorized scraping, Playwright bypasses or Apify Actors as part of this feature.
+
+## Local QA required after connector-only remote changes
+1. Read `AGENTS.md`, `Agent/README.md`, `Agent/INDEX.md` and this routed document.
+2. Run `npm ci`, `npm run validate:conventions`, `npm run lint`, `npm run typecheck`, `npm test`, `npm run test:coverage`, `npm run build`, `npm run demo:validate`.
+3. Test one **verified, publicly accessible** real board of each ATS, and one invalid/disabled board. Respect limits and permitted access. Do not claim a real test without observed evidence.
+4. Start local Supabase; use `RADAR_DATA_MODE=supabase` and local server credentials; run one manual ATS collection and check jobs, source links, run metrics and visible UI after refresh. Repeat to validate dedupe.
+5. Verify selected-source without board is blocked; all-enabled without boards remains compatible with five native sources; query/location/mode filters, redirect/size limits and failed board isolation.
+6. Test /settings save vs run, validation, disabled buttons, feedback, desktop `1366x768` screenshot, no console errors and no scope drift. Document exact commands, output, dates and screenshots in `test_case.md`; read-only subagent review required.
+7. If the environment cannot run a check, mark it `PARTIAL` or `BLOCKED`, with instructions for the local agent. Never claim PASS based on repository inspection alone.

@@ -3,6 +3,23 @@ import { vi } from "vitest";
 import { buildCollectionPlan, executeCollection } from "./collection-service";
 
 describe("servicio de recopilacion compartido", () => {
+  it("TC-178 selects an ATS board only when explicitly configured", () => {
+    const config = { version: 1, sourceMode: "selected-sources", sources: ["ashby"], providerOptions: { atsBoards: [{ source: "ashby", board: "company" }] } };
+    const plan = buildCollectionPlan(config);
+    expect(plan.state).toBe("ready");
+    expect(plan.connectors.map((connector) => connector.id)).toEqual(["ashby:global:company"]);
+    const blocked = buildCollectionPlan({ version: 1, sourceMode: "selected-sources", sources: ["ashby"] });
+    expect(blocked.state).toBe("blocked");
+    expect(blocked.skippedSources).toEqual([{ source: "ashby", reason: "requires_configuration" }]);
+  });
+
+  it("TC-179 all-enabled keeps five providers unless a board is supplied", () => {
+    const standard = buildCollectionPlan({ version: 1 });
+    expect(standard.connectors).toHaveLength(5);
+    const extended = buildCollectionPlan({ version: 1, providerOptions: { atsBoards: [{ source: "lever", board: "example", region: "eu" }] } });
+    expect(extended.connectors.map((connector) => connector.id)).toContain("lever:eu:example");
+  });
+
   it("TC-106 selects one enabled source without changing the connector algorithm", () => {
     const plan = buildCollectionPlan({ version: 1, sourceMode: "selected-sources", sources: ["remotive"], methods: ["api"], limit: 10 });
     expect(plan.connectors.map((connector) => connector.id)).toEqual(["remotive"]);

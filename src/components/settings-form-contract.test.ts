@@ -2,6 +2,12 @@ import { describe, expect, it } from "vitest";
 import { settingsToSearchCriteria, splitTechnicalList } from "./settings-form-contract";
 
 describe("contrato del formulario de busqueda", () => {
+  it("TC-181 serializes public ATS board references without user identity", () => {
+    expect(settingsToSearchCriteria({ query: "", keywords: "", locations: "", workModes: [], limit: 25, sourceMode: "selected-sources", sources: ["lever"], atsBoards: "lever-eu:alpha\nlever-eu:alpha" })).toMatchObject({
+      providerOptions: { atsBoards: [{ source: "lever", board: "alpha", region: "eu" }] },
+    });
+  });
+
   it("TC-143 normalizes comma-separated technical values without identity data", () => {
     expect(splitTechnicalList(" .NET, C#, .NET, ")).toEqual([".NET", "C#"]);
   });

@@ -2,6 +2,12 @@ import { describe, expect, it } from "vitest";
 import { collectOptionsToSearchCriteria, parseCollectArgs, resolveProjectPath } from "./collection-command";
 
 describe("contrato del comando collect", () => {
+  it("TC-180 permits vetted ATS board references from CLI without altering legacy defaults", () => {
+    const options = parseCollectArgs(["--sources", "greenhouse", "--ats-boards", "greenhouse:acme", "--source-mode", "selected-sources"]);
+    expect(collectOptionsToSearchCriteria(options).providerOptions.atsBoards).toEqual([{ source: "greenhouse", board: "acme" }]);
+    expect(() => collectOptionsToSearchCriteria(parseCollectArgs(["--ats-boards", "evil:../admin"]))).toThrow();
+  });
+
   it("TC-028 parses the optional staging output", () => {
     expect(parseCollectArgs([])).toEqual({});
     expect(parseCollectArgs(["--output", "data/agent-staging/run.json"])).toEqual({ outputPath: "data/agent-staging/run.json" });

@@ -2,6 +2,13 @@ import { describe, expect, it } from "vitest";
 import { parseSearchCriteria, searchCriteriaSchema } from "./search-contract";
 
 describe("contrato versionado de busqueda", () => {
+  it("TC-176 validates configured public ATS board entries and denies unsafe paths", () => {
+    const config = parseSearchCriteria({ version: 1, sourceMode: "selected-sources", sources: ["lever"], providerOptions: { atsBoards: [{ source: "lever", board: "alpha", region: "eu" }] } });
+    expect(config.providerOptions.atsBoards).toEqual([{ source: "lever", board: "alpha", region: "eu" }]);
+    expect(() => parseSearchCriteria({ version: 1, providerOptions: { atsBoards: [{ source: "ashby", board: "../private" }] } })).toThrow();
+    expect(() => parseSearchCriteria({ version: 1, providerOptions: { atsBoards: [{ source: "greenhouse", board: "alpha", region: "eu" }] } })).toThrow();
+  });
+
   it("TC-104 applies safe technical defaults without personal fields", () => {
     expect(parseSearchCriteria({ version: 1 })).toMatchObject({
       version: 1,

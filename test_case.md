@@ -1009,3 +1009,15 @@ This is the earlier remote-review snapshot. Its pending-validation statements ar
 ### Final status
 
 `PARTIAL` — the external procedure boundary is documented and explicitly kept outside Radar; no external connector, personal data access, or application operation was performed or claimed.
+
+## 2026-11-18 - Public ATS board connectors (remote source update)
+
+**Owner:** Radar Laboral. **Scope:** public read-only API connectors, technical board configuration, selection/planning through the shared CLI and /settings. No email, CV, Apify, scheduler, scraping of restricted portals, personal data or new database migrations.
+
+**Implementation proposed:** `src/lib/connectors/ats.ts` and deterministic tests `TC-170` through `TC-181`; changes to contract, catalog, source factory, planner, CLI and settings; routed document `Agent/core/public-ats-boards.md`. Company slugs are user-supplied, no sample or guessed company is fetched by default.
+
+**Verification state: PARTIAL / LOCAL QA REQUIRED.** Files were authored through the connected GitHub repository API. This session did not have a checked-out project, npm dependencies or Windows/Supabase runtime, so **no claim is made** that lint, typecheck, Vitest, coverage, build, hooks, real provider HTTP, local SQL or desktop screenshots have passed for this commit. These must be run by the local agent and recorded here with actual commands, timestamp, commit, outcomes and reviewer disposition before closing the QA issue.
+
+Required gate: `npm ci`, `npm run validate:conventions`, `npm run lint`, `npm run typecheck`, `npm test`, `npm run test:coverage`, `npm run build`, `npm run demo:validate`; fixed-host and malformed slug tests; real public board smoke for each provider with validated slugs; Supabase source/job/source_runs persistence and dedupe twice; /settings interaction and 1366x768 screenshot; one or two read-only reviewer reports.
+
+**No authorization** to run paid Actors, scrape LinkedIn, Computrabajo or Bumeran, schedule collection or send job applications.

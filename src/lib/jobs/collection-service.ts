@@ -6,7 +6,7 @@ import { searchSourceCatalog } from "./search-catalog";
 
 export type SkippedSearchSource = {
   source: string;
-  reason: "unavailable" | "method_not_available" | "filter_not_supported";
+  reason: "unavailable" | "requires_configuration" | "method_not_available" | "filter_not_supported";
 };
 
 export type CollectionPlan = {
@@ -20,8 +20,7 @@ export type CollectionPlan = {
 
 export type CollectionServiceOptions = ConnectorFactoryOptions & { timeoutMs?: number; connectors?: readonly JobConnector[] };
 
-function selectConnectors(connectors: readonly JobConnector[], criteria: SearchCriteria): JobConnector[] {
-  const enabledSourceIds = new Set(searchSourceCatalog.filter((source) => source.availability === "enabled").map((source) => source.id));
+function selectConnectors(connectors: readonly JobConnector[], criteria: SearchCriteria, enabledSourceIds: ReadonlySet<string>): JobConnector[] {
   return connectors.filter((connector) => {
     const sourceId = connector.sourceId ?? connector.id;
     const sourceMatches = enabledSourceIds.has(sourceId as SearchCriteria["sources"][number]) &&
@@ -32,17 +31,23 @@ function selectConnectors(connectors: readonly JobConnector[], criteria: SearchC
 /** Builds the same validated connector plan for CLI and future local server callers. */
 export function buildCollectionPlan(input: unknown, options: CollectionServiceOptions = {}): CollectionPlan {
   const criteria = parseSearchCriteria(input);
+  const configuredAtsSources = new Set((criteria.providerOptions.atsBoards ?? []).map((board) => board.source));
+  const enabledSourceIds = new Set(searchSourceCatalog
+    .filter((source) => source.availability === "enabled" || (source.availability === "requires-configuration" && configuredAtsSources.has(source.id as "greenhouse" | "lever" | "ashby")))
+    .map((source) => source.id));
   const allConnectors = options.connectors ? [...options.connectors] : createConnectors({
+    atsBoards: criteria.providerOptions.atsBoards,
     environment: options.environment,
     onApifyConfigError: options.onApifyConfigError,
   });
-  const candidateConnectors = selectConnectors(allConnectors, criteria);
+  const candidateConnectors = selectConnectors(allConnectors, criteria, enabledSourceIds);
   const selectedSourceIds = criteria.sourceMode === "all-enabled"
-    ? searchSourceCatalog.filter((source) => source.availability === "enabled").map((source) => source.id)
+    ? [...enabledSourceIds]
     : criteria.sources;
   const skippedSources = selectedSourceIds.flatMap((source): SkippedSearchSource[] => {
     const catalogEntry = searchSourceCatalog.find((entry) => entry.id === source);
     if (!catalogEntry || catalogEntry.availability === "unavailable") return [{ source, reason: "unavailable" }];
+    if (catalogEntry.availability === "requires-configuration" && !configuredAtsSources.has(source as "greenhouse" | "lever" | "ashby")) return [{ source, reason: "requires_configuration" }];
     if (!candidateConnectors.some((connector) => (connector.sourceId ?? connector.id) === source)) return [{ source, reason: "method_not_available" }];
     return [];
   });

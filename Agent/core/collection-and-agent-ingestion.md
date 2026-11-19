@@ -13,6 +13,7 @@ The repository does not read CVs, store private professional profiles, calculate
 | Stage | Owner | Contract |
 | --- | --- | --- |
 | Provider calls | `src/lib/connectors/` | Public API/feed or explicitly authorized HTML/JSON-LD; validate source data and isolate failures. |
+| Public company ATS boards | `src/lib/connectors/ats.ts`, `Agent/core/public-ats-boards.md` | Configured Greenhouse, Lever and Ashby public company boards only; validated slugs, fixed HTTPS hosts, bounded JSON and per-board isolation. |
 | Multi-provider collection | `src/lib/jobs/collection.ts` | Run providers with bounded requests, normalize, and deduplicate. |
 | Search contract and runner | `src/lib/jobs/search-contract.ts`, `src/lib/jobs/collection-service.ts` | Validate technical criteria, select enabled sources/methods, report blocked choices, and call the same collector for UI/CLI. |
 | Batch validation | `src/lib/jobs/batch.ts` | Validate versioned envelopes and catalog fields; never invent personal evaluation. |

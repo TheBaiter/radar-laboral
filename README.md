@@ -116,3 +116,15 @@ See `test_case.md` for current evidence and limitations. Never commit `.env.loca
 ## Git and limitations
 
 Work directly on `main`. Do not create branches, pull requests, or GitHub Actions. Supabase and real provider validation require the local environment described in `test_case.md`. The demo snapshot is not a set of real offers. No applications are sent automatically.
+
+## Public company boards (Greenhouse, Lever, Ashby)
+
+Public GET endpoints are available for **known company boards**, not a worldwide company index. Add board references in `/settings` and click `Guardar configuración`; this action does not fetch anything. `Buscar ofertas` uses the existing local collection endpoint and Supabase persistence boundary.
+
+Accepted board references: `greenhouse:board-slug`, `lever:site`, `lever-eu:site`, `ashby:job-board-name` (comma or newline separated in the UI). Use verified real slugs, not placeholders. Select corresponding sources when using explicit source selection; in all-enabled mode, a configured board is included automatically.
+
+CLI example:
+```bash
+npm run collect -- --sources greenhouse,lever,ashby --source-mode selected-sources --ats-boards greenhouse:company,lever:company,ashby:company --query Backend --limit 25
+```
+Each board is limited to the specified count; its API calls and failures are isolated. For contract, limitations, privacy, source-specific mapping and mandatory local QA, read `Agent/core/public-ats-boards.md`. No LinkedIn scraping, Apify Actor or employer contact is performed.

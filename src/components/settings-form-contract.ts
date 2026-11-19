@@ -1,4 +1,4 @@
-import type { CollectionMode, CollectionSource } from "@/lib/jobs/search-contract";
+import { parseAtsBoardReferences, type CollectionMode, type CollectionSource } from "@/lib/jobs/search-contract";
 
 export type SettingsFormValues = {
   query: string;
@@ -8,6 +8,7 @@ export type SettingsFormValues = {
   limit: number;
   sourceMode: CollectionMode;
   sources: CollectionSource[];
+  atsBoards?: string;
 };
 
 /** Converts a comma-separated technical field into a stable, deduplicated list. */
@@ -28,5 +29,7 @@ export function settingsToSearchCriteria(values: SettingsFormValues): Record<str
     methods: ["api"],
   };
   if (values.sourceMode === "selected-sources") payload.sources = values.sources;
+  const refs = (values.atsBoards ?? "").split(/[\n,]/).map((entry) => entry.trim()).filter(Boolean);
+  if (refs.length > 0) payload.providerOptions = { atsBoards: parseAtsBoardReferences(refs) };
   return payload;
 }
