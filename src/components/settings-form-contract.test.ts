@@ -1,0 +1,25 @@
+import { describe, expect, it } from "vitest";
+import { settingsToSearchCriteria, splitTechnicalList } from "./settings-form-contract";
+
+describe("contrato del formulario de busqueda", () => {
+  it("TC-143 normalizes comma-separated technical values without identity data", () => {
+    expect(splitTechnicalList(" .NET, C#, .NET, ")).toEqual([".NET", "C#"]);
+  });
+
+  it("TC-144 keeps all-enabled criteria free of an implicit source list", () => {
+    expect(settingsToSearchCriteria({ query: "Backend", keywords: "API, .NET", locations: "Argentina", workModes: ["Remoto"], limit: 10, sourceMode: "all-enabled", sources: ["remotive"] })).toEqual({
+      version: 1,
+      query: "Backend",
+      keywords: ["API", ".NET"],
+      locations: ["Argentina"],
+      workModes: ["Remoto"],
+      limit: 10,
+      sourceMode: "all-enabled",
+      methods: ["api"],
+    });
+  });
+
+  it("TC-145 includes sources only when the user explicitly chooses selected mode", () => {
+    expect(settingsToSearchCriteria({ query: "", keywords: "", locations: "", workModes: [], limit: 25, sourceMode: "selected-sources", sources: ["remotive", "jobicy"] })).toMatchObject({ sourceMode: "selected-sources", sources: ["remotive", "jobicy"] });
+  });
+});

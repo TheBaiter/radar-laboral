@@ -17,6 +17,7 @@ async function main(): Promise<number> {
     timeoutMs: 30_000,
   });
   const { connectors, result } = execution;
+  const canPersist = hasSupabaseAdminConfig && process.env.RADAR_DATA_MODE === "supabase";
   if (execution.state === "blocked") {
     logEvent("error", "collect.blocked", {
       skippedSources: execution.skippedSources,
@@ -39,15 +40,15 @@ async function main(): Promise<number> {
     const outputPath = resolveProjectPath(options.outputPath, process.cwd());
     await mkdir(dirname(outputPath), { recursive: true });
     await writeFile(outputPath, `${JSON.stringify(createJobBatch(result.jobs, "collected"), null, 2)}\n`, "utf8");
-    if (hasSupabaseAdminConfig) await recordSourceRuns(connectors, result, startedAtIso, criteria, execution);
+    if (canPersist) await recordSourceRuns(connectors, result, startedAtIso, criteria, execution);
     logEvent("info", "collect.staged", { connectors: connectors.length, received: result.received, valid: result.valid, unique: result.jobs.length, invalid: result.invalid, duplicates: result.duplicates, output: options.outputPath, criteria, durationMs: Date.now() - startedAt });
     return 0;
   }
 
-  const persistence = hasSupabaseAdminConfig ? await persistJobs(result.jobs) : { insertedOrUpdated: 0 };
-  if (hasSupabaseAdminConfig) await recordSourceRuns(connectors, result, startedAtIso, criteria, execution);
+  const persistence = canPersist ? await persistJobs(result.jobs) : { insertedOrUpdated: 0 };
+  if (canPersist) await recordSourceRuns(connectors, result, startedAtIso, criteria, execution);
   logEvent("info", "collect.completed", { connectors: connectors.length, received: result.received, valid: result.valid, unique: result.jobs.length, invalid: result.invalid, duplicates: result.duplicates, failed: result.failures.length, persisted: persistence.insertedOrUpdated, criteria, durationMs: Date.now() - startedAt });
-  if (!hasSupabaseAdminConfig) logEvent("warn", "collect.persistence_skipped", { reason: "missing_supabase_service_role_key" });
+  if (!canPersist) logEvent("warn", "collect.persistence_skipped", { reason: "supabase_mode_or_admin_credentials_missing" });
   return 0;
 }
 

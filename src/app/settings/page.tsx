@@ -6,7 +6,7 @@ export default function SettingsPage() {
   return <AppShell current="settings">
     <PageTopbar eyebrow="Configuración" />
     <PageFrame>
-      <PageHeader eyebrow="Parámetros de recopilación" title="Consultas manuales y transparentes." description="Definí query y límite en cada ejecución; la pantalla no guarda perfiles ni inicia búsquedas por su cuenta." />
+      <PageHeader eyebrow="Parámetros de recopilación" title="Consultas manuales y transparentes." description="Guardá criterios técnicos en este navegador y ejecutá una búsqueda sólo con una acción explícita." />
       <SettingsForm />
     </PageFrame>
   </AppShell>;
