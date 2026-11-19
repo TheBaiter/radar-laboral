@@ -144,3 +144,32 @@ src/lib/jobs/repository.ts, src/lib/connectors/jobicy.ts
 
 Last updated:
 2026-11-09
+
+## TEST006 - A zero-argument fetch mock cannot expose a typed URL call argument
+
+Category:
+TypeScript and Vitest test authoring
+
+Keywords:
+Vitest, vi.fn, mock.calls, fetch, TypeScript tuple arity
+
+Symptoms:
+A test with `vi.fn(async () => ...)` later inspects `fetcher.mock.calls[0][0]`. TypeScript infers zero-argument tuples and rejects indexing the first argument.
+
+Root cause:
+The mocked function's declared parameter list did not match the global `fetch` call shape being asserted.
+
+Fix:
+Declare a typed first URL parameter, even if unused: `vi.fn(async (_input: URL) => ...)`. This preserves meaningful URL assertions without weakening the production contract.
+
+Avoid:
+Write mocked callable signatures from the real dependency, and inspect all argument assertions under strict TypeScript before claiming test success.
+
+Affected modules or artifacts:
+`src/lib/connectors/ats.test.ts`
+
+Related files:
+`test_case.md`
+
+Last updated:
+2026-11-18
