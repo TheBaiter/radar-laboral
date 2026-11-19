@@ -943,3 +943,69 @@ This is the earlier remote-review snapshot. Its pending-validation statements ar
 - `source_runs` can still be left absent if a later receipt insertion fails after offers were upserted; this is documented and not presented as transactional.
 - The in-memory lock does not prevent a separate CLI process from collecting the same criteria concurrently; this remains a future durable-run-state concern.
 - Final status: `PARTIAL` for #25. The local settings-to-run path, contract reuse, safety gates, tests, coverage, build, and demo validation are complete; durable cross-process execution coordination and atomic persistence remain intentionally open.
+
+## 2026-11-18 - Issues #18/#19 selection and external-status contract analysis
+
+### Analysis record
+
+- Date: `2026-11-18` (America/Buenos_Aires).
+- Owner: `Radar Laboral`.
+- Reason: define how the catalog can preserve explicit offer selection and minimal externally reported status metadata without turning `saved_jobs` into an application manager.
+- Out-of-scope check: no CV, Gmail/Drive connector or query, personal scoring, application sending/tracking, message bodies, attachments, credentials, scheduler, webhooks, GitHub Actions, live Apify, ChatGPT bridge, migration, route, CLI command, or selection UI was implemented.
+- Inputs: current issue bodies for #18/#19, `0001`-`0005` Supabase migrations, saved-offer route/components, `/runs`, local-storage behavior, and the canonical catalog boundary in `AGENTS.md`.
+- Changed scope: routed planning document only: `Agent/core/selection-and-external-status-contract.md` plus its `Agent/INDEX.md` route.
+- Public planning decision: `saved_jobs` remains a `saved` review marker; future persistent selection is a separate `offer_selections` entity with mandatory history; externally reported state is separate `offer_external_status` plus mandatory events. `selected` and `sent_by_external_operator` are never the same state.
+- Reuse decision: `REUSE` existing saved markers only within their current boundary; `WRAP` existing Supabase admin, Zod, logging, and jobs/provenance owners; add new schema entities through a reviewed migration (`MIGRATE` means new schema only, not legacy data copying). `applications` and `search_profiles` remain compatibility-only.
+- No executable test case was added because this lot changes no runtime behavior. The contract records the required future integration, CLI JSON, concurrency, privacy, and regression checks before implementation.
+
+### Subagent review and disposition
+
+- Reviewer A: `Nash`, read-only architecture/data-flow/CLI contract audit. Initial and refreshed reports returned `PARTIAL`.
+- Reviewer B: `Ohm`, read-only product boundary/language/privacy/intent audit. Initial and refreshed reports returned `PARTIAL`.
+- The reports were used as review input, not approval. Findings were incorporated into the planning contract; the remaining `PARTIAL` status is intentional because no implementation or executable integration evidence exists in this lot.
+
+| ID | Severity | Finding | Disposition | Evidence |
+| --- | --- | --- | --- | --- |
+| R-018-019-A | P1 | Existing `saved_jobs`, legacy `applications`, local storage, and future selection lacked explicit ownership and reuse decisions | Fixed in analysis | `REUSE`/`WRAP`/`MIGRATE` table in `Agent/core/selection-and-external-status-contract.md` |
+| R-018-019-B | P1 | External state needed a separate projection/event model, field mapping, evidence constraints, and no Gmail-specific storage | Fixed in analysis | Proposed `offer_external_status`/events, #19 field mapping, conditional evidence rules |
+| R-018-019-C | P1 | First-write and concurrent selection/status updates needed deterministic locking and version/idempotency behavior | Fixed in analysis | Stable `jobs` parent `FOR UPDATE`, expected version, normalized payload hash, transactional projection/history writes |
+| R-018-019-D | P2 | CLI JSON needed item schema, ordering, bounds, cursor behavior, stdout/stderr rules, and distinct exit codes | Fixed in analysis | Versioned list/update envelopes, bounded pagination, codes 2/3/4/5/6/7 |
+| R-018-019-E | P2 | Disappearance, cross-source merges, `application_id`, and privacy/logging boundaries were ambiguous | Fixed in analysis | Inactive-offer semantics, no silent reparenting, `application_id` omitted, evidence redaction rules |
+| R-018-019-F | P3 | The first design risked over-expanding into a workflow/application manager | Deferred by explicit MVP boundary | `preparing`, notes, Gmail columns/connectors, polling/webhooks, lifecycle states, alias automation, analytics, and UI are deferred |
+
+### Validation evidence
+
+- `git diff --check` — PASS after the documentation edits.
+- ASCII-only check for the routed documents — PASS.
+- Agent routing — PASS: `Agent/INDEX.md` points to the new contract.
+- Schema/route/UI audit — PASS as a read-only analysis; legacy application/evaluation structures are documented as compatibility-only and were not deleted or populated.
+- Runtime tests, coverage, build, demo validation, visual QA, and Supabase integration — intentionally not rerun for this docs-only planning lot before commit; no source/runtime behavior changed. The preceding #25 evidence remains separate and is not reused as evidence for a future implementation.
+
+### Known gaps and final status
+
+- No migration, repository, route, CLI, or UI action exists yet for #18/#19. The document is a reviewed implementation contract, not evidence that selections or external statuses are currently persisted.
+- `PARTIAL` — analysis and planning are complete with concrete boundaries and deferred risks; implementation requires a separately authorized and reviewed slice with executable tests and real local Supabase evidence.
+
+## 2026-11-18 - Issues #28-#31 external operator boundary
+
+### Documentation record
+
+- Date: `2026-11-18` (America/Buenos_Aires).
+- Owner: `Radar Laboral` for the repository boundary; the operational owner is an external operator with separately verified permissions.
+- Reason: make the external procedures resumable without moving CV, Gmail, Drive, application sending, or reply scanning into Radar Laboral.
+- Out-of-scope check: no IA runtime, Gmail/Drive connector, CV storage, application workflow, email send, mailbox scan, scheduler, webhook, polling, bridge, migration, route, CLI, or UI was implemented.
+- Changed scope: routed documentation only: `Agent/core/external-operator-boundary.md` plus its `Agent/INDEX.md` route.
+- Source audit: current issue bodies for #28, #29, #30, and #31 were read. Their stated external ownership and no-Next.js rule were preserved. The #18/#19 selection/status contract remains the only proposed catalog boundary.
+- Procedure result: preflight, capability verification, intent-specific authorization, untrusted external content handling, real-origin checks, transient evidence, idempotency/reconciliation, failure honesty, and synthetic simulation gates are documented. No procedure is evidence that those connectors or permissions exist in this session.
+
+### Review and validation
+
+- Read-only review coverage: `Ohm` refreshed the external playbook review and returned `PASS`, confirming no scope drift or privacy leak; the minor deferred risk is to keep `unknown_send_outcome` and `sent_but_not_recorded` explicitly transient. `Nash` was also asked for a refresh but did not return a report before this record was closed. Earlier `Nash`/`Ohm` reports cover the adjacent #18/#19 contract and are recorded as `PARTIAL`; no report is treated as permission or runtime evidence.
+- `git diff --check` — PASS after the documentation edits.
+- ASCII-only check for routed documents — PASS.
+- Agent routing — PASS: `Agent/INDEX.md` points to both #18/#19 and #28-#31 documents.
+- Runtime tests, coverage, build, demo validation, and visual QA — intentionally not rerun for this docs-only boundary lot; no runtime behavior or visible UI changed. Future implementation slices must run their own gates.
+
+### Final status
+
+`PARTIAL` — the external procedure boundary is documented and explicitly kept outside Radar; no external connector, personal data access, or application operation was performed or claimed.

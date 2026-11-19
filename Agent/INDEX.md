@@ -18,6 +18,8 @@ Use this file as the router for `Agent/`. Do not read every document by default.
 | Local catalog workflow, ownership, retention, and no-account scope | `core/local-agent-workflow.md` |
 | Manual collection, staging, compatibility ingestion, and batch contracts | `core/collection-and-agent-ingestion.md` |
 | Search criteria, source/method/provider contract, and shared collection runner | `core/collection-and-agent-ingestion.md` and source `src/lib/jobs/search-contract.ts` |
+| Persistent offer selection, external status semantics, and proposed CLI/JSON contracts | `core/selection-and-external-status-contract.md` |
+| External operator boundary and procedures for issues #28-#31 | `core/external-operator-boundary.md` |
 | Apify adapter, safety gates, usage ledger, and cost visibility | `core/apify-and-usage.md` |
 | Modular architecture, function/component intent, and scalability | `core/architecture-and-intent.md` |
 | UI, routes, cards, search, filters, responsive behavior | `core/ui-and-forms.md` and `ui-plan.md` |
