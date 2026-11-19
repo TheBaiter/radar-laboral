@@ -1444,4 +1444,4 @@ The real Supabase CLI and status contract were not changed in this documentation
 
 ### Final disposition for this slice
 
-The documentation and synthetic procedure criteria for #28-#31 are complete and do not add Radar runtime behavior. The issues may be closed only with the evidence above and with the explicit note that live Gmail/Drive/CV/send operations were intentionally not run. No issue is closed by a simulated external action.
+The documentation and synthetic procedure criteria for #28, #30, and #31 are complete and do not add Radar runtime behavior. #29 remains open because its acceptance text also asks for evaluation with a real vacancy in read/draft mode; no authorized CV or external connector was available, and no real external action was attempted. No issue is closed by a simulated external action. Any closure comment must keep that distinction explicit.
