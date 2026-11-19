@@ -3,7 +3,7 @@
 
 ## Non-negotiable product ownership check
 
-Before routing any work, confirm that Radar Laboral collects, stores and displays job advertisements plus technical search criteria. Explicit selections and minimal externally reported statuses are catalog scope tracked by #18/#19. The first code slice is published for local migration/integration QA, not an active application workflow. The user's CV, personal AI evaluation, Gmail/Drive connectors, and actual applications are handled by ChatGPT outside this project. Reject out-of-scope implementation requests until the user explicitly changes the scope; do not infer new features from legacy schema/docs. Read the canonical owner gate in `AGENTS.md` and preserve the historical decisions in issues #1 and #15.
+Before routing any work, confirm that Radar Laboral collects, stores and displays job advertisements plus technical search criteria. Explicit selections and minimal externally reported statuses are catalog scope delivered and locally validated under #18/#19/#33. This is not an active application workflow. The user's CV, personal AI evaluation, Gmail/Drive connectors, and actual applications are handled by an external operator outside this project. Reject out-of-scope implementation requests until the user explicitly changes the scope; do not infer new features from legacy schema/docs. Read the canonical owner gate in `AGENTS.md` and preserve the historical decisions in issues #1 and #15.
 
 This folder contains task-routed operational memory for agents working in Radar Laboral.
 
@@ -60,4 +60,8 @@ Husky runs convention validation, lint, typecheck, unit tests, coverage, build, 
 ## Error memory
 
 Start at error-memory/errors/INDEX.md when a known command or runtime failure is relevant. Record root cause and prevention, not raw logs.
+
+## External operator procedures
+
+For issues #28-#31, read `core/external-operator-boundary.md` after the selection/status contract. It contains the real CLI commands, capability separation between Codex-local and ChatGPT connectors, synthetic no-side-effect simulations, and recovery rules. It does not authorize CV, Gmail, Drive, sending, reply scanning, or a Radar runtime integration.
 

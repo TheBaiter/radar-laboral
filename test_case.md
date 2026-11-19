@@ -1374,3 +1374,74 @@ The real Supabase verifier runs the local `scripts/offer-cli.ts` subprocess with
 ### Final gate status at this checkpoint
 
 This section supersedes the earlier blocked checkpoint above. The real Supabase, SQL, concurrency, idempotency, history, inactive-offer, deletion, CLI, demo, and exact desktop evidence are present. The implementation is published as `b77ea16` with documentation at `8e60c97`; GitHub verification confirmed #33, #18, and #19 closed with reason `completed` on 2026-11-19. The host receipt limitation and intentionally skipped mobile scope remain documented non-blocking gaps.
+
+## 2026-11-19 - Issues #28-#31 external operator procedures and synthetic gate
+
+### Responsibility gate
+
+- Owner: Radar Laboral for catalog boundaries and documentation; the operational actions belong to an external operator with separately verified permissions.
+- Reason: make selected-offer consultation, external preparation, response reconciliation, error memory, and safe resumption executable without moving CV, Gmail, Drive, sending, or application management into Radar.
+- Out-of-scope check: no CV, Gmail/Drive connector, personal scoring, application sending, recurring scheduler, GitHub Actions, live Apify/credits, ChatGPT-to-localhost bridge, mailbox scan, or external message was used.
+
+### Documentation corrections and contract reconciliation
+
+- Updated `README.md`, `Agent/README.md`, and `AGENTS.md` to replace the stale claim that #18/#19 selection/status validation was still pending. The history remains in `test_case.md` and the routed selection contract.
+- Expanded `Agent/core/external-operator-boundary.md` with capability separation for Codex-local versus ChatGPT connectors, the real `list`/`select`/`get`/`status` commands, exact persisted status vocabulary, external-only transient labels, procedures for #28-#31, response mapping, recovery rules, and synthetic examples.
+- Added `Agent/tools/external-operator-simulation.ps1` and routed it from `Agent/tools/README.md`. The tool is in-memory only and does not change `src/`, `scripts/`, `supabase/`, the frontend, or any external system.
+- Reconciled obsolete proposals: `applications:get`, `applications:record`, and conceptual states such as `preparing`, `draft_ready`, `authorized`, `unknown_send_outcome`, and `sent_but_not_recorded` are not Radar database states or commands. They remain external/transient procedure labels only.
+
+### Executable evidence
+
+| Command | Result | Evidence |
+| --- | --- | --- |
+| `pwsh -NoProfile -File Agent/tools/external-operator-simulation.ps1 -Scenario all` | PASS | JSON version 1, `simulationOnly=true`, 28/28 cases, `sideEffects=[]`, `externalActions=0`, `radarWrites=0`. |
+| `pwsh -NoProfile -File Agent/tools/external-operator-simulation.ps1 -Scenario preflight` | PASS | 11 preflight cases: real origin, demo blocking, selection/active checks, capability separation, outage honesty, CV/recipient gates, draft-only behavior, and authorization gate. |
+| `pwsh -NoProfile -File Agent/tools/external-operator-simulation.ps1 -Scenario recovery` | PASS | 8 recovery cases: idempotent replay, conflicting key, timeout reconciliation, failed catalog write, version conflict, hostile content, and redacted memory. |
+| `npx tsx scripts/offer-cli.ts list --selection-state selected --limit 2 --json` without Supabase | PASS as negative-path evidence | Exit 6, exactly one JSON line, `PERSISTENCE_UNAVAILABLE`; no fabricated selected offers. |
+| `npm run selections:list -- --selection-state selected --limit 2 --json` on Windows/npm 11 | EXPECTED LIMITATION | Exit 2 with invalid-input and an additional npm envelope; direct `npx tsx` is the documented clean-JSON path. Reproduced in NPM009. |
+
+The real Supabase CLI and status contract were not changed in this documentation/tooling slice; the live database evidence for #18/#19/#33 remains recorded in the preceding 2026-11-19 section. No external connector capability is claimed from the synthetic run.
+
+### Issue acceptance matrix
+
+| Issue | Procedural/synthetic result | Boundary and remaining claim |
+| --- | --- | --- |
+| #28 | PASS: preflight, capability matrix, real CLI consultation, pagination checks, selected/inactive handling, and consult-to-result synthetic flow are documented. | No claim that ChatGPT web can reach localhost or that a connector exists in every session. |
+| #29 | PASS: CV/recipient validation, draft-only preparation, explicit authorization, evidence-only status reporting, and no-send simulation are documented. | No real CV was read and no email or application was sent. |
+| #30 | PASS: human reply, auto-reply, bounce, rejection/interview distinction, wrong thread, pre-send, same-subject, and no-reply simulations are documented. | No mailbox was searched; `reply_received` remains a correlated observation, not acceptance or rejection. |
+| #31 | PASS: memory separation, idempotency/version recovery, timeout handling, failed catalog write, hostile content, and resumable synthetic cases are documented. | No personal history or external audit trail was stored in `Agent/error-memory`. |
+
+### Independent review
+
+- Feynman completed a bounded read-only re-review after corrections and returned `PASS`. It confirmed command/status alignment with `offer-contract.ts` and `offer-cli.ts`, PowerShell exit-code and pagination checks, explicit simulation-only output, and no remaining concrete findings.
+- Huygens and Meitner were requested as additional read-only reviewers but returned no report before shutdown. They are not counted as approval; coverage is recorded as reduced/`PARTIAL`, while Feynman's concrete final report is the available independent review.
+
+### Development review record
+
+- Date: 2026-11-19.
+- Commit: pending publication of this documentation/tooling slice.
+- Intended outcome: provide a reusable external-operator playbook that uses only the implemented Radar contract and proves its safety rules with synthetic, no-side-effect execution.
+- User or system problem: previous #28-#31 notes mixed proposed application commands and conceptual states with the actual selection/status CLI, and did not provide an executable simulation.
+- Changed scope: root/Agent routing references, external operator procedure documentation, one in-memory PowerShell simulator, npm 11 error memory, and test evidence only.
+- Owner module or layer: `Agent/core/external-operator-boundary.md`, `Agent/tools/external-operator-simulation.ps1`, and routed documentation.
+- Inputs and outputs: synthetic catalog records and operator classifications in; one versioned JSON simulation envelope out. No private data or external system input/output.
+- Side effects: none; `sideEffects=[]`, `externalActions=0`, and `radarWrites=0`.
+- Public contract: exact `offer-cli.ts` commands and the six persisted external statuses from `offer-contract.ts`; external-only labels remain transient.
+- Test case IDs: OPS-001 through OPS-028, plus CLI-NEG-001 and CLI-WIN-001.
+- Existing capability check: inspected `package.json`, `scripts/offer-cli.ts`, `src/lib/jobs/offer-contract.ts`, the selection contract, and existing external boundary before extending the playbook.
+- Reuse decision: `REUSE` the implemented CLI/status contract; `CUSTOM` only for a deterministic documentation-side simulator because the external workflow is intentionally not a Radar runtime.
+- Reviewer count: 1 completed independent bounded review; two additional requested reviewers returned no report and are recorded as reduced coverage, not approval.
+- Reviewer report received: Feynman final re-review returned `PASS` after all five findings were fixed.
+
+| ID | Severity | Finding | Disposition | Evidence |
+| --- | --- | --- | --- | --- |
+| R-OPS-001 | P1 | The #28 example did not validate all returned catalog fields or pagination safety. | Fixed with required-property, version, limit, cursor-advance, and duplicate-ID checks. | `external-operator-boundary.md`; Feynman re-review. |
+| R-OPS-002 | P1 | CLI examples did not preserve or assert process exit codes. | Fixed with `Invoke-RadarCli` and exact-one-JSON-line checks. | Direct CLI negative-path run; Feynman re-review. |
+| R-OPS-003 | P1 | Synthetic output could be mistaken for a real authorization or Radar status. | Fixed with `simulationOnly`, `candidateRadarStatus`, `persisted=false`, and zero side-effect counters. | 28-case simulator output; Feynman re-review. |
+| R-OPS-004 | P2 | npm wrapper equivalence needed source verification. | Fixed by documenting the `package.json` mapping and the reproduced npm 11 limitation. | `package.json`, NPM009, CLI-WIN-001. |
+
+- Final status for this documentation/tooling slice: `PASS` for the procedure and synthetic contract, with no claim of live external connector access. Reviewer coverage remains reduced because two optional follow-up reports were unavailable.
+
+### Final disposition for this slice
+
+The documentation and synthetic procedure criteria for #28-#31 are complete and do not add Radar runtime behavior. The issues may be closed only with the evidence above and with the explicit note that live Gmail/Drive/CV/send operations were intentionally not run. No issue is closed by a simulated external action.

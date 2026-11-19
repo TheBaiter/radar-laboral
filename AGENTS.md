@@ -120,7 +120,7 @@ Before writing code or accepting a new request, explicitly name the **owner** an
 - Do not claim that real offers are stored unless Supabase persistence was actually configured and verified.
 - Keep data provenance visible in the UI and in runtime validation.
 - Radar Laboral does not implement `Revisa postulaciones para mi`, CV reading, personal scoring, Gmail/Drive access, application sending, or a bridge to ChatGPT. It may expose explicitly selected offers and display minimal statuses reported by an external operator; the personal work remains outside this repository.
-- Never submit an application, contact an employer, or send an external message automatically. `saved`, `selected`, and `sent` are distinct: saving is a review marker, selecting is user intent, and `sent` requires external evidence. Current selection/status implementation remains tracked by #18/#19.
+- Never submit an application, contact an employer, or send an external message automatically. `saved`, `selected`, and `sent` are distinct: saving is a review marker, selecting is user intent, and `sent` requires external evidence. The selection/status implementation is delivered and locally validated under #18/#19/#33; external operator procedures remain routed through `Agent/core/external-operator-boundary.md` and are not Radar runtime features.
 
 ## Debugging contract
 

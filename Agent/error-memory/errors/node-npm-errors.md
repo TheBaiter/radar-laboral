@@ -99,19 +99,19 @@ Keywords:
 npm 11, collect, CLI flags, argument forwarding, Windows
 
 Symptoms:
-`npm run collect -- --sources ... --output ...` emitted npm option warnings and the collector received positional values instead of the intended named flags.
+`npm run collect -- --sources ... --output ...` emitted npm option warnings and the collector received positional values instead of the intended named flags. The same wrapper behavior was reproduced on 2026-11-19 with `npm run selections:list -- --selection-state selected --limit 2 --json`: it returned exit 2, an invalid-input envelope, and an additional npm error envelope instead of one clean CLI JSON line.
 
 Root cause:
 The installed npm 11 Windows wrapper parsed the script arguments instead of forwarding the flag/value pairs intact.
 
 Fix:
-Use the direct local binary (`npx tsx scripts/collect.ts ...`) for this environment after confirming the package script itself remains covered by automated tests. Inspect the printed argv and staged output before accepting the run as evidence.
+Use the direct local binary (`npx tsx scripts/collect.ts ...` or `npx tsx scripts/offer-cli.ts ...`) for this environment after confirming the package script itself remains covered by automated tests. Inspect the actual exit code and stdout before accepting the run as evidence. The direct offer CLI invocation returned one JSON line and the honest exit 6 (`PERSISTENCE_UNAVAILABLE`) when Supabase was not configured.
 
 Avoid:
 Do not infer a connector or collector defect from a wrapper invocation until the actual arguments received by the script and the output file are verified.
 
 Affected tools or modules:
-npm 11, PowerShell, `scripts/collect.ts`
+npm 11, PowerShell, `scripts/collect.ts`, `scripts/offer-cli.ts`
 
 Related files:
 package.json, Agent/core/env-scripts-quality.md, test_case.md
