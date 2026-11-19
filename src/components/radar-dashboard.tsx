@@ -22,7 +22,7 @@ function JobCard({ job }: { job: Job }) {
   return <article className="surface-card floating-card flex min-h-[232px] flex-col p-5 transition-transform duration-200 hover:-translate-y-0.5 hover:shadow-[0_22px_44px_rgba(29,56,50,.12)]">
     <div className="flex items-start gap-3"><CompanyMark company={job.company} /><div className="min-w-0 flex-1"><p className="text-[10px] font-bold text-[var(--signal-dark)]">{job.sourceLabel}</p><Link href={`/jobs/${job.id}`} className="mt-1 block text-[15px] font-bold leading-5 tracking-[-.02em] hover:text-[var(--signal-dark)]">{job.title}</Link><p className="mt-1 truncate text-[11px] text-[var(--ink-muted)]">{job.company} · {job.location}</p></div></div>
     <p className="mt-4 line-clamp-2 text-[12px] leading-5 text-[#52656a]">{job.description}</p>
-    <div className="mt-4 flex flex-wrap gap-1.5">{job.tags.map((tag) => <span key={tag} className="tag-chip">{tag}</span>)}{job.isNew && <span className="tag-chip tag-chip-warm">Nueva</span>}</div>
+    <div className="mt-4 flex flex-wrap gap-1.5">{job.tags.map((tag, index) => <span key={`${job.id}-${tag}-${index}`} className="tag-chip">{tag}</span>)}{job.isNew && <span className="tag-chip tag-chip-warm">Nueva</span>}</div>
     <div className="mt-auto flex items-center justify-between gap-3 border-t border-[var(--line)] pt-4"><span className="text-[11px] text-[var(--ink-muted)]">{job.salary ?? "Salario no informado"}</span><SaveJobButton job={job} compact /></div>
   </article>;
 }

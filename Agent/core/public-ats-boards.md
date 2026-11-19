@@ -63,3 +63,12 @@ These calls use the **same** `executeCollection` planner, filter contract, norma
 - Final local gates passed: conventions, lint, typecheck, 155 unit tests, 100% coverage across 27 modules, production build, and demo snapshot validation.
 - `verify:supabase` remains `PARTIAL`: this checkout has no configured project-local Supabase instance or credentials. No unrelated Docker database was used, and no write or dedupe claim is made. Repeat-write verification must be rerun after the local Supabase environment is supplied.
 - Desktop settings smoke passed on the available controlled browser surface for save, invalid-board feedback, and the explicit search error state. The exact 1366x768 measurement and host preflight receipt were unavailable, so visual status remains `PARTIAL`; mobile remains out of scope.
+
+## Completion rerun with local Supabase - 2026-11-19
+
+- The project-local Supabase stack was started from `supabase/config.toml` on ports `57321` and `57322`, reset with migrations `0001` through `0005`, and stopped after validation. No unrelated Supabase containers were used.
+- `npm run verify:supabase` passed with `jobs=1`, `sourceLinks=2`, `concurrentJobs=1`, `concurrentSourceLinks=1`, and `readOrigin=supabase`.
+- Real persisted collection passed for Greenhouse `greenhouse`, Lever `leverdemo`, and Ashby `cursor`: each received 5, validated 5, normalized 5 unique offers, persisted 5, and recorded its source run. Repeating all three exact searches kept `jobs=15`, `job_sources=15`, 15 distinct canonical URLs, 15 distinct source identities, and 15 distinct source links; only source-run history increased from 6 to 9.
+- Runtime `/api/health` reported `dataOrigin=supabase`; `/api/jobs?limit=50` returned 15 offers from the three ATS sources. Fresh Chrome captures were generated and inspected at exactly `1366x768` for `/` and `/settings` under `evidence/` (local, not committed). No overlap or clipping was observed.
+- The first real-data render exposed a duplicate React key warning for repeated `Executive` tags. Keys now include job id and tag index in both dashboard and explorer; the fresh `/` and `/settings` smoke produced only successful `200` requests and no repeat warning.
+- Final status for this rerun: `PASS` for local Supabase persistence/deduplication and measured desktop visual QA. Mobile/responsive QA remains out of scope.

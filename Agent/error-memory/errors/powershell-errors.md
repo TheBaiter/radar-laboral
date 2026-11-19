@@ -84,6 +84,32 @@ PowerShell, web request validation loops
 Last updated:
 2026-11-19
 
+## PS008 - Nested array expressions obscured a REST count assertion
+
+Category:
+PowerShell and Windows command errors
+
+Keywords:
+PowerShell, Invoke-RestMethod, nested arrays, count assertion, parser error
+
+Symptoms:
+A long one-line REST verification command failed with a parser error while combining `@(...)` expressions and `.Length`, and an earlier wrapper treated a nested response array as one row.
+
+Root cause:
+PowerShell array enumeration and expression grouping are easy to misread in a dense inline command; `Invoke-RestMethod` can return an array that becomes nested when wrapped again.
+
+Fix:
+Assign the REST response first, flatten it through the pipeline into a named array, and calculate distinct values in separate statements. Recheck both the parser exit code and the semantic counts.
+
+Avoid:
+Do not trust a single long expression or a `.Count` value from a doubly wrapped REST response as deduplication evidence.
+
+Affected tools or modules:
+PowerShell, `Invoke-RestMethod`, Supabase REST verification
+
+Last updated:
+2026-11-19
+
 ## PS005 - Inline Node regex escaping failed through the PowerShell wrapper
 
 Category:

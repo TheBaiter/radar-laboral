@@ -161,3 +161,10 @@ The latest source changes require a fresh browser pass at measured desktop `1366
 - Chrome executable QA: fresh headless Chrome captures were generated and inspected at exactly `1366x768` for `/`, `/jobs`, `/providers`, and `/runs`. The captures showed the sidebar/topbar hierarchy, provenance notice, filters, offer cards, provider cards, and demo history without visible overlap, clipping, hidden headings, stale imagery, or fabricated scoring/application copy.
 - Server evidence: a clean `npm run dev` log for the same routes contained only HTTP `200` responses after the capture. No browser profile was persisted inside the repository; the temporary captures were removed after inspection.
 - Exact desktop status: `PASS` for the observed routes at `1366x768`. Mobile/responsive implementation and QA remain `BLOCKED/NOT_APPLICABLE` by product scope and are not acceptance criteria.
+
+## Current desktop QA - 2026-11-19
+
+- Owner: Radar Laboral. Reason: verify the real Supabase catalog and settings surface at the supported desktop size. Out-of-scope check: no CV, Gmail/Drive, personal scoring, applications, scheduler, GitHub Actions, or Apify use.
+- Fresh Chrome headless captures were generated and inspected at exactly `1366x768` for `/` and `/settings`: [home-supabase-1366x768.png](../../evidence/home-supabase-1366x768.png) and [settings-1366x768.png](../../evidence/settings-1366x768.png). The home displayed 15 Supabase offers from Ashby, Lever and Greenhouse; settings displayed the criteria and source controls without overlap or clipping.
+- Runtime evidence: `/api/health` returned `dataOrigin=supabase`; `/api/jobs?limit=50` returned 15 offers. The dev server returned `200` for both routes and emitted no browser console warning after duplicate tag keys were fixed.
+- Exact desktop status: `PASS` for the observed real-data routes. Mobile/responsive implementation and QA remain `BLOCKED/NOT_APPLICABLE` by product scope and are not acceptance criteria.

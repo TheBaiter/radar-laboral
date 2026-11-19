@@ -1095,3 +1095,38 @@ The Ashby connector first requests `includeCompensation=true`. Some public board
 ### Final disposition
 
 `PARTIAL` for issue #32. All local static, unit, coverage, build, demo, real public-board, and settings interaction checks completed with evidence. Do not close the issue yet: real Supabase persistence/repeat dedupe and exact measured 1366x768 visual QA require external environment support. Keep the issue open and rerun only those gates when the project-local Supabase instance and measured desktop capture are available.
+
+## 2026-11-19 - Issue #32 completion rerun
+
+- Commit: pending final source and QA commit.
+
+### Supabase persistence and deduplication
+
+- Owner: Radar Laboral.
+- Reason: prove that real public ATS offers persist in the local Supabase catalog and that repeating the same manual searches is idempotent.
+- Out-of-scope check: no CV, Gmail/Drive, personal scoring, application sending, recurring scheduler, GitHub Actions, or live Apify/credits.
+- The project-local stack was started from `supabase/config.toml` on `127.0.0.1:57321` (API) and `127.0.0.1:57322` (database), reset with migrations `0001_initial.sql` through `0005_catalog_scope_legacy_columns.sql`, and stopped after validation. Existing containers from other workspaces were not used.
+- `npm run verify:supabase` passed with structured event `verify.supabase.ok`: `jobs=1`, `sourceLinks=2`, `concurrentJobs=1`, `concurrentSourceLinks=1`, `readOrigin=supabase`.
+- Real first-pass collection used the three verified boards with `RADAR_DATA_MODE=supabase` and the direct local `tsx` binary because npm 11 did not preserve arbitrary collector flags on Windows. Each run reported 5 received, 5 valid, 5 unique, 0 invalid, 0 duplicates, and `persisted=5`:
+  - Greenhouse `greenhouse`
+  - Lever `leverdemo`
+  - Ashby `cursor`
+- A corrected REST count query after the first pass returned 15 jobs, 15 distinct canonical URLs, 15 distinct `(source, external_id)` identities, 15 `job_sources`, and 15 distinct `(source_id, external_id)` links. Repeating all three exact searches returned the same counts; `source_runs` increased from 6 to 9 as expected for technical run history. Final assertion: `REAL_SUPABASE_REPEAT_DEDUPE=PASS`.
+- Next runtime evidence under Supabase mode: `/api/health` returned `dataOrigin=supabase`, and `/api/jobs?limit=50` returned 15 offers from `ashby,greenhouse,lever`.
+
+### Final desktop visual and console QA
+
+- Fresh Chrome headless captures were generated and inspected at exactly `1366x768` after the real-data run: `evidence/home-supabase-1366x768.png` and `evidence/settings-1366x768.png`. They remain local evidence and are intentionally not committed.
+- `/` visibly showed 15 catalog offers and three source groups. `/settings` showed the technical criteria, source selection, and ATS board controls. No overlap, clipping, hidden action text, stale image, or out-of-scope copy was observed.
+- The first real-data render exposed a React duplicate-key warning for repeated `Executive` tags. The fix uses job id plus tag index in both tag owners (`radar-dashboard.tsx` and `job-explorer.tsx`). Fresh requests to `/` and `/settings` returned `200` and emitted no repeat warning.
+- The intensive UI preflight diagnostic still could not write its host-trace receipt; the exact measured Chrome screenshot is the authoritative visual evidence for this rerun. Mobile/responsive QA remains intentionally skipped.
+
+### Revalidation and review
+
+- After the duplicate-key fix: `npm run validate:conventions`, `npm run lint`, `npm run typecheck`, `npm test`, `npm run test:coverage`, `npm run build`, and `npm run demo:validate` all passed again. Results remained 32 files, 155 tests, 100% coverage (808/808 statements, 813/813 branches, 158/158 functions, 629/629 lines), and a successful Next.js 16.4.6 build.
+- Reviewer Halley performed a new read-only review of the duplicate-key fix and checked minimality, both visual owners, catalog preservation, readability, and runtime warning coverage. Verdict `PARTIAL`: the implementation is correct and no other tag-key owner remains; a component-level duplicate-tag test is unavailable because the repository has no component test harness. The fresh exact-size `/` smoke and server log showed no repeat warning, so the gap is accepted with runtime evidence.
+- Legacy `evaluation`, `match_score`, `applications`, and `search_profiles` remain inert compatibility-only structures. No CV, identity, application, scoring, scheduler, or Apify behavior was added.
+
+### Final disposition
+
+`PASS` for issue #32 validation. All required code gates, real public ATS probes, local Supabase persistence/repeat deduplication, form/error QA, exact 1366x768 captures, console review, documentation, and independent review evidence are now present. Close the issue after the final commit and issue update are pushed.

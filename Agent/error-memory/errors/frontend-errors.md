@@ -87,6 +87,32 @@ UI preflight diagnostic, controlled browser, desktop visual QA
 Last updated:
 2026-11-19
 
+## FE005 - Repeated catalog tags caused duplicate React keys
+
+Category:
+Frontend and Next.js errors
+
+Keywords:
+React key warning, duplicate key, repeated tags, runtime QA
+
+Symptoms:
+The Next.js development log reported `Encountered two children with the same key` when real catalog offers contained the same tag text more than once.
+
+Root cause:
+Tag chips used the tag label alone as a React key, but provider data can repeat a published tag within one offer.
+
+Fix:
+Include the stable job id and tag index in the key for dashboard and explorer tag lists. The displayed tags remain unchanged.
+
+Avoid:
+Do not assume normalized provider arrays are unique by display text. Check runtime console output with real data after rendering repeated values.
+
+Affected tools or modules:
+React, Next.js, `src/components/radar-dashboard.tsx`, `src/components/job-explorer.tsx`
+
+Last updated:
+2026-11-19
+
 ## FE003 - React effect initialization rejected by the hooks lint rule
 
 Category:
