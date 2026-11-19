@@ -87,6 +87,32 @@ UI preflight diagnostic, controlled browser, desktop visual QA
 Last updated:
 2026-11-19
 
+## FE006 - Local origin aliases rejected a valid selection write
+
+Category:
+Frontend and Next.js route errors
+
+Keywords:
+local API, Origin, localhost, 127.0.0.1, selection write, 403
+
+Symptoms:
+The real Supabase explorer loaded selected markers with `GET`, but clicking the selection toggle returned `403 Origen no permitido` when the page was opened at `127.0.0.1`.
+
+Root cause:
+The local-only API compared the `Origin` header as a literal string with `request.url`. Next's local request normalization can represent `localhost` and `127.0.0.1` differently even though both are allowed local aliases on the same port.
+
+Fix:
+Validate both target and origin as local hosts with the same protocol and port instead of requiring an identical host string. Keep external hosts and mismatched ports rejected.
+
+Avoid:
+When local development supports multiple loopback aliases, test both the browser's actual origin and the framework's normalized request URL. Do not weaken the route to accept arbitrary origins.
+
+Affected tools or modules:
+`src/app/api/offer-selections/route.ts`, `src/app/api/offer-selections/route.test.ts`.
+
+Last updated:
+2026-11-19
+
 ## FE005 - Repeated catalog tags caused duplicate React keys
 
 Category:
@@ -166,3 +192,28 @@ Related files:
 `src/components/ui.tsx`, `src/components/select-offer-button.tsx`.
 
 Last updated: 2026-11-19.
+
+## FE007 - Selected-view counter claimed zero before remote state was known
+
+Category:
+Frontend and selection-state rendering errors
+
+Keywords:
+selected offers, loading state, unavailable state, false zero, result counter
+
+Symptoms:
+The selected-offers view displayed `0 oportunidades` while its remote selection snapshot was still loading or unavailable, which could be mistaken for a confirmed empty result.
+
+Root cause:
+The shared result-counter markup always formatted `filtered.length`, even when the selected projection had not produced a trustworthy ready snapshot.
+
+Fix:
+`getSelectedResultCountLabel` now renders `Consultando…` during loading and `No disponible` for unavailable/error states; only a ready snapshot uses the numeric count. Unit cases cover all branches.
+
+Avoid:
+Do not derive a user-facing empty count from a remote collection before its state is ready. Keep loading, unavailable, error, empty, and ready semantics distinct.
+
+Affected tools or modules:
+`src/components/job-explorer.tsx`, `src/components/selected-offers-client.ts`, `src/components/selected-offers-client.test.ts`.
+
+Last updated: 2026-11-19

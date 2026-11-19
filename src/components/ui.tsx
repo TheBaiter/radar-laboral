@@ -84,8 +84,8 @@ export function DataOriginNotice({ origin }: { origin: DataOrigin }) {
   </>;
 }
 
-export function EmptyState({ title, description, action }: { title: string; description: string; action?: ReactNode }) {
-  return <div className="empty-state">
+export function EmptyState({ title, description, action, role }: { title: string; description: string; action?: ReactNode; role?: "status" | "alert" }) {
+  return <div className="empty-state" role={role} aria-live={role === "alert" ? "assertive" : role === "status" ? "polite" : undefined}>
     <span className="empty-state-icon"><Icon name="spark" size={18} /></span>
     <h2 className="mt-4 text-[15px] font-semibold tracking-[-.02em]">{title}</h2>
     <p className="mt-2 max-w-[420px] text-[12px] leading-5 text-[var(--ink-muted)]">{description}</p>

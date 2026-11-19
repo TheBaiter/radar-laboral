@@ -87,3 +87,19 @@
 - Root cause: the normalized catalog contract uses `url`; the manual probe looked for `originalUrl`, which belongs to a different persistence concern.
 - Fix: inspected `NormalizedJob`/batch types, reran the probe using `jobs[0].url`, and confirmed the original HTTPS Ashby URL.
 - Prevention: derive smoke assertions from the normalized schema and fail on missing required fields instead of printing an optional/unknown property.
+
+## RUNTIME012 - Broad text locator matched multiple controls
+
+- Date: 2026-11-19
+- Symptom: the visual QA locator for the `Todas` filter matched two buttons and the interaction failed before reaching the intended control.
+- Root cause: a text-only locator did not encode the control role or the exact accessible name, so duplicate visible labels were ambiguous.
+- Fix: reran the interaction using the exact button role and accessible name, then checked the resulting accessibility tree and screenshot.
+- Prevention: prefer role-based locators with exact names for repeated UI labels; treat an ambiguous locator as missing interaction evidence, not as a product failure or a pass.
+
+## RUNTIME013 - Chrome tab creation rejected an unsupported visibility option
+
+- Date: 2026-11-19
+- Symptom: creating a fresh Chrome extension tab with `visible: false` failed because that browser surface does not expose the visibility capability.
+- Root cause: the in-app browser and Chrome extension adapters expose different tab-creation options; the option was copied across surfaces without checking the selected browser capability.
+- Fix: created the fresh Chrome tab without the unsupported visibility option and kept the visual QA session in the existing browser surface.
+- Prevention: inspect the selected browser's capabilities before passing optional tab-creation flags; do not treat a rejected harness option as product evidence.

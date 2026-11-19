@@ -17,4 +17,20 @@ describe("local-only offer selection route", () => {
     const response = await PUT(new Request("http://localhost/api/offer-selections", { method: "PUT", body: "job=1" }));
     expect(response.status).toBe(415);
   });
+  it("TC-206 accepts localhost aliases for the same local origin", async () => {
+    const response = await PUT(new Request("http://localhost:3000/api/offer-selections", {
+      method: "PUT",
+      headers: { "content-type": "application/json", origin: "http://127.0.0.1:3000" },
+      body: JSON.stringify({}),
+    }));
+    expect(response.status).toBe(400);
+  });
+  it("TC-208 accepts the IPv6 loopback alias for the same local origin", async () => {
+    const response = await PUT(new Request("http://[::1]:3000/api/offer-selections", {
+      method: "PUT",
+      headers: { "content-type": "application/json", origin: "http://[::1]:3000" },
+      body: JSON.stringify({}),
+    }));
+    expect(response.status).toBe(400);
+  });
 });

@@ -3,9 +3,15 @@ import { listSelectedMarkers, writeSelection } from "@/lib/jobs/offer-repository
 
 function localRequest(request: Request): boolean {
   const target = new URL(request.url);
-  if (!["localhost", "127.0.0.1", "::1"].includes(target.hostname)) return false;
+  const localHosts = ["localhost", "127.0.0.1", "::1", "[::1]"];
+  if (!localHosts.includes(target.hostname)) return false;
   const origin = request.headers.get("origin");
-  if (origin && origin !== target.origin) return false;
+  if (origin) {
+    try {
+      const originUrl = new URL(origin);
+      if (!localHosts.includes(originUrl.hostname) || originUrl.protocol !== target.protocol || originUrl.port !== target.port) return false;
+    } catch { return false; }
+  }
   const fetchSite = request.headers.get("sec-fetch-site");
   return !fetchSite || fetchSite === "same-origin" || fetchSite === "none";
 }

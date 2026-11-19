@@ -81,3 +81,85 @@ Related files:
 `src/lib/jobs/offer-contract.ts`, `src/lib/jobs/offer-contract.test.ts`.
 
 Last updated: 2026-11-19.
+## SB007 - SECURITY DEFINER RPC could not resolve pgcrypto digest
+
+Category:
+Supabase and PostgreSQL errors
+
+Keywords:
+pgcrypto, extensions schema, SECURITY DEFINER, search_path, digest, RPC
+
+Symptoms:
+The first real catalog selection RPC failed with PostgreSQL `42883`: `function digest(text, unknown) does not exist`.
+
+Root cause:
+The local Supabase stack installs `pgcrypto` functions in the `extensions` schema. Migration `0006` set the SECURITY DEFINER functions' search path to `public`, so the unqualified `digest` call could not resolve.
+
+Fix:
+Migration `0008_offer_selection_digest_search_path.sql` sets both catalog RPCs' search path to `public, extensions` without rewriting the already-applied migrations.
+
+Avoid:
+After applying a migration that calls extension functions from SECURITY DEFINER code, inspect the extension schema and execute one real RPC before trusting static SQL checks.
+
+Proof:
+The isolated local Supabase reset applied `0001` through `0008`; the selection integration verifier is rerun after this correction.
+
+Affected tools or modules:
+Supabase CLI, PostgreSQL, `0006_offer_selection_external_status.sql`, `0008_offer_selection_digest_search_path.sql`.
+
+Last updated:
+2026-11-19
+
+## SB009 - Direct status projection could diverge from its event
+
+Category:
+Supabase and PostgreSQL integrity errors
+
+Keywords:
+external status, projection, event history, direct insert, trigger, constraints
+
+Symptoms:
+The event row and the current external-status projection could agree on job identity while disagreeing on status, evidence, observed time, or version if a trusted table writer bypassed the RPC.
+
+Root cause:
+The initial defense-in-depth migration added a composite foreign key and field-format checks, but PostgreSQL foreign keys do not compare the rest of the projection payload with the referenced event.
+
+Fix:
+Migration `0010_offer_external_status_projection_consistency.sql` adds explicit direct-table checks for required reasons and the `reply_received` email channel, plus a trigger that requires the projection fields and version to match its same-job event.
+
+Avoid:
+Do not treat a same-job foreign key as proof that a denormalized projection is semantically consistent with its event. Test both a valid direct projection and mismatched status/evidence/version writes against the live database.
+
+Affected tools or modules:
+`supabase/migrations/0007_offer_external_status_defense_in_depth.sql`, `supabase/migrations/0010_offer_external_status_projection_consistency.sql`, `scripts/verify-offer-selections-supabase.ts`.
+
+Last updated:
+2026-11-19
+## SB008 - Integration replay fixture omitted fields from the public receipt
+
+Category:
+Supabase and PostgreSQL test errors
+
+Keywords:
+status replay, idempotency, receipt contract, attemptId, integration verifier
+
+Symptoms:
+The real status integration verifier reported a `CONFLICT` while replaying the same idempotency key.
+
+Root cause:
+The test reconstructed the original write from the public receipt, which intentionally omits `attemptId`; the retry payload hash therefore differed from the original request.
+
+Fix:
+The verifier now retains the original synthetic attempt and evidence references and reuses them verbatim for the replay assertion.
+
+Avoid:
+When testing idempotent retries, retain the complete original request separately from the public receipt and assert that the receipt contract remains intentionally minimal.
+
+Proof:
+The verifier will rerun against the isolated local Supabase stack after this correction.
+
+Affected tools or modules:
+`scripts/verify-offer-selections-supabase.ts`, `offer-repository.ts`, `offer-contract.ts`.
+
+Last updated:
+2026-11-19

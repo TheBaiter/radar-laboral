@@ -37,6 +37,20 @@ export function getSelectedViewState(snapshot: SelectedSnapshot): SelectedViewSt
   return snapshot.ids.length ? "ready" : "empty";
 }
 
+/** Keeps the selected tab label truthful while its remote projection is unavailable or loading. */
+export function getSelectedTabLabel(snapshot: Pick<SelectedSnapshot, "status" | "ids">): string {
+  if (snapshot.status === "loading") return "Seleccionadas (cargando…)";
+  if (snapshot.status !== "ready") return "Seleccionadas";
+  return `Seleccionadas (${snapshot.ids.length})`;
+}
+
+/** Keeps the explorer result counter from presenting an unverified zero while selection state is remote. */
+export function getSelectedResultCountLabel(snapshot: Pick<SelectedSnapshot, "status">, visibleCount: number): string {
+  if (snapshot.status === "loading") return "Consultando…";
+  if (snapshot.status === "unavailable" || snapshot.status === "error") return "No disponible";
+  return `${visibleCount} ${visibleCount === 1 ? "oportunidad" : "oportunidades"}`;
+}
+
 /** Remote-only selection projection: failure never falls back to saved/localStorage markers. */
 export async function refreshSelectedOffers() {
   if (typeof window === "undefined") return;

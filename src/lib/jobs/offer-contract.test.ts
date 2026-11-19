@@ -10,6 +10,9 @@ const jobId = "00000000-0000-4000-8000-000000000001";
 const key = "operator_20261119_0001";
 const selectionMigration = readFileSync(fileURLToPath(new URL("../../../supabase/migrations/0006_offer_selection_external_status.sql", import.meta.url)), "utf8");
 const statusConstraintsMigration = readFileSync(fileURLToPath(new URL("../../../supabase/migrations/0007_offer_external_status_defense_in_depth.sql", import.meta.url)), "utf8");
+const digestSearchPathMigration = readFileSync(fileURLToPath(new URL("../../../supabase/migrations/0008_offer_selection_digest_search_path.sql", import.meta.url)), "utf8");
+const secureSearchPathMigration = readFileSync(fileURLToPath(new URL("../../../supabase/migrations/0009_offer_selection_secure_search_path.sql", import.meta.url)), "utf8");
+const projectionConsistencyMigration = readFileSync(fileURLToPath(new URL("../../../supabase/migrations/0010_offer_external_status_projection_consistency.sql", import.meta.url)), "utf8");
 
 describe("offer selection/external evidence boundaries", () => {
   it("TC-190 validates explicit selection and rejects ambiguous versions/identities", () => {
@@ -69,5 +72,22 @@ describe("offer selection/external evidence boundaries", () => {
     expect(statusConstraintsMigration).toContain("external_event_evidence_ref_format");
     expect(statusConstraintsMigration).toContain("external_status_reason_consistency");
     expect(statusConstraintsMigration).toContain("external_status_gmail_channel");
+  });
+
+  it("TC-202 exposes pgcrypto to SECURITY DEFINER catalog RPCs", () => {
+    expect(digestSearchPathMigration).toContain("set search_path = public, extensions");
+  });
+
+  it("TC-203 restricts SECURITY DEFINER RPCs to trusted schemas", () => {
+    expect(secureSearchPathMigration).toContain("set search_path = pg_catalog, extensions");
+  });
+
+  it("TC-205 keeps direct external-status projections tied to their event", () => {
+    expect(projectionConsistencyMigration).toContain("external_event_job_id_id_key");
+    expect(projectionConsistencyMigration).toContain("external_status_event_same_job_fkey");
+    expect(projectionConsistencyMigration).toContain("external_event_gmail_channel_required");
+    expect(projectionConsistencyMigration).toContain("external_status_reply_channel");
+    expect(projectionConsistencyMigration).toContain("external_status_reason_required");
+    expect(projectionConsistencyMigration).toContain("EXTERNAL_STATUS_PROJECTION_MISMATCH");
   });
 });

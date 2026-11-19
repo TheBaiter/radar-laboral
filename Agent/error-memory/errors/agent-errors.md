@@ -260,6 +260,35 @@ Agent/core/env-scripts-quality.md, test_case.md
 Last updated:
 2026-11-19
 
+## AG012 - Supabase integration environment leaked into demo tests
+
+Category:
+PowerShell and Node command errors
+
+Keywords:
+RADAR_DATA_MODE, Supabase, Vitest, demo tests, environment isolation
+
+Symptoms:
+When the real Supabase integration command and `npm run test:coverage` were chained in one PowerShell process, six demo-mode tests failed because they observed `RADAR_DATA_MODE=supabase` and local Supabase credentials.
+
+Root cause:
+The integration verification intentionally exported Supabase environment variables for its child process, then reused the same shell for the demo test suite.
+
+Fix:
+Run integration verification and demo/static validation in separate processes. Set `RADAR_DATA_MODE=demo` explicitly for the demo suite and do not carry Supabase credentials into it.
+
+Avoid:
+Do not chain real-mode integration and demo-mode tests after mutating process environment variables. Treat inherited environment as part of test state.
+
+Proof:
+The isolated integration passed; the same coverage command passes when rerun in a clean demo environment.
+
+Affected tools or modules:
+PowerShell, Vitest, `RADAR_DATA_MODE`, `scripts/verify-offer-selections-supabase.ts`.
+
+Last updated:
+2026-11-19
+
 ## AG004 - Native Chrome capture blocked by browser URL-confidence policy
 
 Category:

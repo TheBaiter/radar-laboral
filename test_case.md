@@ -1161,9 +1161,10 @@ When independent local QA is complete, update the issue and this log with commit
 
 - `supabase/migrations/0006_offer_selection_external_status.sql`: reject a null selection state before PL/pgSQL three-valued logic can reach a generic constraint failure.
 - `supabase/migrations/0007_offer_external_status_defense_in_depth.sql`: add projection and event checks for opaque evidence references, attempt identifiers, reason/status consistency, and Gmail/email channel consistency when direct service-role table writes bypass the RPC.
+- `supabase/migrations/0008_offer_selection_digest_search_path.sql`: expose the Supabase `extensions` schema to the SECURITY DEFINER RPCs so their pgcrypto digest calls resolve on the local stack.
 - `src/lib/jobs/offer-contract.ts`: remove the unused `reply_observed` reason code so the Zod contract cannot advertise a value that every valid status rejects.
 - `src/components/selected-offers-client.ts` and `src/components/job-explorer.tsx`: keep loading, unavailable, error, empty, and ready selected-offer states distinct; selected data never falls back to `saved_jobs` or localStorage markers.
-- Tests: `TC-198` and `TC-199` cover selected-view state derivation; `TC-200` guards the null SQL input check; `TC-201` guards the new defense-in-depth migration contract.
+- Tests: `TC-198` and `TC-199` cover selected-view state derivation; `TC-200` guards the null SQL input check; `TC-201` guards the new defense-in-depth migration contract; `TC-202` guards the pgcrypto search path.
 
 ### Automated checks
 
@@ -1259,3 +1260,117 @@ Successful persistence exit 0, offer-not-found exit 3, conflict exit 4, and pers
 ### Final disposition
 
 `PARTIAL/BLOCKED` for #33, #18, and #19. Static code checks, demo behavior, CLI unavailable/error envelopes, desktop 1366x768 demo UI, and independent architecture review are evidenced. Critical real-Supabase migration, concurrency, idempotency, conflict, deletion, persistence, and success-path CLI gates are not proven. Keep #33, #18, and #19 open until the isolated Supabase test instance is available and the executable integration suite plus final review are completed. Legacy `applications`, evaluation fields, and `search_profiles` remain inert compatibility structures and were not deleted or populated.
+
+## 2026-11-19 - Issue #33 real Supabase recovery, final corrections, and desktop QA
+
+### Responsibility gate
+
+- Owner: Radar Laboral.
+- Reason: validate the catalog-owned selection projection, minimal externally reported status metadata, Supabase persistence, CLI operations, and the rendered explorer/detail surfaces for #18, #19, and #33.
+- Out-of-scope check: no CV, Gmail/Drive access, personal scoring, application sending, recurring scheduler, GitHub Actions, live Apify/credits, ChatGPT-to-localhost bridge, or external message was used.
+- Legacy `applications`, `evaluation`, `match_score`, and `search_profiles` remain compatibility-only structures. They were not populated, deleted, or reinterpreted as current postulations. An oferta laboral remains a listing; a postulación is an external submitted action and is not a Radar record.
+
+### Environment recovery and migration evidence
+
+- The first real Supabase attempt was blocked because Docker Desktop's Linux engine was stopped. Docker CLI was installed, the local Supabase CLI resolved as `3.2.0`, and the repository `supabase/config.toml` was intact.
+- Docker Desktop was started, then `npx --yes supabase start` created the isolated `radar-laboral` stack using the current worktree label and ports from `supabase/config.toml`. Unrelated containers/worktrees were not reset or touched.
+- `npx --yes supabase db reset` was executed only on this newly created Radar stack. It applied `0001_initial.sql` through `0010_offer_external_status_projection_consistency.sql`; no seed file was present. The reset output was successful.
+- `0010` adds the incremental same-job event/projection foreign key, explicit direct-table requirements for non-null reasons and the `reply_received` email channel, and a trigger that compares status, channel, attempt, evidence, reason, observed time, and version. On updates it also requires the event's `previous_version` to equal the prior projection version and the new version to advance by one. This closes the gap where a same-job foreign key alone could still permit semantic divergence or a direct version rollback.
+- `0008` makes the pgcrypto extension schema resolvable for the already-applied RPCs; `0009` hardens both `SECURITY DEFINER` functions to `search_path = pg_catalog, extensions` with all catalog relations explicitly qualified. `0007` remains unchanged in this worktree; its incremental composite same-job event foreign key and additional direct-write checks live in `0010`.
+
+### Executable Supabase verification
+
+| Command | Result | Evidence |
+| --- | --- | --- |
+| `docker desktop start --detach` | PASS | Docker engine became available; no unrelated stack was reset. |
+| `npx --yes supabase start` | PASS | Isolated local Radar stack with project/worktree labels. |
+| `npx --yes supabase db reset` | PASS | Migrations `0001`-`0010` applied in order. |
+| `npx --yes supabase migration list` | PASS | Local migration inventory matched `0001`-`0010`; the verifier also queries `supabase_migrations.schema_migrations`. |
+| `npm run verify:offer-selections` | PASS | Structured event: 5 synthetic jobs, 4 selected offers, 8 selection events, 3 status events, status version 3, one concurrent winner, 2 pagination pages, inactive listing, restricted deletion, RPC boundary, direct valid update, direct version rollback rejection, CLI exits `[0,2,3,4,5,6,7]`. |
+| `npm run verify:supabase` | PASS | 1 persisted job, 2 source links, concurrent same-source and cross-source dedupe, read origin `supabase`. |
+
+The live SQL inspection asserted 5 protected tables, RLS enabled on all 5, 0 policies, 6 restricted foreign keys, service-role RPC execution enabled, anonymous RPC execution disabled, `search_path = pg_catalog, extensions`, migrations `0001`-`0010` present in order, table grants present for the service boundary, and no `CREATE` privilege on `extensions` for `anon` or `service_role`. After synthetic rows existed, anonymous selection reads returned zero rows, anonymous insert returned `42501`, and anonymous RPC execution returned `42501`.
+
+The verifier also covered first selection, same-key replay, new-key no-op without a second event, clear/reselect versions, stale-version conflict, idempotency-key conflict, concurrent first writes, missing/inactive offers, keyset pagination, current projection/history, independent `saved_jobs`, invalid RPC input, direct invalid evidence, same-job valid projection, valid direct projection update, cross-job foreign-key rejection, mismatched projection rejection, direct version rollback rejection, direct reply-channel/reason rejection, and restricted job deletion. Cleanup deletes projections, events, operation keys, saved markers, source links, jobs, and the synthetic source, then checks every affected table for residual rows.
+
+### CLI verification
+
+The real Supabase verifier runs the local `scripts/offer-cli.ts` subprocess with inherited real credentials and parses exactly one JSON line per case. `stdout` and `stderr` are checked for JSON/envelope version, empty stderr, and absence of secret/evidence-like data. Verified commands include:
+
+- `list` page 1 and page 2 with `--limit 2`, a versioned cursor, and origin `supabase`.
+- `select` no-op at current version, `status` transition to `cancelled`, and `get` of the persisted external status.
+- exit 2 invalid input/evidence, 3 missing offer, 4 version/idempotency conflict, 5 persistence failure, 6 Supabase unavailable, and 7 invalid cursor.
+
+### UI correction and rendered QA
+
+- The selected action now says `Seleccionar para revisar` / `Quitar de seleccionadas`; it no longer conflates a catalog selection with a postulación.
+- `Seleccionadas` derives its label from one remote snapshot: loading shows `Seleccionadas (cargando…)`, unavailable/error do not show a false zero count, and the unavailable/error surfaces remain reachable for retry/recovery. `EmptyState` exposes `status` or `alert` live-region semantics for those states.
+- A real browser run used Chrome with a measured `1366x768` viewport. It created one synthetic Supabase offer, then verified: select (HTTP 200), reload persistence, selected view, empty saved view, clear, reselect, and detail view with the selected control visible. The synthetic source/job and its three operation keys were removed by exact ID/slug afterward; post-cleanup counts were zero.
+- Captures inspected in the run covered the real explorer, selected view, detail view, demo loading state, demo selected-unavailable state with `No disponible`, and demo detail view. No overlap, clipping, stale image, hidden action text, irrelevant application copy, or browser warning/error logs were observed; the final demo capture reported zero console warnings/errors. The first real click exposed the local-origin defect below; after the fix the same interaction completed with `PUT 200`.
+- The browser viewport is exact and the visual/interaction QA is complete for the supported desktop surface. The host-owned Intensive UI Questioning receipt could not be generated in this environment, so the skill receipt itself remains `PARTIAL/UNVERIFIED`; no screenshot claim depends on that missing host trace. Mobile/responsive QA remains intentionally out of scope.
+
+### Source changes and regression coverage
+
+- `scripts/verify-offer-selections-supabase.ts` is the executable real-database gate and is exposed through `npm run verify:offer-selections`.
+- `src/components/selected-offers-client.ts` and `src/components/selected-offers-client.test.ts` add the truthful selected-tab label derivation and `TC-204`.
+- `src/components/selected-offers-client.ts` and `src/components/selected-offers-client.test.ts` also keep the selected result counter truthful during loading/unavailable/error states (`FE007`).
+- `src/components/select-offer-button.tsx`, `src/components/job-explorer.tsx`, and `src/components/ui.tsx` correct catalog terminology and live-region semantics.
+- `src/app/api/offer-selections/route.ts` now accepts only loopback aliases on the same protocol/port, fixing the reproducible `127.0.0.1`/`localhost` normalization mismatch while preserving external-origin rejection; `TC-206` covers it.
+- `supabase/migrations/0010_offer_external_status_projection_consistency.sql` and the executable verifier cover the direct projection/event consistency contract, including a valid update, a rejected version rollback, and a rejected non-initial insert. `TC-205` covers the migration's static contract.
+- `src/components/ui.test.tsx` covers `TC-207` for `role`/`aria-live` on loading and error EmptyState surfaces; `src/app/api/offer-selections/route.test.ts` covers `TC-208` for the IPv6 loopback alias.
+- Reusable errors were recorded: `SB007` (pgcrypto search path), `SB008` (idempotency replay fixture), `SB009` (projection/event semantic divergence), `AG012` (demo/Supabase environment leakage), `FE006` (local-origin alias rejection), `FE007` (false selected count), `PS009` (PowerShell response-reader mismatch), `PS010` (PowerShell glob syntax), `RUNTIME012` (ambiguous locator), and `RUNTIME013` (unsupported Chrome visibility option). Existing `AG006` was followed by keeping typecheck/build serial.
+
+### Final serial gate
+
+- `npm run validate:conventions`: PASS, 106 files scanned.
+- `npm run lint`: PASS.
+- `npm run typecheck`: PASS.
+- `npm test`: PASS, 35 files and 173 tests.
+- `npm run test:coverage`: PASS, configured gate at 100%: 808/808 statements, 813/813 branches, 158/158 functions, 629/629 lines.
+- `npm run build`: PASS, Next.js 16.4.6.
+- `npm run demo:validate`: PASS, 5 demo offers and 3 sources.
+- The final static and integration reruns were performed after the counter and version-trigger changes; no prior evidence was reused as a substitute.
+
+### Independent review and issue-28/31 boundary
+
+- `Gauss` completed the product/UI review and found copy drift, selected-tab loading/error count ambiguity, and missing live-region semantics. Those findings were corrected and covered by the current copy/state changes and rendered run.
+- `Hilbert` completed the architecture/test review of the hardened verifier and identified the exact gaps later addressed by `0010`, migration-order/RLS/grant assertions, cleanup post-checks, inactive writes, projection tests, CLI 5/6 coverage, the selected counter, and version continuity. Its final read-only pass returned `PASS técnico`; only publication packaging remained pending.
+- `Hegel` supplied the final static review report. Its initial P0/P1/P2 findings were actionable and were corrected in the current worktree. `Hilbert` supplied the architecture/test review and its final read-only pass returned `PASS técnico`; only non-blocking P2 packaging/documentation notes remain.
+- Issues #28-#31 were analyzed synthetically as external operator procedures only. No procedure was converted into Radar integration; no AI, mailbox, CV, application, connector, scheduler, Apify, or external-message operation was run.
+
+### Final development review record
+
+- Date: 2026-11-19.
+- Commit: `e20a563` (final local validation commit; publication to `origin/main` follows from this detached worktree).
+- Intended outcome: finish the catalog-only selection and externally reported status validation for #18, #19, and #33 with a reproducible local Supabase gate and truthful desktop UI states.
+- User/system problem: previous evidence did not prove the live migration path, concurrent/idempotent writes, CLI error contracts, or the separation between selected and saved offers.
+- Changed scope: selection/status verification, incremental SQL hardening, local-origin validation, selected-view copy/accessibility, executable integration verifier, error memory, and test inventory only.
+- Owner module or layer: Radar Laboral catalog repository, Supabase migrations, local CLI, API boundary, and explorer/detail UI.
+- Public contract: catalog selection and minimal external status metadata only; no application submission or private applicant data.
+- Test case IDs: TC-190 through TC-208 plus the executable Supabase verifier.
+- Existing capability check: inspected the existing repository, local Tooltip/EmptyState/Icon owners, Supabase RPC contract, and saved-job storage before adding code. Reused the existing selection repository, button, tab, EmptyState, structured logging, and migration sequence; no duplicate library or UI owner was added.
+- Reuse decision: `REUSE` existing UI primitives and repository contracts; `CUSTOM` only for the migration verifier and the selected-state label helpers.
+- Maintenance owner: `src/lib/jobs/offer-repository.ts` for catalog writes, `scripts/verify-offer-selections-supabase.ts` for live integration coverage, and `src/components/job-explorer.tsx` for rendered selection state.
+- Dependency/accessibility impact: no new dependency; Radix Tooltip and existing notification/logging owners remain unchanged. Loading/unavailable/error EmptyState surfaces expose explicit live-region semantics.
+- Reviewer count: 2 mandatory read-only reviewers.
+- Reviewer A: Hilbert, architecture, SQL/data flow, tests, failure gaps, simplification, and readability.
+- Reviewer B: Gauss, product intent, language, hierarchy, redundancy, ambiguity, and UI/UX clarity.
+- Reviewer reports received: both concrete reports received; Hilbert's final pass returned `PASS técnico`, and Hegel's additional static report was also inspected. Findings were either fixed or explicitly accepted as non-blocking with evidence.
+
+| ID | Severity | Finding | Disposition | Evidence |
+| --- | --- | --- | --- | --- |
+| R-001 | P1 | Already-applied `0007` had been at risk of being modified instead of upgraded incrementally. | Fixed: `0007` is byte-identical to `HEAD`; the composite FK/direct checks are in `0010`. | `git diff --quiet -- supabase/migrations/0007_offer_external_status_defense_in_depth.sql`; fresh reset `0001`-`0010`. |
+| R-002 | P1 | SQL `CHECK` expressions could accept `channel=NULL` through three-valued logic. | Fixed with explicit non-null conditions and direct Gmail/reply NULL tests. | `0010`; `npm run verify:offer-selections`. |
+| R-003 | P1 | Selected view could show a false numeric zero before remote state was ready. | Fixed with `Consultando…`/`No disponible` labels and unit coverage. | `FE007`; TC-204; final Chrome capture at `1366x768`. |
+| R-004 | P1 | Direct projection writes could roll back or start above version one. | Fixed with update monotonicity and initial-insert continuity guards; valid and invalid paths are exercised. | `0010`; verifier direct update and non-initial insert cases. |
+| R-005 | P1 | Generated Supabase state included a possible secret-bearing `.temp` artifact before publication. | Fixed by stopping the isolated stack, deleting exact generated files/directories, and verifying both paths absent. | `Test-Path` checks returned `False`; `git status --untracked-files=all`. |
+| R-006 | P2 | `0008` and `0009` both touch the function search path. | Accepted as intentional upgrade history: `0008` repairs the already-applied digest path, while `0009` immediately tightens the final SECURITY DEFINER path. | Migration list `0001`-`0010`; SQL inspection of final `pg_catalog, extensions`. |
+| R-007 | P2 | The executable verifier remains a large, single script. | Accepted as a non-blocking maintenance follow-up; it is currently the auditable end-to-end gate and passed all required cases. | `scripts/verify-offer-selections-supabase.ts`; structured PASS event. |
+
+- Final commands: conventions, lint, typecheck, unit tests, coverage, build, demo validation, Supabase reset/migration list, `verify:offer-selections`, `verify:supabase`, exact Chrome visual QA, diff/secret/temp inspection.
+- Final results: all required commands PASS; visual QA PASS at `1366x768`; review findings resolved/accepted; no forbidden external workflow was executed.
+- Intentionally skipped: mobile/responsive QA remains out of scope under the current delivery contract; host-owned Intensive UI Questioning receipt was unavailable, so that receipt is `PARTIAL/UNVERIFIED` even though the exact desktop browser evidence exists.
+
+### Final gate status at this checkpoint
+
+This section supersedes the earlier blocked checkpoint above. The real Supabase, SQL, concurrency, idempotency, history, inactive-offer, deletion, CLI, demo, and exact desktop evidence are present. Final issue closure remains pending only the publication commit and verification of the returned GitHub issue states; the host receipt limitation and intentionally skipped mobile scope are documented non-blocking gaps.
