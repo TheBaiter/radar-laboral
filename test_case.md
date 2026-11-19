@@ -147,6 +147,11 @@ This is 100% of the current coverage gate, not a claim that every React componen
 | TC-115 | Search source catalog | Keep five native sources enabled and LinkedIn unavailable | `src/lib/jobs/search-catalog.test.ts` - `TC-115 keeps native sources enabled and LinkedIn explicitly unavailable` |
 | TC-116 | Collection CLI | Reconstruct npm-forwarded lists and reject conflicting source mode | `src/lib/jobs/collection-command.test.ts` - `TC-116 reconstructs npm-forwarded lists and rejects conflicting source mode` |
 | TC-117 | Collection service | Do not execute an injected connector for an unavailable source | `src/lib/jobs/collection-service.test.ts` - `TC-117 does not execute an injected connector for an unavailable source` |
+| TC-118 | Collection service | Block a selected source with an unsupported filter before provider calls | `src/lib/jobs/collection-service.test.ts` - `TC-118 blocks a connector when a requested filter has no validated implementation` |
+| TC-119 | Collection service | Distinguish exact remote-only filters from partial provider filters | `src/lib/jobs/collection-service.test.ts` - `TC-119 exposes validated provider filters instead of treating every source as equivalent` |
+| TC-120 | Collection service | Keep all-enabled filter omissions explicit and partial | `src/lib/jobs/collection-service.test.ts` - `TC-120 keeps all-enabled runs explicit when sources cannot apply a filter` |
+| TC-121 | Search contract | Reject selected-source criteria before inspecting connectors | `src/lib/jobs/collection-service.test.ts` - `TC-121 rejects incomplete selected-source input before inspecting connectors` |
+| TC-122 | Collection service | Preserve legacy connector source identity fallback in filter diagnostics | `src/lib/jobs/collection-service.test.ts` - `TC-122 handles connector fixtures that use their id as source identity` |
 
 ## Commands and hook ownership
 
@@ -800,3 +805,54 @@ This is the earlier remote-review snapshot. Its pending-validation statements ar
 ### Final status
 
 `PARTIAL` — the backend contract, CLI runner, safety gates, documentation, tests, hooks, commit, and push are complete; final reviewer refresh and external live-system evidence remain intentionally absent.
+
+## 2026-11-18 - Issue #24 contract hardening
+
+### Development review record
+
+- Date: `2026-11-18` (America/Buenos_Aires).
+- Commit: `58dfedd` (`fix: enforce exact search filter semantics`).
+- Owner: Radar Laboral.
+- Reason: prevent selected-source ambiguity and prevent provider results with ignored or partial filters from being stored or shown as exact matches.
+- Out-of-scope check: no CV, Gmail/Drive, personal scoring, application sending, scheduler, GitHub Actions, live Apify, or UI design work.
+- Intended outcome: `selected-sources` requires an explicit non-empty source list; the shared planner validates filter capability before any provider or Supabase side effect; CLI and future UI callers share the same behavior.
+- Existing capability check: reused the existing Zod search contract, connector factory, collection service, collector, source-run diagnostics, and provider adapters. No second collector or persistence owner was introduced.
+- Reuse decision: `REUSE` the shared collection service and connector context; `CUSTOM` only the connector filter-support level metadata and planner gate because no prior owner represented exact versus partial semantics.
+- Maintenance owner: `src/lib/jobs/collection-service.ts` owns planning/blocking; each connector owns its declared filter semantics; `scripts/collect.ts` remains the manual side-effect boundary.
+- Public contract: `filterSupport` returns `exact` or `partial`; a selected source with missing/partial support blocks; `all-enabled` can continue with exact-capable sources and records skipped sources plus `state=partial`.
+- Reviewer A: `Popper`, read-only architecture/contract/test audit. Report received; confirmed defect A fix and required provider-call regression coverage. Final disposition: incorporated and tests pass.
+- Reviewer B: `Meitner`, read-only provider capability audit. Report received as `PARTIAL`; identified that Jobicy/Himalayas keyword/location semantics are partial, Remote OK tags were not a validated filter, and Jobicy cursor metadata was stale. The partial semantics and metadata drift were corrected in this commit; Jobicy cursor pagination remains intentionally out of this narrow change and is not advertised by the connector metadata.
+
+### Findings and disposition
+
+| ID | Severity | Finding | Disposition | Evidence |
+| --- | --- | --- | --- | --- |
+| R-024-A | P1 | `selected-sources` could silently receive the five defaults | Fixed | `src/lib/jobs/search-contract.ts`, `TC-104/105`, `TC-103`, `TC-121`, CLI smoke exit code 1 |
+| R-024-B | P1 | Technical filters were forwarded even when connectors ignored them | Fixed | `src/lib/jobs/collection-service.ts`, `TC-118`, `TC-120`, `TC-122` |
+| R-024-C | P1 | Provider free-text/location semantics could be presented as exact | Fixed | `ConnectorFilterSupportLevel`, `TC-119`, `Agent/core/collection-and-agent-ingestion.md` |
+| R-024-D | P2 | Connector capability labels drifted from current adapter behavior | Fixed | Jobicy no longer advertises cursor pagination; Remote OK no longer advertises a tag filter capability; connector tests cover query parameters |
+| R-024-E | P2 | Fresh Next.js checkout lacked generated `LayoutProps` types | Fixed/recorded | `npx next typegen`, `npm run typecheck`, `Agent/error-memory/errors/frontend-errors.md` FE002 |
+
+### Validation evidence
+
+- `npm ci` — PASS; installed the lockfile. npm reported seven moderate development-chain advisories and deprecation/install-script warnings; no secret file was created.
+- `npm run validate:conventions` — PASS (`87` files).
+- `npm run lint` — PASS.
+- `npm run typecheck` — PASS after `npx next typegen`.
+- `npm test` — PASS (`28` files, `117` tests).
+- `npm run test:coverage` — PASS (`100%`: `713/713` statements, `728/728` branches, `141/141` functions, `552/552` lines across `24` modules).
+- `npm run build` — PASS on Next.js `16.4.6`.
+- `npm run demo:validate` — PASS (`5` jobs, `3` demo sources).
+- `cmd /d /c "npm run collect -- --source-mode selected-sources"` — PASS for the negative-path assertion: deterministic validation error, exit code 1, no provider call and no persistence stage reached.
+- `git diff --check` — PASS before commit; Husky pre-commit also passed conventions, lint, typecheck, and tests.
+- Visual QA — `NOT_APPLICABLE`: no visible UI source changed; the user explicitly reduced frontend priority for this stage.
+
+### Known gaps
+
+- No live provider request or hosted Supabase write was performed in this backend contract stage. The negative path is covered with injected connectors and CLI ordering; no real persistence success is claimed.
+- Jobicy and Himalayas free-text/location filters are applied in their adapters for direct context compatibility but remain `partial` in the shared planner and therefore cannot be used as exact selected-source criteria.
+- `/settings` remains instructional; issue #25 is the next implementation stage and must consume this planner rather than reimplementing collection.
+
+### Final status
+
+`PASS` for issue #24's local contract/planner hardening and regression gate. Issue #25, #18/#19, and #28-#31 remain open and are not implied to be implemented by this commit.
