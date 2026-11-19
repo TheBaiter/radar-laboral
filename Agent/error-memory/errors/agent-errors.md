@@ -246,6 +246,8 @@ The build and typecheck commands were launched concurrently and both touched the
 Fix:
 Run `npm run typecheck` and `npm run build` sequentially when the same working tree is being validated.
 
+Observed again on 2026-11-19: a concurrent run produced a transient missing `.next/types/routes.js` error. The serial rerun passed.
+
 Avoid:
 Do not parallelize commands that write or regenerate `.next`, coverage, or other shared build artifacts. Treat the first concurrent failure as invalid evidence and rerun sequentially.
 
@@ -256,7 +258,7 @@ Related files:
 Agent/core/env-scripts-quality.md, test_case.md
 
 Last updated:
-2026-11-10
+2026-11-19
 
 ## AG004 - Native Chrome capture blocked by browser URL-confidence policy
 

@@ -1146,3 +1146,116 @@ Required no-op regression: select once; submit a second selected request with a 
 Local agent must run `npm ci`, `npm run validate:conventions`, `npm run lint`, `npm run typecheck`, `npm test`, `npm run test:coverage`, `npm run build`, `npm run demo:validate`, `supabase start`, `supabase db reset`, `npm run verify:supabase` and new selection/status SQL integration tests. Use synthetic real Supabase offers: select, repeat same key, conflicting key, stale version, clear/reselect, inactive selection, unrelated legacy markers preserved, report status with evidence, retry after unknown response, wrong evidence rejected, job deletion restricted, cursor paging and unavailable DB. Perform 1366x768 browser smoke with screenshots and two read-only subagent reviews; record exact runtime evidence and any correction before closing QA issue.
 
 When independent local QA is complete, update the issue and this log with commits/commands/counts/screenshots/reviewer verdict. Until then, neither #18 nor #19 may be marked implementation-PASS.
+
+## 2026-11-19 - Issue #33 local validation and correction
+
+### Preflight and scope
+
+- Owner: Radar Laboral.
+- Reason: validate catalog-owned offer selection, external status metadata, persistence boundaries, and truthful desktop rendering for issues #18, #19, and #33.
+- Out-of-scope check: no CV, Gmail/Drive, personal scoring, application sending, recurring scheduler, GitHub Actions, live Apify, credits, or ChatGPT-to-localhost bridge.
+- Branch state: checkout is detached at the remote `main` commit because another worktree already owns the local `main` branch. No other worktree was deleted and no force push was used. Final publication uses `HEAD:main`.
+- Reuse decisions: REUSE existing `EmptyState`, `SelectOfferButton`, `SaveJobButton`, structured logging, local-only API, and selection client. No new UI library, tooltip system, toast, or persistence owner was added.
+
+### Source corrections
+
+- `supabase/migrations/0006_offer_selection_external_status.sql`: reject a null selection state before PL/pgSQL three-valued logic can reach a generic constraint failure.
+- `supabase/migrations/0007_offer_external_status_defense_in_depth.sql`: add projection and event checks for opaque evidence references, attempt identifiers, reason/status consistency, and Gmail/email channel consistency when direct service-role table writes bypass the RPC.
+- `src/lib/jobs/offer-contract.ts`: remove the unused `reply_observed` reason code so the Zod contract cannot advertise a value that every valid status rejects.
+- `src/components/selected-offers-client.ts` and `src/components/job-explorer.tsx`: keep loading, unavailable, error, empty, and ready selected-offer states distinct; selected data never falls back to `saved_jobs` or localStorage markers.
+- Tests: `TC-198` and `TC-199` cover selected-view state derivation; `TC-200` guards the null SQL input check; `TC-201` guards the new defense-in-depth migration contract.
+
+### Automated checks
+
+| Command | Result | Evidence |
+| --- | --- | --- |
+| `npm ci` | PASS | 488 locked packages installed after the initial settling process was discarded as evidence. |
+| `npm run validate:conventions` | PASS | 104 files scanned. |
+| `npm run lint` | PASS | No ESLint errors. |
+| `npm run typecheck` | PASS | `next typegen` was run first; strict TypeScript completed. |
+| `npm test` | PASS | 35 files, 167 tests after the final contract correction. |
+| `npm run test:coverage` | PASS | 100% of the configured gate: 808/808 statements, 813/813 branches, 158/158 functions, 629/629 lines. This gate does not include every new repository/CLI module. |
+| `npm run build` | PASS | Next.js 16.4.6 production build; routes include `/api/offer-selections`, `/jobs`, `/jobs/[id]`. |
+| `npm run demo:validate` | PASS | Canonical demo snapshot: 5 jobs and 3 sources. |
+| `git diff --check` | PASS | No whitespace errors. |
+
+The first concurrent `typecheck` plus `build` attempt was rejected as evidence because both touched `.next/types` and produced a transient missing `routes.js` error. Existing memory `AG006` was followed: `next typegen`, typecheck, and build are rerun serially. The npm 11 Windows flag-forwarding behavior is the existing `NPM009` case; direct `npx tsx` was used for CLI evidence.
+
+### Supabase and SQL integration gate
+
+- `npm run verify:supabase` returned exit 1 with structured `verify.supabase.failed`: `Configure la instancia Supabase local antes de ejecutar verify:supabase`.
+- `supabase`, `psql`, `pg_isready`, project-local credentials, and a running Docker Supabase engine were unavailable. No reset, delete, migration application, or write against an unrelated database was attempted.
+- Therefore migration application, RPC execution, RLS/grants inspection, concurrency, rollback, inactive-offer writes, deletion restrictions, history counts, and real persistence remain **BLOCKED**, not PASS.
+- `TC-200` and `TC-201` are static migration guards only; they do not replace an executable SQL integration test.
+
+### CLI evidence
+
+Direct PowerShell invocation through the local `tsx` binary produced valid JSON and stable exits:
+
+| Scenario | Result |
+| --- | --- |
+| list, get, valid select, valid external status without Supabase | JSON `PERSISTENCE_UNAVAILABLE`, exit 6 |
+| malformed command, missing required select/status fields, invalid limit | JSON `INVALID_INPUT`, exit 2 |
+| malformed cursor | JSON `CURSOR_INVALID`, exit 7 |
+| npm wrapper `npm run selections:list -- --selection-state selected --limit 2 --json` | npm 11 consumed flags as positional values; JSON `INVALID_INPUT`, exit 2; direct CLI is the valid Windows workaround documented by `NPM009` |
+
+Successful persistence exit 0, offer-not-found exit 3, conflict exit 4, and persistence-failure exit 5 require the missing Supabase instance and remain unverified. No private evidence, email, CV, or application was used.
+
+### Development review record
+
+- Date: 2026-11-19 (America/Buenos_Aires).
+- Commit: `22715a9` (`fix: harden offer selection and status validation`).
+- Intended outcome: keep explicit catalog selections and externally reported status metadata truthful under invalid input, retries, and direct service-role table access.
+- User or system problem: issue #33 required correcting implementation defects before persistence and UI gates could be trusted; the selected view also conflated unavailable/error states with an empty result.
+- Changed scope: SQL validation and defense-in-depth constraints, Zod status vocabulary, selected-view state rendering, contract tests, and routed contract documentation.
+- Owner module or layer: Radar Laboral catalog contract, Supabase migrations, local selected-offer client, and explorer rendering.
+- Inputs and outputs: validated selection/status writes, version/idempotency fields, migration constraints, typed UI snapshots, and explicit loading/unavailable/error/empty/ready surfaces.
+- Side effects: none outside the repository; no external message, application, database, Apify, scheduler, or connector action was executed.
+- Public contract: selected and external status writes require real Supabase; `saved` remains a browser review marker; `reply_observed` is no longer an accepted reason code; direct table writes receive equivalent evidence checks.
+- Test case IDs: TC-190 through TC-197 existing contract cases, TC-198, TC-199, TC-200, and TC-201.
+- Existing capability check: inspected the selection client, explorer, `EmptyState`, saved marker owner, structured logging, tooltip wrapper, migrations, repository, API, CLI, routes, and tests.
+- Why the capability was not reused: the prior selected-view branch had no distinct state renderer and the prior projection tables lacked equivalent direct-write checks; a small state helper and incremental migration are the narrow owners.
+- Why the addition is not repetitive, redundant, ambiguous, or ownerless: `getSelectedViewState` owns only remote selection projection state; migration `0007` owns only defense-in-depth constraints for `0006` tables.
+- Alternative rejected and reason: demo/localStorage fallback was rejected because it would claim persistence that does not exist; rewriting `0006` in place was rejected because applied migrations must remain replayable.
+- Non-goals: CV, Gmail/Drive access, AI, personal scoring, sending applications, cron, Actions, Apify, public deployment, and mobile QA.
+- Existing local owner or primitive inspected: `EmptyState`, `SaveJobButton`, `SelectOfferButton`, `Tooltip`, `src/lib/logging.ts`, and `offer-repository.ts`.
+- Candidate source: `LOCAL`.
+- Reuse decision: `REUSE` existing UI primitives and `CUSTOM` only for the state derivation and incremental SQL constraints.
+- Generic work avoided: no new component library, toast, tooltip, storage layer, or duplicate repository was created.
+- Maintenance owner: Radar Laboral catalog contract and UI owners; external evidence remains operator-owned.
+- Dependency and accessibility impact: no dependency change; AX text exposes each state, action, disabled state, and separation from saved markers.
+- Tooltip primitive and source: existing local Radix wrapper; no new tooltip was introduced.
+- Toast policy and owner: no success toast; existing warning/error notification owner remains unchanged.
+- Structured logging owner and event names: existing `src/lib/logging.ts`; no direct console logging added.
+- Result presentation decision: existing offer cards plus `EmptyState`; cards preserve detail links and separate saved/selected controls, while state-specific empty surfaces prevent false data claims.
+- Reviewer count: 2 assigned; one report received, one missing before shutdown.
+- Reviewer A scope: architecture, modularity, tests, failures, gaps, simplification, readability.
+- Reviewer B scope: intent, natural language, hierarchy, redundancy, ambiguity, comfort, UI/UX patterns.
+
+### Desktop visual and console QA
+
+- Local dev server ran on `http://localhost:3000` with default demo mode; no Supabase credentials were invented.
+- CUA browser viewport was explicitly set to `1366x768` for fresh captures. Screens and AX state were inspected for `/jobs`, `/jobs?view=selected`, `/jobs?view=saved`, and `/jobs/fixture-1`.
+- Explorer: demo provenance is visible, five catalog offers render, `Guardar` and disabled `Seleccionar` controls are distinct, and no overlap/clipping/hidden text was observed.
+- Selected view: loading state visibly renders `Cargando selecciones`; after the unavailable response it renders `Selecciones no disponibles` and explicitly says saved markers are separate. It does not display demo offers as selected.
+- Saved view: two saved offers render with `Seleccionadas (0)`, confirming saved markers do not populate the selected view.
+- Detail view: original link, saved marker, disabled selection control, and `Requiere Supabase real` render without overlap.
+- Browser console logs for warning/error levels were empty on the selected and detail smoke routes. The local Next server was stopped after the smoke.
+- The intensive UI host receipt could not be produced by the environment, but the CUA viewport override and screenshots are direct 1366x768 evidence. Real-Supabase success/error UI and click-through selection persistence remain blocked by the absent instance.
+- Mobile/responsive QA was intentionally skipped by repository scope.
+
+### Independent review
+
+- Reviewer `Volta` (architecture, SQL, CLI, tests, data flow, failures, gaps, simplification, readability): **PARTIAL/BLOCKED**. Confirmed catalog-only scope, local static gates, direct CLI JSON/error behavior, and the SQL null-state correction. Found the missing real Supabase/integration gate, coverage exclusion for repository/CLI, and the projection constraints gap. The latter was corrected with migration `0007` and a contract guard; runtime SQL verification is still pending.
+- Reviewer `Epicurus` (product intent, language, hierarchy, accessibility, UI/UX): no report was returned before shutdown. This is reduced review coverage, not approval. The direct CUA visual evidence above is retained; no UI claim depends on the missing reviewer.
+- No Impeccable review was run: the skill is not installed and there was no prior decision to use it; no installation or external dependency was authorized.
+
+### Issues #28-#31 synthetic procedure analysis
+
+- Synthetic contract checks are **PASS as documentation-only analysis**: the external operator boundary keeps CV, Gmail/Drive, sending, reply interpretation, retries, and permissions outside Radar Laboral; Radar records only explicit minimal verified status metadata.
+- No external connector, mailbox, CV, application, or email operation was executed. Scenarios requiring those systems are **NOT RUN by design**, not simulated as successful.
+- No procedure was converted into a Next.js route, AI integration, connector, scheduler, or application workflow. Issues #28-#31 remain external-operator procedures and are not closed by this repository run.
+
+### Final disposition
+
+`PARTIAL/BLOCKED` for #33, #18, and #19. Static code checks, demo behavior, CLI unavailable/error envelopes, desktop 1366x768 demo UI, and independent architecture review are evidenced. Critical real-Supabase migration, concurrency, idempotency, conflict, deletion, persistence, and success-path CLI gates are not proven. Keep #33, #18, and #19 open until the isolated Supabase test instance is available and the executable integration suite plus final review are completed. Legacy `applications`, evaluation fields, and `search_profiles` remain inert compatibility structures and were not deleted or populated.
