@@ -68,6 +68,18 @@ describe("job repository boundary", () => {
     await expect(repository.getJobById("supabase-1")).resolves.toMatchObject({ title: "Backend Engineer" });
   });
 
+  it("TC-208 does not misrepresent discovery time as a known publication date", async () => {
+    vi.stubEnv("RADAR_DATA_MODE", "supabase");
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "https://example.supabase.co");
+    vi.stubEnv("SUPABASE_SERVICE_ROLE_KEY", "test-key");
+    mockClient({ data: [{ ...validRow, source: "manual-review", published_at: null, discovered_at: "2026-11-19T17:30:00.000Z" }], error: null });
+    const repository = await import("./repository");
+    const result = await repository.getJobsWithOrigin();
+    expect(result.origin).toBe("supabase");
+    expect(result.jobs[0].postedAt).toBe("1970-01-01T00:00:00.000Z");
+    expect(result.jobs[0].discoveredAt).toBe("2026-11-19T17:30:00.000Z");
+  });
+
   it("TC-091 paginates the Supabase projection instead of silently limiting it", async () => {
     vi.stubEnv("RADAR_DATA_MODE", "supabase");
     vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "https://example.supabase.co");

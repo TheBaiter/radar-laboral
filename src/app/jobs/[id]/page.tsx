@@ -16,7 +16,9 @@ async function JobDetail({ params }: { params: Promise<{ id: string }> }) {
   const result = await getJobsWithOrigin();
   const job = result.jobs.find((item) => item.id === id);
   if (!job) notFound();
-  const postedLabel = new Intl.DateTimeFormat("es-AR", { day: "numeric", month: "long", year: "numeric" }).format(new Date(job.postedAt));
+  const postedLabel = job.postedAt === "1970-01-01T00:00:00.000Z"
+    ? "No informada"
+    : new Intl.DateTimeFormat("es-AR", { day: "numeric", month: "long", year: "numeric" }).format(new Date(job.postedAt));
 
   return <AppShell current="jobs"><PageTopbar eyebrow="Detalle de oferta" /><PageFrame>
     <DataOriginNotice origin={result.origin} />

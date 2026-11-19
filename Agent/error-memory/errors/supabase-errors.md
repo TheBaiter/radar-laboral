@@ -163,3 +163,31 @@ Affected tools or modules:
 
 Last updated:
 2026-11-19
+
+## SB011 - Missing job publication date was stored or shown as an invented date
+
+Category:
+Supabase catalog data quality and provenance
+
+Keywords:
+published_at, discovered_at, unknown publication, 1970 sentinel, manual review
+
+Symptoms:
+The shared job model uses `1970-01-01T00:00:00.000Z` as an unknown publication sentinel. The persistence path previously wrote that sentinel into `published_at`, while the repository display fallback used `discovered_at` when publication was null. Either path could present a fabricated publication date for manually supplied links.
+
+Root cause:
+The input contract's unknown-date sentinel and the database's nullable `published_at` column were not distinguished, and the display projection treated collection time as publication time.
+
+Fix:
+Persist unknown publication as SQL null; do not overwrite a previously known publication date with an unknown date on re-import. Map null back to the existing job model's unknown sentinel, and show `No informada` on the detail page. Keep discovery/review timestamps separate.
+
+Avoid:
+Never infer a job's publication date from when the source was scanned or manually reviewed. Include the null-plus-known-discovery fixture in the repository tests and verify the visible detail state at 1366x768.
+
+Affected modules:
+`src/lib/supabase/admin.ts`, `src/lib/jobs/repository.ts`, `src/app/jobs/[id]/page.tsx`, `src/lib/jobs/repository.test.ts`.
+
+Status: Code correction published; local database/UI revalidation required.
+
+Last updated: 2026-11-19.
+

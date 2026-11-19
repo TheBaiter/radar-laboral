@@ -166,7 +166,7 @@ export async function persistJobs(jobs: NormalizedJob[]): Promise<{ insertedOrUp
             title: job.title, company_name: job.company, location_text: job.location,
             work_mode: job.workMode, salary_text: job.salary, canonical_url: url,
             original_url: job.url, description_text: job.description, tags: job.tags,
-            published_at: job.postedAt,
+            ...(job.postedAt === "1970-01-01T00:00:00.000Z" ? {} : { published_at: job.postedAt }),
             last_seen_at: now, updated_at: now,
           }
         : { last_seen_at: now, updated_at: now };
@@ -183,7 +183,7 @@ export async function persistJobs(jobs: NormalizedJob[]): Promise<{ insertedOrUp
         title: job.title, company_name: job.company, location_text: job.location,
         work_mode: job.workMode, salary_text: job.salary, canonical_url: url,
         original_url: job.url, description_text: job.description, tags: job.tags,
-        published_at: job.postedAt, discovered_at: job.discoveredAt,
+        published_at: job.postedAt === "1970-01-01T00:00:00.000Z" ? null : job.postedAt, discovered_at: job.discoveredAt,
         last_seen_at: now, is_active: true, is_new: true,
       };
       const { data: inserted, error } = await client.from("jobs").insert(row).select("id").single();

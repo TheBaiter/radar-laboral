@@ -43,7 +43,7 @@ function mapRow(row: Record<string, unknown>): Job | null {
     location: String(row.location_text ?? "No informado"),
     workMode: (row.work_mode as Job["workMode"]) ?? "No informado",
     salary: row.salary_text ? String(row.salary_text) : null,
-    postedAt: String(row.published_at ?? row.discovered_at ?? "1970-01-01T00:00:00.000Z"),
+    postedAt: String(row.published_at ?? "1970-01-01T00:00:00.000Z"),
     discoveredAt: String(row.discovered_at ?? "1970-01-01T00:00:00.000Z"),
     url: String(row.canonical_url ?? row.original_url ?? ""),
     description: String(row.description_text ?? ""),

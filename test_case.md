@@ -1551,3 +1551,10 @@ Source changes:
 For acceptance: in PC checkout read `AGENTS.md` and routed docs; run conventions, lint, typecheck, Vitest, coverage, build and demo validation; verify missing, invalid, large, symlink-escaped, and non-staging paths; preview one synthetic batch and verify 0 network/DB writes; run on isolated local Supabase using a manually reviewed URL, verify stable URL, source `manual-review`, dedupe upon replay, and display without wrongly claiming live freshness. Obtain read-only reviewer report(s), amend error memory only for reproducible failures, update this log and the QA issue with exact command outputs before marking PASS.
 
 Provider portal research (2026-11-19): LinkedIn https://www.linkedin.com/legal/user-agreement; Bumeran https://www.bumeran.com.ar/terminos-y-condiciones; Computrabajo https://ar.computrabajo.com/avisolegal/ . No code to automate restricted sites was authored.
+
+### Data-quality correction in the same implementation checkpoint
+
+Static inspection of the existing code discovered a provenance bug: unknown `postedAt` values could be stored as the 1970 sentinel; on DB null the catalog projection used `discovered_at` as though it were `published_at`. This change now writes unknown publication as SQL null and displays `No informada` rather than inventing a posting date. TC-208 covers an explicit null publication plus known discovery timestamp. A manual re-import with missing posting time must preserve an existing known publication date. See SB011.
+
+QA status remains PARTIAL: local Supabase insert/update, date display at 1366x768 and the complete project gate were not executed in this GitHub-only authoring session; verify locally in issue #39.
+

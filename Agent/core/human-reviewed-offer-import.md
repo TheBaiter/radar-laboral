@@ -32,7 +32,7 @@ The importer consumes **only** a local JSON file inside the existing git-ignored
 ```
 This is **fictional sample data**; it must never be included in real success counts. URLs, title and company are mandatory. Location, work mode, published date and short tech tags are optional, and may be included **only when established by the supplied evidence**. No description, copied job body, account identifiers, personal scores, applicant data, cookies, tokens or CV are accepted. `reviewedAt` is the supplied observation time, not an independent verified publication date.
 
-The importer generates a stable SHA-256 URL identity, normalizes tracking parameters using the existing canonicalizer, sets source=`manual-review`, and passes the result through the existing `prepareJobBatch` and `persistJobs`. The original URL identifies the website; source identity refers to **manual entry**, not an active scraper.
+The importer generates a stable SHA-256 URL identity, normalizes tracking parameters using the existing canonicalizer, sets source=`manual-review`, and passes the result through the existing `prepareJobBatch` and `persistJobs`. Missing publication dates remain unknown: the database stores `published_at = NULL` (never the review time), and the detail page displays `No informada`. A repeat import without a known publication date must not erase a date previously observed with evidence. The original URL identifies the website; source identity refers to **manual entry**, not an active scraper.
 
 ## Usage on the local PC
 Save a locally reviewed file inside the ignored staging directory, for example `data/agent-staging/reviewed-offers.json`:
