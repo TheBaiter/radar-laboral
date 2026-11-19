@@ -35,6 +35,7 @@ describe("offer selection/external evidence boundaries", () => {
     };
     expect(externalStatusWriteSchema.safeParse(base).success).toBe(false);
     expect(externalStatusWriteSchema.safeParse({ ...base, reasonCode: "technical_failure" }).success).toBe(true);
+    expect(externalStatusWriteSchema.safeParse({ ...base, reasonCode: "reply_observed" }).success).toBe(false);
     expect(externalStatusWriteSchema.safeParse({ ...base, externalStatus: "sent_by_external_operator", reasonCode: "technical_failure" }).success).toBe(false);
     expect(externalStatusWriteSchema.safeParse({ ...base, externalStatus: "interview" }).success).toBe(false);
   });

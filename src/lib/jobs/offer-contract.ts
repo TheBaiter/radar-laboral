@@ -39,6 +39,9 @@ export const externalStatusWriteSchema = z.object({
   if (needsReason !== Boolean(value.reasonCode)) {
     context.addIssue({ code: "custom", path: ["reasonCode"], message: "El motivo es obligatorio solamente en estados de incidente" });
   }
+  if (needsReason && value.reasonCode === "reply_observed") {
+    context.addIssue({ code: "custom", path: ["reasonCode"], message: "Motivo incompatible con incidente" });
+  }
   if (value.evidenceSource === "gmail" && value.channel !== "email") {
     context.addIssue({ code: "custom", path: ["channel"], message: "La evidencia Gmail requiere canal email" });
   }

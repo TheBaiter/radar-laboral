@@ -156,10 +156,11 @@ export async function getExternalStatus(jobId: string) {
   if (jobError) throw mapCatalogError(jobError);
   if (!job) throw new CatalogError("OFFER_NOT_FOUND", "Oferta no encontrada");
   const { data, error } = await client.from("offer_external_status")
-    .select("status,channel,evidence_source,reason_code,observed_at,version")
+    .select("status,channel,evidence_source,evidence_ref,attempt_id,reason_code,observed_at,version")
     .eq("job_id", id.data).maybeSingle();
   if (error) throw mapCatalogError(error);
   return { version: 1 as const, origin: "supabase" as const, jobId: id.data, externalStatus: data?.status ?? null,
     channel: data?.channel ?? null, evidenceSource: data?.evidence_source ?? null,
+    evidenceRef: data?.evidence_ref ?? null, attemptId: data?.attempt_id ?? null,
     reasonCode: data?.reason_code ?? null, observedAt: data?.observed_at ?? null, statusVersion: data?.version ?? 0 };
 }
