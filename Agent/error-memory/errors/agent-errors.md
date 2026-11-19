@@ -58,6 +58,31 @@ test_case.md, AGENTS.md
 Last updated:
 2026-11-09
 
+## AG013 - Markdown backticks broke a GitHub comment wrapper
+
+Category:
+Agent tool orchestration errors
+
+Keywords:
+JavaScript template literal, Markdown, GitHub issue comment, escaping
+
+Symptoms:
+The first attempt to prepare the issue comments failed with a JavaScript syntax error because Markdown backticks were embedded directly inside a template literal.
+
+Root cause:
+The tool payload was assembled as JavaScript source without escaping the Markdown delimiters.
+
+Fix:
+Reran the comment operation with plain text labels and no embedded template-literal backticks; all three comments were then created successfully.
+
+Avoid:
+When building long Markdown payloads in a JavaScript tool wrapper, either escape delimiter characters or use a string representation that cannot collide with the payload markup.
+
+Affected tools or modules:
+functions.exec JavaScript wrapper, GitHub issue comments.
+
+Last updated: 2026-11-19
+
 ## AG005 - npm 11 consumes custom script flags as config
 
 Category:

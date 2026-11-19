@@ -1373,4 +1373,4 @@ The real Supabase verifier runs the local `scripts/offer-cli.ts` subprocess with
 
 ### Final gate status at this checkpoint
 
-This section supersedes the earlier blocked checkpoint above. The real Supabase, SQL, concurrency, idempotency, history, inactive-offer, deletion, CLI, demo, and exact desktop evidence are present. Final issue closure remains pending only the publication commit and verification of the returned GitHub issue states; the host receipt limitation and intentionally skipped mobile scope are documented non-blocking gaps.
+This section supersedes the earlier blocked checkpoint above. The real Supabase, SQL, concurrency, idempotency, history, inactive-offer, deletion, CLI, demo, and exact desktop evidence are present. The implementation is published as `b77ea16` with documentation at `8e60c97`; GitHub verification confirmed #33, #18, and #19 closed with reason `completed` on 2026-11-19. The host receipt limitation and intentionally skipped mobile scope remain documented non-blocking gaps.
