@@ -51,3 +51,14 @@ These calls use the **same** `executeCollection` planner, filter contract, norma
 5. Verify selected-source without board is blocked; all-enabled without boards remains compatible with five native sources; query/location/mode filters, redirect/size limits and failed board isolation.
 6. Test /settings save vs run, validation, disabled buttons, feedback, desktop `1366x768` screenshot, no console errors and no scope drift. Document exact commands, output, dates and screenshots in `test_case.md`; read-only subagent review required.
 7. If the environment cannot run a check, mark it `PARTIAL` or `BLOCKED`, with instructions for the local agent. Never claim PASS based on repository inspection alone.
+
+## Local validation rerun - 2026-11-19
+
+- **Owner:** Radar Laboral.
+- **Reason:** validate public ATS collection, normalization, source provenance, manual CLI behavior and the catalog settings form for issue #32.
+- **Out-of-scope check:** no CV, Gmail/Drive, personal scoring, application sending, recurring scheduler, or live Apify/credits.
+- Real read-only board probes and isolated staging passed for Greenhouse `greenhouse` (5 received, 5 valid, 5 unique), Lever `leverdemo` (5, 5, 5), and Ashby `cursor` (5, 5, 5). The Ashby connector now retries without optional compensation when a board returns 404 for the compensation query; compensation remains null when the fallback payload omits it.
+- The larger Ashby board `Ashby` exceeded the connector's 4,000,000-byte response bound and was isolated as a connector failure. This is recorded as a bounded-response limitation, not as a successful collection claim.
+- Final local gates passed: conventions, lint, typecheck, 155 unit tests, 100% coverage across 27 modules, production build, and demo snapshot validation.
+- `verify:supabase` remains `PARTIAL`: this checkout has no configured project-local Supabase instance or credentials. No unrelated Docker database was used, and no write or dedupe claim is made. Repeat-write verification must be rerun after the local Supabase environment is supplied.
+- Desktop settings smoke passed on the available controlled browser surface for save, invalid-board feedback, and the explicit search error state. The exact 1366x768 measurement and host preflight receipt were unavailable, so visual status remains `PARTIAL`; mobile remains out of scope.

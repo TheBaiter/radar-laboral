@@ -1021,3 +1021,76 @@ This is the earlier remote-review snapshot. Its pending-validation statements ar
 Required gate: `npm ci`, `npm run validate:conventions`, `npm run lint`, `npm run typecheck`, `npm test`, `npm run test:coverage`, `npm run build`, `npm run demo:validate`; fixed-host and malformed slug tests; real public board smoke for each provider with validated slugs; Supabase source/job/source_runs persistence and dedupe twice; /settings interaction and 1366x768 screenshot; one or two read-only reviewer reports.
 
 **No authorization** to run paid Actors, scrape LinkedIn, Computrabajo or Bumeran, schedule collection or send job applications.
+
+## 2026-11-19 - Issue #32 local ATS and settings validation
+
+### Preflight and intended outcome
+
+- Owner: Radar Laboral.
+- Reason: prove the catalog-only collection path for public Greenhouse, Lever and Ashby boards, technical search criteria, Supabase persistence readiness, deduplication behavior, and the /settings form required by issue #32.
+- Out-of-scope check: no CV, Gmail/Drive, personal scoring, application sending, recurring scheduler, GitHub Actions, or live Apify/credits.
+- Intended outcome: make the issue reproducible with executable gates, real read-only public board evidence, UI feedback evidence, an independent review, and an honest disposition for any environment-dependent gate.
+- Reuse decision: REUSE the existing connector factory, shared collection planner, Zod search contract, settings form, structured logger, and Supabase repository. The only runtime change in this lot is the bounded Ashby fallback for an optional compensation query; no new UI dependency or parallel collector was added.
+
+### Commands and results
+
+| Command | Result | Evidence |
+| --- | --- | --- |
+| `npm ci` | PASS | Locked dependencies installed; deprecation warnings only. |
+| `npm run validate:conventions` | PASS | `conventions.passed`, 95 files scanned. |
+| `npm run lint` | PASS | No ESLint errors or warnings after the typed mock cleanup. |
+| `npm run typecheck` | PASS | `tsc --noEmit` completed successfully. |
+| `npm test` | PASS | 32 files, 155 tests passed. |
+| `npm run test:coverage` | PASS | 100% statements (808/808), branches (813/813), functions (158/158), lines (629/629); 27 modules fully covered. |
+| `npm run build` | PASS | Next.js 16.4.6 production build completed; all App Router routes generated. |
+| `npm run demo:validate` | PASS | Demo snapshot validated: 5 jobs, 3 demo sources. |
+| `git diff --check` | PASS | No whitespace errors in the final diff. |
+| `npm run verify:supabase` | PARTIAL/BLOCKED | Exit 1 with `Configure la instancia Supabase local`; this checkout has no project-local Supabase configuration or credentials. |
+
+The first post-`npm ci` gate attempt was not accepted as evidence because the Windows wrapper briefly reported missing local executables while installation was settling. The full battery above was rerun after checking the installed `.bin` tools. The package wrapper also did not preserve arbitrary `npm run ... -- --flag` arguments on this npm 11/Windows setup; real collector probes therefore used the direct local `npx tsx scripts/collect.ts` binary and verified the staged JSON output.
+
+### Real public board evidence
+
+All probes were read-only GET requests against official public endpoints. No application endpoint, login, restricted scraping, or Apify Actor was used.
+
+| ATS | Board | Public source | Collection evidence |
+| --- | --- | --- | --- |
+| Greenhouse | `greenhouse` | https://boards-api.greenhouse.io/v1/boards/greenhouse/jobs?content=true | HTTP 200; real board returned 27 jobs. Collection staged 5 received, 5 valid, 5 unique, 0 invalid, 0 duplicates. |
+| Lever | `leverdemo` | https://api.lever.co/v0/postings/leverdemo?skip=1&limit=3&mode=json | HTTP 200; official public example board returned postings. Collection staged 5 received, 5 valid, 5 unique, 0 invalid, 0 duplicates. |
+| Ashby | `cursor` | https://api.ashbyhq.com/posting-api/job-board/cursor | HTTP 200 on the fallback URL; collection staged 5 received, 5 valid, 5 unique, 0 invalid, 0 duplicates. |
+
+The Ashby connector first requests `includeCompensation=true`. Some public boards reject that optional query with 404, so it now retries the same fixed board URL without the query and continues through the existing Zod normalization. The larger `Ashby` board was also probed and exceeded the existing 4,000,000-byte response bound; that failure was isolated and is not counted as a successful board run. Tests added for this lot are `TC-182`, `TC-183`, and `TC-184`; the existing ATS contract cases `TC-170` through `TC-181` remain green.
+
+### Settings form and visual QA
+
+- Local dev server: direct `npx next dev --hostname localhost --port 3100` with `RADAR_DATA_MODE=demo`; stopped after the smoke.
+- `/settings` rendered the technical criteria, source selection, ATS board textarea, save action, and explicit search action.
+- Valid `greenhouse:greenhouse` configuration saved and showed the inline message that saving does not start a search.
+- Invalid `https://evil.test` board showed the contextual validation message with the accepted ATS format. The textarea now receives `aria-invalid` and an `aria-describedby` reference to the save feedback when this error is active.
+- Explicit search without configured Supabase showed `Supabase no esta configurado; la UI no inicia una recopilacion descartable.` and the server returned `POST /api/collections/run 503`; no collection was started.
+- The controlled desktop browser capture showed no overlap, clipping, hidden action text, stale image, or irrelevant scope copy. The available screenshot surface was approximately 1265x710 and did not expose a measurable exact 1366x768 viewport. The intensive UI preflight receipt was `UNVERIFIED` because the host trace was unavailable. Visual QA status is therefore `PARTIAL`, not an exact-size PASS. Mobile/responsive QA was intentionally skipped by the repository contract.
+- No automated component test harness exists for `SettingsForm`; contract tests cover serialization and the runtime smoke covers the save/error/run states. This remains a documented UI coverage gap.
+
+### Supabase and deduplication gate
+
+- `npm run verify:supabase` was run and failed before any write because the project-local Supabase configuration is absent.
+- The Docker containers visible in the environment belonged to unrelated workspaces and were not used. No jobs, `job_sources`, or `source_runs` rows were written or inspected through an unrelated database.
+- The schema audit confirms canonical dedupe constraints remain in `supabase/migrations/0001_initial.sql`: jobs are unique by `(source, external_id)` and by `canonical_url`; source links are unique by `(source_id, external_id)`. The verification script is ready to persist the synthetic batch twice, check one canonical job and its two source links, repeat concurrently, switch to Supabase repository mode, then clean only its synthetic rows.
+- Required evidence is still missing: one configured local Supabase manual collection followed by a repeated identical search and row-count comparison. This gate remains `PARTIAL/BLOCKED` pending the project-local instance and credentials.
+
+### Scope and regression audit
+
+- Inspected the final diff, routes, database migrations, UI text, tests, and build route manifest. No new CV, identity, application, scoring, Gmail/Drive, scheduler, or Apify behavior was added.
+- Legacy `evaluation`, `match_score`, `applications`, and `search_profiles` structures remain inert compatibility-only data. They were not populated, broadened, or destructively removed.
+- `oferta laboral` remains a listing in the catalog. `postulacion` remains an external submitted action and is not represented by this validation.
+- Error memory updated for npm 11 flag forwarding, the PowerShell `$host` automatic variable, and unavailable host-trace UI preflight receipts.
+
+### Independent review
+
+- Reviewer A `Peirce` (architecture, tests, data flow, simplification and readability): `PARTIAL`. Confirmed the focused Ashby fallback, test coverage, public-board probes, schema constraints, and catalog-only scope; identified the Supabase/exact-viewport blockers and recommended `finally` cleanup for `TC-183`, which was fixed before the final gate.
+- Reviewer B `Nietzsche` (product intent, language, hierarchy, accessibility and UI/UX): `PARTIAL`. Confirmed catalog-only scope, labels/grouping, inline feedback and no visible overlap; identified the exact viewport/preflight limitation and the missing component-level automation gap. The accessibility association for ATS board errors was fixed before final gates.
+- Missing reviewer output is reduced coverage, not approval. The final disposition remains `PARTIAL` while the Supabase and exact viewport gates remain unavailable.
+
+### Final disposition
+
+`PARTIAL` for issue #32. All local static, unit, coverage, build, demo, real public-board, and settings interaction checks completed with evidence. Do not close the issue yet: real Supabase persistence/repeat dedupe and exact measured 1366x768 visual QA require external environment support. Keep the issue open and rerun only those gates when the project-local Supabase instance and measured desktop capture are available.

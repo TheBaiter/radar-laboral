@@ -148,6 +148,7 @@ export function SettingsForm() {
 
   const hasUnsavedChanges = savedValues !== null && JSON.stringify(values) !== JSON.stringify(savedValues);
   const invalidLimit = !Number.isInteger(values.limit) || values.limit < 1 || values.limit > 100;
+  const atsBoardError = saveFeedback?.tone === "error" && (saveFeedback.text.startsWith("Tablero ATS invalido") || saveFeedback.text.includes("Cada ATS seleccionado requiere"));
   const canRun = savedValues !== null && !hasUnsavedChanges && !invalidLimit;
 
   return <form className="space-y-4" onSubmit={(event) => { event.preventDefault(); void runSearch(); }}>
@@ -219,7 +220,7 @@ export function SettingsForm() {
       </fieldset>
       <div className="mt-5 rounded-xl bg-[var(--surface-soft)] p-4">
         <label htmlFor="ats-boards" className="field-label">Tableros públicos de empresas (Greenhouse, Lever, Ashby)</label>
-        <textarea id="ats-boards" className="field-input mt-2 min-h-[100px] w-full" value={values.atsBoards ?? ""} onChange={(event) => updateValue("atsBoards", event.target.value)} placeholder={"greenhouse:empresa\nlever:empresa\nlever-eu:empresa\nashby:empresa"} aria-describedby="ats-boards-help" />
+        <textarea id="ats-boards" className="field-input mt-2 min-h-[100px] w-full" value={values.atsBoards ?? ""} onChange={(event) => updateValue("atsBoards", event.target.value)} placeholder={"greenhouse:empresa\nlever:empresa\nlever-eu:empresa\nashby:empresa"} aria-invalid={atsBoardError} aria-describedby={atsBoardError ? "ats-boards-help save-feedback" : "ats-boards-help"} />
         <p id="ats-boards-help" className="mt-2 text-[11px] leading-5 text-[var(--ink-muted)]">Un tablero por línea; utilizá el identificador real de la página de empleos de la empresa. Se guardan solo referencias públicas en este navegador. No se consultan automáticamente.</p>
       </div>
       <p id="sources-help" className="mt-4 border-t border-[var(--line)] pt-4 text-[11px] leading-5 text-[var(--ink-muted)]">Las palabras clave, ubicaciones y modalidades pueden tener cobertura parcial según la fuente. Si una fuente seleccionada no puede aplicar un filtro exactamente, la búsqueda se bloquea; con todas las fuentes, esa fuente se omite y el resultado lo informa. Los ATS necesitan tableros concretos. El filtro de ubicación compara texto publicado y no garantiza elegibilidad laboral. LinkedIn continúa no disponible; Apify y scraping general siguen bloqueados.</p>
@@ -231,7 +232,7 @@ export function SettingsForm() {
         <p className="text-[12px] font-semibold">La búsqueda usa la última configuración guardada.</p>
         <p className="mt-1 text-[11px] leading-5 text-[var(--ink-muted)]">Guardar conserva criterios en este navegador. Buscar solicita persistencia real y registra la ejecución técnica.</p>
         {hasUnsavedChanges && <p className="mt-2 text-[11px] text-[#a56129]" role="status">Hay cambios sin guardar.</p>}
-        {saveFeedback && <p className={`mt-2 text-[11px] ${saveFeedback.tone === "error" ? "text-[#a04b3c]" : "text-[var(--signal-dark)]"}`} role="status">{saveFeedback.text}</p>}
+        {saveFeedback && <p id="save-feedback" className={`mt-2 text-[11px] ${saveFeedback.tone === "error" ? "text-[#a04b3c]" : "text-[var(--signal-dark)]"}`} role="status">{saveFeedback.text}</p>}
         {runFeedback && <p className={`mt-2 text-[11px] ${runFeedback.tone === "error" ? "text-[#a04b3c]" : "text-[var(--signal-dark)]"}`} role="status" aria-live="polite">{runFeedback.text}</p>}
       </div>
       <div className="flex flex-wrap gap-2">

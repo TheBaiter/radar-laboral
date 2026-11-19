@@ -58,6 +58,32 @@ PowerShell, `Invoke-WebRequest`
 Last updated:
 2026-11-10
 
+## PS007 - `$host` cannot be used as a loop variable
+
+Category:
+PowerShell and Windows command errors
+
+Keywords:
+PowerShell, automatic variable, host, loop variable
+
+Symptoms:
+A loop assigning a board value to `$host` failed with `Cannot overwrite variable Host because it is read-only or constant`.
+
+Root cause:
+PowerShell variable names are case-insensitive and `$Host` is a built-in read-only automatic variable.
+
+Fix:
+Use a task-specific name such as `$leverHost` or `$boardName`.
+
+Avoid:
+Do not reuse automatic variable names for temporary values, even when the spelling or casing appears different.
+
+Affected tools or modules:
+PowerShell, web request validation loops
+
+Last updated:
+2026-11-19
+
 ## PS005 - Inline Node regex escaping failed through the PowerShell wrapper
 
 Category:

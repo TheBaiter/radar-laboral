@@ -155,8 +155,16 @@ async function leverJobs(board: AtsBoardConfig, context: ConnectorContext): Prom
 }
 
 async function ashbyJobs(board: AtsBoardConfig, context: ConnectorContext): Promise<NormalizedJob[]> {
-  const url = `https://api.ashbyhq.com/posting-api/job-board/${encodeURIComponent(board.board)}?includeCompensation=true`;
-  const response = z.object({ jobs: z.array(z.unknown()) }).parse(await getPublicBoardJson(url, context.signal));
+  const baseUrl = `https://api.ashbyhq.com/posting-api/job-board/${encodeURIComponent(board.board)}`;
+  let raw: unknown;
+  try {
+    raw = await getPublicBoardJson(`${baseUrl}?includeCompensation=true`, context.signal);
+  } catch (error) {
+    if (!(error instanceof ConnectorHttpError) || error.status !== 404) throw error;
+    // Compensation is optional in Ashby's public contract; some boards reject the query parameter.
+    raw = await getPublicBoardJson(baseUrl, context.signal);
+  }
+  const response = z.object({ jobs: z.array(z.unknown()) }).parse(raw);
   const result: NormalizedJob[] = [];
   for (const entry of response.jobs) {
     const parsed = ashbyItemSchema.safeParse(entry);

@@ -61,6 +61,32 @@ src/app/layout.tsx, tsconfig.json
 Last updated:
 2026-11-18
 
+## FE004 - UI preflight receipt unavailable without host trace
+
+Category:
+Frontend and visual QA errors
+
+Keywords:
+UI preflight, visual QA, host trace, viewport, evidence
+
+Symptoms:
+The UI preflight diagnostic returned `UNVERIFIED` because the host-owned trace or receipt path was unavailable, even though the page could be rendered and inspected in the controlled browser.
+
+Root cause:
+The diagnostic depends on host trace artifacts that are not produced in every desktop session; the browser surface also did not expose an exact 1366x768 measurement.
+
+Fix:
+Record the rendered interaction evidence and mark the exact preflight/viewport gate as `PARTIAL` until a host trace and measured viewport are available.
+
+Avoid:
+Do not fabricate a receipt or claim exact viewport compliance from an approximate screenshot.
+
+Affected tools or modules:
+UI preflight diagnostic, controlled browser, desktop visual QA
+
+Last updated:
+2026-11-19
+
 ## FE003 - React effect initialization rejected by the hooks lint rule
 
 Category:

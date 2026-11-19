@@ -90,6 +90,35 @@ package.json, package-lock.json
 Last updated:
 2026-11-09
 
+## NPM009 - npm 11 did not preserve collect flags on Windows
+
+Category:
+Node and npm errors
+
+Keywords:
+npm 11, collect, CLI flags, argument forwarding, Windows
+
+Symptoms:
+`npm run collect -- --sources ... --output ...` emitted npm option warnings and the collector received positional values instead of the intended named flags.
+
+Root cause:
+The installed npm 11 Windows wrapper parsed the script arguments instead of forwarding the flag/value pairs intact.
+
+Fix:
+Use the direct local binary (`npx tsx scripts/collect.ts ...`) for this environment after confirming the package script itself remains covered by automated tests. Inspect the printed argv and staged output before accepting the run as evidence.
+
+Avoid:
+Do not infer a connector or collector defect from a wrapper invocation until the actual arguments received by the script and the output file are verified.
+
+Affected tools or modules:
+npm 11, PowerShell, `scripts/collect.ts`
+
+Related files:
+package.json, Agent/core/env-scripts-quality.md, test_case.md
+
+Last updated:
+2026-11-19
+
 ## NPM006 - tsx child spawn returned UNKNOWN after local browser/server churn
 
 Category:

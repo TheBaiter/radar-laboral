@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { searchSourceCatalog } from "./search-catalog";
 
 describe("catalogo de fuentes de busqueda", () => {
@@ -14,5 +14,16 @@ describe("catalogo de fuentes de busqueda", () => {
       methods: ["api"],
       provider: "native",
     });
+  });
+
+  it("TC-183 fails fast when a required ATS catalog entry is missing", async () => {
+    vi.resetModules();
+    vi.doMock("../connectors/catalog", () => ({ connectorCatalog: [] }));
+    try {
+      await expect(import("./search-catalog")).rejects.toThrow("Falta el catalogo de fuente ATS");
+    } finally {
+      vi.doUnmock("../connectors/catalog");
+      vi.resetModules();
+    }
   });
 });

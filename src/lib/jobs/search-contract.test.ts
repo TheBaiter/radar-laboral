@@ -39,4 +39,13 @@ describe("contrato versionado de busqueda", () => {
     expect(() => parseSearchCriteria({ version: 1, sourceMode: "selected-sources", sources: [] })).toThrow("Configuracion de busqueda invalida");
     expect(searchCriteriaSchema.safeParse({ version: 1, locations: ["Argentina", "Argentina"] }).success).toBe(true);
   });
+
+  it("TC-182 rejects duplicate ATS boards after normalization", () => {
+    expect(() => parseSearchCriteria({
+      version: 1,
+      sourceMode: "selected-sources",
+      sources: ["lever"],
+      providerOptions: { atsBoards: [{ source: "lever", board: "Team" }, { source: "lever", board: "team" }] },
+    })).toThrow("Tableros duplicados");
+  });
 });
