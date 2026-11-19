@@ -119,6 +119,35 @@ package.json, Agent/core/env-scripts-quality.md, test_case.md
 Last updated:
 2026-11-19
 
+## NPM010 - Parallel quality commands caused a transient Vitest timeout
+
+Category:
+Node and npm error patterns
+
+Keywords:
+Vitest, test timeout, parallel npm commands, CPU contention, Windows
+
+Symptoms:
+Running lint, typecheck, and the unit suite concurrently caused one existing `TC-051` test to exceed Vitest's 5-second timeout; the same suite passed when rerun alone.
+
+Root cause:
+Multiple Node worker pools and ESLint competed for local process/CPU resources. The failure was orchestration contention, not a source assertion failure.
+
+Fix:
+Rerun the failed suite serially from a clean command boundary. The isolated `npm test` and `npm run test:coverage` runs passed.
+
+Avoid:
+Do not treat a timeout under parallel quality-command load as a code regression until the failed command passes in isolation. Keep CPU-sensitive test and build gates serial when recording final evidence.
+
+Affected tools or modules:
+npm, Vitest, ESLint, PowerShell
+
+Related files:
+`test_case.md`, `Agent/core/env-scripts-quality.md`
+
+Last updated:
+2026-11-19
+
 ## NPM006 - tsx child spawn returned UNKNOWN after local browser/server churn
 
 Category:

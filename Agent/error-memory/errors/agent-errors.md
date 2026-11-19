@@ -285,6 +285,32 @@ Agent/core/env-scripts-quality.md, test_case.md
 Last updated:
 2026-11-19
 
+## AG014 - Synthetic write counter was confused with a real side effect
+
+Category:
+Simulation contract and product-boundary errors
+
+Keywords:
+external operator simulation, radarWrites, modeled persistence, side effects, synthetic fixture
+
+Symptoms:
+The recovery case for a catalog-write retry incremented the emitted `radarWrites` counter, contradicting the simulator contract that all external and Radar side effects remain zero.
+
+Root cause:
+The fixture used one counter for both a modeled recovery decision and a real Radar persistence operation.
+
+Fix:
+Track modeled catalog writes in a separate `simulatedCatalogWrites` counter and keep `radarWrites` reserved for actual persistence. The simulator has no actual persistence call, so its emitted counter stays zero.
+
+Avoid:
+Keep simulation observations separate from side-effect counters and assert both independently.
+
+Affected tools or modules:
+PowerShell, `Agent/tools/external-operator-simulation.ps1`
+
+Last updated:
+2026-11-19
+
 ## AG012 - Supabase integration environment leaked into demo tests
 
 Category:

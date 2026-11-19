@@ -109,6 +109,58 @@ PowerShell, `Agent/tools/external-operator-simulation.ps1`
 Last updated:
 2026-11-19
 
+## PS013 - PSCustomObject rejected by IDictionary parameter
+
+Category:
+PowerShell and Windows command errors
+
+Keywords:
+PowerShell, PSCustomObject, IDictionary, parameter binding, synthetic simulation
+
+Symptoms:
+The simulator stopped before running its cases when a preparation or authorization result returned by a helper was passed to a parameter typed as `IDictionary`.
+
+Root cause:
+PowerShell helper contracts returned `PSCustomObject`, while the receiving parameter required an ordered dictionary. Parameter binding does not guarantee conversion between those shapes.
+
+Fix:
+Type parameters that consume helper results as `PSObject` (or use one consistent result shape) and keep `IDictionary` only for ordered fixture inputs.
+
+Avoid:
+Do not mix `PSCustomObject` return values with dictionary-only parameter contracts without an explicit conversion.
+
+Affected tools or modules:
+PowerShell, `Agent/tools/external-operator-simulation.ps1`
+
+Last updated:
+2026-11-19
+
+## PS014 - OrderedDictionary has no Clone method
+
+Category:
+PowerShell and Windows command errors
+
+Keywords:
+PowerShell, OrderedDictionary, Clone, synthetic message fixture
+
+Symptoms:
+The simulator failed while creating response variants because an ordered dictionary fixture did not expose the expected `Clone()` method.
+
+Root cause:
+The fixture used `System.Collections.Specialized.OrderedDictionary`, whose PowerShell surface is not the same as a cloneable hashtable.
+
+Fix:
+Copy only the explicit fixture fields through a small helper before changing a synthetic message variant.
+
+Avoid:
+Do not assume every dictionary-like PowerShell value supports `Clone()`. Prefer an explicit copy function for deterministic fixtures.
+
+Affected tools or modules:
+PowerShell, `Agent/tools/external-operator-simulation.ps1`
+
+Last updated:
+2026-11-19
+
 ## PS009 - Invoke-WebRequest error response was read with the wrong API
 
 Category:

@@ -129,7 +129,7 @@ Use `--evidence-source gmail` only when Gmail access was independently verified 
 8. For a verified bounce, report `delivery_failed` with `--reason-code delivery_failure`. For a technical failure, use `failed` with `technical_failure`. For an explicit operator cancellation, use `cancelled` with `operator_cancelled`. For a human decision still required, use `manual_action_required` with `operator_confirmation_required`.
 9. If the external action times out, keep `unknown_send_outcome` transient and reconcile before any retry. If the external action succeeded but the Radar write failed, keep `sent_but_not_recorded` transient and retry only the catalog write after reconciliation.
 
-Synthetic preparation record (safe to keep in a local scratchpad, never in Git):
+Synthetic preparation example (safe to keep in this documentation because it contains no private data; a real transient record must never be committed to Git):
 
 ```json
 {
@@ -208,9 +208,11 @@ Run the deterministic, no-network simulator from the repository root:
 
 ```powershell
 pwsh -NoProfile -File Agent/tools/external-operator-simulation.ps1 -Scenario all
+# Equivalent repository command:
+npm run external-operator:simulate
 ```
 
-It uses only synthetic IDs in memory and must emit one JSON object with `version=1`, `simulationOnly=true`, `sideEffects=[]`, `externalActions=0`, and `radarWrites=0`. The current fixture covers 28 cases: real-vs-demo origin, selected/active checks, capability separation, outage honesty, missing CV/recipient, draft-only preparation, explicit authorization and an authorized synthetic result, human reply correlation, auto-reply, bounce, rejection/interview distinction, wrong/pre-send/same-subject messages, no reply, idempotent replay, conflicting keys, timeout reconciliation, failed catalog recording, version conflict, hostile content, and redacted memory. `-Scenario preflight` and `-Scenario recovery` run focused subsets.
+It uses only synthetic IDs in memory and must emit one JSON object with `version=1`, `simulationOnly=true`, `sideEffects=[]`, `externalActions=0`, and `radarWrites=0`. The current fixture covers 28 cases: real-vs-demo origin, selected/active checks, independent capability probes, outage honesty, missing CV/invalid recipient, draft-only preparation, explicit authorization and an authorized synthetic result, human reply correlation with participants, auto-reply, bounce, rejection/interview distinction, wrong/pre-send/same-subject messages, no reply, idempotent replay, conflicting keys, confirmed and unconfirmed timeout reconciliation, idempotent catalog recovery, failed catalog recording, version conflict, hostile content, and redacted memory. Each case now derives its pass result from synthetic inputs, a decision function, and an observed result; no case is accepted by passing a literal `$true` to `Add-Case`. The script fails if a real side-effect counter becomes nonzero. Modeled catalog recovery writes are tracked separately from `radarWrites`, so the emitted side-effect counters remain zero. `-Scenario preflight` and `-Scenario recovery` run focused subsets.
 
 This simulation is evidence for the procedure logic only. It is not evidence that Gmail, Drive, a CV, an external sender, or a ChatGPT-to-localhost bridge is available.
 

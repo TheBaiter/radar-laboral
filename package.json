@@ -19,6 +19,7 @@
     "external-status:get": "tsx scripts/offer-cli.ts get",
     "external-status:update": "tsx scripts/offer-cli.ts status",
     "verify:offer-selections": "node --import tsx scripts/verify-offer-selections-supabase.ts",
+    "external-operator:simulate": "pwsh -NoProfile -File Agent/tools/external-operator-simulation.ps1 -Scenario all",
     "scrape:jobposting": "tsx scripts/scrape-jobposting.ts",
     "legacy:ingest": "tsx scripts/agent-ingest.ts",
     "verify:supabase": "node --import tsx scripts/verify-supabase.ts",

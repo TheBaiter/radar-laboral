@@ -1409,7 +1409,7 @@ The real Supabase CLI and status contract were not changed in this documentation
 | Issue | Procedural/synthetic result | Boundary and remaining claim |
 | --- | --- | --- |
 | #28 | PASS: preflight, capability matrix, real CLI consultation, pagination checks, selected/inactive handling, and consult-to-result synthetic flow are documented. | No claim that ChatGPT web can reach localhost or that a connector exists in every session. |
-| #29 | PASS: CV/recipient validation, draft-only preparation, explicit authorization, evidence-only status reporting, and no-send simulation are documented. | No real CV was read and no email or application was sent. |
+| #29 | PARTIAL: CV/recipient validation, draft-only preparation, explicit authorization, evidence-only status reporting, and no-send simulation are documented. | The required real vacancy/CV read-and-draft step remains blocked; no real CV was read and no email or application was sent. |
 | #30 | PASS: human reply, auto-reply, bounce, rejection/interview distinction, wrong thread, pre-send, same-subject, and no-reply simulations are documented. | No mailbox was searched; `reply_received` remains a correlated observation, not acceptance or rejection. |
 | #31 | PASS: memory separation, idempotency/version recovery, timeout handling, failed catalog write, hostile content, and resumable synthetic cases are documented. | No personal history or external audit trail was stored in `Agent/error-memory`. |
 
@@ -1447,3 +1447,92 @@ The real Supabase CLI and status contract were not changed in this documentation
 ### Final disposition for this slice
 
 The documentation and synthetic procedure criteria for #28, #30, and #31 are complete and do not add Radar runtime behavior. #29 remains open because its acceptance text also asks for evaluation with a real vacancy in read/draft mode; no authorized CV or external connector was available, and no real external action was attempted. No issue is closed by a simulated external action. Any closure comment must keep that distinction explicit.
+
+## 2026-11-19 - Issue #34 real synthetic assertions and #29 blocked disposition
+
+### Responsibility gate
+
+- Owner: `Radar Laboral` for the catalog boundary and deterministic procedure tooling; external preparation remains owned by an operator with separately verified permissions.
+- Reason: replace the 23 unconditional simulator case results with executable synthetic inputs, decisions, and observed results, while recording the real blocker for #29 without inventing an offer or CV.
+- Out-of-scope check: no CV, Gmail/Drive, personal scoring, application sending, recurring scheduler, GitHub Actions, live Apify/credits, mailbox access, or external message was used.
+
+### Issue #34 correction
+
+- Intended outcome: every one of the 23 formerly fixed `Add-Case ... $true` branches must fail when its synthetic decision or result is wrong.
+- Changed scope: `Agent/tools/external-operator-simulation.ps1`, `Agent/core/external-operator-boundary.md`, and reusable error memory only. No Radar runtime, route, migration, or UI was changed.
+- The simulator now models offer-origin/selection/active gates, independent capability probes, persistence outage behavior, CV and recipient preparation gates, draft-only preparation, explicit authorization, message/thread correlation, automatic replies, bounces, unsupported rejection/interview meanings, idempotency, conflicting keys, timeout reconciliation, failed catalog recording, optimistic-version conflicts, hostile content, and redacted memory.
+- The synthetic state tracks modeled catalog writes separately from real side effects. It emits `simulationOnly=true`, `sideEffects=[]`, `externalActions=0`, and `radarWrites=0`; no network, mailbox, CV, or sender is called.
+- Recipient validation rejects missing/blank references, unsupported channels, unverified records, and records without an official ATS/company/operator source. Thread correlation checks thread/header identity, sender, recipients, and time.
+- Recovery covers confirmed and unconfirmed timeout evidence, retries only the catalog write, and replays that write through the same idempotency receipt without incrementing the modeled write count.
+- Reusable errors recorded: `PS013` (PSCustomObject/IDictionary parameter mismatch), `PS014` (OrderedDictionary has no `Clone()`), and `AG014` (modeled write counter must not be reported as a real Radar side effect).
+- The first parallel final-gate attempt also reproduced `NPM010` (Vitest timeout under process contention); the isolated unit and coverage runs passed and the reusable prevention was recorded.
+
+### Executable evidence
+
+| Command | Result | Evidence |
+| --- | --- | --- |
+| `pwsh -NoProfile -File Agent/tools/external-operator-simulation.ps1 -Scenario all` | PASS | 28/28 cases; `failed=0`, `externalActions=0`, `radarWrites=0`, `sideEffects=[]`. |
+| `npm run external-operator:simulate` | PASS | Repository script wrapper produced the same 28/28 result and zero side-effect counters. |
+| `pwsh -NoProfile -File Agent/tools/external-operator-simulation.ps1 -Scenario preflight` | PASS | 11/11 cases; authorization, invalid recipient, missing CV, draft-only, outage, and origin gates are decision-backed. |
+| `pwsh -NoProfile -File Agent/tools/external-operator-simulation.ps1 -Scenario recovery` | PASS | 8/8 cases; correlation recovery, retries, conflicts, persistence failure, hostile content, and redacted memory are result-backed. |
+| `rg` scan of simulator `Add-Case` calls | PASS | 28 calls found; no `Add-Case "..." $true` fixed result remains. |
+| `npm run validate:conventions` | PASS | 106 files scanned; structured convention event passed. |
+| `npm run lint` | PASS | ESLint completed without errors. |
+| `npm run typecheck` | PASS | TypeScript completed without errors. |
+| `npm test` | PASS | 35 files, 173 tests passed in the isolated rerun. The first parallel attempt hit the recorded NPM010 timeout; it was not reused as evidence. |
+| `npm run test:coverage` | PASS | 100% statements/branches/functions/lines for the configured 27 modules: 808/808, 813/813, 158/158, 629/629. |
+| `npm run build` | PASS | Next.js 16.4.6 production build completed and generated the current route manifest. |
+| `npm run demo:validate` | PASS | Canonical demo snapshot validated: 5 offers and 3 sources. |
+| `git diff --check` | PASS | No whitespace errors after the final simulator, documentation, and package-script changes. |
+
+### Issue #29 exact disposition
+
+- Status: `BLOCKED` and remains open. No real/current selected offer was available from Radar in this checkout: `.env.local` was absent, and `npx tsx scripts/offer-cli.ts list --selection-state selected --limit 2 --json` returned one JSON error line with exit `6`, `PERSISTENCE_UNAVAILABLE`.
+- `data/demo/jobs.json` was not used as a substitute because demo offers are not evidence of real, current Radar offers.
+- No separately authorized CV or external CV connector was available in this session. Therefore no requirements comparison, CV adaptation, recipient verification, vacancy-specific message, or draft was created.
+- No email, ATS form, or other application channel was contacted. No recipient was invented. No synthetic fixture is being presented as #29 completion.
+- Do not close #29 from this repository change. Resume only after a real selected offer and an externally authorized CV are available, and keep any resulting draft outside Radar as required by the boundary contract.
+
+### Review record
+
+- Date: 2026-11-19.
+- Commit: pending publication of this correction.
+- Intended outcome: make the issue #34 simulator executable and honest, and keep #29's missing external prerequisites explicit.
+- User/system problem: the simulator could report passing cases without evaluating the behavior it claimed to protect.
+- Changed scope: one in-memory PowerShell simulator, routed boundary documentation, reusable PowerShell/agent error memory, and test evidence only.
+- Owner module or layer: `Agent/tools/external-operator-simulation.ps1` and the external-operator procedure documentation; no Radar runtime owner was changed.
+- Inputs and outputs: synthetic catalog, authorization, message, retry, conflict, and persistence fixtures in; one versioned JSON envelope out.
+- Side effects: none; the output asserts `sideEffects=[]`, `externalActions=0`, and `radarWrites=0`.
+- Public contract: deterministic synthetic evidence only; it does not create a Radar selection/status, draft, postulation, email, or external authorization.
+- Test case IDs: OPS-001 through OPS-028, CLI-NEG-001, and the issue #29 blocked-path evidence.
+- Existing capability check: reused the existing external-operator procedure and status contract; no second collector, application owner, or external connector was added.
+- Reuse decision: `REUSE` the existing simulator envelope, synthetic IDs, external-status vocabulary, and routed documentation; `CUSTOM` only the deterministic decision helpers needed to exercise the 23 previously fixed branches.
+- Generic work avoided: no new application workflow, Gmail/Drive connector, CV store, sender, mailbox scanner, scheduler, or UI surface.
+- Maintenance owner: external procedure tooling and its routed Agent documentation.
+- Dependency and accessibility impact: no dependency, route, UI, tooltip, toast, or accessibility change.
+- Structured logging owner and event names: none; the simulator emits JSON and does not add runtime diagnostics.
+- Result presentation decision: JSON envelope, because the gate is a CLI/tool contract and must be machine-checkable.
+- Reviewer count: 2 requested.
+- Reviewer A scope: architecture, modularity, tests, failures, gaps, simplification, and readability.
+- Reviewer B scope: intent, natural language, boundary, redundancy, ambiguity, and scope drift.
+- Reviewer reports received: `Locke` (architecture/tests) and `Parfit` (product/boundary), both read-only. Their initial findings were fixed and rerun below; neither report was treated as permission for external action.
+- Final reviewer outcome: `Locke PASS` and `Parfit PASS` after the corrections; no remaining findings were reported.
+
+#### Reviewer findings and disposition
+
+| ID | Severity | Finding | Disposition | Evidence |
+| --- | --- | --- | --- | --- |
+| R-OPS-005 | P1 | Recipient validation did not distinguish a verified recipient from a valid, officially sourced channel/reference. | Fixed with `Get-RecipientDecision` and a blank/unsupported/unofficial synthetic recipient. | `Agent/tools/external-operator-simulation.ps1`; preflight 11/11. |
+| R-OPS-006 | P1 | Response correlation did not validate sender and recipient participants. | Fixed by requiring opaque participant refs in addition to thread/header correlation. | `Agent/tools/external-operator-simulation.ps1`; response cases. |
+| R-OPS-007 | P2 | Unknown send evidence had no negative reconciliation case. | Fixed with mismatched/unconfirmed evidence that remains `manual_action_required` with `retrySend=false`. | `31-timeout-reconcile`; recovery 8/8. |
+| R-OPS-008 | P2 | Catalog-write recovery was not replay-tested for idempotency. | Fixed with a receipt ledger and a replay assertion that does not increment modeled writes. | `31-retry-catalog-write-only`; recovery 8/8. |
+| R-OPS-009 | P2 | The side-effect counters were emitted but not asserted before output. | Fixed with `Assert-NoRealSideEffects`; nonzero real counters now fail the simulator. | `external-operator-simulation.ps1`; all/preflight/recovery runs. |
+| R-OPS-010 | P2 | Capability separation was only a static map assertion. | Fixed with two independent synthetic probe calls and distinct probe IDs. | `28-capability-separation`; preflight 11/11. |
+| R-OPS-011 | P2 | The reusable gate was only a manual PowerShell command. | Fixed by adding `npm run external-operator:simulate` while keeping it out of cross-platform hooks. | `package.json`, `Agent/tools/README.md`. |
+| R-OPS-012 | P3 | A previous evidence section could be read as closing #29. | Fixed by changing the historical matrix to `PARTIAL` and adding the explicit current `BLOCKED` disposition. | `test_case.md` #29 matrix and current section. |
+
+### Final disposition at this checkpoint
+
+- Issue #34: `PASS`; the simulator gate, repository validations, and two read-only reviewer reports are complete.
+- Issue #29: `BLOCKED`, remains open, and is not closed by synthetic evidence.
+- Scope audit: no routes, UI text, database schema, or runtime catalog code changed. Legacy evaluation/application structures remain inert compatibility-only data; no new records or transitions were added. An `oferta laboral` remains a catalog listing, while a `postulacion` remains an external submitted action and is not represented by this simulator.
