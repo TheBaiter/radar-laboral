@@ -1629,7 +1629,7 @@ No new JSON-LD extraction was added. The existing staging-only parser remains ou
 ### Review record
 
 - Date: 2026-11-19.
-- Commit: `d73abd2` (`fix: validate real catalog acquisition`), pending fast-forward publication to `main`.
+- Implementation commit: `258b9f9` (`fix: validate real catalog acquisition`), pending fast-forward publication to `main`.
 - Intended outcome: make real catalog acquisition and assisted import evidence reproducible, preserve publication-date provenance, and add only bounded verified-board configuration.
 - User/system problem: the real collection path had a double-parse bug for normalized all-enabled criteria, the importer needed live persistence/date proof, and company-board configuration had no verified local registry.
 - Changed scope: collection-service parsed-criteria entry point, CLI/manual runner wiring, common publication-date normalization, per-source persistence receipts, typecheck correction in the root layout, verified ATS registry/parser/tests, routed ATS documentation, and reusable Supabase/PowerShell error memory. No application workflow or UI design was added.
