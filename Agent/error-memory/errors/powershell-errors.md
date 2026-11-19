@@ -83,6 +83,32 @@ PowerShell, `rg`, Agent error-memory search.
 
 Last updated: 2026-11-19
 
+## PS012 - StrictMode scalar output has no Count property
+
+Category:
+PowerShell and Windows command errors
+
+Keywords:
+PowerShell, StrictMode, Count, Select-Object -Unique, synthetic simulation
+
+Symptoms:
+The first run of `Agent/tools/external-operator-simulation.ps1` failed when it evaluated `.Count` on the scalar result of `Select-Object -Unique`.
+
+Root cause:
+PowerShell collapses a one-item pipeline result to a scalar. Under `Set-StrictMode`, a scalar string does not expose the collection property expected by the check.
+
+Fix:
+Wrap pipeline results that must be treated as collections in `@(...)` before reading `.Count`. The simulator now runs all, preflight, and recovery scenarios successfully.
+
+Avoid:
+Do not assume a pipeline always returns an array. Normalize cardinality-sensitive results before comparing counts or concatenating IDs.
+
+Affected tools or modules:
+PowerShell, `Agent/tools/external-operator-simulation.ps1`
+
+Last updated:
+2026-11-19
+
 ## PS009 - Invoke-WebRequest error response was read with the wrong API
 
 Category:

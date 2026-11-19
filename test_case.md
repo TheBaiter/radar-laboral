@@ -1400,6 +1400,8 @@ This section supersedes the earlier blocked checkpoint above. The real Supabase,
 | `npx tsx scripts/offer-cli.ts list --selection-state selected --limit 2 --json` without Supabase | PASS as negative-path evidence | Exit 6, exactly one JSON line, `PERSISTENCE_UNAVAILABLE`; no fabricated selected offers. |
 | `npm run selections:list -- --selection-state selected --limit 2 --json` on Windows/npm 11 | EXPECTED LIMITATION | Exit 2 with invalid-input and an additional npm envelope; direct `npx tsx` is the documented clean-JSON path. Reproduced in NPM009. |
 
+The first simulator run also reproduced `PS012` (a scalar PowerShell pipeline result has no `.Count` under `StrictMode`); wrapping cardinality-sensitive results in `@(...)` fixed it, and all three simulator scenarios were rerun.
+
 The real Supabase CLI and status contract were not changed in this documentation/tooling slice; the live database evidence for #18/#19/#33 remains recorded in the preceding 2026-11-19 section. No external connector capability is claimed from the synthetic run.
 
 ### Issue acceptance matrix
