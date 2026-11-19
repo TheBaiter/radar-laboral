@@ -1130,3 +1130,17 @@ The Ashby connector first requests `includeCompensation=true`. Some public board
 ### Final disposition
 
 `PASS` for issue #32 validation. All required code gates, real public ATS probes, local Supabase persistence/repeat deduplication, form/error QA, exact 1366x768 captures, console review, documentation, and independent review evidence are now present. Close the issue after the final commit and issue update are pushed.
+
+## 2026-11-19 - #18/#19 first implementation (GitHub connected API delivery)
+
+Owner: Radar Laboral. Reason: make real persisted selected offers available to the local catalog and allow separately authorized external agents to report minimal verified catalog statuses. Out-of-scope check: no CV, Gmail/Drive, AI, mailing, application workflow, scheduler, Apify execution, GitHub Actions or private data storage.
+
+Code: versioned SQL migration `0006_offer_selection_external_status.sql`; `offer-contract.ts`, `offer-repository.ts`, `offer-cli.ts`, local-only selection API, selected-offer client/button and `/jobs?view=selected`; contract and boundary unit tests TC-190 through TC-197. Existing `saved_jobs` and legacy `applications` remain unchanged.
+
+Key safety rules: current projection and append-only event per mutation; stable `jobs.id`; parent row lock; global idempotency key namespace; expected-version compare; typed evidence and reason codes; no demo or localStorage selection fallback; local/same-origin API; frontend never invokes email, CV, AI or application submission. The read list uses a bounded versioned keyset cursor and includes inactive offers.
+
+**Validation status: PARTIAL; local QA required.** These changes were authored via the connected GitHub API; this session could not execute npm, Vitest, Next.js UI, PostgreSQL migrations or Supabase on the user's machine. No PASS is asserted for tests, coverage, build, SQL concurrency, exact viewport or browser console. Do not reuse the older #32 ATS evidence for this different implementation.
+
+Local agent must run `npm ci`, `npm run validate:conventions`, `npm run lint`, `npm run typecheck`, `npm test`, `npm run test:coverage`, `npm run build`, `npm run demo:validate`, `supabase start`, `supabase db reset`, `npm run verify:supabase` and new selection/status SQL integration tests. Use synthetic real Supabase offers: select, repeat same key, conflicting key, stale version, clear/reselect, inactive selection, unrelated legacy markers preserved, report status with evidence, retry after unknown response, wrong evidence rejected, job deletion restricted, cursor paging and unavailable DB. Perform 1366x768 browser smoke with screenshots and two read-only subagent reviews; record exact runtime evidence and any correction before closing QA issue.
+
+When independent local QA is complete, update the issue and this log with commits/commands/counts/screenshots/reviewer verdict. Until then, neither #18 nor #19 may be marked implementation-PASS.

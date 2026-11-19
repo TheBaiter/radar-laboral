@@ -168,3 +168,11 @@ The latest source changes require a fresh browser pass at measured desktop `1366
 - Fresh Chrome headless captures were generated and inspected at exactly `1366x768` for `/` and `/settings`: [home-supabase-1366x768.png](../../evidence/home-supabase-1366x768.png) and [settings-1366x768.png](../../evidence/settings-1366x768.png). The home displayed 15 Supabase offers from Ashby, Lever and Greenhouse; settings displayed the criteria and source controls without overlap or clipping.
 - Runtime evidence: `/api/health` returned `dataOrigin=supabase`; `/api/jobs?limit=50` returned 15 offers. The dev server returned `200` for both routes and emitted no browser console warning after duplicate tag keys were fixed.
 - Exact desktop status: `PASS` for the observed real-data routes. Mobile/responsive implementation and QA remain `BLOCKED/NOT_APPLICABLE` by product scope and are not acceptance criteria.
+
+## Explicit offer selection UI (2026-11-19 source checkpoint)
+- Product owner: Radar Laboral catalog, not an application workflow.
+- REUSE existing `JobExplorer`, `SaveJobButton`, `/jobs/[id]`, common Icon and button tokens. CUSTOM separate `SelectOfferButton` because save/review is not selection/intent.
+- `/jobs?view=selected` shows only real Supabase selections; no demo/localStorage selected fallback. When unavailable the new action is disabled and must communicate why on detail.
+- The selected action never sends a message, applies to an ATS or loads a CV. A separate remote status label shows only facts *reported by an external operator*, not delivery/read proof.
+- Required desktop validation: 1366x768 for explorer all/saved/selected, detail, loading, mode=demo, mode=supabase, selection/clearing, optimistic conflict (two tabs), keyboard focus, no overlap/console warning; evidence with screenshot and reviewer reports.
+- Implementation pending local QA: no visual validation of these new controls is claimed by the GitHub connector session.

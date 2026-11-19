@@ -8,10 +8,12 @@ import { filterJobs, sortJobs } from "@/lib/jobs/query";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/tooltip";
 import { PageTopbar } from "./app-shell";
 import { SaveJobButton } from "./save-job-button";
+import { SelectOfferButton } from "./select-offer-button";
+import { useSelectedOffers } from "./selected-offers-client";
 import { useSavedJobIds } from "./local-preferences";
 import { CompanyMark, EmptyState, Icon, PageFrame, PageHeader } from "./ui";
 
-type ExplorerView = "all" | "saved";
+type ExplorerView = "all" | "saved" | "selected";
 type SortMode = "recent";
 
 /** Owns transient exploration state and delegates matching/sorting to the shared job query contract. */
@@ -21,6 +23,7 @@ export function JobExplorer({ jobs, initialView = "all", originNotice }: { jobs:
   const [sort, setSort] = useState<SortMode>("recent");
   const [view, setView] = useState<ExplorerView>(initialView);
   const savedIds = useSavedJobIds();
+  const selected = useSelectedOffers();
   const searchRef = useRef<HTMLInputElement>(null);
 
   const sources = ["Todas las fuentes", ...new Set(jobs.map((job) => job.sourceLabel))];
@@ -30,7 +33,7 @@ export function JobExplorer({ jobs, initialView = "all", originNotice }: { jobs:
     source: source === "Todas las fuentes" ? "" : source,
     savedOnly: view === "saved",
     savedIds: savedIdSet,
-  }), sort), [jobs, query, savedIdSet, sort, source, view]);
+  }), sort).filter((job) => view !== "selected" || selected.ids.includes(job.id)), [jobs, query, savedIdSet, sort, source, view, selected.ids]);
 
   function resetFilters() {
     setQuery("");
@@ -40,10 +43,10 @@ export function JobExplorer({ jobs, initialView = "all", originNotice }: { jobs:
   }
 
   return <>
-    <PageTopbar eyebrow={view === "saved" ? "Guardados" : "Explorar"} />
+    <PageTopbar eyebrow={view === "saved" ? "Guardados" : view === "selected" ? "Seleccionadas" : "Explorar"} />
     <PageFrame>
       {originNotice}
-      <PageHeader eyebrow={view === "saved" ? "Ofertas guardadas" : "Explorador"} title={view === "saved" ? "Volvé a las ofertas que guardaste." : "Ofertas para revisar."} description="Buscá por rol, tecnología o empresa y filtrá el catálogo según los datos publicados." action={<button type="button" onClick={() => { setView("all"); resetFilters(); }} className="button-link"><Icon name="refresh" size={15} />Restablecer búsqueda</button>} />
+      <PageHeader eyebrow={view === "saved" ? "Ofertas guardadas" : view === "selected" ? "Selecciones persistidas" : "Explorador"} title={view === "saved" ? "Volvé a las ofertas que guardaste." : view === "selected" ? "Ofertas elegidas para revisar antes de postularte." : "Ofertas para revisar."} description="Buscá por rol, tecnología o empresa y filtrá el catálogo según los datos publicados." action={<button type="button" onClick={() => { setView("all"); resetFilters(); }} className="button-link"><Icon name="refresh" size={15} />Restablecer búsqueda</button>} />
       <section className="surface-card mb-5 p-4" aria-label="Filtros de empleos">
         <div className="grid gap-3 md:grid-cols-[minmax(0,1fr)_220px_190px_auto]">
           <label className="flex min-h-[42px] items-center gap-2 rounded-xl border border-[var(--line)] px-3 text-[12px] text-[var(--ink-muted)]"><Icon name="search" size={16} /><span className="sr-only">Buscar empleos</span><input type="search" ref={searchRef} value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Rol, tecnología o empresa" className="w-full bg-transparent outline-none placeholder:text-[#a3b0ad]" /></label>
@@ -51,10 +54,11 @@ export function JobExplorer({ jobs, initialView = "all", originNotice }: { jobs:
           <label className="flex min-h-[42px] items-center rounded-xl border border-[var(--line)] px-3 text-[12px] text-[var(--ink-muted)]"><span className="sr-only">Ordenar resultados</span><select value={sort} onChange={(event) => setSort(event.target.value as SortMode)} className="w-full bg-transparent outline-none"><option value="recent">Más recientes</option></select></label>
           <Tooltip><TooltipTrigger asChild><button type="button" onClick={resetFilters} className="icon-button self-stretch" aria-label="Limpiar filtros"><Icon name="refresh" size={16} /></button></TooltipTrigger><TooltipContent>Limpiar filtros</TooltipContent></Tooltip>
         </div>
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--line)] pt-3"><div className="flex items-center gap-2 text-[11px] text-[var(--ink-muted)]"><button type="button" onClick={() => setView("all")} aria-pressed={view === "all"} className={`rounded-full px-3 py-1.5 font-bold ${view === "all" ? "bg-[var(--signal-soft)] text-[var(--signal-dark)]" : "hover:bg-[var(--surface-soft)]"}`}>Todas</button><button type="button" onClick={() => setView("saved")} aria-pressed={view === "saved"} className={`rounded-full px-3 py-1.5 font-bold ${view === "saved" ? "bg-[var(--signal-soft)] text-[var(--signal-dark)]" : "hover:bg-[var(--surface-soft)]"}`}>Guardadas</button></div><p className="text-[11px] text-[var(--ink-muted)]" aria-live="polite">{filtered.length} {filtered.length === 1 ? "oportunidad" : "oportunidades"}</p></div>
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--line)] pt-3"><div className="flex items-center gap-2 text-[11px] text-[var(--ink-muted)]"><button type="button" onClick={() => setView("all")} aria-pressed={view === "all"} className={`rounded-full px-3 py-1.5 font-bold ${view === "all" ? "bg-[var(--signal-soft)] text-[var(--signal-dark)]" : "hover:bg-[var(--surface-soft)]"}`}>Todas</button><button type="button" onClick={() => setView("saved")} aria-pressed={view === "saved"} className={`rounded-full px-3 py-1.5 font-bold ${view === "saved" ? "bg-[var(--signal-soft)] text-[var(--signal-dark)]" : "hover:bg-[var(--surface-soft)]"}`}>Guardadas</button><button type="button" onClick={() => setView("selected")} aria-pressed={view === "selected"} disabled={selected.status !== "ready"} className={`rounded-full px-3 py-1.5 font-bold ${view === "selected" ? "bg-[var(--signal-soft)] text-[var(--signal-dark)]" : "hover:bg-[var(--surface-soft)]"}`}>Seleccionadas ({selected.ids.length})</button></div><p className="text-[11px] text-[var(--ink-muted)]" aria-live="polite">{filtered.length} {filtered.length === 1 ? "oportunidad" : "oportunidades"}</p></div>
       </section>
 
-      {filtered.length ? <div className="space-y-3">{filtered.map((job) => <article key={job.id} className="surface-card p-5 transition-shadow hover:shadow-[0_12px_30px_rgba(29,56,50,.08)]"><div className="flex flex-wrap items-start gap-4"><CompanyMark company={job.company} /><div className="min-w-0 flex-1"><div className="flex flex-wrap items-center gap-2"><Link href={`/jobs/${job.id}`} className="text-[15px] font-semibold hover:text-[var(--signal-dark)]">{job.title}</Link>{job.isNew && <span className="rounded-full bg-[#fff1df] px-2 py-0.5 text-[9px] font-bold text-[#a56129]">Nueva</span>}</div><p className="mt-1 text-[12px] text-[var(--ink-muted)]">{job.company} <span className="mx-1 text-[#c0cdca]">·</span> {job.location} <span className="mx-1 text-[#c0cdca]">·</span> {job.sourceLabel}</p><div className="mt-3 flex flex-wrap gap-1.5">{job.tags.map((tag, index) => <span key={`${job.id}-${tag}-${index}`} className="rounded-md bg-[var(--surface-soft)] px-2 py-1 text-[10px] text-[var(--ink-muted)]">{tag}</span>)}</div></div><div className="flex items-start gap-3"><SaveJobButton job={job} compact /></div></div><div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--line)] pt-3"><span className="text-[11px] text-[var(--ink-muted)]">{job.salary ?? "Salario no informado"}</span><span className="text-[11px] text-[var(--ink-muted)]">{job.workMode}</span></div></article> )}</div> : <EmptyState title={view === "saved" ? "Todavía no guardaste ofertas" : "No encontramos coincidencias"} description={view === "saved" ? "Usá el marcador en una oferta para tenerla a mano en este navegador." : "Probá con otra palabra, quitá un filtro o volvé a mostrar todas las oportunidades."} action={<button type="button" onClick={() => { setView("all"); resetFilters(); }} className="button-link-secondary rounded-xl px-4 py-2.5 text-[11px] font-bold">Mostrar todas</button>} />}
+      {filtered.length ? <div className="space-y-3">{filtered.map((job) => <article key={job.id} className="surface-card p-5 transition-shadow hover:shadow-[0_12px_30px_rgba(29,56,50,.08)]"><div className="flex flex-wrap items-start gap-4"><CompanyMark company={job.company} /><div className="min-w-0 flex-1"><div className="flex flex-wrap items-center gap-2"><Link href={`/jobs/${job.id}`} className="text-[15px] font-semibold hover:text-[var(--signal-dark)]">{job.title}</Link>{job.isNew && <span className="rounded-full bg-[#fff1df] px-2 py-0.5 text-[9px] font-bold text-[#a56129]">Nueva</span>}</div><p className="mt-1 text-[12px] text-[var(--ink-muted)]">{job.company} <span className="mx-1 text-[#c0cdca]">·</span> {job.location} <span className="mx-1 text-[#c0cdca]">·</span> {job.sourceLabel}</p>{selected.statuses[job.id] && <p className="mt-2 text-[11px] text-[var(--ink-muted)]">Estado informado por operador externo: {selected.statuses[job.id].replaceAll("_", " ")}</p>}
+      <div className="mt-3 flex flex-wrap gap-1.5">{job.tags.map((tag, index) => <span key={`${job.id}-${tag}-${index}`} className="rounded-md bg-[var(--surface-soft)] px-2 py-1 text-[10px] text-[var(--ink-muted)]">{tag}</span>)}</div></div><div className="flex flex-wrap items-start gap-2"><SaveJobButton job={job} compact /><SelectOfferButton job={job} compact /></div></div><div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--line)] pt-3"><span className="text-[11px] text-[var(--ink-muted)]">{job.salary ?? "Salario no informado"}</span><span className="text-[11px] text-[var(--ink-muted)]">{job.workMode}</span></div></article> )}</div> : <EmptyState title={view === "saved" ? "Todavía no guardaste ofertas" : view === "selected" ? "No hay ofertas seleccionadas" : "No encontramos coincidencias"} description={view === "saved" ? "Usá el marcador en una oferta para tenerla a mano en este navegador." : view === "selected" ? "Seleccioná una oferta desde el catálogo. La selección requiere Supabase real y no envía postulaciones." : "Probá con otra palabra, quitá un filtro o volvé a mostrar todas las oportunidades."} action={<button type="button" onClick={() => { setView("all"); resetFilters(); }} className="button-link-secondary rounded-xl px-4 py-2.5 text-[11px] font-bold">Mostrar todas</button>} />}
     </PageFrame>
   </>;
 }

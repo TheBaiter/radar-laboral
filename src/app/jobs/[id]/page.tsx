@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { AppShell, PageTopbar } from "@/components/app-shell";
 import { SaveJobButton } from "@/components/save-job-button";
+import { SelectOfferButton } from "@/components/select-offer-button";
 import { CompanyMark, DataOriginNotice, Icon, PageFrame } from "@/components/ui";
 import { getJobsWithOrigin } from "@/lib/jobs/repository";
 
@@ -25,7 +26,7 @@ async function JobDetail({ params }: { params: Promise<{ id: string }> }) {
       <div className="mt-8 grid gap-4 border-y border-[var(--line)] py-5 sm:grid-cols-3"><div><p className="text-[10px] text-[var(--ink-muted)]">Publicado</p><p className="mt-1 text-[13px] font-semibold">{postedLabel}</p></div><div><p className="text-[10px] text-[var(--ink-muted)]">Compensación</p><p className="mt-1 text-[13px] font-semibold">{job.salary ?? "No informada"}</p></div><div><p className="text-[10px] text-[var(--ink-muted)]">Tecnologías</p><p className="mt-1 text-[13px] font-semibold">{job.tags.join(" · ")}</p></div></div>
       <div className="mt-7 max-w-[700px]"><h2 className="text-[17px] font-semibold tracking-[-.03em]">Sobre esta oferta</h2><p className="mt-3 text-[14px] leading-7 text-[#52656a]">{job.description}</p><p className="mt-4 text-[12px] leading-6 text-[var(--ink-muted)]">La fuente y el enlace original se conservan para consultar la publicación tal como fue recopilada.</p></div>
       {job.source === "himalayas" && <p className="mt-5 text-[12px]">Fuente: <a className="text-[var(--signal-dark)] underline" href="https://himalayas.app" target="_blank" rel="noreferrer">Himalayas</a>.</p>}
-      <div className="mt-8 flex flex-wrap items-center gap-3"><a href={job.url} target="_blank" rel="noreferrer" className="button-link">Abrir publicación original <Icon name="external-link" size={14} /></a><SaveJobButton job={job} /></div>
+      <div className="mt-8 flex flex-wrap items-center gap-3"><a href={job.url} target="_blank" rel="noreferrer" className="button-link">Abrir publicación original <Icon name="external-link" size={14} /></a><SaveJobButton job={job} /><SelectOfferButton job={job} /></div>
     </article>
   </PageFrame></AppShell>;
 }

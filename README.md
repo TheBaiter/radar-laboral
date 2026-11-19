@@ -128,3 +128,20 @@ CLI example:
 npm run collect -- --sources greenhouse,lever,ashby --source-mode selected-sources --ats-boards greenhouse:company,lever:company,ashby:company --query Backend --limit 25
 ```
 Each board is limited to the specified count; its API calls and failures are isolated. For contract, limitations, privacy, source-specific mapping and mandatory local QA, read `Agent/core/public-ats-boards.md`. No LinkedIn scraping, Apify Actor or employer contact is performed.
+
+## Explicit offer selection and external status reports (local-only)
+
+The review bookmark (`Guardar`) and a persistent selection (`Seleccionar`) are separate catalog actions. The selection button and `/jobs?view=selected` require `RADAR_DATA_MODE=supabase`, configured server-only Supabase credentials, and migration `0006_offer_selection_external_status.sql`. Demo/local saved markers are never selected offers.
+
+An operator outside Radar can query the chosen job IDs and report a *verified external event* with the standalone CLI. The app does not interact with Gmail, CVs, Drive, external application forms or ChatGPT.
+
+```bash
+npm run selections:list -- --selection-state selected --limit 50 --json
+npm run selections:set -- --id JOB_UUID --selection-state selected --expected-version 0 --idempotency-key unique_operation_1234 --json
+npm run external-status:get -- --id JOB_UUID --json
+npm run external-status:update -- --id JOB_UUID --external-status sent_by_external_operator --channel email --evidence-source gmail --evidence-ref MSG_OPAQUE_ID --expected-version 0 --idempotency-key unique_status_1234 --json
+```
+
+Use real `jobs.id` UUIDs, real verified evidence and fresh expected versions. Never claim delivery/read/acceptance from a sent report. Do not send emails while testing. The commands are intentionally **not** a bridge between the ChatGPT web session and localhost. For npm 11 Windows flag forwarding, use `npx tsx scripts/offer-cli.ts list --json` or `... status ...` directly.
+
+The schema, privacy contract, error codes and QA requirements are documented in `Agent/core/selection-and-external-status-contract.md`. All new persistence and UI code is pending an independent local validation checkpoint; a published commit is not proof of runtime PASS.

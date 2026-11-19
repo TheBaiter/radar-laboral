@@ -266,3 +266,18 @@ No migration, route, CLI command, or UI control should be implemented until thes
 - CLI JSON snapshots and exit-code tests on Windows command forwarding.
 - Regression checks that legacy `saved_jobs`/`applications` data is not reinterpreted or deleted.
 - Desktop visual QA at the supported viewport if a visible selection surface is later added; no mobile scope unless explicitly reopened.
+
+## Implementation checkpoint (2026-11-19; local QA pending)
+
+This section records the actual implementation after the analysis above. The historical sections remain as decision history, not proof of runtime validation.
+
+- Migration: `supabase/migrations/0006_offer_selection_external_status.sql`. New current/history tables `offer_selections`, `offer_selection_events`, `offer_external_status`, `offer_external_status_events`, plus global `catalog_operation_keys`. No destructive edit to `saved_jobs`, `applications`, or `search_profiles`.
+- Mutations: service-role-only PostgreSQL RPC `catalog_set_selection` and `catalog_report_external_status`, with stable `jobs.id` parent row lock, a required expected version, atomic event/projection writes and replay by idempotency key.
+- Selection API: local-only `GET/PUT /api/offer-selections`. `GET` returns selected and cleared row versions; the browser must preserve versions for cleared rows to permit future reselection without a conflict. No demo success. `PUT` requires a version and unique idempotency key.
+- UI: existing `Guardar` remains the review marker. A distinct `Seleccionar` button exists on job cards/detail; `/jobs?view=selected` filters only the real selection projection. The client does not store selection IDs in localStorage. Status labels say "reported by external operator".
+- CLI: `scripts/offer-cli.ts` with `npm run selections:list -- --json`, `npm run selections:set -- ...`, `npm run external-status:get -- ...`, `npm run external-status:update -- ...`. Under npm 11 on Windows, use `npx tsx scripts/offer-cli.ts list --json` etc. if npm misforwards flags. It does not call Gmail, read CVs or submit applications.
+- Status input: required opaque evidence reference (not email, URL, token, text body or attachment); `evidenceSource`, status, channel, expectedVersion and idempotency key. `observedAt` is optional; when omitted the DB supplies the observation timestamp, and idempotency hashes the explicit null input for stable retries.
+- Read contract: selected list with keyset cursor, 50 default / 100 max, stable JSON envelope. Status updates use fixed reason codes and small reported-event vocabulary. A missing response does not imply rejection.
+- No public deployment or authentication is authorized. UI writes are confined to localhost and same-origin requests. If deployment beyond local host is ever required, the current route is NOT an authentication substitute and must be redesigned and re-reviewed.
+
+**QA gate:** The connector-session implementation was not locally executed. Migration syntax/RPC security, Windows CLI, database concurrency/retries, selected/cleared/reselected versions, retention on attempted job deletion, API error responses, frontend rendering and exact 1366x768 QA must be verified by the local agent before #18/#19 implementation work can be closed. Do not treat documentation as evidence of execution.

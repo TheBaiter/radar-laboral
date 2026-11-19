@@ -3,7 +3,7 @@
 
 ## Non-negotiable product ownership check
 
-Before routing any work, confirm that Radar Laboral collects, stores and displays job advertisements plus technical search criteria. Explicit selections and minimal verified statuses are reserved catalog scope tracked by #18/#19, not active application workflows. The user's CV, personal AI evaluation, Gmail/Drive connectors, and actual applications are handled by ChatGPT outside this project. Reject out-of-scope implementation requests until the user explicitly changes the scope; do not infer new features from legacy schema/docs. Read the canonical owner gate in `AGENTS.md` and preserve the historical decisions in issues #1 and #15.
+Before routing any work, confirm that Radar Laboral collects, stores and displays job advertisements plus technical search criteria. Explicit selections and minimal externally reported statuses are catalog scope tracked by #18/#19. The first code slice is published for local migration/integration QA, not an active application workflow. The user's CV, personal AI evaluation, Gmail/Drive connectors, and actual applications are handled by ChatGPT outside this project. Reject out-of-scope implementation requests until the user explicitly changes the scope; do not infer new features from legacy schema/docs. Read the canonical owner gate in `AGENTS.md` and preserve the historical decisions in issues #1 and #15.
 
 This folder contains task-routed operational memory for agents working in Radar Laboral.
 

@@ -1,0 +1,43 @@
+import { CatalogError, catalogErrorResponse } from "@/lib/jobs/offer-contract";
+import { listSelectedMarkers, writeSelection } from "@/lib/jobs/offer-repository";
+
+function localRequest(request: Request): boolean {
+  const target = new URL(request.url);
+  if (!["localhost", "127.0.0.1", "::1"].includes(target.hostname)) return false;
+  const origin = request.headers.get("origin");
+  if (origin && origin !== target.origin) return false;
+  const fetchSite = request.headers.get("sec-fetch-site");
+  return !fetchSite || fetchSite === "same-origin" || fetchSite === "none";
+}
+function errorResponse(error: unknown) {
+  const detail = catalogErrorResponse(error);
+  const status = error instanceof CatalogError ? ({
+    INVALID_INPUT: 400, OFFER_NOT_FOUND: 404, CONFLICT: 409,
+    PERSISTENCE_UNAVAILABLE: 503, PERSISTENCE_FAILURE: 503, CURSOR_INVALID: 400,
+  } as const)[error.code] : 503;
+  return Response.json(detail, { status });
+}
+
+/** Local-only read of explicit selections, not saved/review markers. */
+export async function GET(request: Request) {
+  if (!localRequest(request)) return Response.json({ error: "Origen no permitido" }, { status: 403 });
+  try {
+    const items = await listSelectedMarkers();
+    return Response.json({ version: 1, origin: "supabase", items }, { headers: { "cache-control": "no-store" } });
+  } catch (error) { return errorResponse(error); }
+}
+
+/** Explicit user selection only; never sends an application or touches CV/email. */
+export async function PUT(request: Request) {
+  if (!localRequest(request)) return Response.json({ error: "Origen no permitido" }, { status: 403 });
+  if (!(request.headers.get("content-type") ?? "").startsWith("application/json")) {
+    return Response.json({ error: "Se requiere JSON" }, { status: 415 });
+  }
+  try {
+    let body: unknown;
+    try { body = await request.json(); }
+    catch { return Response.json(catalogErrorResponse(new CatalogError("INVALID_INPUT", "JSON invalido")), { status: 400 }); }
+    const receipt = await writeSelection(body);
+    return Response.json(receipt, { headers: { "cache-control": "no-store" } });
+  } catch (error) { return errorResponse(error); }
+}

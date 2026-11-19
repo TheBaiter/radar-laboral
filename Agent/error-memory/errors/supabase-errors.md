@@ -31,3 +31,28 @@ src/lib/supabase/admin.ts, scripts/verify-supabase.ts, test_case.md
 
 Last updated:
 2026-11-10
+
+## SUPABASE002 - Module-level environment availability was evaluated before CLI loaded local env
+
+Category:
+Supabase CLI configuration lifecycle
+
+Keywords:
+Supabase, env, dynamic import, @next/env, service role, module evaluation
+
+Symptoms:
+A standalone CLI imports a module that computes a configuration boolean before the local dotenv loader runs. Later loading `.env.local` cannot change the earlier immutable boolean, so valid local credentials are still reported as missing.
+
+Root cause:
+ESM static imports execute before the importing module's top-level `loadEnvConfig` call, while `hasSupabaseAdminConfig` was defined at module evaluation.
+
+Fix:
+For the new selection/status repository, the runtime check and `getSupabaseAdminClient()` consult the current environment at invocation rather than only the stale module-level flag. Preserve old exports for compatibility, but avoid using frozen config for newly added standalone CLI paths.
+
+Avoid:
+Do not treat top-level runtime environment initialization as a guarantee that imported modules see loaded variables; add a local CLI env-loading integration test.
+
+Related files:
+`src/lib/supabase/admin.ts`, `src/lib/jobs/offer-repository.ts`, `scripts/offer-cli.ts`.
+
+Last updated: 2026-11-19.

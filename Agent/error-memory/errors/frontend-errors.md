@@ -141,3 +141,28 @@ src/components/settings-form.tsx
 
 Last updated:
 2026-11-18
+
+## FRONTEND - New action icon absent from the local Icon union
+
+Category:
+UI primitive reuse and TypeScript contract
+
+Keywords:
+React, IconName, icon, selection, TypeScript
+
+Symptoms:
+A new selection control referenced `plus` when the local Icon primitive's closed `IconName` union did not yet define that icon.
+
+Root cause:
+The existing owner uses a finite icon registry; assuming every Lucide icon is available would fail strict typechecking.
+
+Fix:
+Add the minimal `plus` symbol to the established local Icon registry, not a second icon system or a package.
+
+Avoid:
+Read the exact existing icon owner before authoring JSX; verify every referenced name is available and run typecheck.
+
+Related files:
+`src/components/ui.tsx`, `src/components/select-offer-button.tsx`.
+
+Last updated: 2026-11-19.

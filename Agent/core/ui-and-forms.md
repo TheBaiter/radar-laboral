@@ -19,7 +19,7 @@ This document routes frontend behavior, visible state, and interaction ownership
 - The home is the primary almost-static surface: one hero, compact metrics, search, filters, tags, and floating cards.
 - Desktop is the supported presentation target and uses a shared sidebar, topbar, content gutter, and constrained content width.
 - Mobile and responsive layout are blocked/out of scope for the current delivery; do not add new mobile behavior or use mobile QA as an acceptance gate.
-- Each job has one primary detail link. Save is the only independent action.
+- Each job has one primary detail link. Save is the existing review action; the separate explicit "Seleccionar" action records intent only when Supabase persistence is real. Both actions must remain distinguishable.
 - Demo or fallback provenance must remain explicit and derived from the repository result.
 - Search, source, sort, view, and saved state are component state unless a persistence layer is verified.
 - `/settings` stores only technical search criteria in browser local storage. Saving is separate from execution; the execution control uses the last saved criteria and reports unavailable Supabase, blocked filters, duplicates, and completed runs inline.

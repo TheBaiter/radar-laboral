@@ -1,0 +1,57 @@
+import { describe, expect, it } from "vitest";
+import {
+  CatalogError, catalogErrorResponse, decodeSelectionCursor, encodeSelectionCursor,
+  externalStatusWriteSchema, mapCatalogError, selectionWriteSchema,
+} from "./offer-contract";
+
+const jobId = "00000000-0000-4000-8000-000000000001";
+const key = "operator_20261119_0001";
+
+describe("offer selection/external evidence boundaries", () => {
+  it("TC-190 validates explicit selection and rejects ambiguous versions/identities", () => {
+    expect(selectionWriteSchema.safeParse({ jobId, selectionState: "selected", expectedVersion: 0, idempotencyKey: key }).success).toBe(true);
+    expect(selectionWriteSchema.safeParse({ jobId, selectionState: "sent", expectedVersion: 0, idempotencyKey: key }).success).toBe(false);
+    expect(selectionWriteSchema.safeParse({ jobId, selectionState: "selected", expectedVersion: -1, idempotencyKey: key }).success).toBe(false);
+    expect(selectionWriteSchema.safeParse({ jobId: "fixture-1", selectionState: "selected", expectedVersion: 0, idempotencyKey: key }).success).toBe(false);
+  });
+
+  it("TC-191 rejects message bodies, Gmail email addresses and missing correlation evidence", () => {
+    const base = {
+      jobId, externalStatus: "sent_by_external_operator", channel: "email",
+      evidenceSource: "gmail", evidenceRef: "msg_012345", expectedVersion: 0, idempotencyKey: key,
+    };
+    expect(externalStatusWriteSchema.safeParse(base).success).toBe(true);
+    expect(externalStatusWriteSchema.safeParse({ ...base, evidenceRef: "person@example.com" }).success).toBe(false);
+    expect(externalStatusWriteSchema.safeParse({ ...base, evidenceRef: "https://gmail.com/?token=secret" }).success).toBe(false);
+    expect(externalStatusWriteSchema.safeParse({ ...base, evidenceRef: "Mensaje completo" }).success).toBe(false);
+    expect(externalStatusWriteSchema.safeParse({ ...base, evidenceSource: "gmail", channel: "portal" }).success).toBe(false);
+    expect(externalStatusWriteSchema.safeParse({ ...base, externalStatus: "reply_received", channel: "portal" }).success).toBe(false);
+  });
+
+  it("TC-192 enforces constrained reasons for incidents and no inferred applicant lifecycle", () => {
+    const base = {
+      jobId, externalStatus: "failed", channel: "portal",
+      evidenceSource: "operator_report", evidenceRef: "incident_2", expectedVersion: 1, idempotencyKey: key,
+    };
+    expect(externalStatusWriteSchema.safeParse(base).success).toBe(false);
+    expect(externalStatusWriteSchema.safeParse({ ...base, reasonCode: "technical_failure" }).success).toBe(true);
+    expect(externalStatusWriteSchema.safeParse({ ...base, externalStatus: "sent_by_external_operator", reasonCode: "technical_failure" }).success).toBe(false);
+    expect(externalStatusWriteSchema.safeParse({ ...base, externalStatus: "interview" }).success).toBe(false);
+  });
+
+  it("TC-193 uses a canonical, state-bound and bounded selection cursor", () => {
+    const input = { v: 1 as const, state: "selected" as const, at: "2026-11-19T10:15:00.000Z", id: jobId };
+    const cursor = encodeSelectionCursor(input);
+    expect(decodeSelectionCursor(cursor)).toEqual(input);
+    expect(() => decodeSelectionCursor("garbage")).toThrow(CatalogError);
+    expect(() => decodeSelectionCursor(Buffer.from(JSON.stringify({ ...input, state: "cleared" })).toString("base64url"))).toThrow("Cursor invalido");
+  });
+
+  it("TC-194 maps DB conflict conditions into stable non-sensitive errors", () => {
+    expect(mapCatalogError({ message: "CONFLICT" }).code).toBe("CONFLICT");
+    expect(mapCatalogError({ message: "OFFER_NOT_FOUND" }).code).toBe("OFFER_NOT_FOUND");
+    expect(catalogErrorResponse(new CatalogError("PERSISTENCE_UNAVAILABLE", "secret"))).toEqual({
+      version: 1, error: { code: "PERSISTENCE_UNAVAILABLE", message: "Supabase no esta configurado en modo real" },
+    });
+  });
+});
