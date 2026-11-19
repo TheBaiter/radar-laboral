@@ -1536,3 +1536,18 @@ The documentation and synthetic procedure criteria for #28, #30, and #31 are com
 - Issue #34: `PASS`; the simulator gate, repository validations, and two read-only reviewer reports are complete.
 - Issue #29: `BLOCKED`, remains open, and is not closed by synthetic evidence.
 - Scope audit: no routes, UI text, database schema, or runtime catalog code changed. Legacy evaluation/application structures remain inert compatibility-only data; no new records or transitions were added. An `oferta laboral` remains a catalog listing, while a `postulacion` remains an external submitted action and is not represented by this simulator.
+
+## 2026-11-19 - Data-first reviewed-link import implementation
+
+Owner: Radar Laboral. Scope: explicit local import of short, human-reviewed job references with **no automated portal access**, no CV/email/Gmail/Drive, no browser control, no Apify live or scheduler.
+
+Source changes:
+- `src/lib/jobs/reviewed-import.ts`: strict versioned schema, HTTPS and source URL safety, no private posting bodies, 50-item cap, stable canonical URL hash, known published date only, shared `prepareJobBatch` / `dedupeJobs`.
+- `scripts/import-reviewed-offers.ts`: `--file` in ignored staging directory, max 256 KB, symlink path check, preview-by-default, explicit `--persist` gated on Supabase mode and server config, safe structured JSON summary.
+- `src/lib/jobs/reviewed-import.test.ts`: TC-200 to TC-207 deterministic contract/negative test fixtures, zero network.
+
+**Current QA status: PARTIAL, LOCAL RUNTIME REQUIRED.** This change was prepared and published through the GitHub connector. No npm, Vitest, coverage, Next build, SQL, Windows/PowerShell or real browser/portal checks were executed in this session. The previously reported 173/173 tests are historical evidence for an earlier commit and do not establish PASS for these additions. The new module has targeted tests but is not currently part of the curated 100% coverage include list; do not interpret that gate as full-system coverage.
+
+For acceptance: in PC checkout read `AGENTS.md` and routed docs; run conventions, lint, typecheck, Vitest, coverage, build and demo validation; verify missing, invalid, large, symlink-escaped, and non-staging paths; preview one synthetic batch and verify 0 network/DB writes; run on isolated local Supabase using a manually reviewed URL, verify stable URL, source `manual-review`, dedupe upon replay, and display without wrongly claiming live freshness. Obtain read-only reviewer report(s), amend error memory only for reproducible failures, update this log and the QA issue with exact command outputs before marking PASS.
+
+Provider portal research (2026-11-19): LinkedIn https://www.linkedin.com/legal/user-agreement; Bumeran https://www.bumeran.com.ar/terminos-y-condiciones; Computrabajo https://ar.computrabajo.com/avisolegal/ . No code to automate restricted sites was authored.

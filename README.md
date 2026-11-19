@@ -145,3 +145,19 @@ npm run external-status:update -- --id JOB_UUID --external-status sent_by_extern
 Use real `jobs.id` UUIDs, real verified evidence and fresh expected versions. Never claim delivery/read/acceptance from a sent report. Do not send emails while testing. The commands are intentionally **not** a bridge between the ChatGPT web session and localhost. For npm 11 Windows flag forwarding, use `npx tsx scripts/offer-cli.ts list --json` or `... status ...` directly.
 
 The schema, privacy contract, error codes and QA requirements are documented in `Agent/core/selection-and-external-status-contract.md`. The selection/status slice was validated against an isolated local Supabase stack and the evidence is recorded in `test_case.md`; future changes still require their own checks. External operator procedures for #28-#31 are documented in `Agent/core/external-operator-boundary.md` and never become Radar runtime features.
+
+## Operator-assisted import of manually reviewed offers
+
+A human or separately authorized external operator may supply **short offer references** to Radar without creating a scraper for LinkedIn, Computrabajo, Bumeran or other restricted sources. This is an independent local import pathway, NOT an automated portal search. See `Agent/core/human-reviewed-offer-import.md` for the source and permission rules.
+
+Put a JSON file with `version:1`, `kind:"human-reviewed-offers"`, `reviewedAt` and a nonempty array of `offers` in `data/agent-staging/`. Each offer requires an HTTPS URL, title and company; location, modality, date (if published) and short tags are optional. The importer rejects arbitrary fields, CV/email bodies and credentials, canonicalizes URLs and deduplicates with the existing batch helper.
+
+```bash
+# Preview (local only; zero network or DB reads/writes):
+npx tsx scripts/import-reviewed-offers.ts --file data/agent-staging/reviewed-offers.json
+
+# Explicit Supabase persistence after user review and real server credentials:
+npx tsx scripts/import-reviewed-offers.ts --file data/agent-staging/reviewed-offers.json --persist
+```
+
+This path labels records `manual-review` and does **not** claim the system independently verified the vacancy's availability or original website. It does not automatically scrape, operate a browser, postulate or schedule anything. The operator still needs a legitimate access route and must review a site's usage terms. Manual review cannot be used to disguise prohibited automated extraction.

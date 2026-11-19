@@ -24,6 +24,7 @@ For encoding repairs, bulk mechanical edits, repeated formatting, or fragile tra
 
 ## Existing reusable procedures
 
+- `npx tsx scripts/import-reviewed-offers.ts --file data/agent-staging/reviewed-offers.json` previews bounded human-reviewed link metadata without network or writes. Add `--persist` only after independent review and real Supabase configuration; see `core/human-reviewed-offer-import.md` through `Agent/INDEX.md`.
 - `npm run demo:validate` validates the canonical demo snapshot.
 - `npm run demo:ingest -- path/to/batch.json` validates, normalizes, deduplicates, and replaces the demo snapshot.
 - `npm run test:coverage` runs the Vitest coverage gate used by pre-push.

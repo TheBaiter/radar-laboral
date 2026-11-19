@@ -31,6 +31,7 @@ Radar Laboral is a private local catalog of normalized software job offers. Its 
 - `supabase/migrations/`: versioned database schema.
 - `scripts/collect.ts`: manual CLI entry point over the shared search/collection service and direct persistence.
 - `scripts/agent-ingest.ts`: legacy compatibility for old catalog batch files only.
+- `scripts/import-reviewed-offers.ts`: bounded link-and-metadata import from an explicitly reviewed local staging file, never a portal scraper. See `Agent/core/human-reviewed-offer-import.md`.
 
 ## Main routes
 

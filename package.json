@@ -14,6 +14,7 @@
     "test:watch": "vitest",
     "validate:conventions": "tsx scripts/validate-conventions.ts",
     "collect": "tsx scripts/collect.ts",
+    "manual:import": "tsx scripts/import-reviewed-offers.ts",
     "selections:list": "tsx scripts/offer-cli.ts list",
     "selections:set": "tsx scripts/offer-cli.ts select",
     "external-status:get": "tsx scripts/offer-cli.ts get",

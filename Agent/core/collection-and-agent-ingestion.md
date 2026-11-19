@@ -46,6 +46,10 @@ The local settings screen stores only technical criteria in browser local storag
 
 With `--output`, the command writes a versioned catalog batch for replay or inspection. It is not a personal review hand-off and must not contain private context.
 
+## Human-reviewed import boundary (2026-11-19)
+
+For manually reviewed links supplied by a person or a separately authorized operator, use `src/lib/jobs/reviewed-import.ts` and `scripts/import-reviewed-offers.ts`, following `Agent/core/human-reviewed-offer-import.md`. This importer parses only a bounded, strict, git-ignored local JSON batch; it does **not** visit target websites, control a browser, or scrape employment portals. It reuses the same batch validator, canonical-URL dedupe and Supabase persistence owner. Source=`manual-review` is not source-API verification. Keep counts separate from publicly fetched postings and do not claim that a submitted link is a live vacancy.
+
 ## Batch compatibility
 
 Current modes are `collected` and `demo`. `agent-input` and `agent-processed` remain readable only for old files. Unknown private fields are discarded at the catalog boundary. The legacy importer validates catalog offers only and is not a prerequisite for direct collection or persistence.
