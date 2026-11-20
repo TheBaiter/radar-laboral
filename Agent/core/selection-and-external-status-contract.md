@@ -18,7 +18,7 @@ This document is the analysis boundary for issues #18 and #19. Read it before im
 | `applications` | Legacy application-manager table with `planned`, `applied`, `screening`, `interview`, `offer`, `rejected`, and other application states. | Compatibility only. Do not populate, render, or extend it for #18/#19. |
 | `search_profiles` | Legacy profile-shaped table with personal/evaluation-era fields. | Compatibility only. Technical search criteria remain versioned request data and browser-local preferences. |
 | `jobs` | Stable UUID primary key, source/external identity, canonical URL, active flag, and normalized catalog fields. | Use `jobs.id` as the stable offer reference. Preserve `job_sources` provenance for cross-source deduplication. |
-| Browser `localStorage` | `radar-laboral:v1:saved-jobs` stores review markers when Supabase is not configured. | Never claim this is a PostgreSQL selection. In demo/local mode, selected-offer actions must be unavailable or clearly non-persistent. |
+| Local catalog JSON | `data/local/catalog.json` stores review markers, selections, and minimal external-status projections in the normal local flow. | Never claim a review marker is a selection, or that any catalog status is a submitted application. Supabase remains compatibility-only. |
 
 ### Reuse, wrap, or migrate decision
 
@@ -150,7 +150,7 @@ Allowed status vocabulary is intentionally small and evidence-oriented. The firs
 ## Local, demo, and Supabase semantics
 
 - The local browser marker `saved` remains a review convenience and is not a remote selection.
-- `selected` and external statuses require real Supabase persistence. If Supabase is unavailable or `RADAR_DATA_MODE` is not `supabase`, return an explicit unavailable result and do not simulate success in the browser or CLI.
+- `selected` and external statuses are persisted in the ignored local catalog file during the normal local flow. The optional legacy Supabase path remains explicit; do not simulate success in the browser or CLI when the local file cannot be read or written.
 - Demo snapshot jobs are fixtures, not selected real offers. The UI must not show a selected count derived from the demo snapshot.
 - Service-role credentials remain server-only. Never expose them through JSON, logs, browser bundles, or CLI output.
 - Structured logs must redact or hash `evidence_ref` and `attempt_id`, omit raw request payloads, and never print message bodies, email addresses, URLs with query strings, credentials, CV paths, or tokens. `reason_code` may be logged only as its constrained enum value.

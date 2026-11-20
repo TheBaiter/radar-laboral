@@ -2,9 +2,9 @@
 
 ## Canonical product boundary (2026-11-10)
 
-**Radar Laboral ONLY collects, validates, deduplicates, stores in Supabase, and displays job advertisements on demand in Next.js.** It may also store technical search criteria, explicit offer selections, and minimal externally reported statuses. It is a private local job listing catalog, NOT a job application manager or AI career assistant.
+**Radar Laboral ONLY collects, validates, deduplicates, stores in an ignored local catalog file, and displays job advertisements on demand in Next.js.** Optional Supabase compatibility remains available but is not required for the normal local flow. It may also store technical search criteria, explicit offer selections, and minimal externally reported statuses. It is a private local job listing catalog, NOT a job application manager or AI career assistant.
 
-- App responsibilities: public authorized APIs/feeds/scraping, one manual collection engine currently callable from the CLI and reserved for a future local UI action, technical search criteria, job/source provenance, Supabase persistence, and the catalog boundary for future explicit offer selection/status data.
+- App responsibilities: public authorized APIs/feeds/scraping, one manual collection engine callable from the CLI or local UI, technical search criteria, job/source provenance, ignored local JSON persistence in `data/local/`, and the catalog boundary for explicit offer selection/status data.
 - Outside the app, ChatGPT handles the user's CV, private career history, personal job-fit assessment, interview/application messaging, and submitting applications when explicitly requested and tools allow. These are NOT requirements for this repository.
 - Never build CV upload/selection, Google Drive/Gmail connectors, application sending or autonomous application workflows, personal scoring, agent-to-localhost bridges, or autonomous application tracking. Never store private resumes/contact data or job application credentials in the app or Git. A verified external status is catalog metadata, not a submitted application.
 - Existing legacy evaluation/application fields or scripts are NOT new product requirements. Simplify/remove only with safe migrations, tests, and no user-data loss.
@@ -19,7 +19,7 @@ Before writing code or accepting a new request, explicitly name the **owner** an
 | Work | Owner | Repository action |
 | --- | --- | --- |
 | Fetch public job offers using allowed APIs, feeds, or permitted site extraction | Radar Laboral | ALLOWED |
-| Validate, normalize, deduplicate, record sources, persist Supabase | Radar Laboral | ALLOWED |
+| Validate, normalize, deduplicate, record sources, persist the local catalog | Radar Laboral | ALLOWED |
 | Render accurate job postings, technical filters, original links, run errors | Radar Laboral | ALLOWED |
 | Save technical search criteria and start one explicit manual run from local UI or CLI | Radar Laboral | ALLOWED |
 | Persist an explicit offer selection or a minimal verified external status | Radar Laboral | ALLOWED |
@@ -34,7 +34,7 @@ Before writing code or accepting a new request, explicitly name the **owner** an
 
 ## Current delivery priority — data-first phase (2026-11-19)
 
-**Current user decision:** prioritize coverage, freshness, validity, and actual Supabase persistence of real job offers BEFORE preparing emails, reading CVs, Gmail/Drive integration, or application automation. This is a phase-specific priority, not a permanent ban on future user-authorized external work.
+**Current user decision:** prioritize coverage, freshness, validity, and actual local-file persistence of real job offers BEFORE preparing emails, reading CVs, Gmail/Drive integration, or application automation. This is a phase-specific priority, not a permanent ban on future user-authorized external work.
 
 - Current P0 parent: [data-first epic #35](https://github.com/TheBaiter/radar-laboral/issues/35). First obtain a real source-by-source baseline (#36), then improve verified Greenhouse/Lever/Ashby company-board coverage (#37); integrate allowed corporate JobPosting extraction afterward (#38) where domain permissions are proven.
 - Reuse existing CLI/UI collection, source catalog, filters, provenance, deduplication, and run history. Do not build a second collector or use demo results as evidence of coverage. Quantify fetched, valid, fresh/verified, duplicate, newly persisted, excluded, and blocked/failed by source, always with a timestamp and reproducible search criteria.
@@ -50,6 +50,7 @@ Before writing code or accepting a new request, explicitly name the **owner** an
 - Read `Agent/ui-plan.md` for UI, UX, accessibility, responsive, copy, or visual QA work.
 - Read `Agent/core/local-agent-workflow.md` for the local catalog boundary, manual collection, and retention rules.
 - Read `Agent/error-memory/errors/INDEX.md` first when known errors or command failures are relevant.
+- For every local-employer or nearby job search, read `Agent/data/local-employer-catalog.json` before external discovery and update it after the search with verified official-domain evidence.
 - Record only reusable errors at the end of meaningful work. Store root cause and fix, never raw logs or secrets.
 
 ## Agent context foundation
@@ -120,14 +121,14 @@ Before writing code or accepting a new request, explicitly name the **owner** an
 
 ## Demo and data contract
 
-- Demo mode is the default: `RADAR_DATA_MODE=demo`.
+- The local file catalog is the default; `RADAR_DATA_MODE=demo` explicitly forces the labeled demo snapshot.
 - The canonical demo snapshot is `data/demo/jobs.json`.
 - Use `npm run demo:validate` to validate the snapshot.
-- Use `npm run collect -- --query "Backend" --limit 25` for direct manual collection and optional Supabase persistence.
+- Use `npm run collect -- --query "Backend" --limit 25` for direct manual collection and local persistence in `data/local/catalog.json`.
 - Use `npm run collect -- --output data/agent-staging/<run-id>.json` only to stage a catalog batch for inspection or replay. The output contains offers, not private context.
 - Use `npm run legacy:ingest -- path/to/batch.json` only for old local files; it is compatibility code and performs catalog validation only.
 - Use `npm run demo:ingest -- path/to/batch.json` only for demo-only import; it does not claim database persistence.
-- Do not claim that real offers are stored unless Supabase persistence was actually configured and verified.
+- Do not claim that real offers are stored unless the local catalog file was actually written and read back successfully.
 - Keep data provenance visible in the UI and in runtime validation.
 - Radar Laboral does not implement `Revisa postulaciones para mi`, CV reading, personal scoring, Gmail/Drive access, application sending, or a bridge to ChatGPT. It may expose explicitly selected offers and display minimal statuses reported by an external operator; the personal work remains outside this repository.
 - Never submit an application, contact an employer, or send an external message automatically. `saved`, `selected`, and `sent` are distinct: saving is a review marker, selecting is user intent, and `sent` requires external evidence. The selection/status implementation is delivered and locally validated under #18/#19/#33; external operator procedures remain routed through `Agent/core/external-operator-boundary.md` and are not Radar runtime features.
@@ -166,13 +167,15 @@ When UI is changed, run the local server, smoke the relevant interaction, and pe
 - `src/components`: shell and interactive UI components.
 - `src/lib/jobs`: job contract, demo snapshot, normalization, repository, versioned search criteria, source catalog, and shared collection service.
 - `src/lib/connectors`: Zod contracts and Remotive, Jobicy, Remote OK, Himalayas, and Get on Board connectors.
+- `src/lib/jobs/local-employer-sources.ts` and `src/lib/connectors/local-employers.ts`: curated official local pages and explicit, bounded `JobPosting` extraction for Cruz del Eje; see `Agent/core/local-employer-discovery.md`.
+- `Agent/data/local-employer-catalog.json`: canonical memory of verified local employer websites and employment channels; the executable local-web allowlist is derived from its `runtime` fields.
 - `supabase/migrations`: versioned database schema.
-- `scripts/collect.ts`: isolated manual collection; persistence requires explicit Supabase configuration.
+- `scripts/collect.ts`: isolated manual collection and local catalog persistence; Supabase remains optional compatibility code.
 - `Agent/core/local-agent-workflow.md`: canonical local agent orchestration and retention contract.
 
 ## Honest status
 
-The interface works locally in explicit demo mode. Supabase persistence and scheduled collection are not to be described as active until their real commands and environment are verified. The demo snapshot is not a set of real offers. There is no public production deployment or account system in scope.
+The interface starts with an explicit demo snapshot until a local collection writes `data/local/catalog.json`. Local persistence is active only after the file is written and read back successfully. Supabase and scheduled collection are optional/out of the normal flow. The demo snapshot is not a set of real offers. There is no public production deployment or account system in scope.
 
 <!-- BEGIN:nextjs-agent-rules -->
 

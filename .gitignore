@@ -48,6 +48,9 @@ yarn-error.log*
 .turbo/
 .parcel-cache/
 
+# Local visual QA evidence; keep screenshots on the workstation.
+/evidence/
+
 # typescript
 *.tsbuildinfo
 next-env.d.ts
@@ -58,6 +61,8 @@ next-env.d.ts
 /data/demo/*.tmp.*
 /data/agent-staging/
 /data/agent-runs/
+# Local catalog data is user-generated and must stay on the workstation.
+/data/local/
 
 # Windows and editor noise
 Thumbs.db

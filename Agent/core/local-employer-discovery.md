@@ -1,0 +1,92 @@
+# Local Employer Website Discovery
+
+## Purpose
+
+Use this document for the explicit local-employer pass that complements aggregator/API searches. The current confirmed scope is Cruz del Eje, Cordoba, Argentina, plus the explicitly named nearby areas Capilla del Monte and Villa de Soto. This flow discovers official employer websites, extracts only public `schema.org/JobPosting` records when permitted, and persists verified offers through the normal local catalog.
+
+## Persistent local website memory
+
+Read `Agent/data/local-employer-catalog.json` before every local or nearby search. It is the fast first-pass index of official organization websites, activities, localities, employment channels, and verification dates. Use its `officialUrl` and `employmentUrls` before broad discovery, then search for new official domains. An `employmentUrl` may be the general official site when no dedicated careers page exists; `employmentSignal` explains that limitation.
+
+Update that JSON after every local search. Refresh top-level `updatedAt` and `lastSearch`, keep existing entries, refresh `lastVerifiedAt` and employment signals when evidence changes, add new organizations only after official HTTPS and locality verification, and record the search date and limitations in `test_case.md`. This update is mandatory even when no new vacancy is found. The JSON is agent memory and source discovery context, not evidence of an active `oferta laboral`; only the normal collector or human-reviewed import boundary can create a job record.
+
+Do not store a home address, coordinates, commute radius, transport preference, CV, applicant identity, credentials, or raw third-party job bodies in this memory. Do not add aggregator, mirror, social, directory, or guessed URLs as official employer entries.
+
+## Ownership and boundary
+
+Owner: Radar Laboral. Reason: public job-offer collection, validation, deduplication, provenance, local persistence, and catalog presentation.
+
+The flow does not store a home address, coordinates, commute history, CV, private applicant data, or personal score. It does not contact an employer, submit an application, send a CV, automate a visit, schedule polling, scrape restricted portals, bypass robots/CAPTCHA/login controls, or run Apify.
+
+An employer directory entry, a contact page, a `Trabaja con nosotros` form, or a page with no structured vacancy is research context, not an `oferta laboral`. Never create a placeholder job for it. A user-facing external report may mention the organization and public channel separately; only a verified posting enters Radar.
+
+## Required workflow
+
+1. Confirm the locality from the user's current instruction. Use Cruz del Eje, Capilla del Monte, and Villa de Soto only while they remain in the explicit JSON scope; do not infer a precise residence.
+2. Use the persistent JSON memory as the first source list, then discover candidate organizations through public search, municipal/business directories, sector associations, and local news. These are discovery leads only, never automatic offer sources.
+3. Verify the organization and exact official HTTPS domain. Prefer the organization's own website, official municipality domain, official public association page, or a verified public company board. Do not promote a directory/social/profile URL into the registry without an official-domain check. Update the persistent JSON memory with every verified new organization or changed employment channel.
+4. If a source is eligible for automatic `local-web` scanning, set its `runtime.scanEnabled`, `runtime.category`, `runtime.scanUrls`, and `runtime.verificationUrl` in the JSON memory. `src/lib/jobs/local-employer-sources.ts` derives the executable allowlist from those entries; do not maintain a second hand-written source list. Keep scan pages on the same exact HTTPS hostname.
+5. Run the explicit source pass with the shared collector:
+
+   ```text
+   npx tsx scripts/collect.ts --sources local-web --methods authorized-scraping --source-mode selected-sources --local-employers "mutual-22-de-septiembre,municipalidad-cruz-del-eje,ugo-delivery-cruz-del-eje,fincas-de-cruz-del-eje,roberto-alvarez-y-hijos" --locations "Cruz del Eje" --limit 25
+   ```
+
+   Omit `--local-employers` to scan every currently curated local source. Use `--query`, `--keywords`, and `--work-modes` only as technical filters; they must not be treated as personal profile data.
+   `--local-employers` selects which employer websites to inspect; `--locations` filters the location published inside a parsed offer and does not infer a nearby employer area.
+6. The connector fetches only curated pages with HTTPS, exact-host allowlisting, manual redirects, a bounded response, a timeout, and the existing `schema.org/JobPosting` parser. It does not execute page JavaScript or discover arbitrary links.
+7. Review the structured run event and `data/local/catalog.json` readback. Record fetched, valid, unique, duplicate, failed, and persisted counts per employer. A completed source with `fetchedCount=0` means no public JobPosting was found on the scanned page; the Runs UI labels this as `Sin vacantes publicas`. It is not a failure and not evidence that the employer is not hiring elsewhere.
+8. For every persisted offer, retain the original offer URL, `source=local-web`, the deterministic hashed external identity, observed time, normalized location/work mode, and the official page provenance. The source-run history keeps the employer-specific technical receipt; the normal local dedupe and detail UI apply.
+9. For a candidate without an official website or without a public structured vacancy, keep it in the research notes/report only. Do not use the manual reviewed-link importer to disguise an unverified vacancy as an API or website result.
+10. Update the persistent JSON memory and `test_case.md` with the exact command, date, per-source result, local catalog readback, limitations, and any new test cases. Never claim an active opening from a page that only offers a general contact channel.
+
+## Curated sources currently verified
+
+- `mutual-22-de-septiembre`: official site `https://mutual22deseptiembre.net/`; local mutual in Cruz del Eje.
+- `municipalidad-cruz-del-eje`: official site `https://cruzdeleje.gob.ar/`; local public employer/organization.
+- `ugo-delivery-cruz-del-eje`: official local opportunity page `https://www.ugodeliveryapp.com/institucional/trabaja.php`; this is a local service/revenue channel and must not be mislabeled as salaried employment unless a structured offer says so.
+- `fincas-de-cruz-del-eje`: official company page `https://fincasdecruzdeleje.com/empresa/`; local olive and honey producer.
+- `roberto-alvarez-y-hijos`: official company page `https://robertoalvarezehijos.com/nosotros`; local olive and table-olive producer.
+
+These entries are a verified starting set, not an exhaustive company directory. Candidate research such as Cooperativa Agropecuaria La Regional or other local organizations needs an official-domain verification before it becomes a scan source.
+
+## Memory-only local sources
+
+The following organizations are kept in `Agent/data/local-employer-catalog.json` for future URL-first discovery but are not automatic `local-web` sources because no structured scan was authorized or verified in this pass:
+
+- `sanatorio-de-la-canada`: official careers page in Capilla del Monte; the prior `Enfermero/a Especialista` role is a manual-review offer with unknown freshness.
+- `mayorista-santa-rita`: company site in Villa de Soto with stated coverage of Cruz del Eje; no public employment channel observed.
+- `municipalidad-capilla-del-monte`: official municipal domain discovered, but direct fetch timed out; do not scan until verified.
+- `municipalidad-villa-de-soto`: official municipal site reviewed with no structured vacancy observed.
+
+For freshness, `lastVerifiedAt` means the organization/site evidence was checked. `lastOfferObservedAt` and `offerFreshness` apply only when a public role was observed; they do not assert that a vacancy is still open.
+
+## 2026-11-20 - Nearby-area manual offer review
+
+The user explicitly expanded the search request to Cruz del Eje and its surroundings. The nearby pass used Capilla del Monte as an explicit search area; it did not infer a home address, commute radius, or transport preference.
+
+- The official Sanatorio de la Canada careers page publishes `Enfermero/a Especialista` in Capilla del Monte and lists intensive-care certification, nursing credentials, hospital experience, and an application link. The page also publishes the recruitment email `seleccion@sanatoriodelacanada.com.ar`.
+- The page was reviewed as a public official source on 2026-11-20. Its HTML did not expose a machine-readable `JobPosting`, and its linked external portal required JavaScript verification in the search environment. Therefore it was not represented as an automatic `local-web` result.
+- One human-reviewed catalog offer was imported from the official page with `source=manual-review`, the original URL, `workMode=Presencial`, and an unknown publication date. This makes it visible in the local frontend without claiming that the application portal or vacancy freshness was automatically verified.
+- A secondary `Carnicero/a` result attributed to Adecco in Capilla del Monte was not imported: the mirror attributed it to Computrabajo, the primary page was blocked by robot verification, and the listing could not be confirmed from an official Adecco page. Aggregators, job mirrors, generic CV forms, and remote or mislocated results remain research leads only.
+
+### Reproducible evidence
+
+```text
+npx tsx scripts/import-reviewed-offers.ts --file data/agent-staging/local-search-2026-11-20.json --persist
+```
+
+The import reported `received=1`, `unique=1`, and `insertedOrUpdated=1`. A local readback reported `548 jobs`, `548 sourceLinks`, and `61 sourceRuns`; the imported offer is the single `manual-review` record and is intentionally not counted as a `local-web` source-run result. The staging file was temporary and must be removed after readback.
+
+Official review page: `https://sanatoriodelacanada.com/trabaja-con-nosotros/`.
+Secondary lead kept out of the catalog: `https://dametrabajo.com/aviso/carnicero-a-capilla-del-monte-adecco-argentina-s-a-e7cc3d2486ef810`.
+
+## Acceptance criteria
+
+- A generic remote/API run does not fetch local websites; local scanning requires explicit `sources=local-web` and `methods=authorized-scraping`.
+- One employer failure does not prevent other curated employers from running.
+- A page with no `JobPosting` produces zero jobs and a completed technical run, without a fabricated listing.
+- A valid public `JobPosting` is normalized, filtered, deduplicated, persisted locally, and visible with its original URL.
+- Unknown employer IDs and non-official hosts are rejected before network access.
+- External identities are derived from the official offer URL and do not store a raw URL in the provider ID; an offer URL on another host is discarded.
+- The flow remains manual-only and all evidence is reproducible from the command and registry.

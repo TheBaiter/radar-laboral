@@ -45,11 +45,11 @@ Radar Laboral is a private local Next.js 16 catalog for collecting, validating, 
 - /jobs/[id]: offer detail with source and original URL.
 - /providers: connector status.
 - /runs: technical collection history.
-- /settings: technical search configuration, browser-local preference storage, and an explicit manual collection entry point; it writes only when Supabase mode and admin credentials are configured.
+- /settings: technical search configuration, browser-local preference storage, and an explicit manual collection entry point; collection writes the ignored local catalog file.
 
 ## Data flow
 
-technical search criteria -> explicit CLI invocation today (future local UI handler) -> shared collection engine -> public connector or authorized JobPosting parser -> Zod validation -> normalization -> deduplication -> optional Supabase persistence -> repository -> API/server components -> local catalog UI
+technical search criteria -> explicit CLI or local UI invocation -> shared collection engine -> public connector or authorized JobPosting parser -> Zod validation -> normalization -> deduplication -> ignored local JSON catalog -> repository -> API/server components -> local catalog UI
 
 Demo data is clearly labeled and is never evidence of real persistence. A saved review marker is not a selected offer, and a selected offer is not a sent application.
 

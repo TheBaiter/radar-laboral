@@ -35,7 +35,7 @@ The home is the primary desktop product surface: one page with a restrained edit
 
 ## Result presentation decision
 
-Keep floating cards as the canonical result view for the current catalog: the dataset is small, each offer has one primary detail link and one optional saved-offer marker, and cards keep location, source, tags, salary, and work mode scannable without a dense table. A DataTable is deferred until the product needs higher-density comparison, stable columns, bulk actions, or pagination. Search and filter state stays local and derives from the same result list.
+Keep floating cards as the canonical result view for the current catalog: each offer has one primary detail link and one optional saved-offer marker, and cards keep location, source, tags, salary, and work mode scannable without a dense table. The dashboard shows a bounded result preview, while the explorer uses compact client-side pagination so a large local catalog remains responsive without hiding the full search corpus. A DataTable is deferred until the product needs higher-density comparison or bulk actions. Search and filter state stays local and derives from the same result list.
 
 ## Primitive and control rules
 

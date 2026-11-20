@@ -40,11 +40,11 @@ npm run demo:ingest -- data/agent-staging/run.json
 
 The legacy importer is not the normal path and does not require or create evaluation, profile, CV, application, Gmail, or Drive data.
 
-## Supabase
+## Local catalog and optional Supabase compatibility
 
-Set NEXT_PUBLIC_SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, and RADAR_DATA_MODE=supabase only in the local environment. Run supabase db reset and npm run verify:supabase. The verification creates removable synthetic catalog records and proves cross-source deduplication plus the Next.js repository read.
+The normal flow needs no database environment: `npm run collect -- --query "Backend" --limit 25` writes `data/local/catalog.json`, which is ignored by Git. The local store test and the repository read prove the file-backed path. Supabase variables and `RADAR_DATA_MODE=supabase` remain only for the optional legacy verifier and must stay in the local environment.
 
-The manual HTTP runner and CLI require both the admin credentials and `RADAR_DATA_MODE=supabase` before writing offers or source-run receipts. Demo mode must not write real catalog data even when stale credentials exist in the environment.
+The manual HTTP runner and catalog CLI write the ignored local JSON catalog without database credentials. `RADAR_DATA_MODE=supabase` is only for the optional legacy compatibility path; explicit `RADAR_DATA_MODE=demo` keeps the UI on the labeled snapshot.
 
 ## Static JobPosting
 
@@ -52,5 +52,5 @@ Use npm run scrape:jobposting only for an HTTPS corporate page whose terms expli
 
 ## Debugging path
 
-Trace connector result -> CollectionResult counts -> batch envelope -> persistence -> repository origin -> route render. Use structured events from src/lib/logging.ts.
+Trace connector result -> CollectionResult counts -> local JSON persistence -> repository origin -> route render. Use structured events from src/lib/logging.ts.
 

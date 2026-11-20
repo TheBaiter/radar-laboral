@@ -103,3 +103,43 @@
 - Root cause: the in-app browser and Chrome extension adapters expose different tab-creation options; the option was copied across surfaces without checking the selected browser capability.
 - Fix: created the fresh Chrome tab without the unsupported visibility option and kept the visual QA session in the existing browser surface.
 - Prevention: inspect the selected browser's capabilities before passing optional tab-creation flags; do not treat a rejected harness option as product evidence.
+
+## RUNTIME014 - Large local catalog overloaded list rendering
+
+- Date: 2026-11-20
+- Symptom: after the local catalog grew to 547 real offers, the dashboard transferred several megabytes and the development browser repeatedly reported that a Suspense boundary could not finish before switching to client rendering.
+- Root cause: list routes passed full provider descriptions for the entire catalog to client components and rendered every dashboard/explorer card in one response.
+- Fix: `src/lib/jobs/list-projection.ts` truncates descriptions for list routes while the detail route keeps the full record; the dashboard renders a 12-offer preview and `JobExplorer` renders 24 offers per client page with explicit previous/next controls.
+- Prevention: when local catalog volume grows, inspect response size and browser hydration behavior; keep full offer content on the detail route and bound list rendering without reducing the searchable source collection.
+
+## RUNTIME015 - Encoded provider URL IDs returned a detail 404
+
+- Date: 2026-11-20
+- Symptom: a Himalayas offer opened through its encoded frontend link with HTTP 200 but rendered the not-found state.
+- Root cause: the provider ID contains a full URL; the router split its encoded path into catch-all segments and the original `https://` separator was not reconstructed before catalog lookup.
+- Fix: the detail route now uses the catch-all `[...id]` route and `jobDetailIdCandidates`, which decodes the joined segments and restores a split URL scheme. TC-226 covers both link encoding and route reconstruction; a live local route smoke found the offer title in the response.
+- Prevention: any provider ID that includes a URL or slash must be tested through the generated frontend detail link, not only through direct catalog lookup.
+
+## RUNTIME016 - CUA tab wait and text methods were assumed incorrectly
+
+- Date: 2026-11-20
+- Symptom: a visual-QA script reported that `tab.waitForTimeout` and then `tab.getText` were not functions, although the tab had already loaded and its initial accessibility state was available.
+- Root cause: browser-surface methods were inferred from another automation API instead of using the methods documented by the initialized CUA runtime.
+- Fix: rely on the tab creation result for the accessibility tree, use the supported screenshot call for visual evidence, and avoid unsupported helper methods.
+- Prevention: inspect the returned CUA documentation before scripting waits or text extraction; treat a method error as harness failure and do not use it as product evidence.
+
+## RUNTIME017 - CUA tab state method was retried after the documented API mismatch
+
+- Date: 2026-11-20
+- Symptom: the follow-up visual capture attempted `localRunsTab.getState`, which is also not a method on the returned browser tab; the tab still exposed its accessibility state in the creation result and the screenshot succeeded.
+- Root cause: the prior RUNTIME016 harness mistake was repeated instead of using only the documented tab operations.
+- Fix: use the creation result for accessibility assertions and the supported `screenshot()` method for visual evidence; do not call inferred tab state or text helpers.
+- Prevention: after a CUA method error, stop using inferred browser APIs in that capture and read the initialized runtime documentation before the next action.
+
+## RUNTIME018 - Next.js HMR warned about a loopback origin mismatch
+
+- Date: 2026-11-20
+- Symptom: the dev log warned that HMR requests from `127.0.0.1` were blocked because the server was started on `localhost`, while `GET /runs` still returned HTTP 200 and rendered correctly.
+- Root cause: the visual harness navigated to a numeric loopback host while the default Next dev server origin was `localhost`.
+- Fix: treat the HMR warning as harness noise for this smoke, keep the successful route evidence, and do not add `allowedDevOrigins` solely for a private local check.
+- Prevention: use the same host in the dev command and browser URL for future HMR captures, or explicitly document the origin setting before changing Next configuration.

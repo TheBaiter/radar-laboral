@@ -83,6 +83,60 @@ PowerShell, `rg`, Agent error-memory search.
 
 Last updated: 2026-11-19
 
+## PS018 - Bash brace expansion fails in PowerShell rg commands
+
+Category:
+PowerShell and Windows command errors
+
+Keywords:
+PowerShell, rg, Bash brace expansion, parser error, file paths
+
+Symptoms:
+An `rg` command using a Bash-style path group such as `src/lib/connectors/{remotive,jobicy}.ts` failed with a PowerShell parser error before the search ran.
+
+Root cause:
+PowerShell does not expand Bash brace lists in native command arguments and parses the braces as PowerShell syntax.
+
+Fix:
+Pass the directory and a filter, or provide explicit file paths as a PowerShell array. Confirm the shell syntax before treating a failed search as evidence.
+
+Avoid:
+Do not paste Bash brace expansion into PowerShell. Use `rg pattern src/lib/connectors` or separate explicit paths.
+
+Affected tools or modules:
+PowerShell, rg, repository source search.
+
+Last updated: 2026-11-20
+
+## PS019 - Inspection referenced a non-existent routed error file
+
+Category:
+PowerShell and Windows command errors
+
+Keywords:
+Get-Content, path, error memory, routed file
+
+Symptoms:
+A combined read command failed because it requested `Agent/error-memory/errors/runtime-and-data.md`, which is not a file in this repository.
+
+Root cause:
+The inspection used a remembered filename instead of resolving the category through `Agent/error-memory/errors/INDEX.md` and checking the exact file list.
+
+Fix:
+Use the router index first, then read only an existing category file. Continue the audit with the correct `runtime-qa-errors.md` or another routed file.
+
+Avoid:
+Do not infer an error-memory filename from a category label. Verify the exact path before combining reads.
+
+Affected tools or modules:
+PowerShell, Get-Content, Agent error memory
+
+Related files:
+`Agent/error-memory/errors/INDEX.md`, `Agent/error-memory/errors/runtime-qa-errors.md`
+
+Last updated:
+2026-11-20
+
 ## PS015 - PowerShell comma expression split a CLI list into extra arguments
 
 Category:
@@ -108,6 +162,58 @@ Affected tools or modules:
 
 Last updated:
 2026-11-19
+
+## PS016 - PowerShell array literal used JavaScript syntax
+
+Category:
+PowerShell and Windows command errors
+
+Keywords:
+PowerShell, array literal, parser error, audit command
+
+Symptoms:
+A short audit command failed with `Missing type name after '['` before any repository check ran.
+
+Root cause:
+The command used `[` and `]` as a JavaScript-style array literal. PowerShell arrays require `@(...)` or an explicit type expression.
+
+Fix:
+Use `@(...)` for task-local collections and keep audit statements short enough to validate independently.
+
+Avoid:
+Do not copy JavaScript array syntax into PowerShell commands. Treat parser failure as missing evidence and rerun the check after correcting the shell syntax.
+
+Affected tools or modules:
+PowerShell audit commands.
+
+Last updated:
+2026-11-20
+
+## PS017 - Nested quoting broke explicit cmd cleanup
+
+Category:
+PowerShell and Windows command errors
+
+Keywords:
+cmd.exe, del, nested quotes, cleanup, path syntax
+
+Symptoms:
+An explicit cleanup command returned a Windows filename/directory syntax error before deleting any target.
+
+Root cause:
+The `cmd.exe /c` command used escaped quotes inside an already quoted command string, so `del` received malformed path arguments.
+
+Fix:
+Use one `cmd.exe /c` command with validated, explicit paths and no unnecessary nested quotes when the paths contain no spaces; verify the remaining files afterward.
+
+Avoid:
+Do not mix PowerShell quoting and cmd quoting in a destructive command. Prefer exact paths and a post-delete existence check.
+
+Affected tools or modules:
+Windows cleanup of local staging artifacts.
+
+Last updated:
+2026-11-20
 
 ## PS012 - StrictMode scalar output has no Count property
 

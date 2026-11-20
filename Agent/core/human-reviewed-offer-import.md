@@ -45,7 +45,7 @@ npx tsx scripts/import-reviewed-offers.ts --file data/agent-staging/reviewed-off
 npx tsx scripts/import-reviewed-offers.ts --file data/agent-staging/reviewed-offers.json --persist
 ```
 
-The default command is read-only preview with one JSON summary line and `persisted=0`. A persist request without `RADAR_DATA_MODE=supabase` plus server-only credentials fails closed. Stored records keep their URLs and are deduplicated by the existing database's canonical URL constraints. The batch importer does **not** promise independently verified vacancy status or an automatic original-site validation. The write is not a scheduled process. CLI errors emit safe, bounded JSON to stderr and do not print file contents or secrets.
+The default command is read-only preview with one JSON summary line and `persisted=0`. A persist request writes the ignored local catalog file. Stored records keep their URLs and are deduplicated by the local store's canonical URL rules. The batch importer does **not** promise independently verified vacancy status or an automatic original-site validation. The write is not a scheduled process. CLI errors emit safe, bounded JSON to stderr and do not print file contents or secrets.
 
 ## QA for local agents
 1. Read `AGENTS.md`, `Agent/README.md`, `Agent/INDEX.md`, this file, the collection/ingestion document, and relevant error memory.

@@ -148,6 +148,35 @@ Related files:
 Last updated:
 2026-11-19
 
+## NPM011 - Parallel suites shared the file-backed test catalog
+
+Category:
+Node and npm error patterns
+
+Keywords:
+Vitest, coverage, parallel, local-store, file-backed catalog, race
+
+Symptoms:
+Running `npm test` and `npm run test:coverage` at the same time caused unrelated local persistence tests to observe each other's temporary catalog state. One run reported a stale selection conflict and the other reported a missing offer.
+
+Root cause:
+Both Vitest processes used the same process-wide file-backed test fixture while mutating and resetting it concurrently. The product lock protects runtime writers, but it does not isolate two independent test processes that intentionally replace the same test file.
+
+Fix:
+Reran `npm test` and `npm run test:coverage` sequentially from clean command boundaries; both passed with 216 tests and coverage at 100%.
+
+Avoid:
+Do not parallelize test and coverage suites for this repository. Keep quality commands that write `.next`, `coverage`, or `data/local` serial when recording evidence.
+
+Affected tools or modules:
+Vitest, `src/lib/jobs/local-store.ts`, offer repository tests
+
+Related files:
+`Agent/core/env-scripts-quality.md`, `test_case.md`
+
+Last updated:
+2026-11-20
+
 ## NPM006 - tsx child spawn returned UNKNOWN after local browser/server churn
 
 Category:

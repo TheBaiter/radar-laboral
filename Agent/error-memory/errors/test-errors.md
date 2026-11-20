@@ -29,6 +29,122 @@ Related files:
 Last updated:
 2026-11-18
 
+## TEST010 - Scope validation assumed fully qualified locality strings
+
+Category:
+Schema validation and fixture maintenance
+
+Keywords:
+Zod, local employer catalog, locality scope, fixture shape
+
+Symptoms:
+The new catalog scope refinement rejected the valid catalog because the scope included `Cruz del Eje, Cordoba, Argentina` while employer and search entries used `Cruz del Eje, Cordoba`.
+
+Root cause:
+The validation compared whole locality strings even though the catalog intentionally stores both city/province and city/province/country representations.
+
+Fix:
+Compare a normalized city key derived from the first comma-separated segment, while retaining the full locality strings for display and provenance.
+
+Avoid:
+When tightening a scope schema, inspect all existing representations before enforcing exact-string equality; add a negative test for an actually out-of-scope city.
+
+Affected modules or artifacts:
+`src/lib/jobs/local-employer-sources.ts`, `src/lib/connectors/local-employers.test.ts`
+
+Related files:
+`Agent/data/local-employer-catalog.json`
+
+Last updated:
+2026-11-20
+
+## TEST009 - New catalog validation branches were not covered
+
+Category:
+Coverage and test authoring errors
+
+Keywords:
+Vitest, coverage, Zod, JSON catalog, invalid URL, duplicate identity
+
+Symptoms:
+The full suite passed, but the coverage gate failed after adding a validated JSON source catalog because its invalid-input branches had no tests.
+
+Root cause:
+The implementation added defensive validation for HTTPS, same-host employment URLs, scan policy and duplicate identities without adding the corresponding negative cases in the same change.
+
+Fix:
+Add focused `safeParse` tests for every rejection branch and rerun the coverage command serially. The local-employer connector test now covers the JSON bridge and its invalid memory cases.
+
+Avoid:
+Do not treat a passing happy-path suite as sufficient when adding schema refinements. Inspect the coverage report immediately and add focused rejection tests before delivery.
+
+Affected modules or artifacts:
+`src/lib/jobs/local-employer-sources.ts`, `src/lib/connectors/local-employers.test.ts`
+
+Related files:
+`test_case.md`, `Agent/data/local-employer-catalog.json`
+
+Last updated:
+2026-11-20
+
+## TEST007 - Object.assign widened a literal diagnostic state
+
+Category:
+Test fixture errors
+
+Keywords:
+TypeScript, Object.assign, as const, diagnostics, Vitest
+
+Symptoms:
+The typecheck failed because a test fixture passed `state: "partial"` as `string` where the diagnostics contract requires the literal union `"ready" | "partial" | "blocked"`.
+
+Root cause:
+`Object.assign` widened the object literal property instead of preserving the discriminated literal type.
+
+Fix:
+Mark the fixture state with `as const` before adding extra runtime-only fields for the sanitization regression.
+
+Avoid:
+When a test intentionally adds extra properties to a discriminated contract, preserve the literal member type explicitly and run typecheck before the full test gate.
+
+Affected modules or artifacts:
+`src/lib/supabase/admin.test.ts`, `SourceRunDiagnostics`
+
+Related files:
+`src/lib/supabase/admin.ts`, `src/lib/jobs/local-store.test.ts`
+
+Last updated:
+2026-11-20
+
+## TEST008 - Curated registry count expectation stayed stale
+
+Category:
+Test fixture errors
+
+Keywords:
+Vitest, registry count, connector factory, curated sources
+
+Symptoms:
+The local connector factory test expected three curated sources after two verified Cruz del Eje company pages were added, so the focused suite failed with `expected 3 but got 5`.
+
+Root cause:
+The source registry and its direct test were updated, but the integration-level connector factory count was not updated with the same contract change.
+
+Fix:
+Update the factory assertion to the current curated registry count and rerun both the focused suite and the full suite.
+
+Avoid:
+When expanding an allowlist, search all tests for hard-coded counts and prefer a named registry count when the contract does not require a fixed cardinality.
+
+Affected modules or artifacts:
+`src/lib/connectors/index.test.ts`, local employer connector registry
+
+Related files:
+`src/lib/jobs/local-employer-sources.ts`, `src/lib/connectors/local-employers.ts`
+
+Last updated:
+2026-11-20
+
 ## TEST005 - Defensive route fixture violated the production enum
 
 Category:

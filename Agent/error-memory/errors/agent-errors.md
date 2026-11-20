@@ -58,6 +58,58 @@ test_case.md, AGENTS.md
 Last updated:
 2026-11-09
 
+## AG016 - tsx eval top-level await and default @next/env interop
+
+Category:
+Standalone TypeScript verification errors
+
+Keywords:
+tsx eval, top-level await, @next/env, loadEnvConfig
+
+Symptoms:
+An inline `npx tsx -e` verification failed first because top-level await was compiled as CommonJS, then repository loading failed because the default `@next/env` import was undefined in that standalone transform.
+
+Root cause:
+The inline command did not wrap asynchronous work in an async function, and the application used default interop for a package that exposes `loadEnvConfig` as a named export.
+
+Fix:
+Wrap inline async checks in `(async () => { ... })()` and import `loadEnvConfig` by name from `@next/env`.
+
+Avoid:
+Do not use top-level await in `tsx -e` checks on this project, and do not rely on default interop for `@next/env` in standalone scripts.
+
+Affected tools or modules:
+tsx, @next/env, repository smoke checks
+
+Last updated:
+2026-11-20
+
+## AG017 - Windows cmd quoting broke a cleanup one-liner
+
+Category:
+Windows cleanup command errors
+
+Keywords:
+cmd.exe, node -e, recursive cleanup, quoting
+
+Symptoms:
+A `node -e` cleanup command launched through `cmd.exe` received a malformed quoted script and failed with an unterminated string error.
+
+Root cause:
+PowerShell/JSON escaping was combined with `cmd.exe` quoting, so the command wrapper passed a literal leading quote into the Node evaluator.
+
+Fix:
+Run the exact Node cleanup script from PowerShell using a single-quoted `-e` argument, and verify the named temporary directories are gone afterward.
+
+Avoid:
+Do not mix PowerShell quote escaping with a `cmd.exe` wrapper for destructive cleanup commands.
+
+Affected tools or modules:
+PowerShell, cmd.exe, Node.js temporary QA cleanup
+
+Last updated:
+2026-11-20
+
 ## AG013 - Markdown backticks broke a GitHub comment wrapper
 
 Category:
@@ -284,6 +336,32 @@ Agent/core/env-scripts-quality.md, test_case.md
 
 Last updated:
 2026-11-19
+
+## AG015 - Tool wrapper syntax prevented a read-only HTTP probe
+
+Category:
+Agent tool orchestration errors
+
+Keywords:
+functions.exec, JavaScript wrapper, syntax error, HTTP probe
+
+Symptoms:
+A read-only `curl` probe was not dispatched because the JavaScript wrapper rejected its object literal before execution.
+
+Root cause:
+The wrapper payload was assembled in an invalid form while combining command polling and tool options.
+
+Fix:
+Retry with a minimal single tool call, then add polling only after the initial call has returned a valid process result.
+
+Avoid:
+Do not treat a wrapper parse failure as application or server evidence. Keep nested tool calls simple and validate the wrapper syntax before relying on the result.
+
+Affected tools or modules:
+functions.exec, local HTTP verification.
+
+Last updated:
+2026-11-20
 
 ## AG014 - Synthetic write counter was confused with a real side effect
 
