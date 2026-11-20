@@ -1,13 +1,12 @@
+import type { JobConnector } from "../connectors/contracts";
+import { executeParsedCollection, type CollectionPlan } from "./collection-service";
+import type { CollectionResult } from "./collection";
 import {
-  hasSupabaseAdminConfig,
   persistJobs as persistCatalogJobs,
   recordSourceRuns as recordCatalogSourceRuns,
   type PersistenceSummary,
   type SourceRunDiagnostics,
-} from "../supabase/admin";
-import type { JobConnector } from "../connectors/contracts";
-import { executeParsedCollection, type CollectionPlan } from "./collection-service";
-import type { CollectionResult } from "./collection";
+} from "./local-store";
 import { parseSearchCriteria, type SearchCriteria } from "./search-contract";
 import type { Job } from "./types";
 
@@ -32,11 +31,11 @@ export type ManualRunDependencies = {
 
 export type ManualRunOutcome =
   | { kind: "persistence-unavailable"; origin: "fallback"; criteria: SearchCriteria }
-  | { kind: "duplicate"; origin: "supabase"; criteria: SearchCriteria }
-  | { kind: "blocked"; origin: "supabase"; plan: CollectionPlan; result: CollectionResult }
+  | { kind: "duplicate"; origin: "local"; criteria: SearchCriteria }
+  | { kind: "blocked"; origin: "local"; plan: CollectionPlan; result: CollectionResult }
   | {
       kind: "completed";
-      origin: "supabase";
+      origin: "local";
       plan: CollectionPlan;
       result: CollectionResult;
       persistedCount: number;
@@ -45,7 +44,7 @@ export type ManualRunOutcome =
 
 const activeRuns = new Set<string>();
 
-/** Requires both the admin key and the explicit Supabase data mode before writes. */
+/** Legacy compatibility predicate retained for callers that still inspect the optional Supabase path. */
 export function isManualPersistenceConfigured(adminConfig: boolean, dataMode: string | undefined): boolean {
   return adminConfig && dataMode === "supabase";
 }
@@ -74,13 +73,13 @@ export async function runManualCollection(input: unknown, dependencies: ManualRu
 /** Runs an already validated contract without transforming its defaults twice at a caller boundary. */
 export async function runParsedManualCollection(criteria: SearchCriteria, dependencies: ManualRunDependencies = {}): Promise<ManualRunOutcome> {
   const environment: Record<string, string | undefined> = Object.assign({}, process.env, dependencies.environment);
-  const configured = dependencies.configured ?? isManualPersistenceConfigured(hasSupabaseAdminConfig, environment.RADAR_DATA_MODE);
+  const configured = dependencies.configured ?? true;
   if (!configured) {
     return { kind: "persistence-unavailable", origin: "fallback", criteria };
   }
 
   const key = criteriaKey(criteria);
-  if (activeRuns.has(key)) return { kind: "duplicate", origin: "supabase", criteria };
+  if (activeRuns.has(key)) return { kind: "duplicate", origin: "local", criteria };
   activeRuns.add(key);
 
   try {
@@ -90,14 +89,14 @@ export async function runParsedManualCollection(criteria: SearchCriteria, depend
       environment,
       timeoutMs: dependencies.timeoutMs ?? 30_000,
     });
-    if (execution.state === "blocked") return { kind: "blocked", origin: "supabase", plan: execution, result: execution.result };
+    if (execution.state === "blocked") return { kind: "blocked", origin: "local", plan: execution, result: execution.result };
 
     const persistJobs = dependencies.persistJobs ?? persistCatalogJobs;
     const recordSourceRuns = dependencies.recordSourceRuns ?? recordCatalogSourceRuns;
     const persistence = await persistJobs(execution.result.jobs);
     const persistenceSummary: PersistenceSummary = { insertedOrUpdated: persistence.insertedOrUpdated, bySource: persistence.bySource ?? {} };
     const recordedRuns = await recordSourceRuns(execution.connectors, execution.result, startedAt, criteria, execution, persistenceSummary);
-    return { kind: "completed", origin: "supabase", plan: execution, result: execution.result, persistedCount: persistence.insertedOrUpdated, recordedRuns };
+    return { kind: "completed", origin: "local", plan: execution, result: execution.result, persistedCount: persistence.insertedOrUpdated, recordedRuns };
   } finally {
     activeRuns.delete(key);
   }

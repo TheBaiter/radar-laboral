@@ -30,11 +30,15 @@ function selectConnectors(connectors: readonly JobConnector[], criteria: SearchC
 }
 function buildParsedCollectionPlan(criteria: SearchCriteria, options: CollectionServiceOptions = {}): CollectionPlan {
   const configuredAtsSources = new Set((criteria.providerOptions.atsBoards ?? []).map((board) => board.source));
+  const localSourceSelected = criteria.sourceMode === "selected-sources" && criteria.sources.includes("local-web");
   const enabledSourceIds = new Set(searchSourceCatalog
-    .filter((source) => source.availability === "enabled" || (source.availability === "requires-configuration" && configuredAtsSources.has(source.id as "greenhouse" | "lever" | "ashby")))
+    .filter((source) => source.availability === "enabled" ||
+      (source.availability === "requires-configuration" && configuredAtsSources.has(source.id as "greenhouse" | "lever" | "ashby")) ||
+      (source.id === "local-web" && localSourceSelected))
     .map((source) => source.id));
   const allConnectors = options.connectors ? [...options.connectors] : createConnectors({
     atsBoards: criteria.providerOptions.atsBoards,
+    localEmployerIds: localSourceSelected ? criteria.providerOptions.localEmployerIds ?? [] : undefined,
     environment: options.environment,
     onApifyConfigError: options.onApifyConfigError,
   });
@@ -45,7 +49,7 @@ function buildParsedCollectionPlan(criteria: SearchCriteria, options: Collection
   const skippedSources = selectedSourceIds.flatMap((source): SkippedSearchSource[] => {
     const catalogEntry = searchSourceCatalog.find((entry) => entry.id === source);
     if (!catalogEntry || catalogEntry.availability === "unavailable") return [{ source, reason: "unavailable" }];
-    if (catalogEntry.availability === "requires-configuration" && !configuredAtsSources.has(source as "greenhouse" | "lever" | "ashby")) return [{ source, reason: "requires_configuration" }];
+    if (catalogEntry.availability === "requires-configuration" && source !== "local-web" && !configuredAtsSources.has(source as "greenhouse" | "lever" | "ashby")) return [{ source, reason: "requires_configuration" }];
     if (!candidateConnectors.some((connector) => (connector.sourceId ?? connector.id) === source)) return [{ source, reason: "method_not_available" }];
     return [];
   });

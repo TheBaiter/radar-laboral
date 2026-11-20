@@ -12,6 +12,7 @@ export type CollectCommandOptions = {
   methods?: string[];
   sourceMode?: string;
   atsBoards?: string[];
+  localEmployerIds?: string[];
 };
 
 function parseList(value: string, flag: string): string[] {
@@ -36,6 +37,7 @@ export function parseCollectArgs(args: string[], environment: Record<string, str
     methods: environment.RADAR_COLLECT_METHODS ?? environment.npm_config_methods,
     sourceMode: environment.RADAR_COLLECT_SOURCE_MODE ?? environment.npm_config_source_mode,
     atsBoards: environment.RADAR_COLLECT_ATS_BOARDS ?? environment.npm_config_ats_boards,
+    localEmployerIds: environment.RADAR_COLLECT_LOCAL_EMPLOYERS ?? environment.npm_config_local_employers,
   };
   // npm 11 rewrites `--query value` into npm_config_query plus positional values.
   // Prefer the named environment values when that rewrite is observable.
@@ -47,7 +49,7 @@ export function parseCollectArgs(args: string[], environment: Record<string, str
     const forwardedFlags: Array<[keyof typeof environmentValues, string]> = [
       ["output", "--output"], ["query", "--query"], ["limit", "--limit"],
       ["keywords", "--keywords"], ["locations", "--locations"], ["workModes", "--work-modes"],
-      ["sources", "--sources"], ["methods", "--methods"], ["sourceMode", "--source-mode"], ["atsBoards", "--ats-boards"],
+      ["sources", "--sources"], ["methods", "--methods"], ["sourceMode", "--source-mode"], ["atsBoards", "--ats-boards"], ["localEmployerIds", "--local-employers"],
     ];
     let positionalIndex = 0;
     forwardedFlags.forEach(([key]) => {
@@ -78,6 +80,7 @@ export function parseCollectArgs(args: string[], environment: Record<string, str
       "--methods": environmentValues.methods,
       "--source-mode": environmentValues.sourceMode,
       "--ats-boards": environmentValues.atsBoards,
+      "--local-employers": environmentValues.localEmployerIds,
     };
     Object.entries(environmentFlags).forEach(([flag, value]) => { if (value) values[flag] = value; });
   } else {
@@ -87,7 +90,7 @@ export function parseCollectArgs(args: string[], environment: Record<string, str
     }
     for (let i = 0; i < effectiveArgs.length; i += 2) {
       const flag = effectiveArgs[i], value = effectiveArgs[i + 1];
-      if (!["--output", "--query", "--limit", "--keywords", "--locations", "--work-modes", "--sources", "--methods", "--source-mode", "--ats-boards"].includes(flag) || !value || value.startsWith("--") || flag in values) {
+      if (!["--output", "--query", "--limit", "--keywords", "--locations", "--work-modes", "--sources", "--methods", "--source-mode", "--ats-boards", "--local-employers"].includes(flag) || !value || value.startsWith("--") || flag in values) {
         if (flag === "--output" && !value) throw new Error("Uso: npm run collect -- --output ruta/al/lote.json");
         throw new Error("Argumento invalido: opciones de collect no reconocida o repetida");
       }
@@ -113,6 +116,7 @@ export function parseCollectArgs(args: string[], environment: Record<string, str
   if (values["--methods"]) options.methods = parseList(values["--methods"], "--methods");
   if (values["--source-mode"]) options.sourceMode = values["--source-mode"];
   if (values["--ats-boards"]) options.atsBoards = parseList(values["--ats-boards"], "--ats-boards");
+  if (values["--local-employers"]) options.localEmployerIds = parseList(values["--local-employers"], "--local-employers");
   return options;
 }
 
@@ -132,7 +136,12 @@ export function collectOptionsToSearchCriteria(options: CollectCommandOptions): 
     sourceMode,
     ...(sourceMode === "selected-sources" && options.sources ? { sources: options.sources } : {}),
     methods: options.methods,
-    ...(options.atsBoards ? { providerOptions: { atsBoards: parseAtsBoardReferences(options.atsBoards) } } : {}),
+    ...((options.atsBoards || options.localEmployerIds) ? {
+      providerOptions: {
+        ...(options.atsBoards ? { atsBoards: parseAtsBoardReferences(options.atsBoards) } : {}),
+        ...(options.localEmployerIds ? { localEmployerIds: options.localEmployerIds } : {}),
+      },
+    } : {}),
   });
 }
 

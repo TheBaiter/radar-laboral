@@ -48,4 +48,17 @@ describe("contrato versionado de busqueda", () => {
       providerOptions: { atsBoards: [{ source: "lever", board: "Team" }, { source: "lever", board: "team" }] },
     })).toThrow("Tableros duplicados");
   });
+
+  it("TC-230 keeps local employer selection technical and bounded", () => {
+    const config = parseSearchCriteria({
+      version: 1,
+      sourceMode: "selected-sources",
+      sources: ["local-web"],
+      methods: ["authorized-scraping"],
+      locations: ["Cruz del Eje"],
+      providerOptions: { localEmployerIds: ["mutual-22-de-septiembre"] },
+    });
+    expect(config.providerOptions.localEmployerIds).toEqual(["mutual-22-de-septiembre"]);
+    expect(() => parseSearchCriteria({ version: 1, providerOptions: { localEmployerIds: ["not valid"] } })).toThrow();
+  });
 });

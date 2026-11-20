@@ -20,6 +20,7 @@ describe("offer selection/external evidence boundaries", () => {
     expect(selectionWriteSchema.safeParse({ jobId, selectionState: "sent", expectedVersion: 0, idempotencyKey: key }).success).toBe(false);
     expect(selectionWriteSchema.safeParse({ jobId, selectionState: "selected", expectedVersion: -1, idempotencyKey: key }).success).toBe(false);
     expect(selectionWriteSchema.safeParse({ jobId: "fixture-1", selectionState: "selected", expectedVersion: 0, idempotencyKey: key }).success).toBe(false);
+    expect(selectionWriteSchema.safeParse({ jobId: "lever:team:eu:id-1", selectionState: "selected", expectedVersion: 0, idempotencyKey: key }).success).toBe(true);
   });
 
   it("TC-191 rejects message bodies, Gmail email addresses and missing correlation evidence", () => {
@@ -60,7 +61,7 @@ describe("offer selection/external evidence boundaries", () => {
     expect(mapCatalogError({ code: "23505", message: "duplicate key value violates unique constraint" }).code).toBe("CONFLICT");
     expect(mapCatalogError({ message: "OFFER_NOT_FOUND" }).code).toBe("OFFER_NOT_FOUND");
     expect(catalogErrorResponse(new CatalogError("PERSISTENCE_UNAVAILABLE", "secret"))).toEqual({
-      version: 1, error: { code: "PERSISTENCE_UNAVAILABLE", message: "Supabase no esta configurado en modo real" },
+      version: 1, error: { code: "PERSISTENCE_UNAVAILABLE", message: "No hay persistencia de catalogo disponible" },
     });
   });
 

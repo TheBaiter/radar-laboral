@@ -47,7 +47,7 @@ describe("POST /api/collections/run", () => {
     await expect(response.json()).resolves.toMatchObject({ error: expect.stringContaining("selected-sources requiere") });
   });
 
-  it("TC-136 reports missing Supabase without running a disposable collection", async () => {
+  it("TC-136 reports an unavailable local file without running a disposable collection", async () => {
     mockedRun.mockResolvedValue({ kind: "persistence-unavailable", origin: "fallback", criteria: {} as never });
     const response = await POST(request(JSON.stringify({ version: 1 })));
     expect(response.status).toBe(503);
@@ -55,35 +55,35 @@ describe("POST /api/collections/run", () => {
   });
 
   it("TC-137 maps a duplicate run to conflict", async () => {
-    mockedRun.mockResolvedValue({ kind: "duplicate", origin: "supabase", criteria: {} as never });
+    mockedRun.mockResolvedValue({ kind: "duplicate", origin: "local", criteria: {} as never });
     const response = await POST(request(JSON.stringify({ version: 1 })));
     expect(response.status).toBe(409);
     await expect(response.json()).resolves.toMatchObject({ status: "duplicate" });
   });
 
   it("TC-138 explains blocked technical filters", async () => {
-    mockedRun.mockResolvedValue({ kind: "blocked", origin: "supabase", plan: { ...plan, state: "blocked", unsupportedFilters: ["locations"] }, result });
+    mockedRun.mockResolvedValue({ kind: "blocked", origin: "local", plan: { ...plan, state: "blocked", unsupportedFilters: ["locations"] }, result });
     const response = await POST(request(JSON.stringify({ version: 1 })));
     expect(response.status).toBe(422);
     await expect(response.json()).resolves.toMatchObject({ status: "blocked", error: expect.stringContaining("ubicaciones") });
   });
 
   it("TC-139 explains a blocked source-method plan without filter details", async () => {
-    mockedRun.mockResolvedValue({ kind: "blocked", origin: "supabase", plan: { ...plan, state: "blocked" }, result });
+    mockedRun.mockResolvedValue({ kind: "blocked", origin: "local", plan: { ...plan, state: "blocked" }, result });
     const response = await POST(request(JSON.stringify({ version: 1 })));
     expect(response.status).toBe(422);
     await expect(response.json()).resolves.toMatchObject({ error: expect.stringContaining("fuente habilitada") });
   });
 
   it("TC-140 preserves an unexpected blocked filter name without leaking a blank message", async () => {
-    mockedRun.mockResolvedValue({ kind: "blocked", origin: "supabase", plan: { ...plan, state: "blocked", unsupportedFilters: ["otro"] as never }, result });
+    mockedRun.mockResolvedValue({ kind: "blocked", origin: "local", plan: { ...plan, state: "blocked", unsupportedFilters: ["otro"] as never }, result });
     const response = await POST(request(JSON.stringify({ version: 1 })));
     expect(response.status).toBe(422);
     await expect(response.json()).resolves.toMatchObject({ error: expect.stringContaining("otro") });
   });
 
   it("TC-141 returns the completed catalog summary", async () => {
-    mockedRun.mockResolvedValue({ kind: "completed", origin: "supabase", plan, result, persistedCount: 2, recordedRuns: 1 });
+    mockedRun.mockResolvedValue({ kind: "completed", origin: "local", plan, result, persistedCount: 2, recordedRuns: 1 });
     const response = await POST(request(JSON.stringify({ version: 1 })));
     expect(response.status).toBe(200);
     await expect(response.json()).resolves.toMatchObject({ status: "completed", persistedCount: 2, recordedRuns: 1, result: { received: 0 } });

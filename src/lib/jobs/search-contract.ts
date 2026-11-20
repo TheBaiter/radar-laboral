@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { workModeSchema } from "./types";
 import { resolveVerifiedAtsBoard } from "./verified-ats-boards";
+import { localEmployerIdSchema } from "./local-employer-sources";
 
 export const collectionSourceSchema = z.enum([
   "remotive",
@@ -11,6 +12,7 @@ export const collectionSourceSchema = z.enum([
   "greenhouse",
   "lever",
   "ashby",
+  "local-web",
   "linkedin",
 ]);
 
@@ -52,6 +54,7 @@ export function parseAtsBoardReferences(references: readonly string[]): AtsBoard
 
 const providerOptionsSchema = z.object({
   atsBoards: z.array(atsBoardConfigSchema).max(20).optional(),
+  localEmployerIds: z.array(localEmployerIdSchema).max(20).optional(),
   apify: z.object({
     actorId: z.string().trim().min(1).max(200).optional(),
     source: collectionSourceSchema.optional(),

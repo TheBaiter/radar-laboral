@@ -29,7 +29,7 @@ export async function GET(request: Request) {
   if (!localRequest(request)) return Response.json({ error: "Origen no permitido" }, { status: 403 });
   try {
     const items = await listSelectedMarkers();
-    return Response.json({ version: 1, origin: "supabase", items }, { headers: { "cache-control": "no-store" } });
+    return Response.json({ version: 1, origin: "local", items }, { headers: { "cache-control": "no-store" } });
   } catch (error) { return errorResponse(error); }
 }
 

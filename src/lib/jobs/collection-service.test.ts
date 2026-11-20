@@ -36,6 +36,24 @@ describe("servicio de recopilacion compartido", () => {
     expect(plan.state).toBe("ready");
   });
 
+  it("TC-233 selects local official pages only with the authorized HTML method", () => {
+    const plan = buildCollectionPlan({
+      version: 1,
+      sourceMode: "selected-sources",
+      sources: ["local-web"],
+      methods: ["authorized-scraping"],
+      keywords: ["backend"],
+      locations: ["Cruz del Eje"],
+      workModes: ["No informado"],
+      providerOptions: { localEmployerIds: ["mutual-22-de-septiembre"] },
+    });
+    expect(plan.state).toBe("ready");
+    expect(plan.connectors.map((connector) => connector.id)).toEqual(["local-web:mutual-22-de-septiembre"]);
+    const blocked = buildCollectionPlan({ version: 1, sourceMode: "selected-sources", sources: ["local-web"], methods: ["api"] });
+    expect(blocked.state).toBe("blocked");
+    expect(blocked.skippedSources).toEqual([{ source: "local-web", reason: "method_not_available" }]);
+  });
+
   it("TC-107 reports unavailable LinkedIn and unimplemented mechanisms", () => {
     const linkedin = buildCollectionPlan({ version: 1, sourceMode: "selected-sources", sources: ["linkedin"], methods: ["api"] });
     expect(linkedin.connectors).toEqual([]);

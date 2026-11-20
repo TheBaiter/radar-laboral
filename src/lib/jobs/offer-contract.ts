@@ -1,6 +1,10 @@
 import { z } from "zod";
 
-export const offerIdSchema = z.string().uuid();
+/** Supabase uses UUIDs; the local file store also accepts provider ids such as `remotive:123`. */
+export const offerIdSchema = z.union([
+  z.string().uuid(),
+  z.string().max(200).regex(/^[A-Za-z0-9][A-Za-z0-9_.-]{0,80}(?::[A-Za-z0-9][A-Za-z0-9_.:/~%+-]{0,160})+$/, "Identificador de oferta invalido"),
+]);
 export const opaqueKeySchema = z.string().regex(/^[A-Za-z0-9][A-Za-z0-9_-]{7,127}$/, "Identificador de operacion invalido");
 const evidenceRefSchema = z.string().regex(/^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/, "Referencia opaca invalida");
 
@@ -78,8 +82,8 @@ export function catalogErrorResponse(error: unknown) {
     INVALID_INPUT: "Parametros invalidos",
     OFFER_NOT_FOUND: "Oferta no encontrada",
     CONFLICT: "Conflicto de version o idempotencia",
-    PERSISTENCE_FAILURE: "Error al consultar o guardar en Supabase",
-    PERSISTENCE_UNAVAILABLE: "Supabase no esta configurado en modo real",
+    PERSISTENCE_FAILURE: "Error al consultar o guardar el catalogo",
+    PERSISTENCE_UNAVAILABLE: "No hay persistencia de catalogo disponible",
     CURSOR_INVALID: "Cursor invalido o expirado",
   };
   return { version: 1 as const, error: { code: statusCode, message: messages[statusCode] } };
@@ -93,7 +97,7 @@ export function mapCatalogError(error: unknown): CatalogError {
   if (message.includes("OFFER_NOT_FOUND")) return new CatalogError("OFFER_NOT_FOUND", "Oferta no encontrada");
   if (message.includes("CONFLICT") || message.includes("23505")) return new CatalogError("CONFLICT", "Conflicto de version o idempotencia");
   if (message.includes("INVALID_INPUT")) return new CatalogError("INVALID_INPUT", "Parametros invalidos");
-  return new CatalogError("PERSISTENCE_FAILURE", "Supabase no pudo completar la operacion");
+  return new CatalogError("PERSISTENCE_FAILURE", "La persistencia no pudo completar la operacion");
 }
 
 /** A cursor is bound to one selected-offer sort/filter contract, never to a mutable offset. */

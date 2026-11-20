@@ -1,6 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { prepareJobBatch } from "../src/lib/jobs/batch";
-import { hasSupabaseAdminConfig, persistJobs } from "../src/lib/supabase/admin";
+import { persistJobs } from "../src/lib/jobs/local-store";
 import { resolveProjectPath } from "../src/lib/jobs/collection-command";
 import { logError, logEvent } from "../src/lib/logging";
 
@@ -11,7 +11,6 @@ import { logError, logEvent } from "../src/lib/logging";
 async function main() {
   const inputPath = process.argv[2];
   if (!inputPath) throw new Error("Uso: npm run legacy:ingest -- ruta/al/lote.json");
-  if (!hasSupabaseAdminConfig) throw new Error("Supabase no está configurado: la ingesta real no puede guardarse");
   const raw: unknown = JSON.parse(await readFile(resolveProjectPath(inputPath, process.cwd()), "utf8"));
   const prepared = prepareJobBatch(raw);
   const persistence = await persistJobs(prepared.jobs);
@@ -22,7 +21,7 @@ async function main() {
     discarded: prepared.discarded,
     duplicates: prepared.duplicates,
     persisted: persistence.insertedOrUpdated,
-    dataOrigin: "supabase",
+    dataOrigin: "local",
   });
 }
 

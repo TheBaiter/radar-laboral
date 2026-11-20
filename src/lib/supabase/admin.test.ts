@@ -3,7 +3,7 @@ import { buildSourceRunCriteria } from "./admin";
 
 describe("snapshot de source_runs", () => {
   it("TC-114 records requested criteria and effective source execution metadata", () => {
-    expect(buildSourceRunCriteria({
+    const result = buildSourceRunCriteria({
       version: 1,
       limit: 10,
       sourceMode: "selected-sources",
@@ -13,18 +13,21 @@ describe("snapshot de source_runs", () => {
       locations: [],
       workModes: [],
       providerOptions: {},
-    }, { id: "remotive", sourceId: "remotive", transport: "api", provider: "native" }, {
-      state: "partial",
+    }, { id: "remotive", sourceId: "remotive", transport: "api", provider: "native" }, Object.assign({
+      state: "partial" as const,
       skippedSources: [{ source: "linkedin", reason: "unavailable" }],
       unavailableMethods: ["apify"],
       unsupportedFilters: ["locations"],
-    })).toMatchObject({
+    }, { result: { raw: "secret" }, connectors: ["secret"] }));
+    expect(result).toMatchObject({
       version: 1,
       sources: ["remotive"],
       methods: ["api"],
       execution: { source: "remotive", sourceFamily: "remotive", method: "api", provider: "native" },
       diagnostics: { state: "partial", unavailableMethods: ["apify"] },
     });
+    expect(result.diagnostics).not.toHaveProperty("result");
+    expect(result.diagnostics).not.toHaveProperty("connectors");
   });
 
   it("TC-214 preserves the configured ATS board identity in the run receipt", () => {

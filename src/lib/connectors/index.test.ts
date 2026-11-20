@@ -17,4 +17,9 @@ describe("connector factory", () => {
   it("TC-109 exposes source, transport, and provider metadata for the shared planner", () => {
     expect(createConnectors()[0]).toMatchObject({ sourceId: "remotive", transport: "api", provider: "native" });
   });
+
+  it("TC-232 enables curated local pages only when explicitly requested", () => {
+    expect(createConnectors({ localEmployerIds: [] }).filter((connector) => connector.sourceId === "local-web")).toHaveLength(5);
+    expect(createConnectors({ environment: {} }).some((connector) => connector.sourceId === "local-web")).toBe(false);
+  });
 });

@@ -1,0 +1,315 @@
+{
+  "schemaVersion": 1,
+  "kind": "local-employer-website-catalog",
+  "owner": "Radar Laboral",
+  "purpose": "Persistent memory of verified official employer websites for local job discovery.",
+  "updatedAt": "2026-11-20",
+  "technicalRoleFamilies": [
+    "Backend",
+    "Full Stack",
+    "React",
+    "TypeScript",
+    "ERP",
+    ".NET",
+    "API Integration",
+    "Software Engineer"
+  ],
+  "scope": {
+    "primaryLocality": "Cruz del Eje, Cordoba, Argentina",
+    "explicitNearbyAreas": [
+      "Capilla del Monte, Cordoba",
+      "Villa de Soto, Cordoba"
+    ],
+    "addressPolicy": "Do not store or infer a home address, coordinates, commute radius, or transport preference."
+  },
+  "lastSearch": {
+    "checkedAt": "2026-11-20T16:51:15-03:00",
+    "areas": [
+      "Cruz del Eje, Cordoba",
+      "Capilla del Monte, Cordoba",
+      "Villa de Soto, Cordoba"
+    ],
+    "officialSitesReviewed": 9,
+    "newOfficialSitesAdded": 3,
+    "automaticJobPostingsFound": 0,
+    "newManualReviewOffersTracked": 0,
+    "manualReviewOffersPresentInCatalog": 1,
+    "technicalRoleFamiliesUsed": [
+      "Backend",
+      "Full Stack",
+      "React",
+      "TypeScript",
+      "ERP",
+      ".NET",
+      "API Integration",
+      "Software Engineer"
+    ],
+    "collectorResult": {
+      "connectors": 5,
+      "received": 0,
+      "valid": 0,
+      "unique": 0,
+      "failed": 0,
+      "persisted": 0
+    },
+    "notes": "Three official local websites were added to memory. The five automatic Cruz del Eje sources returned zero structured JobPosting records for the technical query; the prior Sanatorio de la Canada manual role remains in the offer catalog."
+  },
+  "operatingPolicy": {
+    "beforeEveryLocalSearch": [
+      "Read this catalog before external discovery.",
+      "Open the officialUrl and employmentUrls first, then search for new official domains.",
+      "Use the listed locality and nearby-area scope only; expand it only when the user names another area."
+    ],
+    "afterEveryLocalSearch": [
+      "Keep existing entries and update lastVerifiedAt, employmentSignal, employmentUrls, and notes when evidence changes.",
+      "Add newly discovered organizations only after verifying their official HTTPS domain and locality.",
+      "Record excluded or blocked leads in the task evidence, not as official employers in this catalog."
+    ],
+    "sourceRules": [
+      "Use official HTTPS domains as the durable source memory.",
+      "Do not promote aggregators, mirrors, social profiles, generic directories, or guessed domains into this catalog.",
+      "An employer entry is not a job offer. A vacancy enters the Radar catalog only after normal validation, provenance, deduplication, and persistence."
+    ]
+  },
+  "employers": [
+    {
+      "id": "mutual-22-de-septiembre",
+      "name": "Mutual 22 de Septiembre",
+      "activity": "Mutual and community services",
+      "localities": [
+        "Cruz del Eje, Cordoba"
+      ],
+      "officialUrl": "https://mutual22deseptiembre.net/",
+      "employmentUrls": [
+        "https://mutual22deseptiembre.net/"
+      ],
+      "employmentChannel": "general-site",
+      "employmentSignal": "no-structured-public-vacancy-observed",
+      "discoveryStatus": "verified-official-domain",
+      "lastVerifiedAt": "2026-11-20",
+      "lastCheckedAt": "2026-11-20",
+      "verificationMethod": "official-site-review",
+      "notes": "Keep as a recurring local employer check even when the homepage has no public JobPosting.",
+      "runtime": {
+        "scanEnabled": true,
+        "category": "mutual",
+        "scanUrls": [
+          "https://mutual22deseptiembre.net/"
+        ],
+        "verificationUrl": "https://mutual22deseptiembre.net/"
+      }
+    },
+    {
+      "id": "municipalidad-cruz-del-eje",
+      "name": "Municipalidad de Cruz del Eje",
+      "activity": "Public administration and local services",
+      "localities": [
+        "Cruz del Eje, Cordoba"
+      ],
+      "officialUrl": "https://cruzdeleje.gob.ar/",
+      "employmentUrls": [
+        "https://cruzdeleje.gob.ar/"
+      ],
+      "employmentChannel": "general-site",
+      "employmentSignal": "no-structured-public-vacancy-observed",
+      "discoveryStatus": "verified-official-domain",
+      "lastVerifiedAt": "2026-11-20",
+      "lastCheckedAt": "2026-11-20",
+      "verificationMethod": "official-site-review",
+      "notes": "Check official notices or employment sections on future passes; do not infer a vacancy from public-service content alone.",
+      "runtime": {
+        "scanEnabled": true,
+        "category": "municipal",
+        "scanUrls": [
+          "https://cruzdeleje.gob.ar/"
+        ],
+        "verificationUrl": "https://cruzdeleje.gob.ar/"
+      }
+    },
+    {
+      "id": "ugo-delivery-cruz-del-eje",
+      "name": "UGO Delivery",
+      "activity": "Local delivery and commerce platform",
+      "localities": [
+        "Cruz del Eje, Cordoba"
+      ],
+      "officialUrl": "https://www.ugodeliveryapp.com/institucional/trabaja.php",
+      "employmentUrls": [
+        "https://www.ugodeliveryapp.com/institucional/trabaja.php"
+      ],
+      "employmentChannel": "service-or-delivery-interest",
+      "employmentSignal": "general-work-channel-not-salaried-posting",
+      "discoveryStatus": "verified-official-domain",
+      "lastVerifiedAt": "2026-11-20",
+      "lastCheckedAt": "2026-11-20",
+      "verificationMethod": "official-site-review",
+      "notes": "The page is a local service or delivery channel; never label it as salaried employment without a structured offer.",
+      "runtime": {
+        "scanEnabled": true,
+        "category": "local-service",
+        "scanUrls": [
+          "https://www.ugodeliveryapp.com/institucional/trabaja.php"
+        ],
+        "verificationUrl": "https://www.ugodeliveryapp.com/institucional/trabaja.php"
+      }
+    },
+    {
+      "id": "fincas-de-cruz-del-eje",
+      "name": "Fincas de Cruz del Eje",
+      "activity": "Olive and honey production",
+      "localities": [
+        "Cruz del Eje, Cordoba"
+      ],
+      "officialUrl": "https://fincasdecruzdeleje.com/empresa/",
+      "employmentUrls": [
+        "https://fincasdecruzdeleje.com/empresa/"
+      ],
+      "employmentChannel": "general-site",
+      "employmentSignal": "no-structured-public-vacancy-observed",
+      "discoveryStatus": "verified-official-domain",
+      "lastVerifiedAt": "2026-11-20",
+      "lastCheckedAt": "2026-11-20",
+      "verificationMethod": "official-site-review",
+      "notes": "Local agricultural employer candidate; inspect official pages and public structured postings on future passes.",
+      "runtime": {
+        "scanEnabled": true,
+        "category": "local-service",
+        "scanUrls": [
+          "https://fincasdecruzdeleje.com/empresa/"
+        ],
+        "verificationUrl": "https://fincasdecruzdeleje.com/empresa/"
+      }
+    },
+    {
+      "id": "roberto-alvarez-y-hijos",
+      "name": "Roberto Alvarez e Hijos",
+      "activity": "Olive and table-olive production",
+      "localities": [
+        "Cruz del Eje, Cordoba"
+      ],
+      "officialUrl": "https://robertoalvarezehijos.com/nosotros",
+      "employmentUrls": [
+        "https://robertoalvarezehijos.com/nosotros"
+      ],
+      "employmentChannel": "general-site",
+      "employmentSignal": "no-structured-public-vacancy-observed",
+      "discoveryStatus": "verified-official-domain",
+      "lastVerifiedAt": "2026-11-20",
+      "lastCheckedAt": "2026-11-20",
+      "verificationMethod": "official-site-review",
+      "notes": "Local agricultural employer candidate; retain for recurring official-site review.",
+      "runtime": {
+        "scanEnabled": true,
+        "category": "local-service",
+        "scanUrls": [
+          "https://robertoalvarezehijos.com/nosotros"
+        ],
+        "verificationUrl": "https://robertoalvarezehijos.com/nosotros"
+      }
+    },
+    {
+      "id": "sanatorio-de-la-canada",
+      "name": "Sanatorio de la Canada",
+      "activity": "Healthcare and hospital services",
+      "localities": [
+        "Capilla del Monte, Cordoba"
+      ],
+      "officialUrl": "https://sanatoriodelacanada.com/trabaja-con-nosotros/",
+      "employmentUrls": [
+        "https://sanatoriodelacanada.com/trabaja-con-nosotros/"
+      ],
+      "employmentChannel": "careers-page",
+      "employmentSignal": "public-role-observed-manual-review",
+      "lastObservedRole": "Enfermero/a Especialista",
+      "lastOfferObservedAt": "2026-11-20",
+      "offerFreshness": "unknown-after-observation",
+      "discoveryStatus": "verified-official-domain",
+      "lastVerifiedAt": "2026-11-20",
+      "lastCheckedAt": "2026-11-20",
+      "verificationMethod": "official-site-review-and-manual-catalog-import",
+      "notes": "The page published a nearby role when reviewed. It did not expose machine-readable JobPosting data and its external portal required JavaScript verification; preserve the manual-review limitation.",
+      "runtime": {
+        "scanEnabled": false,
+        "category": "healthcare",
+        "scanUrls": [],
+        "verificationUrl": "https://sanatoriodelacanada.com/trabaja-con-nosotros/"
+      }
+    },
+    {
+      "id": "mayorista-santa-rita",
+      "name": "Mayorista Santa Rita",
+      "activity": "Wholesale distribution and local commerce",
+      "localities": [
+        "Villa de Soto, Cordoba",
+        "Cruz del Eje, Cordoba"
+      ],
+      "officialUrl": "https://santaritadistribuciones.wordpress.com/",
+      "employmentUrls": [
+        "https://santaritadistribuciones.wordpress.com/"
+      ],
+      "employmentChannel": "general-site",
+      "employmentSignal": "no-public-employment-channel-observed",
+      "discoveryStatus": "verified-company-site",
+      "lastVerifiedAt": "2026-11-20",
+      "lastCheckedAt": "2026-11-20",
+      "verificationMethod": "public-company-site-review",
+      "notes": "The site identifies a wholesale distributor based in Villa de Soto that serves Cruz del Eje and nearby towns. No public vacancy or employment page was observed.",
+      "runtime": {
+        "scanEnabled": false,
+        "category": "local-service",
+        "scanUrls": [],
+        "verificationUrl": "https://santaritadistribuciones.wordpress.com/"
+      }
+    },
+    {
+      "id": "municipalidad-capilla-del-monte",
+      "name": "Municipalidad de Capilla del Monte",
+      "activity": "Public administration and local services",
+      "localities": [
+        "Capilla del Monte, Cordoba"
+      ],
+      "officialUrl": "https://www.capilladelmonte.gob.ar/",
+      "employmentUrls": [
+        "https://www.capilladelmonte.gob.ar/"
+      ],
+      "employmentChannel": "general-site",
+      "employmentSignal": "official-domain-found-direct-fetch-timeout",
+      "discoveryStatus": "official-domain-discovered-not-fetched",
+      "lastVerifiedAt": null,
+      "lastCheckedAt": "2026-11-20",
+      "verificationMethod": "official-domain-search-result",
+      "notes": "The official municipal domain was found in public search and direct fetch timed out; keep it in memory but do not enable automatic scanning until a direct page is verified.",
+      "runtime": {
+        "scanEnabled": false,
+        "category": "municipal",
+        "scanUrls": [],
+        "verificationUrl": "https://www.capilladelmonte.gob.ar/"
+      }
+    },
+    {
+      "id": "municipalidad-villa-de-soto",
+      "name": "Municipalidad de Villa de Soto",
+      "activity": "Public administration and local services",
+      "localities": [
+        "Villa de Soto, Cordoba"
+      ],
+      "officialUrl": "https://villadesoto.gob.ar/",
+      "employmentUrls": [
+        "https://villadesoto.gob.ar/"
+      ],
+      "employmentChannel": "general-site",
+      "employmentSignal": "no-structured-public-vacancy-observed",
+      "discoveryStatus": "verified-official-domain",
+      "lastVerifiedAt": "2026-11-20",
+      "lastCheckedAt": "2026-11-20",
+      "verificationMethod": "official-site-review",
+      "notes": "Official municipal site reviewed. It exposes public programs and services but no structured vacancy was observed in this pass.",
+      "runtime": {
+        "scanEnabled": false,
+        "category": "municipal",
+        "scanUrls": [],
+        "verificationUrl": "https://villadesoto.gob.ar/"
+      }
+    }
+  ]
+}

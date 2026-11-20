@@ -1,11 +1,8 @@
 import { readFile, realpath, stat } from "node:fs/promises";
 import { isAbsolute, relative, resolve } from "node:path";
-import nextEnv from "@next/env";
 import { prepareReviewedOffers } from "../src/lib/jobs/reviewed-import";
-import { persistJobs, getSupabaseAdminClient } from "../src/lib/supabase/admin";
+import { persistJobs } from "../src/lib/jobs/local-store";
 import { resolveProjectPath } from "../src/lib/jobs/collection-command";
-
-nextEnv.loadEnvConfig(process.cwd());
 
 const MAX_INPUT_BYTES = 256_000;
 
@@ -54,15 +51,12 @@ async function main() {
     }) + "\n");
     return;
   }
-  if (process.env.RADAR_DATA_MODE !== "supabase" || !getSupabaseAdminClient()) {
-    throw new Error("PERSISTENCE_UNAVAILABLE: se requiere Supabase real y credenciales del servidor");
-  }
   const persisted = await persistJobs(prepared.jobs);
   if (persisted.insertedOrUpdated !== prepared.unique) {
     throw new Error("La persistencia no confirmó todos los elementos");
   }
   process.stdout.write(JSON.stringify({
-    version: 1, operation: "persist", origin: "supabase", source: "human-review",
+    version: 1, operation: "persist", origin: "local", source: "human-review",
     received: prepared.received, unique: prepared.unique, duplicates: prepared.duplicates,
     insertedOrUpdated: persisted.insertedOrUpdated,
     sourceHosts: prepared.sourceHosts,
@@ -77,7 +71,7 @@ if (isDirectInvocation) {
     // Never echo input rows, private files or provider data.
     const code = message.startsWith("PERSISTENCE_UNAVAILABLE") ? "PERSISTENCE_UNAVAILABLE" : "IMPORT_FAILED";
     process.stderr.write(JSON.stringify({ version: 1, error: { code, message: code === "PERSISTENCE_UNAVAILABLE" ?
-      "Supabase no configurado en modo real" : "No se pudo validar o importar el archivo revisado" } }) + "\n");
+      "No hay persistencia local disponible" : "No se pudo validar o importar el archivo revisado" } }) + "\n");
     process.exitCode = code === "PERSISTENCE_UNAVAILABLE" ? 6 : 2;
   });
 }

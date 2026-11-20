@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const validRow = {
   id: "supabase-1",
@@ -33,15 +33,69 @@ function mockClient(result: { data: unknown[] | null; error: Error | null }) {
 afterEach(() => {
   vi.unstubAllEnvs();
   vi.doUnmock("@supabase/supabase-js");
+  vi.doUnmock("./local-store");
   vi.resetModules();
 });
 
+beforeEach(() => {
+  vi.stubEnv("RADAR_LOCAL_DATA_FILE", "data/local/repository.test-missing.json");
+});
+
 describe("job repository boundary", () => {
+  it("TC-223 lets explicit demo mode override the local catalog", async () => {
+    vi.stubEnv("RADAR_DATA_MODE", "demo");
+    const repository = await import("./repository");
+    await expect(repository.getJobsWithOrigin()).resolves.toMatchObject({ origin: "demo" });
+    await expect(repository.getSourceRuns()).resolves.toEqual({ runs: [], origin: "demo" });
+    expect(repository.getDataOrigin()).toBe("demo");
+  });
+
   it("TC-061 uses the local demo projection when Supabase is not configured", async () => {
     const repository = await import("./repository");
     expect((await repository.getJobsWithOrigin()).origin).toBe("demo");
     expect((await repository.getSourceRuns()).origin).toBe("demo");
     expect(repository.getDataOrigin()).toBe("demo");
+  });
+
+  it("TC-214 exposes a fallback when the local catalog file is malformed", async () => {
+    vi.doMock("./local-store", () => ({
+      readLocalCatalog: vi.fn().mockRejectedValue(new Error("malformed local catalog")),
+      localCatalogExists: vi.fn().mockReturnValue(true),
+    }));
+    const repository = await import("./repository");
+    await expect(repository.getJobsWithOrigin()).resolves.toMatchObject({ origin: "fallback" });
+    await expect(repository.getSourceRuns()).resolves.toMatchObject({ origin: "fallback", runs: [] });
+  });
+
+  it("TC-215 keeps the labeled demo projection when the local file is absent", async () => {
+    vi.doMock("./local-store", () => ({
+      readLocalCatalog: vi.fn().mockResolvedValue(null),
+      localCatalogExists: vi.fn().mockReturnValue(false),
+    }));
+    const repository = await import("./repository");
+    await expect(repository.getJobsWithOrigin()).resolves.toMatchObject({ origin: "demo" });
+    await expect(repository.getSourceRuns()).resolves.toEqual({ runs: [], origin: "demo" });
+    expect(repository.getDataOrigin()).toBe("demo");
+  });
+
+  it("TC-216 reads the local file-backed projection and run history", async () => {
+    const localJob = {
+      id: "remotive:local-1", externalId: "local-1", source: "remotive", sourceLabel: "Remotive",
+      title: "Local backend role", company: "Example Co", location: "Remote", workMode: "Remoto",
+      salary: null, postedAt: "2026-11-20T00:00:00.000Z", discoveredAt: "2026-11-20T00:00:00.000Z",
+      url: "https://example.com/jobs/local-1", description: "", tags: [], isNew: true, isFixture: false,
+    };
+    vi.doMock("./local-store", () => ({
+      readLocalCatalog: vi.fn().mockResolvedValue({
+        version: 1, updatedAt: "2026-11-20T00:00:00.000Z", jobs: [localJob], sourceLinks: [], sourceRuns: [],
+        savedJobIds: [], selections: [], externalStatuses: [],
+      }),
+      localCatalogExists: vi.fn().mockReturnValue(true),
+    }));
+    const repository = await import("./repository");
+    await expect(repository.getJobsWithOrigin()).resolves.toMatchObject({ origin: "local", jobs: [localJob] });
+    await expect(repository.getSourceRuns()).resolves.toEqual({ runs: [], origin: "local" });
+    expect(repository.getDataOrigin()).toBe("local");
   });
 
   it("TC-062 maps valid rows and discards rows that fail the job contract", async () => {

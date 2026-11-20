@@ -1,4 +1,6 @@
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { rm } from "node:fs/promises";
+import { resolve } from "node:path";
 import { fixtureJobs } from "./fixtures";
 import { isManualPersistenceConfigured, runManualCollection, type ManualRunDependencies } from "./manual-runner";
 import { parseSearchCriteria } from "./search-contract";
@@ -23,6 +25,13 @@ function dependencies(overrides: Partial<ManualRunDependencies> = {}): ManualRun
 }
 
 const criteria = { version: 1 as const, sourceMode: "selected-sources" as const, sources: ["remotive" as const], methods: ["api" as const] };
+
+const testFile = resolve(process.cwd(), "data", "local", "manual-runner.test.json");
+
+afterEach(async () => {
+  await rm(testFile, { force: true });
+  vi.unstubAllEnvs();
+});
 
 describe("runner manual server-local", () => {
   it("TC-123 requires explicit Supabase mode and admin configuration", () => {
@@ -55,7 +64,7 @@ describe("runner manual server-local", () => {
     const persistJobs = vi.fn().mockResolvedValue({ insertedOrUpdated: 1 });
     const recordSourceRuns = vi.fn().mockResolvedValue(1);
     const outcome = await runManualCollection(criteria, dependencies({ persistJobs, recordSourceRuns }));
-    expect(outcome).toMatchObject({ kind: "completed", origin: "supabase", persistedCount: 1, recordedRuns: 1 });
+    expect(outcome).toMatchObject({ kind: "completed", origin: "local", persistedCount: 1, recordedRuns: 1 });
     expect(persistJobs).toHaveBeenCalledWith(expect.any(Array));
     expect(recordSourceRuns).toHaveBeenCalledWith(expect.any(Array), expect.any(Object), expect.any(String), expect.objectContaining({ version: 1 }), expect.objectContaining({ state: "ready" }), expect.objectContaining({ insertedOrUpdated: 1 }));
   });
@@ -70,7 +79,7 @@ describe("runner manual server-local", () => {
     const deps = dependencies({ connectors: [connector] });
     const firstRun = runManualCollection(criteria, deps);
     const duplicate = await runManualCollection(criteria, deps);
-    expect(duplicate).toMatchObject({ kind: "duplicate", origin: "supabase" });
+    expect(duplicate).toMatchObject({ kind: "duplicate", origin: "local" });
     release?.();
     await expect(firstRun).resolves.toMatchObject({ kind: "completed" });
   });
@@ -97,14 +106,26 @@ describe("runner manual server-local", () => {
     expect(persistJobs).not.toHaveBeenCalled();
   });
 
-  it("TC-130 treats demo mode as unavailable without an injected persistence override", async () => {
-    const outcome = await runManualCollection(parseSearchCriteria(criteria), { environment: { RADAR_DATA_MODE: "demo" } });
+  it("TC-130 keeps local persistence available regardless of the legacy demo mode flag", async () => {
+    const outcome = await runManualCollection(parseSearchCriteria(criteria), { configured: false, environment: { RADAR_DATA_MODE: "demo" } });
     expect(outcome).toMatchObject({ kind: "persistence-unavailable", origin: "fallback" });
   });
 
-  it("TC-131 uses the catalog persistence owners when test dependencies do not override them", async () => {
+  it("TC-131 uses the local catalog persistence owners when test dependencies override them", async () => {
     const configuredDependencies = dependencies();
-    const outcome = await runManualCollection(criteria, { configured: true, connectors: configuredDependencies.connectors });
-    expect(outcome).toMatchObject({ kind: "completed", persistedCount: 0, recordedRuns: 0 });
+    const outcome = await runManualCollection(criteria, {
+      configured: true,
+      connectors: configuredDependencies.connectors,
+      persistJobs: vi.fn().mockResolvedValue({ insertedOrUpdated: 0 }),
+      recordSourceRuns: vi.fn().mockResolvedValue(0),
+    });
+    expect(outcome).toMatchObject({ kind: "completed", origin: "local", persistedCount: 0, recordedRuns: 0 });
+  });
+
+  it("TC-213 defaults to the local persistence owners", async () => {
+    vi.stubEnv("RADAR_LOCAL_DATA_FILE", "data/local/manual-runner.test.json");
+    const configuredDependencies = dependencies();
+    const outcome = await runManualCollection(criteria, { connectors: configuredDependencies.connectors });
+    expect(outcome).toMatchObject({ kind: "completed", origin: "local", persistedCount: 1, recordedRuns: 1 });
   });
 });

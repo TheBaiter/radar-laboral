@@ -51,7 +51,7 @@ export async function POST(request: Request) {
   try {
     const outcome = await runParsedManualCollection(criteria);
     if (outcome.kind === "persistence-unavailable") {
-      return Response.json({ status: "persistence-unavailable", origin: outcome.origin, error: "Supabase no está configurado; la UI no inicia una recopilación descartable." }, { status: 503 });
+      return Response.json({ status: "persistence-unavailable", origin: outcome.origin, error: "No hay un archivo local disponible; la UI no inicia una recopilación descartable." }, { status: 503 });
     }
     if (outcome.kind === "duplicate") {
       return Response.json({ status: "duplicate", origin: outcome.origin, error: "Ya hay una recopilación idéntica en curso." }, { status: 409 });

@@ -1,5 +1,8 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { GET } from "./route";
+
+beforeEach(() => vi.stubEnv("RADAR_LOCAL_DATA_FILE", "data/local/jobs.test-missing.json"));
+afterEach(() => vi.unstubAllEnvs());
 
 async function readJobs(url: string) {
   const response = await GET(new Request(url));

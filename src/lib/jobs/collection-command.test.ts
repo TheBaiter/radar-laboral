@@ -8,6 +8,20 @@ describe("contrato del comando collect", () => {
     expect(() => collectOptionsToSearchCriteria(parseCollectArgs(["--ats-boards", "evil:../admin"]))).toThrow();
   });
 
+  it("TC-231 parses the explicit local-employer source and allowlist", () => {
+    const options = parseCollectArgs([
+      "--sources", "local-web",
+      "--methods", "authorized-scraping",
+      "--source-mode", "selected-sources",
+      "--local-employers", "mutual-22-de-septiembre",
+    ]);
+    expect(collectOptionsToSearchCriteria(options)).toMatchObject({
+      sources: ["local-web"],
+      methods: ["authorized-scraping"],
+      providerOptions: { localEmployerIds: ["mutual-22-de-septiembre"] },
+    });
+  });
+
   it("TC-028 parses the optional staging output", () => {
     expect(parseCollectArgs([])).toEqual({});
     expect(parseCollectArgs(["--output", "data/agent-staging/run.json"])).toEqual({ outputPath: "data/agent-staging/run.json" });

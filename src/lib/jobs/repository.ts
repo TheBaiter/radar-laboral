@@ -1,16 +1,21 @@
-import nextEnv from "@next/env";
+import { loadEnvConfig } from "@next/env";
 import { getSupabaseAdminClient } from "../supabase/admin";
 import { demoJobs } from "./demo";
+import { localCatalogExists, readLocalCatalog } from "./local-store";
 import { jobSchema, type DataOrigin, type Job } from "./types";
 
 // Standalone Node collector scripts must load .env.local just like Next.js.
-nextEnv.loadEnvConfig(process.cwd());
+loadEnvConfig(process.cwd());
 
 export const hasSupabaseConfig = Boolean(
   process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY,
 );
 
-export const dataMode = process.env.RADAR_DATA_MODE === "supabase" ? "supabase" : "demo";
+export const dataMode = process.env.RADAR_DATA_MODE === "demo"
+  ? "demo"
+  : process.env.RADAR_DATA_MODE === "supabase" && hasSupabaseConfig
+    ? "supabase"
+    : "local";
 
 export type JobsResult = { jobs: Job[]; origin: DataOrigin };
 export type SourceRun = {
@@ -55,19 +60,27 @@ function mapRow(row: Record<string, unknown>): Job | null {
 }
 
 export async function getJobsWithOrigin(): Promise<JobsResult> {
-  if (dataMode === "demo" || !hasSupabaseConfig) return { jobs: demoJobs, origin: "demo" };
-
-  const client = getSupabaseAdminClient();
-  if (!client) return { jobs: demoJobs, origin: "fallback" };
-  const pageSize = 100;
-  const rows: Record<string, unknown>[] = [];
-  for (let from = 0; ; from += pageSize) {
-    const { data, error } = await client.from("jobs").select("*").order("published_at", { ascending: false }).range(from, from + pageSize - 1);
-    if (error || !data) return { jobs: demoJobs, origin: "fallback" };
-    rows.push(...(data as Record<string, unknown>[]));
-    if (data.length < pageSize) break;
+  if (dataMode === "demo") return { jobs: demoJobs, origin: "demo" };
+  if (dataMode === "supabase") {
+    const client = getSupabaseAdminClient();
+    if (!client) return { jobs: demoJobs, origin: "fallback" };
+    const pageSize = 100;
+    const rows: Record<string, unknown>[] = [];
+    for (let from = 0; ; from += pageSize) {
+      const { data, error } = await client.from("jobs").select("*").order("published_at", { ascending: false }).range(from, from + pageSize - 1);
+      if (error || !data) return { jobs: demoJobs, origin: "fallback" };
+      rows.push(...(data as Record<string, unknown>[]));
+      if (data.length < pageSize) break;
+    }
+    return { jobs: rows.flatMap((row) => { const job = mapRow(row); return job ? [job] : []; }), origin: "supabase" };
   }
-  return { jobs: rows.flatMap((row) => { const job = mapRow(row); return job ? [job] : []; }), origin: "supabase" };
+
+  try {
+    const local = await readLocalCatalog();
+    return local ? { jobs: local.jobs, origin: "local" } : { jobs: demoJobs, origin: "demo" };
+  } catch {
+    return { jobs: demoJobs, origin: "fallback" };
+  }
 }
 
 /** Loads the current job projection for callers that do not need provenance. */
@@ -83,7 +96,9 @@ export async function getJobById(id: string): Promise<Job | undefined> {
 
 /** Reports the configured source mode without making a network request. */
 export function getDataOrigin(): DataOrigin {
-  return dataMode === "supabase" && hasSupabaseConfig ? "supabase" : "demo";
+  if (dataMode === "demo") return "demo";
+  if (dataMode === "supabase") return "supabase";
+  return localCatalogExists() ? "local" : "demo";
 }
 
 function mapSourceRun(row: Record<string, unknown>): SourceRun | null {
@@ -107,17 +122,26 @@ function mapSourceRun(row: Record<string, unknown>): SourceRun | null {
 }
 
 export async function getSourceRuns(): Promise<{ runs: SourceRun[]; origin: DataOrigin }> {
-  if (dataMode === "demo" || !hasSupabaseConfig) return { runs: [], origin: "demo" };
-  const client = getSupabaseAdminClient();
-  if (!client) return { runs: [], origin: "fallback" };
-  const pageSize = 100;
-  const rows: Record<string, unknown>[] = [];
-  for (let from = 0; ; from += pageSize) {
-    const { data, error } = await client.from("source_runs")
-      .select("*, sources(name,slug)").order("started_at", { ascending: false }).range(from, from + pageSize - 1);
-    if (error || !data) return { runs: [], origin: "fallback" };
-    rows.push(...(data as Record<string, unknown>[]));
-    if (data.length < pageSize) break;
+  if (dataMode === "demo") return { runs: [], origin: "demo" };
+  if (dataMode === "supabase") {
+    const client = getSupabaseAdminClient();
+    if (!client) return { runs: [], origin: "fallback" };
+    const pageSize = 100;
+    const rows: Record<string, unknown>[] = [];
+    for (let from = 0; ; from += pageSize) {
+      const { data, error } = await client.from("source_runs")
+        .select("*, sources(name,slug)").order("started_at", { ascending: false }).range(from, from + pageSize - 1);
+      if (error || !data) return { runs: [], origin: "fallback" };
+      rows.push(...(data as Record<string, unknown>[]));
+      if (data.length < pageSize) break;
+    }
+    return { runs: rows.map(mapSourceRun).filter((run): run is SourceRun => run !== null), origin: "supabase" };
   }
-  return { runs: rows.map(mapSourceRun).filter((run): run is SourceRun => run !== null), origin: "supabase" };
+
+  try {
+    const local = await readLocalCatalog();
+    return local ? { runs: [...local.sourceRuns].reverse(), origin: "local" } : { runs: [], origin: "demo" };
+  } catch {
+    return { runs: [], origin: "fallback" };
+  }
 }

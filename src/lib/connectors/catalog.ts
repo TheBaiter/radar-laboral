@@ -15,5 +15,6 @@ export const connectorCatalog: ConnectorCatalogEntry[] = [
   { id: "greenhouse", label: "Greenhouse", endpoint: "boards-api.greenhouse.io/v1/boards/{slug}", description: "API pública por tablero empresarial configurado. Sin tablero no se ejecuta.", capabilities: ["JSON", "Por empresa", "Sin API key"] },
   { id: "lever", label: "Lever", endpoint: "api.lever.co/v0/postings/{slug}", description: "API pública de postings por empresa; se admite la región EU.", capabilities: ["JSON", "Por empresa", "Sin API key"] },
   { id: "ashby", label: "Ashby", endpoint: "api.ashbyhq.com/posting-api/job-board/{slug}", description: "API pública por tablero; incluye compensación publicada.", capabilities: ["JSON", "Por empresa", "Sin API key"] },
+  { id: "local-web", label: "Empleadores locales", endpoint: "Sitios oficiales curados", description: "Páginas HTTPS oficiales de empleadores locales; extrae únicamente schema.org/JobPosting con selección explícita.", capabilities: ["HTML", "JobPosting", "Por empleador"] },
   { id: "apify", label: "Apify (preparado)", endpoint: "api.apify.com/v2/actors/:actorId/runs", description: "Conector aislado para Actors y datasets. Permanece deshabilitado por defecto y exige allowlist, tope por ejecución y presupuesto acumulado.", capabilities: ["Deshabilitado", "Dataset", "Tope de gasto"] },
 ];

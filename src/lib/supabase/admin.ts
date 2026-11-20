@@ -1,4 +1,4 @@
-import nextEnv from "@next/env";
+import { loadEnvConfig } from "@next/env";
 import { createClient } from "@supabase/supabase-js";
 import { connectorCatalog } from "@/lib/connectors/catalog";
 import type { JobConnector } from "@/lib/connectors/contracts";
@@ -8,7 +8,7 @@ import type { NormalizedJob } from "@/lib/connectors/contracts";
 import type { SearchCriteria } from "@/lib/jobs/search-contract";
 
 // Standalone Node collector scripts must load .env.local just like Next.js.
-nextEnv.loadEnvConfig(process.cwd());
+loadEnvConfig(process.cwd());
 
 export const hasSupabaseAdminConfig = Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY);
 
@@ -38,6 +38,15 @@ export type PersistenceSummary = {
   bySource: Record<string, SourcePersistenceStats>;
 };
 
+function diagnosticsReceipt(diagnostics: SourceRunDiagnostics): SourceRunDiagnostics {
+  return {
+    state: diagnostics.state,
+    skippedSources: diagnostics.skippedSources,
+    unavailableMethods: diagnostics.unavailableMethods,
+    unsupportedFilters: diagnostics.unsupportedFilters,
+  };
+}
+
 /** Adds the effective source/method/provider receipt without copying credentials or raw provider payloads. */
 export function buildSourceRunCriteria(
   criteria: SearchCriteria,
@@ -52,7 +61,7 @@ export function buildSourceRunCriteria(
       method: connector.transport,
       provider: connector.provider,
     },
-    ...(diagnostics ? { diagnostics } : {}),
+    ...(diagnostics ? { diagnostics: diagnosticsReceipt(diagnostics) } : {}),
   };
 }
 
