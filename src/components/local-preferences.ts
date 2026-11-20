@@ -65,7 +65,7 @@ async function loadRemoteSavedJobs() {
       setRemoteSavedSnapshot("local");
     }
   } catch {
-    setRemoteSavedSnapshot("local");
+    setRemoteSavedSnapshot("error");
   }
 }
 
@@ -79,7 +79,7 @@ export function useSavedJobState() {
   useEffect(() => { void loadRemoteSavedJobs(); }, []);
   const localIds = useMemo(() => parseStringArray(snapshot, "[]"), [snapshot]);
   const remoteIds = useMemo(() => remoteIdsFromSnapshot(remoteSnapshot), [remoteSnapshot]);
-  return { ids: remoteSnapshot.startsWith("remote:") ? remoteIds : localIds, mode: remoteSnapshot.startsWith("remote:") ? "remote" as const : remoteSnapshot === "loading" ? "loading" as const : "local" as const };
+  return { ids: remoteSnapshot.startsWith("remote:") ? remoteIds : localIds, mode: remoteSnapshot.startsWith("remote:") ? "remote" as const : remoteSnapshot === "loading" ? "loading" as const : remoteSnapshot === "error" ? "error" as const : "local" as const };
 }
 
 export function useSavedJobIds() {
@@ -90,7 +90,7 @@ export function updateSavedJob(id: string, saved: boolean) {
   const ids = new Set(parseStringArray(savedSnapshot, "[]"));
   if (saved) ids.add(id); else ids.delete(id);
   savedSnapshot = JSON.stringify([...ids]);
-  try { window.localStorage.setItem(savedJobsKey, savedSnapshot); } catch { /* Optional until Supabase is configured. */ }
+  try { window.localStorage.setItem(savedJobsKey, savedSnapshot); } catch { /* Browser fallback is optional because the server file is canonical. */ }
   savedListeners.forEach((listener) => listener());
 }
 
@@ -109,7 +109,7 @@ export async function persistSavedJob(id: string, saved: boolean) {
   });
   if (!response.ok) throw new Error("No se pudo actualizar la oferta guardada");
   const body = await response.json() as { configured?: boolean };
-  if (body.configured !== true) throw new Error("La persistencia remota no está configurada");
+  if (body.configured !== true) throw new Error("La persistencia local no está disponible");
   const ids = new Set(remoteIdsFromSnapshot(remoteSavedSnapshot));
   if (saved) ids.add(id); else ids.delete(id);
   setRemoteSavedSnapshot(`remote:${JSON.stringify([...ids])}`);

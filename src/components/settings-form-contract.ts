@@ -18,6 +18,7 @@ export function splitTechnicalList(value: string): string[] {
 
 /** Builds the versioned search payload without adding identity or applicant data. */
 export function settingsToSearchCriteria(values: SettingsFormValues): Record<string, unknown> {
+  const includesLocalWeb = values.sourceMode === "selected-sources" && values.sources.includes("local-web");
   const payload: Record<string, unknown> = {
     version: 1,
     query: values.query.trim() || undefined,
@@ -26,7 +27,7 @@ export function settingsToSearchCriteria(values: SettingsFormValues): Record<str
     workModes: values.workModes,
     limit: values.limit,
     sourceMode: values.sourceMode,
-    methods: ["api"],
+    methods: includesLocalWeb ? ["api", "authorized-scraping"] : ["api"],
   };
   if (values.sourceMode === "selected-sources") payload.sources = values.sources;
   const refs = (values.atsBoards ?? "").split(/[\n,]/).map((entry) => entry.trim()).filter(Boolean);

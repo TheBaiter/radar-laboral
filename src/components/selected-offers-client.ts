@@ -59,7 +59,7 @@ export async function refreshSelectedOffers() {
     const response = await fetch("/api/offer-selections", { cache: "no-store", headers: { accept: "application/json" } });
     if (!response.ok) throw new Error(response.status === 503 ? "unavailable" : "failed");
     const body = await response.json() as { origin?: string; items?: Array<{ jobId: string; selectionVersion: number; selectionState: string; externalStatus?: string | null }> };
-    if (body.origin !== "supabase" || !Array.isArray(body.items)) throw new Error("unavailable");
+    if (body.origin !== "local" || !Array.isArray(body.items)) throw new Error("unavailable");
     const versions: Record<string, number> = {};
     const ids: string[] = [];
     const statuses: Record<string, string> = {};
@@ -96,7 +96,7 @@ export async function persistSelection(jobId: string, selected: boolean, expecte
     throw new Error(response.status === 409 ? "La selección cambió en otra operación. Revisá su estado e intentá nuevamente." : "No se pudo persistir la selección.");
   }
   const body = await response.json() as { origin?: string; selectionVersion?: number };
-  if (body.origin !== "supabase" || !Number.isSafeInteger(body.selectionVersion)) {
+  if (body.origin !== "local" || !Number.isSafeInteger(body.selectionVersion)) {
     await refreshSelectedOffers();
     throw new Error("La persistencia no confirmó la selección.");
   }

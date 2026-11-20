@@ -28,4 +28,16 @@ describe("contrato del formulario de busqueda", () => {
   it("TC-145 includes sources only when the user explicitly chooses selected mode", () => {
     expect(settingsToSearchCriteria({ query: "", keywords: "", locations: "", workModes: [], limit: 25, sourceMode: "selected-sources", sources: ["remotive", "jobicy"] })).toMatchObject({ sourceMode: "selected-sources", sources: ["remotive", "jobicy"] });
   });
+
+  it("TC-234 selects the official-site method when local employers are included", () => {
+    expect(settingsToSearchCriteria({
+      query: "",
+      keywords: "",
+      locations: "Cruz del Eje",
+      workModes: [],
+      limit: 25,
+      sourceMode: "selected-sources",
+      sources: ["local-web"],
+    })).toMatchObject({ methods: ["api", "authorized-scraping"], sources: ["local-web"] });
+  });
 });

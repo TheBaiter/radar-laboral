@@ -150,6 +150,7 @@ export function SettingsForm() {
   const invalidLimit = !Number.isInteger(values.limit) || values.limit < 1 || values.limit > 100;
   const atsBoardError = saveFeedback?.tone === "error" && (saveFeedback.text.startsWith("Tablero ATS invalido") || saveFeedback.text.includes("Cada ATS seleccionado requiere"));
   const canRun = savedValues !== null && !hasUnsavedChanges && !invalidLimit;
+  const includesLocalWeb = values.sourceMode === "selected-sources" && values.sources.includes("local-web");
 
   return <form className="space-y-4" onSubmit={(event) => { event.preventDefault(); void runSearch(); }}>
     <fieldset disabled={running} className="space-y-4 border-0 p-0">
@@ -160,7 +161,7 @@ export function SettingsForm() {
           <h2 id="criteria-title" className="mt-1 text-[17px] font-semibold">Definí qué ofertas querés traer.</h2>
           <p className="mt-2 max-w-[620px] text-[12px] leading-5 text-[var(--ink-muted)]">Estos datos describen una búsqueda de catálogo. No incluyen identidad, CV ni información de postulaciones.</p>
         </div>
-        <span className="rounded-full bg-[var(--signal-soft)] px-3 py-1.5 text-[10px] font-bold text-[var(--signal-dark)]">API pública</span>
+        <span className="rounded-full bg-[var(--signal-soft)] px-3 py-1.5 text-[10px] font-bold text-[var(--signal-dark)]">{includesLocalWeb ? "API pública + sitios oficiales" : "API pública"}</span>
       </div>
 
       <div className="mt-6 grid gap-4 md:grid-cols-2">
@@ -223,7 +224,7 @@ export function SettingsForm() {
         <textarea id="ats-boards" className="field-input mt-2 min-h-[100px] w-full" value={values.atsBoards ?? ""} onChange={(event) => updateValue("atsBoards", event.target.value)} placeholder={"greenhouse:empresa\nlever:empresa\nlever-eu:empresa\nashby:empresa"} aria-invalid={atsBoardError} aria-describedby={atsBoardError ? "ats-boards-help save-feedback" : "ats-boards-help"} />
         <p id="ats-boards-help" className="mt-2 text-[11px] leading-5 text-[var(--ink-muted)]">Un tablero por línea; utilizá el identificador real de la página de empleos de la empresa. Se guardan solo referencias públicas en este navegador. No se consultan automáticamente.</p>
       </div>
-      <p id="sources-help" className="mt-4 border-t border-[var(--line)] pt-4 text-[11px] leading-5 text-[var(--ink-muted)]">Las palabras clave, ubicaciones y modalidades pueden tener cobertura parcial según la fuente. Si una fuente seleccionada no puede aplicar un filtro exactamente, la búsqueda se bloquea; con todas las fuentes, esa fuente se omite y el resultado lo informa. Los ATS necesitan tableros concretos. El filtro de ubicación compara texto publicado y no garantiza elegibilidad laboral. LinkedIn continúa no disponible; Apify y scraping general siguen bloqueados.</p>
+      <p id="sources-help" className="mt-4 border-t border-[var(--line)] pt-4 text-[11px] leading-5 text-[var(--ink-muted)]">Las palabras clave, ubicaciones y modalidades pueden tener cobertura parcial según la fuente. Si una fuente seleccionada no puede aplicar un filtro exactamente, la búsqueda se bloquea; con todas las fuentes, esa fuente se omite y el resultado lo informa. Los ATS necesitan tableros concretos. El filtro de ubicación compara texto publicado y no garantiza elegibilidad laboral. LinkedIn continúa no disponible; Apify y scraping general siguen bloqueados. “Empleadores locales” revisa únicamente páginas oficiales curadas.</p>
     </section>
     </fieldset>
 

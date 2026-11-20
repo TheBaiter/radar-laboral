@@ -4,12 +4,14 @@ import Link from "next/link";
 import { useMemo, useRef, useState } from "react";
 import type { DataOrigin, Job } from "@/lib/jobs/types";
 import { countJobsBySource, filterJobs, sortJobs } from "@/lib/jobs/query";
+import { jobDetailPath } from "@/lib/jobs/routes";
 import { PageTopbar } from "./app-shell";
 import { SaveJobButton } from "./save-job-button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/tooltip";
 import { CompanyMark, DataOriginNotice, Icon, PageFrame } from "./ui";
 
 const sourceColors: Record<string, string> = { remotive: "#0d8176", jobicy: "#eaa56b", remoteok: "#6e8dc9" };
+const dashboardResultLimit = 12;
 type Filter = "Todas" | "Nuevas" | "Remotas";
 
 /** Presents one derived dashboard metric without owning its source state. */
@@ -20,7 +22,7 @@ function Metric({ label, value, note, accent }: { label: string; value: string; 
 /** Presents one job with one detail destination and one independent save action. */
 function JobCard({ job }: { job: Job }) {
   return <article className="surface-card floating-card flex min-h-[232px] flex-col p-5 transition-transform duration-200 hover:-translate-y-0.5 hover:shadow-[0_22px_44px_rgba(29,56,50,.12)]">
-    <div className="flex items-start gap-3"><CompanyMark company={job.company} /><div className="min-w-0 flex-1"><p className="text-[10px] font-bold text-[var(--signal-dark)]">{job.sourceLabel}</p><Link href={`/jobs/${job.id}`} className="mt-1 block text-[15px] font-bold leading-5 tracking-[-.02em] hover:text-[var(--signal-dark)]">{job.title}</Link><p className="mt-1 truncate text-[11px] text-[var(--ink-muted)]">{job.company} · {job.location}</p></div></div>
+    <div className="flex items-start gap-3"><CompanyMark company={job.company} /><div className="min-w-0 flex-1"><p className="text-[10px] font-bold text-[var(--signal-dark)]">{job.sourceLabel}</p><Link href={jobDetailPath(job.id)} className="mt-1 block text-[15px] font-bold leading-5 tracking-[-.02em] hover:text-[var(--signal-dark)]">{job.title}</Link><p className="mt-1 truncate text-[11px] text-[var(--ink-muted)]">{job.company} · {job.location}</p></div></div>
     <p className="mt-4 line-clamp-2 text-[12px] leading-5 text-[#52656a]">{job.description}</p>
     <div className="mt-4 flex flex-wrap gap-1.5">{job.tags.map((tag, index) => <span key={`${job.id}-${tag}-${index}`} className="tag-chip">{tag}</span>)}{job.isNew && <span className="tag-chip tag-chip-warm">Nueva</span>}</div>
     <div className="mt-auto flex items-center justify-between gap-3 border-t border-[var(--line)] pt-4"><span className="text-[11px] text-[var(--ink-muted)]">{job.salary ?? "Salario no informado"}</span><SaveJobButton job={job} compact /></div>
@@ -41,6 +43,7 @@ export function RadarDashboard({ jobs, origin }: { jobs: Job[]; origin: DataOrig
     mode: filter === "Remotas" ? "Remoto" : "",
     tag,
   }), "recent"), [filter, jobs, query, tag]);
+  const visibleJobs = filteredJobs.slice(0, dashboardResultLimit);
 
   return <>
     <PageTopbar eyebrow="Oportunidades" />
@@ -61,7 +64,7 @@ export function RadarDashboard({ jobs, origin }: { jobs: Job[]; origin: DataOrig
       <section className="mt-6 grid gap-5 xl:grid-cols-[minmax(0,1.45fr)_minmax(280px,.55fr)]" id="oportunidades">
         <div>
           <div className="mb-4 flex flex-wrap items-end justify-between gap-3"><div><p className="eyebrow">Resultados</p><h2 className="mt-1 text-[22px] font-semibold tracking-[-.045em]">Oportunidades para mirar de cerca</h2></div><p className="text-[11px] text-[var(--ink-muted)]" aria-live="polite">{filteredJobs.length} {filteredJobs.length === 1 ? "resultado" : "resultados"}</p></div>
-          {filteredJobs.length ? <div className="grid gap-3 md:grid-cols-2">{filteredJobs.map((job) => <JobCard key={job.id} job={job} />)}</div> : <div className="empty-state"><span className="empty-state-icon"><Icon name="search" size={18} /></span><h2 className="mt-4 text-[15px] font-semibold">No hay coincidencias</h2><p className="mt-2 text-[12px] text-[var(--ink-muted)]">Probá con otra palabra o quitá un filtro.</p><button type="button" onClick={() => { setQuery(""); setFilter("Todas"); setTag(null); }} className="button-link-secondary mt-5 rounded-xl px-4 py-2.5 text-[11px] font-bold">Limpiar búsqueda</button></div>}
+          {filteredJobs.length ? <><div className="grid gap-3 md:grid-cols-2">{visibleJobs.map((job) => <JobCard key={job.id} job={job} />)}</div>{filteredJobs.length > dashboardResultLimit && <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--line)] bg-[var(--surface-soft)] px-4 py-3"><p className="text-[11px] text-[var(--ink-muted)]">Mostrando {dashboardResultLimit} de {filteredJobs.length} resultados.</p><Link href="/jobs" className="button-link-secondary rounded-xl px-3 py-2 text-[11px] font-bold">Ver catálogo completo</Link></div>}</> : <div className="empty-state"><span className="empty-state-icon"><Icon name="search" size={18} /></span><h2 className="mt-4 text-[15px] font-semibold">No hay coincidencias</h2><p className="mt-2 text-[12px] text-[var(--ink-muted)]">Probá con otra palabra o quitá un filtro.</p><button type="button" onClick={() => { setQuery(""); setFilter("Todas"); setTag(null); }} className="button-link-secondary mt-5 rounded-xl px-4 py-2.5 text-[11px] font-bold">Limpiar búsqueda</button></div>}
         </div>
         <aside className="space-y-3">
           <section className="surface-card floating-card p-5"><div className="flex items-start justify-between gap-3"><div><p className="eyebrow">Fuentes</p><h2 className="mt-1 text-[17px] font-semibold">De dónde vienen</h2></div><Icon name="database" size={18} className="text-[var(--signal)]" /></div><div className="mt-5 space-y-3">{sourceGroups.map((source) => <div key={source.label} className="flex items-center justify-between gap-3"><span className="flex items-center gap-2 text-[12px] text-[var(--foreground)]"><span className="h-2 w-2 rounded-full" style={{ backgroundColor: sourceColors[source.label.toLowerCase().replace(" ", "")] ?? "#8bb7ae" }} />{source.label}</span><span className="rounded-full bg-[var(--surface-soft)] px-2 py-1 text-[10px] font-bold text-[var(--ink-muted)]">{source.count}</span></div>)}</div></section>

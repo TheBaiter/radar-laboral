@@ -1,20 +1,23 @@
 import Link from "next/link";
 import { Suspense } from "react";
+import { connection } from "next/server";
 import { notFound } from "next/navigation";
 import { AppShell, PageTopbar } from "@/components/app-shell";
 import { SaveJobButton } from "@/components/save-job-button";
 import { SelectOfferButton } from "@/components/select-offer-button";
 import { CompanyMark, DataOriginNotice, Icon, PageFrame } from "@/components/ui";
 import { getJobsWithOrigin } from "@/lib/jobs/repository";
+import { jobDetailIdCandidates } from "@/lib/jobs/routes";
 
-export default function JobDetailPage({ params }: { params: Promise<{ id: string }> }) {
+export default function JobDetailPage({ params }: { params: Promise<{ id: string[] }> }) {
   return <Suspense fallback={<AppShell current="jobs"><PageTopbar eyebrow="Detalle de oferta" /><PageFrame><div className="surface-card p-8 text-[13px] text-[var(--ink-muted)]">Cargando detalle…</div></PageFrame></AppShell>}><JobDetail params={params} /></Suspense>;
 }
 
-async function JobDetail({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = await params;
+async function JobDetail({ params }: { params: Promise<{ id: string[] }> }) {
+  await connection();
+  const { id: idSegments } = await params;
   const result = await getJobsWithOrigin();
-  const job = result.jobs.find((item) => item.id === id);
+  const job = result.jobs.find((item) => jobDetailIdCandidates(idSegments).includes(item.id));
   if (!job) notFound();
   const postedLabel = job.postedAt === "1970-01-01T00:00:00.000Z"
     ? "No informada"

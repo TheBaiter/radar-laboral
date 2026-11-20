@@ -28,7 +28,7 @@ export function SelectOfferButton({ job, compact = false }: { job: Job; compact?
       {selected ? "Seleccionada" : compact ? "Seleccionar" : "Seleccionar para revisar"}
     </button>
     {snapshot.status !== "ready" && <span className={`${compact ? "basis-full" : ""} text-[11px] text-[var(--ink-muted)]`}>
-      {snapshot.status === "loading" ? "Cargando selecciones…" : snapshot.status === "unavailable" ? "Requiere Supabase real" : "Selecciones no disponibles"}
+      {snapshot.status === "loading" ? "Cargando selecciones…" : snapshot.status === "unavailable" ? "Archivo local no disponible" : "Selecciones no disponibles"}
     </span>}
   </span>;
 }

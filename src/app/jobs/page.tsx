@@ -1,8 +1,10 @@
 import { Suspense } from "react";
+import { connection } from "next/server";
 import { AppShell, PageTopbar } from "@/components/app-shell";
 import { JobExplorer } from "@/components/job-explorer";
 import { DataOriginNotice, PageFrame, PageSkeleton } from "@/components/ui";
 import { getJobsWithOrigin } from "@/lib/jobs/repository";
+import { toListJobs } from "@/lib/jobs/list-projection";
 
 type JobsPageProps = { searchParams?: Promise<{ view?: string | string[] }> };
 
@@ -11,9 +13,10 @@ export default function JobsPage(props: JobsPageProps) {
 }
 
 async function JobsContent({ searchParams }: JobsPageProps) {
+  await connection();
   const jobsPromise = getJobsWithOrigin();
   const params = searchParams ? await searchParams : {};
   const result = await jobsPromise;
   const view = params.view === "saved" ? "saved" : params.view === "selected" ? "selected" : "all";
-  return <AppShell current={view === "saved" ? "saved" : "jobs"}><JobExplorer key={view} jobs={result.jobs} initialView={view} originNotice={<DataOriginNotice origin={result.origin} />} /></AppShell>;
+  return <AppShell current={view === "saved" ? "saved" : "jobs"}><JobExplorer key={view} jobs={toListJobs(result.jobs)} initialView={view} originNotice={<DataOriginNotice origin={result.origin} />} /></AppShell>;
 }
