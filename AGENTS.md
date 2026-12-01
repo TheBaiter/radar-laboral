@@ -1,15 +1,37 @@
 # AGENTS.md - Radar Laboral
 
+## Agent Context Foundation - standing bridge
+
+For every repository coding, review, test, documentation, delegation, resumed, or handoff task:
+
+1. Read this root `AGENTS.md`, then `Agent/README.md` and `Agent/INDEX.md`.
+2. Skim `Agent/error-memory/errors/INDEX.md` and `Agent/error-memory/PENDING.md` when present; open only matching details.
+3. Use the installed `agent-context-foundation` skill at `Agent/skills/agent-context-foundation/SKILL.md`, even when the user does not name it.
+4. Route detailed context through `Agent/`; do not create a competing project instruction tree.
+5. Record meaningful agent mistakes and user corrections in project error memory, validate the actual change, and re-read the affected instructions before closeout.
+
+This bridge is mandatory for this repository. If the skill cannot be loaded, follow this bridge as the minimum baseline and report the limitation; do not claim the skill was loaded.
+
 ## Canonical product boundary (2026-11-10)
 
-**Radar Laboral ONLY collects, validates, deduplicates, stores in an ignored local catalog file, and displays job advertisements on demand in Next.js.** Optional Supabase compatibility remains available but is not required for the normal local flow. It may also store technical search criteria, explicit offer selections, and minimal externally reported statuses. It is a private local job listing catalog, NOT a job application manager or AI career assistant.
+**Radar Laboral ONLY validates, deduplicates, stores in an ignored local catalog file, and displays job advertisements on demand in Next.js.** A specialized agent owns source discovery and ingestion coordination. The agent MUST delegate data processing to a dedicated tool or script instead of manually transforming records. Radar is a private local job listing catalog, NOT a job application manager or AI career assistant.
 
-- App responsibilities: public authorized APIs/feeds/scraping, one manual collection engine callable from the CLI or local UI, technical search criteria, job/source provenance, ignored local JSON persistence in `data/local/`, and the catalog boundary for explicit offer selection/status data.
+- App responsibilities: accept a versioned batch produced by the delegated ingestion tool, validate catalog fields, preserve job/source provenance, deduplicate, persist ignored local JSON in `data/local/`, and display the catalog.
+- Specialized agent/tool responsibilities: discover public offers through permitted sources, execute source-specific scripts, transform raw results into the versioned catalog batch, and report technical ingestion diagnostics. The agent coordinates this work; it does not manually process the records.
 - Outside the app, ChatGPT handles the user's CV, private career history, personal job-fit assessment, interview/application messaging, and submitting applications when explicitly requested and tools allow. These are NOT requirements for this repository.
 - Never build CV upload/selection, Google Drive/Gmail connectors, application sending or autonomous application workflows, personal scoring, agent-to-localhost bridges, or autonomous application tracking. Never store private resumes/contact data or job application credentials in the app or Git. A verified external status is catalog metadata, not a submitted application.
+- Do not embed an OpenAI SDK, another model-provider SDK, an LLM prompt pipeline, or an autonomous agent runtime in Radar. ChatGPT/Codex is an external operator that may use the project and its authorized tools; Radar only stores and displays the resulting catalog data.
 - Existing legacy evaluation/application fields or scripts are NOT new product requirements. Simplify/remove only with safe migrations, tests, and no user-data loss.
 - No periodic collector, cron, GitHub Actions, or Apify charges. Apify stays disabled pending separate explicit user authorization.
 - Source of truth for the current scope is [epic #16](https://github.com/TheBaiter/radar-laboral/issues/16) and its implementation contract in [#23](https://github.com/TheBaiter/radar-laboral/issues/23). Issues #1 and #15 remain historical records of the previous catalog-only boundary. Scope changes require explicit user direction; never infer them from old issues or docs.
+
+### Mandatory agent-to-tool ingestion boundary (2026-11-30)
+
+- All offer content and external ingestion are initiated by the specialized agent, not by the Radar UI or normal Radar runtime.
+- The specialized agent MUST route raw source results through a dedicated, versioned tool/script for parsing, formatting, validation preparation, and batch creation. It MUST NOT hand-edit normalized rows or perform ad hoc record processing in model output.
+- Radar MUST receive only the resulting catalog batch through an explicit import boundary. It may perform storage-integrity validation and deduplication before persistence, but it must not fetch, scrape, enrich, rank, or interpret external offers.
+- The canonical flow is `specialized agent -> delegated ingestion tool -> versioned batch -> Radar import -> local catalog -> catalog UI`.
+- Existing connectors, collectors, and collection routes are compatibility code until safely retired. Do not add new internal collection behavior without explicit scope change.
 
 
 ### Mandatory responsibility gate — every task, issue and subagent
@@ -18,11 +40,12 @@ Before writing code or accepting a new request, explicitly name the **owner** an
 
 | Work | Owner | Repository action |
 | --- | --- | --- |
-| Fetch public job offers using allowed APIs, feeds, or permitted site extraction | Radar Laboral | ALLOWED |
-| Validate, normalize, deduplicate, record sources, persist the local catalog | Radar Laboral | ALLOWED |
+| Fetch public job offers using allowed APIs, feeds, or permitted site extraction | Specialized agent through a delegated tool | Radar does not fetch; it accepts the resulting batch |
+| Process raw results into the versioned catalog batch | Delegated ingestion tool/script | REQUIRED; the agent must not manually transform records |
+| Validate the delegated batch, deduplicate, record sources, persist the local catalog | Radar Laboral | ALLOWED as storage-integrity work; field processing belongs to the tool |
 | Render accurate job postings, technical filters, original links, run errors | Radar Laboral | ALLOWED |
-| Save technical search criteria and start one explicit manual run from local UI or CLI | Radar Laboral | ALLOWED |
-| Persist an explicit offer selection or a minimal verified external status | Radar Laboral | ALLOWED |
+| Save technical search criteria and start an external search | Specialized agent/tool | Radar may store provenance only; no UI or HTTP search trigger |
+| Persist an explicit offer selection or external status | Compatibility only | Do not extend the active catalog-only flow |
 | Read/select/attach CV, access Gmail/Drive, store applicant identity | ChatGPT outside this repository | FORBIDDEN |
 | Personalized job-fit evaluation, ranking against career history, AI percentages | ChatGPT outside this repository | FORBIDDEN |
 | Apply to jobs, send messages/forms, or run application workflows | ChatGPT outside this repository | FORBIDDEN |
@@ -32,15 +55,15 @@ Before writing code or accepting a new request, explicitly name the **owner** an
 
 **Required before closing any task:** inspect diff, routes, DB schema, UI text, and tests for accidental scope drift. Document whether old evaluation/application fields are inert compatibility only and avoid destructive cleanup. Use precise labels: an **oferta laboral** is a listing; a **postulación** is a submitted action and is not a Radar Laboral record. Add/maintain executable regression checks where appropriate. See [scope guard #15](https://github.com/TheBaiter/radar-laboral/issues/15).
 
-## Current delivery priority — data-first phase (2026-11-19)
+## Current delivery priority — delegated ingestion phase (2026-11-30)
 
-**Current user decision:** prioritize coverage, freshness, validity, and actual local-file persistence of real job offers BEFORE preparing emails, reading CVs, Gmail/Drive integration, or application automation. This is a phase-specific priority, not a permanent ban on future user-authorized external work.
+**Current user decision:** the specialized agent owns external discovery and must delegate ingestion processing to a dedicated tool/script. Radar Laboral receives the resulting batch, preserves provenance, validates storage integrity, deduplicates, persists the local catalog, and displays it. Do not make Radar a second collector.
 
-- Current P0 parent: [data-first epic #35](https://github.com/TheBaiter/radar-laboral/issues/35). First obtain a real source-by-source baseline (#36), then improve verified Greenhouse/Lever/Ashby company-board coverage (#37); integrate allowed corporate JobPosting extraction afterward (#38) where domain permissions are proven.
-- Reuse existing CLI/UI collection, source catalog, filters, provenance, deduplication, and run history. Do not build a second collector or use demo results as evidence of coverage. Quantify fetched, valid, fresh/verified, duplicate, newly persisted, excluded, and blocked/failed by source, always with a timestamp and reproducible search criteria.
-- #21 remains the source-research track; #24/#25 already have working code and must be audited against acceptance criteria before any new implementation. Apify #26 stays research-only; LinkedIn #27 requires a permitted access path. No scraping of restricted employment portals merely because an operator runs locally.
+- Prior data-first collection issues (#35-#38) are historical planning context unless the user explicitly reopens Radar-side collection. Coverage work belongs to the specialized agent and delegated tool.
+- Use one explicit, versioned batch contract and one tested Radar import boundary. Keep counts for received, valid, discarded, duplicate, persisted, and failed records.
+- Keep existing connectors, internal collectors, and collection routes as compatibility code only until a reviewed migration removes them. Do not add new provider behavior to Radar.
 - Operator/application issue #29 and CV/Gmail/Drive work are **P3 deferred**, not canceled; do not work on them until the user explicitly resumes that phase. ChatGPT and Codex do not automatically inherit each other's app/localhost access.
-- Remain on manual, user-invoked runs; no cron, background monitoring, paid Actors, AI integration, outbound emails, or application submissions under this phase.
+- No cron, background monitoring, paid Actors, embedded AI/SDK integration, outbound emails, application submissions, or UI-triggered external searches under this phase.
 
 ## First-read contract
 
@@ -57,8 +80,8 @@ Before writing code or accepting a new request, explicitly name the **owner** an
 
 - The repository uses `$agent-context-foundation`, maintained by TheBaiter.
 - The canonical install source is `TheBaiter/agent-context-foundation`.
-- The skill was verified on this machine at `C:/Users/lucia/.codex/worktrees/2889/mini-erp/skills/agent-context-foundation/SKILL.md`; treat that worktree path as a local diagnostic path, not as a portable requirement.
-- If the local reference is unavailable, use `npx skills add TheBaiter/agent-context-foundation` when possible. If that is unavailable, use `$find-skills` to search for the skill by TheBaiter.
+- The project-pinned skill is `Agent/skills/agent-context-foundation/SKILL.md`; read it for repository maintenance and agent-context tasks.
+- If the project-pinned copy is missing or stale, reinstall it from `TheBaiter/agent-context-foundation` before continuing and report the limitation if installation is blocked.
 - Keep agent docs short, task-routed, English, and ASCII-only. Add new guidance only when it prevents repeated context loading or errors.
 
 ## Permanent skills
@@ -79,9 +102,9 @@ Before writing code or accepting a new request, explicitly name the **owner** an
 - Do not add accounts, login, sign-up, password recovery, user sessions, role management, authentication UI, CV storage, or identity/personal career profiles. Technical search criteria are allowed when they contain only catalog filters and source/method choices.
 - Apify is frozen for this delivery: never execute Actors or consume credits. Keep the adapter disabled until a separate, explicit user request authorizes live usage. Keep all credentials out of Git.
 - Never commit `.env.local`, secrets, private resumes, personal data, API keys, service-role keys, or credentials.
-- The collector runs only when the user explicitly invokes the manual CLI command today; a future local UI action must consume the same validated search contract and collection engine. Radar Laboral collects, validates, deduplicates, stores, and shows offers; it does not embed an AI reviewer, CV workflow, application flow, cron, periodic polling, scheduled tasks, or GitHub Actions.
-- Validate external source data with Zod, normalize it, and deduplicate it before persistence.
-- A failed provider must not stop other providers; respect rate limits and 429 responses.
+- The specialized agent invokes the delegated ingestion tool only on explicit user demand. Radar Laboral imports the resulting batch, validates storage integrity, deduplicates, stores, and shows offers; it does not embed an external collector, a UI search trigger, an AI reviewer, CV workflow, application flow, cron, periodic polling, scheduled tasks, or GitHub Actions.
+- Validate the delegated batch with Zod and deduplicate it before persistence. Field mapping, formatting, enrichment, and semantic normalization belong to the delegated tool.
+- The delegated ingestion tool must isolate provider failures and respect rate limits and 429 responses; Radar records only bounded diagnostics from its imported batch.
 - Use `apply_patch` for source and documentation edits. Keep changes small and traceable.
 
 ## Modular, scalable, and intent-first design
@@ -124,18 +147,17 @@ Before writing code or accepting a new request, explicitly name the **owner** an
 - The local file catalog is the default; `RADAR_DATA_MODE=demo` explicitly forces the labeled demo snapshot.
 - The canonical demo snapshot is `data/demo/jobs.json`.
 - Use `npm run demo:validate` to validate the snapshot.
-- Use `npm run collect -- --query "Backend" --limit 25` for direct manual collection and local persistence in `data/local/catalog.json`.
-- Use `npm run collect -- --output data/agent-staging/<run-id>.json` only to stage a catalog batch for inspection or replay. The output contains offers, not private context.
-- Use `npm run legacy:ingest -- path/to/batch.json` only for old local files; it is compatibility code and performs catalog validation only.
+- Treat `npm run collect` and its `--output` mode as legacy compatibility paths only; they must not be presented as the current Radar ingestion flow.
+- Use the future canonical import tool for agent-produced batches once its contract is implemented; until then, existing importers are compatibility code and perform catalog validation only.
 - Use `npm run demo:ingest -- path/to/batch.json` only for demo-only import; it does not claim database persistence.
 - Do not claim that real offers are stored unless the local catalog file was actually written and read back successfully.
 - Keep data provenance visible in the UI and in runtime validation.
 - Radar Laboral does not implement `Revisa postulaciones para mi`, CV reading, personal scoring, Gmail/Drive access, application sending, or a bridge to ChatGPT. It may expose explicitly selected offers and display minimal statuses reported by an external operator; the personal work remains outside this repository.
-- Never submit an application, contact an employer, or send an external message automatically. `saved`, `selected`, and `sent` are distinct: saving is a review marker, selecting is user intent, and `sent` requires external evidence. The selection/status implementation is delivered and locally validated under #18/#19/#33; external operator procedures remain routed through `Agent/core/external-operator-boundary.md` and are not Radar runtime features.
+- Never submit an application, contact an employer, or send an external message automatically. `saved`, `selected`, and `sent` remain distinct compatibility fields only; external operator procedures remain routed through `Agent/core/external-operator-boundary.md` and are not Radar runtime features.
 
 ## Debugging contract
 
-Every functional flow must be inspectable by layer: UI input, request, handler/API, data source, validation/normalization, response, and render. Prefer reproducible commands and preserve evidence in the routed Agent document.
+Every functional flow must be inspectable by layer: UI input, request, handler/API, imported batch, storage-integrity validation, persistence, response, and render. Prefer reproducible commands and preserve evidence in the routed Agent document.
 
 ## Verification gate
 
@@ -165,17 +187,17 @@ When UI is changed, run the local server, smoke the relevant interaction, and pe
 
 - `src/app`: App Router routes, dashboard, explorer, detail, providers, runs, and settings.
 - `src/components`: shell and interactive UI components.
-- `src/lib/jobs`: job contract, demo snapshot, normalization, repository, versioned search criteria, source catalog, and shared collection service.
-- `src/lib/connectors`: Zod contracts and Remotive, Jobicy, Remote OK, Himalayas, and Get on Board connectors.
+- `src/lib/jobs`: job contract, demo snapshot, storage-integrity checks, repository, legacy search criteria, source catalog, and compatibility collection service.
+- `src/lib/connectors`: legacy Zod contracts and provider adapters retained for migration safety; not the normal Radar ingestion path.
 - `src/lib/jobs/local-employer-sources.ts` and `src/lib/connectors/local-employers.ts`: curated official local pages and explicit, bounded `JobPosting` extraction for Cruz del Eje; see `Agent/core/local-employer-discovery.md`.
 - `Agent/data/local-employer-catalog.json`: canonical memory of verified local employer websites and employment channels; the executable local-web allowlist is derived from its `runtime` fields.
 - `supabase/migrations`: versioned database schema.
-- `scripts/collect.ts`: isolated manual collection and local catalog persistence; Supabase remains optional compatibility code.
+- `scripts/collect.ts`: legacy internal collector retained for migration safety; explicit batch import is the current write path.
 - `Agent/core/local-agent-workflow.md`: canonical local agent orchestration and retention contract.
 
 ## Honest status
 
-The interface starts with an explicit demo snapshot until a local collection writes `data/local/catalog.json`. Local persistence is active only after the file is written and read back successfully. Supabase and scheduled collection are optional/out of the normal flow. The demo snapshot is not a set of real offers. There is no public production deployment or account system in scope.
+The interface starts with an explicit demo snapshot until a delegated ingestion batch is imported and writes `data/local/catalog.json`. Local persistence is active only after the file is written and read back successfully. Supabase and scheduled collection are optional/out of the normal flow. The demo snapshot is not a set of real offers. There is no public production deployment or account system in scope.
 
 <!-- BEGIN:nextjs-agent-rules -->
 

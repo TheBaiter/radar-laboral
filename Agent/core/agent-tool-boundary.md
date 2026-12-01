@@ -1,0 +1,45 @@
+# Agent-to-Tool Ingestion Boundary
+
+## Purpose
+
+Read this document when changing agent orchestration, external ingestion, batch creation, import commands, or the boundary between source discovery and Radar Laboral. It is the canonical owner of the current agent/tool hand-off.
+
+## Mandatory ownership
+
+- The specialized agent owns the request, source discovery, permitted external access, and the decision to run an ingestion tool.
+- The specialized agent MUST delegate raw-result processing to a dedicated, versioned tool or script. It must not manually normalize rows, merge records, infer missing fields, deduplicate, or fabricate catalog entries in model output.
+- The ingestion tool owns parsing, formatting, field mapping, batch creation, and technical diagnostics. Its output is a versioned catalog batch with provenance.
+- Radar Laboral owns only the import boundary, storage-integrity validation, catalog deduplication, local persistence, and catalog presentation.
+
+## Canonical flow
+
+```text
+specialized agent
+  -> permitted source access and raw results
+  -> delegated ingestion tool/script
+  -> versioned catalog batch
+  -> explicit Radar import
+  -> validation and deduplication
+  -> data/local/catalog.json
+  -> catalog UI
+```
+
+Radar must not fetch source pages, call job APIs, scrape, enrich, rank, interpret, or start a search from the UI or a normal HTTP route. A local filter over already stored offers is presentation behavior, not external search.
+
+This boundary does not authorize an embedded model provider. Do not add an OpenAI SDK, another LLM SDK, a prompt pipeline, or an autonomous agent runtime to Radar. ChatGPT/Codex remains an external operator with separately authorized project and tool access.
+
+## Batch boundary
+
+The batch must contain only catalog data and technical provenance. It must not contain CVs, personal career history, applicant identity, credentials, message bodies, private files, or application state. Unknown private annotations are rejected or discarded at the import boundary according to the batch contract.
+
+The import path must be explicit, reproducible, idempotent, and testable. Keep source URLs, external identifiers, observation times, origin, and bounded diagnostics. Never claim that data was collected or persisted until the tool output was imported and the local catalog was read back successfully.
+
+The repository still contains legacy importers and internal collectors. A single canonical catalog-import command is a follow-up implementation item; do not document a command as available until it exists and has executable tests.
+
+## Compatibility rule
+
+Existing internal collectors, connectors, scraping helpers, manual collection routes, and legacy agent modes may remain for migration safety. They are not the current product boundary. Do not add new provider behavior or UI search triggers to them without an explicit scope change and a reviewed migration plan.
+
+## Foundation rule
+
+Every task touching this boundary must follow the project-pinned `agent-context-foundation` skill at `Agent/skills/agent-context-foundation/SKILL.md`, route context through `Agent/README.md` and `Agent/INDEX.md`, record meaningful errors, and validate actual behavior before closeout.

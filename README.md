@@ -2,22 +2,21 @@
 
 > Read `AGENTS.md` and `Agent/README.md` before changing this repository.
 
-Radar Laboral is a private local catalog of job offers. Its responsibility includes technical search criteria, explicit manual collection, validation, normalization, deduplication, local JSON persistence, offer selection data, and Next.js presentation with source provenance and original URLs.
+Radar Laboral is a private local catalog of job offers. A specialized agent discovers offers and delegates raw-result processing to a dedicated tool/script. Radar receives the resulting versioned batch, validates storage integrity, deduplicates, persists local JSON, and presents the catalog with source provenance and original URLs. Radar does not perform external search in its normal flow.
 
-CVs, private professional profiles, personal scoring, Gmail, Drive, application sending, autonomous application workflows, ChatGPT bridging, accounts, cron, GitHub Actions, and Apify live are outside this repository. `saved`, `selected`, and externally verified `sent` statuses remain distinct; a status is never evidence by itself.
+CVs, private professional profiles, personal scoring, Gmail, Drive, application sending, autonomous application workflows, embedded OpenAI/LLM SDKs, prompt pipelines, ChatGPT bridging, accounts, cron, GitHub Actions, and Apify live are outside this repository. ChatGPT/Codex may operate externally with authorized project/tool access; Radar only stores and displays the resulting catalog. `saved`, `selected`, and externally verified `sent` statuses remain distinct; a status is never evidence by itself.
 
 ## Implemented
 
 - Next.js 16 App Router, strict TypeScript, React, and Tailwind CSS.
-- Dashboard, explorer, offer detail, connector status, technical run history, and collection instructions.
+- Dashboard, explorer, offer detail, compatibility source metadata, imported-batch history, and catalog instructions.
 - Demo snapshot in `data/demo/jobs.json`, clearly separated from the ignored local catalog in `data/local/catalog.json`.
-- Zod contracts, normalized provider data, source provenance, URL/identity deduplication, and isolated provider failures.
-- Manual connectors for Remotive, Jobicy, Remote OK, Himalayas, and Get on Board.
-- Static JSON-LD JobPosting parser for an explicitly authorized HTTPS corporate page.
-- Explicit local-employer website pass for curated official pages, including a Cruz del Eje registry; it is separate from generic aggregator searches and never creates placeholder offers.
+- Zod batch contracts, storage-integrity validation, source provenance, URL/identity deduplication, and local persistence.
+- Legacy connectors and parsers remain only for migration and regression compatibility; new source behavior belongs to the delegated ingestion tool.
+- Explicit local-employer source memory and batch provenance; Radar does not initiate the source pass.
 - Optional legacy Supabase migrations and a removable integration verifier; Docker and Supabase are not needed for the normal local flow.
 - Apify adapter remains disabled and no Actor is executed.
-- The versioned search contract is shared by the manual CLI and the local UI runner; LinkedIn remains unavailable until an authorized access path is verified.
+- Agent Context Foundation is pinned in `Agent/skills/agent-context-foundation/` and is mandatory for repository work.
 
 ## Local start
 
@@ -27,41 +26,20 @@ Copy-Item .env.example .env.local
 npm run dev
 ```
 
-The first start uses the labeled demo projection. After a manual collection, the real catalog is written to `data/local/catalog.json`; the whole `data/local/` directory is ignored by Git and stays on this workstation. No Docker, Supabase project, or `.env.local` credentials are required.
+The first start uses the labeled demo projection. After an explicit delegated-ingestion batch is imported, the real catalog is written to `data/local/catalog.json`; the whole `data/local/` directory is ignored by Git and stays on this workstation. No Docker, Supabase project, or `.env.local` credentials are required.
 
-## Manual collection
+## External ingestion hand-off
 
-The normal flow is explicit and on demand:
+The mandatory product flow is:
 
-```bash
-npm run collect -- --query "Backend .NET" --limit 25
+```text
+specialized agent -> delegated ingestion tool/script -> versioned batch
+  -> explicit Radar import -> local catalog -> catalog UI
 ```
 
-The command calls the configured public connectors, validates and deduplicates offers, and persists the catalog plus technical source-run history to `data/local/catalog.json`. A connector failure is isolated and reported.
+The specialized agent owns source discovery and invokes the tool. The tool owns raw-data parsing, formatting, field mapping, and batch creation. The agent must not manually normalize or merge records. Radar only validates the batch contract and storage integrity, deduplicates, persists, and displays.
 
-The `/settings` page stores only technical criteria in this browser. `Guardar configuración` does not collect; `Buscar ofertas` sends the last saved criteria to the local route. The route reuses the same planner, rejects cross-origin requests, and reports unavailable persistence, duplicate runs, blocked filters, and partial execution without claiming demo data is real.
-
-The same technical contract accepts source and method selection without changing the legacy flags:
-
-```bash
-npm run collect -- --query "Backend .NET" --limit 25 --sources remotive,jobicy --methods api --source-mode selected-sources
-```
-
-`source` means the job site, `method` means API/feed, authorized scraping, or Apify, and `provider` means the executor. Unsupported filters are recorded as not applied; unavailable sources and blocked methods are reported without executing them.
-
-To stage a catalog batch without claiming persistence:
-
-```bash
-npm run collect -- --query "Backend" --limit 25 --output data/agent-staging/backend.json
-```
-
-The legacy compatibility importer is not part of the normal product flow:
-
-```bash
-npm run legacy:ingest -- data/agent-staging/backend.json
-```
-
-It validates offer fields only. It does not read a CV, calculate a personal score, or create application data.
+The repository still contains legacy collection and import commands for migration and regression coverage. They are not the current product flow, and no new provider behavior should be added to them. The single canonical import command for the delegated batch is a follow-up implementation item and must not be documented as available until it exists with executable tests.
 
 ## Demo
 
@@ -84,7 +62,9 @@ The verifier creates two synthetic observations with one canonical URL, proves o
 
 ## Static JSON-LD extraction
 
-Use this only after checking that the exact corporate domain permits automated access:
+This parser is retained as legacy/tooling compatibility. Under the current boundary, the specialized agent invokes the approved ingestion tool and Radar only imports its batch. Do not expose this as a Radar UI or normal HTTP search capability.
+
+For migration-only checks, use this only after checking that the exact corporate domain permits automated access:
 
 ```bash
 npm run scrape:jobposting -- --url https://careers.example.com/jobs/backend --output data/agent-staging/company.json
@@ -94,7 +74,9 @@ Set `RADAR_ALLOWED_JOB_HOSTS` in the private environment. The parser is HTTPS-on
 
 ## Local employer websites
 
-Aggregator results are not the only path. For an explicit Cruz del Eje pass, Radar can inspect the curated official pages in `src/lib/jobs/local-employer-sources.ts` and extract only public `schema.org/JobPosting` records:
+Aggregator results are not the only path. For an explicit Cruz del Eje pass, the specialized agent delegates inspection of the curated official pages in `src/lib/jobs/local-employer-sources.ts` to the approved tool. Radar receives and imports the resulting batch; it does not initiate this pass.
+
+Legacy command for migration and regression checks only:
 
 ```bash
 npx tsx scripts/collect.ts --sources local-web --methods authorized-scraping --source-mode selected-sources --locations "Cruz del Eje" --limit 25
@@ -130,19 +112,19 @@ Work directly on `main`. Do not create branches, pull requests, or GitHub Action
 
 ## Public company boards (Greenhouse, Lever, Ashby)
 
-Public GET endpoints are available for **known company boards**, not a worldwide company index. Add board references in `/settings` and click `Guardar configuración`; this action does not fetch anything. `Buscar ofertas` uses the existing local collection endpoint and the ignored local JSON catalog.
+The existing Greenhouse, Lever, and Ashby support is legacy compatibility. Public GET endpoints are available for **known company boards**, not a worldwide company index, but Radar must not initiate these calls from `/settings`, the UI, or a normal HTTP route. The specialized agent must use the delegated ingestion tool and pass the resulting batch to Radar.
 
 Accepted board references: `verified:gitlab`, `verified:asana`, `verified:caseware`, `verified:linear`, `greenhouse:board-slug`, `lever:site`, `lever-eu:site`, `ashby:job-board-name` (comma or newline separated in the UI). The `verified:` aliases resolve through the local bounded registry; inactive records are rejected. Use verified real slugs, not placeholders. Select corresponding sources when using explicit source selection; in all-enabled mode, a configured board is included automatically.
 
-CLI example:
+Legacy CLI example (migration/regression only):
 ```bash
 npm run collect -- --sources greenhouse,lever,ashby --source-mode selected-sources --ats-boards greenhouse:company,lever:company,ashby:company --query Backend --limit 25
 ```
 Each board is limited to the specified count; its API calls and failures are isolated. Results are stored in the same ignored local catalog file. For contract, limitations, privacy, source-specific mapping and mandatory local QA, read `Agent/core/public-ats-boards.md`. No LinkedIn scraping, Apify Actor or employer contact is performed.
 
-## Explicit offer selection and external status reports (local-only)
+## Legacy offer selection and external status reports (local-only)
 
-The review bookmark (`Guardar`) and a persistent selection (`Seleccionar`) are separate catalog actions. Both are stored in `data/local/catalog.json`; `/jobs?view=selected` works without Docker or Supabase. Demo markers are never selected offers.
+The review bookmark (`Guardar`) and a persistent selection (`Seleccionar`) are retained as compatibility data only. They are not part of the current catalog-only product requirement and must not be expanded into an application workflow. Both are stored in `data/local/catalog.json`; demo markers are never selected offers.
 
 An operator outside Radar can query the chosen job IDs and report a *verified external event* with the standalone CLI. The app does not interact with Gmail, CVs, Drive, external application forms or ChatGPT.
 
@@ -155,7 +137,7 @@ npm run external-status:update -- --id JOB_ID --external-status sent_by_external
 
 Use real catalog IDs, verified evidence and fresh expected versions. Never claim delivery/read/acceptance from a sent report. Do not send emails while testing. The commands are intentionally **not** a bridge between the ChatGPT web session and localhost. For npm 11 Windows flag forwarding, use `npx tsx scripts/offer-cli.ts list --json` or `... status ...` directly.
 
-The schema, privacy contract, error codes and QA requirements are documented in `Agent/core/selection-and-external-status-contract.md`. The selection/status slice is local-file backed in the normal flow; the older Supabase verifier remains compatibility coverage. External operator procedures for #28-#31 are documented in `Agent/core/external-operator-boundary.md` and never become Radar runtime features.
+The schema, privacy contract, error codes and QA requirements are documented in `Agent/core/selection-and-external-status-contract.md`. The selection/status slice is compatibility-only under the current boundary; the older Supabase verifier remains compatibility coverage. External operator procedures for #28-#31 are documented in `Agent/core/external-operator-boundary.md` and never become Radar runtime features.
 
 ## Operator-assisted import of manually reviewed offers
 

@@ -3,7 +3,7 @@
 
 ## Non-negotiable product ownership check
 
-Before routing any work, confirm that Radar Laboral collects, stores and displays job advertisements plus technical search criteria. Explicit selections and minimal externally reported statuses are catalog scope delivered and locally validated under #18/#19/#33. This is not an active application workflow. The user's CV, personal AI evaluation, Gmail/Drive connectors, and actual applications are handled by an external operator outside this project. Reject out-of-scope implementation requests until the user explicitly changes the scope; do not infer new features from legacy schema/docs. Read the canonical owner gate in `AGENTS.md` and preserve the historical decisions in issues #1 and #15.
+Before routing any work, confirm that a specialized agent owns offer discovery and delegates raw-data processing to a dedicated tool/script. Radar Laboral only receives the resulting catalog batch, validates storage integrity, deduplicates, stores and displays job advertisements. Technical criteria may appear as batch provenance, but Radar must not initiate the external search. Explicit selections and minimal externally reported statuses are compatibility-only under the current catalog-only boundary. The user's CV, personal AI evaluation, Gmail/Drive connectors, and actual applications are handled outside this project. Reject out-of-scope implementation requests until the user explicitly changes the scope; do not infer new features from legacy schema/docs. Read the canonical owner gate in `AGENTS.md` and preserve the historical decisions in issues #1 and #15.
 
 This folder contains task-routed operational memory for agents working in Radar Laboral.
 
@@ -22,6 +22,7 @@ Do not read the whole Agent folder by default. AGENTS.md is the canonical contra
 
 - Classify the task and route only the matching documents from INDEX.md.
 - State the owner and user/system intent before adding code or UI.
+- Confirm the mandatory agent -> delegated tool -> batch -> Radar import boundary before changing ingestion behavior.
 - Check whether the capability already exists; reject repetitive or out-of-scope additions.
 - Assign read-only reviewers for code, data-flow, architecture, and UI work.
 - Create a review record using review-template.md.
@@ -36,20 +37,20 @@ Do not read the whole Agent folder by default. AGENTS.md is the canonical contra
 
 ## Project snapshot
 
-Radar Laboral is a private local Next.js 16 catalog for collecting, validating, normalizing, deduplicating, storing, and showing job offers. It also owns technical search criteria, explicit offer selection, and minimal verified status data. There is no account or public deployment scope. Manual collection uses one shared search/collection contract from `npm run collect` or a future local UI action. The legacy importer is compatibility-only and never evaluates a person.
+Radar Laboral is a private local Next.js 16 catalog for importing, validating, deduplicating, storing, and showing job offers. A specialized agent discovers offers and MUST delegate raw-data processing and batch creation to a versioned tool/script. Radar never searches external sources in its normal flow. There is no account or public deployment scope. The legacy collector and selection/status paths are compatibility-only and never evaluate a person.
 
 ## Main routes
 
 - /: catalog dashboard.
 - /jobs: searchable offer explorer.
 - /jobs/[id]: offer detail with source and original URL.
-- /providers: connector status.
-- /runs: technical collection history.
-- /settings: technical search configuration, browser-local preference storage, and an explicit manual collection entry point; collection writes the ignored local catalog file.
+- /providers: compatibility source metadata; no live search from the UI.
+- /runs: imported-batch and persistence history.
+- /settings: only catalog/import configuration when needed; it must not start an external search.
 
 ## Data flow
 
-technical search criteria -> explicit CLI or local UI invocation -> shared collection engine -> public connector or authorized JobPosting parser -> Zod validation -> normalization -> deduplication -> ignored local JSON catalog -> repository -> API/server components -> local catalog UI
+specialized agent -> delegated ingestion tool/script -> versioned catalog batch -> Radar import boundary -> storage-integrity validation -> deduplication -> ignored local JSON catalog -> repository -> API/server components -> local catalog UI
 
 Demo data is clearly labeled and is never evidence of real persistence. A saved review marker is not a selected offer, and a selected offer is not a sent application.
 

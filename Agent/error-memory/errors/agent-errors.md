@@ -1,5 +1,31 @@
 # Agent Delegation Error Patterns
 
+## AG018 - External operator was mistaken for an embedded product dependency
+
+Category:
+Agent responsibility and scope errors
+
+Keywords:
+OpenAI SDK, LLM, embedded agent, external operator, ChatGPT, Codex, scope correction
+
+Symptoms:
+Product discussion risks turning ChatGPT/Codex into an application dependency even though the user only wants the external agent to access the repository and authorized tools.
+
+Root cause:
+The orchestration role of the agent was not stated separately from the runtime responsibilities of Radar Laboral.
+
+Fix:
+Keep ChatGPT/Codex outside the application. The agent may invoke authorized project tools, but Radar must not include an OpenAI SDK, another model-provider SDK, a prompt pipeline, or an autonomous agent runtime. Radar accepts structured catalog data and displays it.
+
+Avoid:
+Do not add model dependencies or agent bridges to solve collection, formatting, or presentation. Delegate deterministic processing to a tool and keep the project dependency list model-free.
+
+Affected modules or artifacts:
+`AGENTS.md`, `README.md`, `Agent/core/agent-tool-boundary.md`, `package.json`
+
+Last updated:
+2026-11-30
+
 ## AG008 - Product responsibility scope drift
 
 Category:

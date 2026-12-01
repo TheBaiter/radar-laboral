@@ -1,5 +1,31 @@
 # PowerShell Error Patterns
 
+## PS020 - PowerShell piped directly after a foreach block
+
+Category:
+PowerShell and Windows command errors
+
+Keywords:
+PowerShell, foreach, pipeline, parser error, audit command
+
+Symptoms:
+A repository audit failed with `ParserError: An empty pipe element is not allowed` before any check ran.
+
+Root cause:
+The command attempted to pipe the result of a `foreach` statement directly into `Format-Table`. PowerShell does not accept that statement shape as a pipeline element.
+
+Fix:
+Accumulate the objects in a task-specific variable, then pipe that variable in a separate statement. Rerun the audit after the parser error and do not treat the failed command as evidence.
+
+Avoid:
+Do not chain `foreach (...) { ... } | Format-Table` in PowerShell. Keep collection and formatting as separate short commands.
+
+Affected tools or modules:
+PowerShell repository audits.
+
+Last updated:
+2026-11-30
+
 ## PS001 - Windows path escaping in agent documentation
 
 Category:

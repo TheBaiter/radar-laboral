@@ -16,9 +16,9 @@ npm run build
 npm run demo:validate
 ```
 
-## Collection commands
+## Legacy collection commands
 
-The collector is manual and supports technical query and limit parameters.
+The collector commands below are retained for migration and regression coverage only. They are not the current Radar ingestion flow. The specialized agent must use the delegated ingestion tool and then import its versioned batch into Radar.
 
 ```text
 npm run collect -- --query "Backend .NET" --limit 25
@@ -42,9 +42,9 @@ The legacy importer is not the normal path and does not require or create evalua
 
 ## Local catalog and optional Supabase compatibility
 
-The normal flow needs no database environment: `npm run collect -- --query "Backend" --limit 25` writes `data/local/catalog.json`, which is ignored by Git. The local store test and the repository read prove the file-backed path. Supabase variables and `RADAR_DATA_MODE=supabase` remain only for the optional legacy verifier and must stay in the local environment.
+The current normal flow needs no database environment: an imported delegated-ingestion batch writes `data/local/catalog.json`, which is ignored by Git. The local store test and repository read prove the file-backed path. Supabase variables and `RADAR_DATA_MODE=supabase` remain only for the optional legacy verifier and must stay in the local environment.
 
-The manual HTTP runner and catalog CLI write the ignored local JSON catalog without database credentials. `RADAR_DATA_MODE=supabase` is only for the optional legacy compatibility path; explicit `RADAR_DATA_MODE=demo` keeps the UI on the labeled snapshot.
+The manual HTTP runner and catalog CLI are legacy compatibility paths. `RADAR_DATA_MODE=supabase` is only for the optional legacy compatibility path; explicit `RADAR_DATA_MODE=demo` keeps the UI on the labeled snapshot.
 
 ## Static JobPosting
 
@@ -52,5 +52,5 @@ Use npm run scrape:jobposting only for an HTTPS corporate page whose terms expli
 
 ## Debugging path
 
-Trace connector result -> CollectionResult counts -> local JSON persistence -> repository origin -> route render. Use structured events from src/lib/logging.ts.
+Trace delegated tool output -> Radar batch import -> storage-integrity counts -> local JSON persistence -> repository origin -> route render. Use structured events from src/lib/logging.ts.
 

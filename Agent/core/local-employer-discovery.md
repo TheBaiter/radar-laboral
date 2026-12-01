@@ -2,19 +2,19 @@
 
 ## Purpose
 
-Use this document for the explicit local-employer pass that complements aggregator/API searches. The current confirmed scope is Cruz del Eje, Cordoba, Argentina, plus the explicitly named nearby areas Capilla del Monte and Villa de Soto. This flow discovers official employer websites, extracts only public `schema.org/JobPosting` records when permitted, and persists verified offers through the normal local catalog.
+Use this document for the explicit local-employer pass coordinated by the specialized agent and delegated to an ingestion tool. The current confirmed scope is Cruz del Eje, Cordoba, Argentina, plus the explicitly named nearby areas Capilla del Monte and Villa de Soto. The tool may inspect official employer websites and extract only public `schema.org/JobPosting` records when permitted; Radar imports the resulting verified catalog batch.
 
 ## Persistent local website memory
 
 Read `Agent/data/local-employer-catalog.json` before every local or nearby search. It is the fast first-pass index of official organization websites, activities, localities, employment channels, and verification dates. Use its `officialUrl` and `employmentUrls` before broad discovery, then search for new official domains. An `employmentUrl` may be the general official site when no dedicated careers page exists; `employmentSignal` explains that limitation.
 
-Update that JSON after every local search. Refresh top-level `updatedAt` and `lastSearch`, keep existing entries, refresh `lastVerifiedAt` and employment signals when evidence changes, add new organizations only after official HTTPS and locality verification, and record the search date and limitations in `test_case.md`. This update is mandatory even when no new vacancy is found. The JSON is agent memory and source discovery context, not evidence of an active `oferta laboral`; only the normal collector or human-reviewed import boundary can create a job record.
+Update that JSON after every local search. Refresh top-level `updatedAt` and `lastSearch`, keep existing entries, refresh `lastVerifiedAt` and employment signals when evidence changes, add new organizations only after official HTTPS and locality verification, and record the search date and limitations in `test_case.md`. This update is mandatory even when no new vacancy is found. The JSON is agent memory and source discovery context, not evidence of an active `oferta laboral`; only the delegated ingestion tool followed by the Radar import boundary can create a job record.
 
 Do not store a home address, coordinates, commute radius, transport preference, CV, applicant identity, credentials, or raw third-party job bodies in this memory. Do not add aggregator, mirror, social, directory, or guessed URLs as official employer entries.
 
 ## Ownership and boundary
 
-Owner: Radar Laboral. Reason: public job-offer collection, validation, deduplication, provenance, local persistence, and catalog presentation.
+Owner: Specialized agent/tool for public discovery; Radar Laboral for batch validation, deduplication, provenance, local persistence, and catalog presentation.
 
 The flow does not store a home address, coordinates, commute history, CV, private applicant data, or personal score. It does not contact an employer, submit an application, send a CV, automate a visit, schedule polling, scrape restricted portals, bypass robots/CAPTCHA/login controls, or run Apify.
 
@@ -26,17 +26,17 @@ An employer directory entry, a contact page, a `Trabaja con nosotros` form, or a
 2. Use the persistent JSON memory as the first source list, then discover candidate organizations through public search, municipal/business directories, sector associations, and local news. These are discovery leads only, never automatic offer sources.
 3. Verify the organization and exact official HTTPS domain. Prefer the organization's own website, official municipality domain, official public association page, or a verified public company board. Do not promote a directory/social/profile URL into the registry without an official-domain check. Update the persistent JSON memory with every verified new organization or changed employment channel.
 4. If a source is eligible for automatic `local-web` scanning, set its `runtime.scanEnabled`, `runtime.category`, `runtime.scanUrls`, and `runtime.verificationUrl` in the JSON memory. `src/lib/jobs/local-employer-sources.ts` derives the executable allowlist from those entries; do not maintain a second hand-written source list. Keep scan pages on the same exact HTTPS hostname.
-5. Run the explicit source pass with the shared collector:
+5. Delegate the explicit source pass to the approved ingestion tool. Do not run the Radar collector as the normal path. The current legacy command is retained only as migration reference:
 
    ```text
    npx tsx scripts/collect.ts --sources local-web --methods authorized-scraping --source-mode selected-sources --local-employers "mutual-22-de-septiembre,municipalidad-cruz-del-eje,ugo-delivery-cruz-del-eje,fincas-de-cruz-del-eje,roberto-alvarez-y-hijos" --locations "Cruz del Eje" --limit 25
    ```
 
-   Omit `--local-employers` to scan every currently curated local source. Use `--query`, `--keywords`, and `--work-modes` only as technical filters; they must not be treated as personal profile data.
+   Omit `--local-employers` to scan every currently curated local source. Use `--query`, `--keywords`, and `--work-modes` only as technical filters; they must not be treated as personal profile data. The specialized agent must not manually transform the output; the delegated tool must emit the versioned batch.
    `--local-employers` selects which employer websites to inspect; `--locations` filters the location published inside a parsed offer and does not infer a nearby employer area.
-6. The connector fetches only curated pages with HTTPS, exact-host allowlisting, manual redirects, a bounded response, a timeout, and the existing `schema.org/JobPosting` parser. It does not execute page JavaScript or discover arbitrary links.
-7. Review the structured run event and `data/local/catalog.json` readback. Record fetched, valid, unique, duplicate, failed, and persisted counts per employer. A completed source with `fetchedCount=0` means no public JobPosting was found on the scanned page; the Runs UI labels this as `Sin vacantes publicas`. It is not a failure and not evidence that the employer is not hiring elsewhere.
-8. For every persisted offer, retain the original offer URL, `source=local-web`, the deterministic hashed external identity, observed time, normalized location/work mode, and the official page provenance. The source-run history keeps the employer-specific technical receipt; the normal local dedupe and detail UI apply.
+6. The delegated tool fetches only curated pages with HTTPS, exact-host allowlisting, manual redirects, a bounded response, a timeout, and the existing `schema.org/JobPosting` parser. It does not execute page JavaScript or discover arbitrary links.
+7. Import the tool-produced batch through Radar and review `data/local/catalog.json` readback. Record fetched, valid, unique, duplicate, failed, and persisted counts per employer. A completed source with `fetchedCount=0` means no public JobPosting was found on the scanned page; the Runs UI labels this as `Sin vacantes publicas`. It is not a failure and not evidence that the employer is not hiring elsewhere.
+8. For every persisted offer, retain the original offer URL, `source=local-web`, the deterministic hashed external identity, observed time, normalized location/work mode, and the official page provenance. The import receipt keeps the employer-specific technical evidence; the normal local dedupe and detail UI apply.
 9. For a candidate without an official website or without a public structured vacancy, keep it in the research notes/report only. Do not use the manual reviewed-link importer to disguise an unverified vacancy as an API or website result.
 10. Update the persistent JSON memory and `test_case.md` with the exact command, date, per-source result, local catalog readback, limitations, and any new test cases. Never claim an active opening from a page that only offers a general contact channel.
 
@@ -83,10 +83,11 @@ Secondary lead kept out of the catalog: `https://dametrabajo.com/aviso/carnicero
 
 ## Acceptance criteria
 
+- The specialized agent delegates local-source processing to the approved tool and does not manually format or merge offer records.
 - A generic remote/API run does not fetch local websites; local scanning requires explicit `sources=local-web` and `methods=authorized-scraping`.
 - One employer failure does not prevent other curated employers from running.
 - A page with no `JobPosting` produces zero jobs and a completed technical run, without a fabricated listing.
 - A valid public `JobPosting` is normalized, filtered, deduplicated, persisted locally, and visible with its original URL.
 - Unknown employer IDs and non-official hosts are rejected before network access.
 - External identities are derived from the official offer URL and do not store a raw URL in the provider ID; an offer URL on another host is discarded.
-- The flow remains manual-only and all evidence is reproducible from the command and registry.
+- The flow remains explicitly agent-invoked and tool-processed; all evidence is reproducible from the tool batch, import receipt, and registry.

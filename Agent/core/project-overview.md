@@ -12,7 +12,7 @@ Route broad orientation for changes to Radar Laboral structure, data flow, or pr
 
 ## Product and stack
 
-Radar Laboral is a private local catalog of normalized software job offers. Its current implementation covers manual CLI collection, technical search criteria, validation, normalization, deduplication, ignored local JSON persistence, and Next.js presentation with source provenance and original URLs. Optional Supabase compatibility remains available when explicitly selected. Explicit selection/status storage has been implemented and locally verified under #18/#19/#33; it is not an application workflow. The current user-directed delivery phase is data acquisition and quality (#35-#38), not CV, Gmail, or application preparation.
+Radar Laboral is a private local catalog of normalized software job offers. The current product boundary is import, storage-integrity validation, deduplication, ignored local JSON persistence, and Next.js presentation with source provenance and original URLs. A specialized agent discovers offers and delegates raw-result processing and batch creation to a dedicated tool/script. Radar does not search external sources in its normal flow. Optional Supabase compatibility remains available only as legacy storage compatibility. Explicit selection/status storage is compatibility-only under the current catalog-only boundary.
 
 - Next.js 16 App Router
 - React and strict TypeScript
@@ -26,12 +26,12 @@ Radar Laboral is a private local catalog of normalized software job offers. Its 
 - `AGENTS.md`: canonical repository contract.
 - `Agent/INDEX.md`: task router.
 - `data/demo/jobs.json`: canonical demo snapshot.
-- `data/local/catalog.json`: ignored local catalog written by manual collection; never commit it.
+- `data/local/catalog.json`: ignored local catalog written by the explicit import boundary; never commit it.
 - `src/lib/jobs/`: contract, normalization, demo validation, query, repository, versioned search criteria, source catalog, and shared collection service.
-- `src/lib/connectors/`: provider contracts for five public aggregate sources plus configured Greenhouse/Lever/Ashby company boards; Apify stays disabled. Company-board APIs require verified company slugs and are not global job search.
+- `src/lib/connectors/`: legacy provider contracts retained for migration safety; they are not the normal Radar ingestion path. Apify stays disabled.
 - `supabase/migrations/`: versioned database schema.
-- `scripts/collect.ts`: manual CLI entry point over the shared search/collection service and direct persistence.
-- `scripts/agent-ingest.ts`: legacy compatibility for old catalog batch files only.
+- `scripts/collect.ts`: legacy internal collector retained only for migration safety; do not extend it without an explicit scope change.
+- `scripts/agent-ingest.ts`: compatibility import for catalog batch files.
 - `scripts/import-reviewed-offers.ts`: bounded link-and-metadata import from an explicitly reviewed local staging file, never a portal scraper. See `Agent/core/human-reviewed-offer-import.md`.
 
 ## Main routes
@@ -39,12 +39,12 @@ Radar Laboral is a private local catalog of normalized software job offers. Its 
 - `/`: primary dashboard.
 - `/jobs`: searchable job explorer.
 - `/jobs/[id]`: job detail.
-- `/providers`: connector status.
-- `/runs`: technical collection history.
-- `/settings`: technical criteria, browser-local preferences, and the explicit manual collection entry point; no personal profile or application workflow.
+- `/providers`: compatibility source metadata; no live search from the UI.
+- `/runs`: imported-batch and persistence history.
+- `/settings`: catalog/import configuration only; no external search trigger.
 
 ## Data flow
 
-`manual collect -> connector result -> Zod validation -> normalization -> deduplication -> ignored local JSON or explicit legacy Supabase projection -> repository/API -> catalog UI`
+`specialized agent -> delegated ingestion tool/script -> versioned catalog batch -> Radar import -> storage-integrity validation -> deduplication -> ignored local JSON -> repository/API -> catalog UI`
 
 Keep data provenance and demo origin visible. Do not describe a demo snapshot as live data. Do not add a CV, personal scoring, application, ChatGPT bridge, cron, or Apify execution to this path.

@@ -3,8 +3,8 @@
 ## When to read
 Read when adding, configuring, troubleshooting or validating public company board connectors. Do not read for external CV, application or email work.
 
-## Ownership and architecture
-Owner: Radar Laboral. These are read-only, company-specific public job posting APIs. There is **no global company search API**. The user supplies a board slug from an existing company's public careers board. No logins, keys, personal data, email sending, scraping, cron, Apify live or AI calls are involved.
+## Ownership and architecture (legacy compatibility)
+Owner: the specialized agent and delegated ingestion tool for source access and processing; Radar Laboral for importing the resulting batch. These are read-only, company-specific public job posting APIs. There is **no global company search API**. The user supplies a board slug from an existing company's public careers board. No logins, keys, personal data, email sending, scraping, cron, Apify live or AI calls are involved.
 
 - Greenhouse: GET `https://boards-api.greenhouse.io/v1/boards/{slug}/jobs?content=true`; optional public GET `/v1/boards/{slug}` for company name.
 - Lever: GET `https://api.lever.co/v0/postings/{slug}?mode=json&skip=0&limit=100`; EU boards use `api.eu.lever.co`. Up to three bounded pages are scanned per board.
@@ -17,7 +17,7 @@ Official sources:
 
 Public GET endpoints are documented without application credentials. Check rate limits and individual boards' conditions; public does not imply infinite quota. Never call application POST endpoints.
 
-## Configure from /settings
+## Historical /settings surface
 Use the `Tableros de empresas` field, one board reference per line or comma:
 ```text
 greenhouse:company-board-token
@@ -25,14 +25,14 @@ lever:company-site
 lever-eu:company-europe
 ashby:company-jobs-page
 ```
-Use **real slugs**, not these examples. The form saves only technical preferences in this browser. `Buscar ofertas` runs only when explicitly clicked and requires actual Supabase mode/credentials. In `Todas las fuentes habilitadas` mode the configured boards join the five existing native public sources. In `Fuentes seleccionadas`, select the exact ATS sources and enter at least one board for each selected ATS. An empty or invalid board reference is rejected, not replaced with random companies.
+Use **real slugs**, not these examples. This form is a compatibility surface and must not be expanded. Under the current boundary, the specialized agent passes the board reference to the delegated ingestion tool; Radar does not run `Buscar ofertas` or call these APIs from the UI. An empty or invalid board reference must be rejected, not replaced with random companies.
 
-## Configure from CLI
+## Historical CLI compatibility
 ```text
 npm run collect -- --sources greenhouse --methods api --source-mode selected-sources --ats-boards greenhouse:company-board-token --query Backend --limit 25
 npm run collect -- --sources lever,ashby --methods api --source-mode selected-sources --ats-boards lever:company-site,ashby:company-jobs-page --limit 25
 ```
-These calls use the **same** `executeCollection` planner, filter contract, normalization, dedupe and Supabase persistence as the UI. Limit is **per configured company board**. No boards are queried by default, and merely saving configuration causes no network requests.
+These commands are retained for migration and regression coverage only. The current flow requires the specialized agent to invoke the delegated ingestion tool and pass its versioned batch to Radar. No new Radar-side ATS behavior or UI search trigger may be added without an explicit scope change.
 
 ## Verified board registry
 

@@ -61,7 +61,7 @@ Keep floating cards as the canonical result view for the current catalog: each o
 - Demo mode is explicit and points to the processed local snapshot.
 - Fallback mode is reserved for a Supabase failure.
 - Do not invent operational history when only the demo snapshot exists.
-- `/runs#demo` explains the snapshot, offer count, source count, batch date, and manual collection command.
+- `/runs#demo` explains the snapshot, offer count, source count, batch date, and the explicit external-ingestion/import boundary.
 
 ## Required QA
 

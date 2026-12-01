@@ -2154,3 +2154,98 @@ npx tsx scripts/collect.ts --sources local-web --methods authorized-scraping --s
 
 `PASS` for the hardened persistent-memory implementation and validation. The operational search remains `PARTIAL` because no new local technical vacancy was confirmed and the Capilla del Monte municipal domain remains memory-only until a direct fetch succeeds.
 
+## 2026-11-30 - Agent-to-tool ingestion boundary and context foundation
+
+### Responsibility gate
+
+- Owner: `Radar Laboral` for batch import, storage-integrity validation, deduplication, persistence, and display.
+- Reason: make external discovery and raw-result processing belong to the specialized agent and delegated tool, while Radar remains a local catalog.
+- Out-of-scope check: no CV, Gmail/Drive, personal scoring, application sending, recurring scheduler, live Apify, or Radar-side external search.
+- Explicit AI boundary: no OpenAI/LLM SDK, prompt pipeline, embedded model, or autonomous agent runtime; ChatGPT/Codex remains an external operator using authorized project/tools.
+
+### Documentation and installation evidence
+
+- Added the mandatory agent-to-tool contract in `Agent/core/agent-tool-boundary.md` and routed it from `Agent/INDEX.md`.
+- Merged the standing Agent Context Foundation bridge into root `AGENTS.md`; the existing root `AGENTS.md` remains the single entry point and derives detailed context to `Agent/`.
+- Installed the project-pinned skill at `Agent/skills/agent-context-foundation/SKILL.md` with 37 files and no nested Git directory.
+- Updated root `README.md` and routed Agent documents so internal collectors, connectors, `/settings` search, ATS CLI, and selection/status paths are labeled compatibility-only where applicable.
+- Recorded the PowerShell parser mistake as PS020 in `Agent/error-memory/errors/powershell-errors.md`; `Agent/error-memory/PENDING.md` has no unresolved entries.
+
+### Review record
+
+- Intended outcome: make the agent -> delegated tool -> versioned batch -> Radar import boundary mandatory and persistent across sessions.
+- Existing capability check: reused the existing root `AGENTS.md`, `Agent/README.md`, `Agent/INDEX.md`, batch contract, local store, and repository projection; no competing `CODEX.md` was created.
+- Non-goals: no source connector rewrite, UI redesign, application workflow, CV/Gmail/Drive integration, scheduler, or live Apify use.
+- Reuse decision: `REUSE` the existing Agent routing and catalog owners; `CUSTOM` the concise `Agent/core/agent-tool-boundary.md` because the new ownership boundary had no single canonical document.
+- Maintenance owner: root `AGENTS.md` for the standing bridge and `Agent/core/agent-tool-boundary.md` for the detailed hand-off contract.
+- Reviewer count: `1` read-only reviewer.
+- Reviewer scope: architecture, product intent, stale documentation, command claims, and implementation gaps.
+- Reviewer report: Beauvoir; documentation contradiction resolved after follow-up, runtime migration remains `PARTIAL`.
+
+#### Findings and disposition
+
+| ID | Severity | Finding | Disposition | Evidence |
+| --- | --- | --- | --- | --- |
+| REVIEW-FOUNDATION-001 | P1 | Root README and ATS guidance presented Radar-side collection as current. | Fixed by labeling legacy paths and documenting the delegated flow. | `README.md`, `Agent/core/public-ats-boards.md` |
+| REVIEW-FOUNDATION-002 | P1 | The old UI/API collection path remains executable. | Deferred as a separate implementation with runtime smoke and 1366x768 visual QA. | `src/components/settings-form.tsx`, `src/app/api/collections/run/route.ts` |
+| REVIEW-FOUNDATION-003 | P1 | No canonical delegated-batch import command exists yet. | Deferred; documentation explicitly avoids claiming an unavailable command. | `package.json`, `Agent/core/agent-tool-boundary.md` |
+
+### Validation
+
+| Command or check | Result |
+| --- | --- |
+| `git diff --check` | PASS; Git reported an existing LF/CRLF normalization warning for one edited Markdown file only |
+| `npm run validate:conventions` | PASS, 121 files scanned |
+| `npm run lint` | PASS |
+| `npm run typecheck` | PASS |
+| `npm test` | PASS, 42 files and 219 tests |
+| Readback of `AGENTS.md`, `README.md`, `Agent/README.md`, `Agent/INDEX.md`, and `Agent/core/agent-tool-boundary.md` | PASS; mandatory flow is documented |
+| Runtime/UI migration to remove the old Radar-side search path | PENDING; existing UI/API still expose the legacy collection route and require a separate implementation plus desktop visual QA |
+
+### Review record
+
+- One read-only architecture/product reviewer inspected the updated route and found the documentation boundary coherent after the README and ATS corrections.
+- Review status: `PARTIAL` because the legacy UI/API collection path remains executable and no canonical delegated import command exists yet.
+
+### Current status
+
+`PARTIAL`: the mandatory rule, project-pinned skill, routing bridge, and documentation are installed and validated. The next implementation must add the tested delegated-batch import tool and disable or retire the old Radar-side search path before claiming full behavioral alignment.
+
+## 2026-11-30 - Deterministic processing and local catalog audit
+
+### Scope
+
+- Confirmed that `package.json`, `src`, and `scripts` contain no OpenAI SDK, model-provider SDK, prompt pipeline, or embedded agent runtime.
+- Confirmed that the current application still has a legacy Radar-side collection path: `src/components/settings-form.tsx` -> `/api/collections/run` -> `runParsedManualCollection` -> connectors -> persistence.
+- Confirmed that `scripts/agent-ingest.ts` accepts an already processed batch; it is not yet the canonical delegated processing tool.
+
+### Local catalog evidence
+
+Read-only inspection of the ignored `data/local/catalog.json` found:
+
+| Check | Result |
+| --- | --- |
+| Jobs / source links / source runs | 548 / 548 / 66 |
+| Duplicate canonical URLs | 0 |
+| Duplicate `source:externalId` identities | 0 |
+| Epoch posted/discovered dates | 0 / 0 |
+| Future publication dates | 0 |
+| Invalid absolute URLs | 0 |
+| Missing descriptions | 1, the explicit `manual-review` Sanatorio record |
+| Missing salary | 359, optional provider data |
+| Empty tags | 109 |
+| Catalog freshness | Last updated 2026-11-20; approximately 9 days old on 2026-11-30 |
+
+### Design and data risks
+
+- `P1`: the old UI/API path can still fetch and process offers, contradicting the new ownership boundary.
+- `P1`: no single canonical delegated-batch import command exists yet; the agent can still hand Radar a manually shaped batch.
+- `P1`: `src/lib/jobs/batch.ts` silently applies defaults and strips unknown fields. Missing publication dates become `1970-01-01`, and invalid rows can be discarded while other rows persist. The next import contract should make loss visible and reject unsafe ambiguity.
+- `P1`: `src/lib/jobs/local-store.ts` records source runs through `JobConnector` and `CollectionResult`; external-tool imports have no first-class ingestion receipt, so provenance and counts are weaker than the new boundary requires.
+- `P2`: local catalog freshness is not enforced; the UI can show a valid but stale catalog without a freshness warning.
+- `P2`: source quality is uneven by design: salary and tags are often absent. The UI must show “not informed” and never infer them through an LLM.
+
+### Status
+
+`PARTIAL`: the catalog currently has no duplicate or invalid-URL evidence and no embedded AI dependency, but runtime ownership and the deterministic delegated import contract still need implementation before the system is fully protected against model-induced data loss or mutation.
+

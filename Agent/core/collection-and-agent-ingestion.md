@@ -4,31 +4,43 @@
 
 Read this document when changing connectors, collection scripts, batch validation, staging, or Supabase ingestion. Do not read it for a visual-only change or use it to plan CV handling, personal evaluation, or applications.
 
-## Current data-acquisition checkpoint (2026-11-19)
+## Historical data-acquisition checkpoint (2026-11-19)
 
 Primary work for this phase is the [data-first epic #35](https://github.com/TheBaiter/radar-laboral/issues/35): [#36](https://github.com/TheBaiter/radar-laboral/issues/36) establishes an observed real-source coverage baseline; [#37](https://github.com/TheBaiter/radar-laboral/issues/37) improves verified company-board registry and ATS coverage; [#38](https://github.com/TheBaiter/radar-laboral/issues/38) reuses the authorized static JobPosting parser if a source permits access.
 
-Measure live outcomes before introducing more layers. Distinguish no postings, partial/blocked filters, unavailable provider, duplicate results, demo-only data, and a failed local-file write. Existing Greenhouse/Lever/Ashby connectors require configured real company boards and are not global employer search APIs. Postulation/CV/Gmail workflows are deliberately postponed, not an input to the collection engine.
+This checkpoint records the previous Radar-side collection phase. It remains useful as migration context and test history, but it does not override the current mandatory agent-to-tool boundary. Postulation/CV/Gmail workflows remain deliberately postponed.
 
 ## Ownership and scope
 
-Owner: Radar Laboral. The product need is to collect, validate, normalize, deduplicate, store, and show job offers under explicit manual demand.
+Owner: Radar Laboral for import, storage-integrity validation, deduplication, persistence, provenance, and display. The specialized agent owns external discovery and must delegate raw-result processing to a versioned ingestion tool/script. The product need is to receive a trustworthy catalog batch and show it under explicit user demand; Radar is not the external collector.
 
-The repository does not read CVs, store private professional profiles, calculate personal scores, send applications, use Gmail or Drive, bridge to ChatGPT, schedule searches, or execute Apify Actors.
+The repository does not read CVs, store private professional profiles, calculate personal scores, send applications, use Gmail or Drive, bridge to ChatGPT, schedule searches, or execute Apify Actors. The agent must not manually transform or fabricate catalog rows; it must use the delegated tool.
+
+### Mandatory current flow
+
+```text
+specialized agent -> delegated ingestion tool/script -> versioned batch
+  -> Radar import -> storage-integrity validation -> deduplication
+  -> data/local/catalog.json -> repository/UI
+```
+
+The Radar UI and normal HTTP routes must not call external job providers. Existing collection code below is compatibility-only until a reviewed migration retires it.
 
 | Stage | Owner | Contract |
 | --- | --- | --- |
-| Provider calls | `src/lib/connectors/` | Public API/feed or explicitly authorized HTML/JSON-LD; validate source data and isolate failures. |
-| Public company ATS boards | `src/lib/connectors/ats.ts`, `Agent/core/public-ats-boards.md` | Configured Greenhouse, Lever and Ashby public company boards only; validated slugs, fixed HTTPS hosts, bounded JSON and per-board isolation. |
-| Multi-provider collection | `src/lib/jobs/collection.ts` | Run providers with bounded requests, normalize, and deduplicate. |
-| Search contract and runner | `src/lib/jobs/search-contract.ts`, `src/lib/jobs/collection-service.ts` | Validate technical criteria, select enabled sources/methods, report blocked choices, and call the same collector for UI/CLI. |
+| External discovery | Specialized agent and permitted external tool | Obtain raw results only through permitted sources and report bounded technical provenance. |
+| Ingestion processing | Dedicated versioned tool/script | Parse, format, map fields, create the catalog batch, and emit diagnostics. The agent must not do this manually. |
+| Provider calls | `src/lib/connectors/` | Legacy compatibility only; do not add new Radar-side source behavior under the current boundary. |
+| Public company ATS boards | `src/lib/connectors/ats.ts`, `Agent/core/public-ats-boards.md` | Legacy compatibility only; no UI-triggered calls. |
+| Multi-provider collection | `src/lib/jobs/collection.ts` | Legacy compatibility only; not the normal Radar flow. |
+| Search contract and runner | `src/lib/jobs/search-contract.ts`, `src/lib/jobs/collection-service.ts` | Legacy compatibility only; Radar must not select sources or start an external search. |
 | Batch validation | `src/lib/jobs/batch.ts` | Validate versioned envelopes and catalog fields; never invent personal evaluation. |
-| Manual CLI | `scripts/collect.ts` | Run on demand, optionally stage a catalog batch, and emit structured events. |
-| Local manual HTTP runner | `src/lib/jobs/manual-runner.ts`, `src/app/api/collections/run/route.ts` | Accept one explicit technical criteria payload, reuse the shared planner, and persist to the ignored local catalog. |
+| Manual CLI | `scripts/collect.ts` | Legacy compatibility only; do not extend as a Radar-side collector. |
+| Local manual HTTP runner | `src/lib/jobs/manual-runner.ts`, `src/app/api/collections/run/route.ts` | Legacy compatibility only; no new UI or HTTP search trigger. |
 | Local file writes | `src/lib/jobs/local-store.ts` | Idempotent persistence of offers, source links, source-run receipts, saved markers, selections, and minimal external statuses. |
 | UI projection | `src/lib/jobs/repository.ts` and Next.js | Show catalog metadata, provenance, original URLs, filters, and technical run history. |
 
-## Manual collection
+## Legacy internal collection (compatibility only)
 
 Use an explicit query and limit:
 
@@ -36,13 +48,13 @@ Use an explicit query and limit:
 npm run collect -- --query "Backend .NET" --limit 25
 ```
 
-The command calls enabled public connectors with bounded requests. A source may fail without blocking the others. It writes the validated catalog and technical history to `data/local/catalog.json`; no Docker or Supabase configuration is needed.
+This command is retained for migration and regression coverage. It is not the current product flow and must not be presented as the way Radar performs ingestion. The current flow is a specialized agent calling the delegated ingestion tool, followed by an explicit Radar batch import.
 
 The versioned search contract keeps these concepts separate: `source` is the job site, `method` is API/feed, authorized scraping, or Apify, and `provider` is the executor. Current public connectors implement only `api`. LinkedIn is represented as unavailable until an authorized access path is verified. Apify is never added by the default factory and no Actor is run by this contract.
 
-The same contract is consumable by the CLI and local server handler. `--query` and `--limit` remain compatible; source, method, location, work mode, keyword, and source-mode values are validated before any provider call. Connector metadata now distinguishes `exact` from `partial` filter semantics. A selected source with a missing or partial keyword/location/work-mode implementation is blocked before provider or local-file side effects. `all-enabled` may skip those sources and run only exact-capable connectors, with `state=partial` and the skipped source recorded in diagnostics. Remote-only feeds can satisfy `workModes=[Remoto]` as an exact invariant; Jobicy and Himalayas keyword/location searches remain partial provider semantics and are not presented as exact matches.
+The old search contract remains readable only for compatibility and tests. Do not extend it with new providers, UI triggers, or agent processing shortcuts. Any future replacement must preserve an explicit batch contract and a tested import boundary.
 
-The local settings screen stores only technical criteria in browser local storage. `Guardar configuración` does not collect; `Buscar ofertas` sends the last saved criteria to the local route. The route rejects cross-origin requests, validates the raw payload once, and returns an explicit unavailable/duplicate/blocked/completed status. The in-memory duplicate key protects concurrent requests in one server process and canonicalizes list ordering; it is not a distributed lock. The UI reads the local file after a successful collection.
+The old settings screen and collection route are compatibility surfaces. They must not be expanded to start external searches under the current boundary. The catalog UI may filter already imported records locally.
 
 With `--output`, the command writes a versioned catalog batch for replay or inspection. It is not a personal review hand-off and must not contain private context.
 
