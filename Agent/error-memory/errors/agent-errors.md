@@ -26,6 +26,32 @@ Affected modules or artifacts:
 Last updated:
 2026-11-30
 
+## AG019 - Tool wrapper quotes prevented a Git commit command
+
+Category:
+Agent tool orchestration errors
+
+Keywords:
+functions.exec, JavaScript wrapper, quoting, Git commit, command dispatch
+
+Symptoms:
+A commit command was rejected by the JavaScript wrapper with a syntax error before `git` started.
+
+Root cause:
+The command was placed in a double-quoted JavaScript string while the commit message also contained unescaped double quotes.
+
+Fix:
+Use a single-quoted JavaScript command string when the shell command contains double quotes, or escape nested quotes. Verify the returned process result before treating the command as executed.
+
+Avoid:
+Do not mix unescaped shell quoting with the outer `functions.exec` JavaScript string. Keep wrapper payloads minimal.
+
+Affected tools or modules:
+`functions.exec`, Git commit workflow.
+
+Last updated:
+2026-11-30
+
 ## AG008 - Product responsibility scope drift
 
 Category:
