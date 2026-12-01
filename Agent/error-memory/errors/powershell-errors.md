@@ -1,5 +1,31 @@
 # PowerShell Error Patterns
 
+## PS022 - PowerShell method call after a static expression needed grouping
+
+Category:
+PowerShell and Windows command errors
+
+Keywords:
+PowerShell, parser error, regex Replace, Trim, bulk JSON rewrite
+
+Symptoms:
+The source-directory rewrite stopped at parse time on `Unexpected token '.Trim'` in an expression that called `.Trim()` directly after `[regex]::Replace(...)`.
+
+Root cause:
+PowerShell required the static method result to be grouped before chaining an instance method in that command shape.
+
+Fix:
+Wrap the static call in parentheses, then call `.Trim('-')`; rerun the complete rewrite and read back the JSON before treating the merge as successful.
+
+Avoid:
+Use `([regex]::Replace(...)).Trim(...)` in inline PowerShell transformations and keep parser-sensitive expressions isolated from the file-write step.
+
+Affected tools or modules:
+PowerShell bulk source-directory import.
+
+Last updated:
+2026-12-01
+
 ## PS020 - PowerShell piped directly after a foreach block
 
 Category:

@@ -1,5 +1,57 @@
 # Agent Delegation Error Patterns
 
+## AG023 - Directory evidence was allowed on sources but not image candidates
+
+Category:
+Schema compatibility errors
+
+Keywords:
+Zod, strict object, candidate source, directory evidence, image lead
+
+Symptoms:
+The source-registry import failed with an unrecognized `directoryEvidence` key on the existing Fiverr image candidate after directory provenance was attached to normalized duplicates.
+
+Root cause:
+The new optional evidence field was added to verified source entries but not to the candidate entry schema, even though normalized duplicates can belong to either collection.
+
+Fix:
+Allow the same strict `directoryEvidence` shape on both source and candidate entries, while keeping directory-only required metadata enforced for `user-provided-directory` candidates.
+
+Avoid:
+When adding provenance shared by multiple registry collections, update every owning schema and add one fixture for each collection before importing the real catalog.
+
+Affected modules or artifacts:
+`src/lib/jobs/source-registry.ts`, `Agent/data/job-source-catalog.json`
+
+Last updated:
+2026-12-01
+
+## AG022 - Zod metadata schema referenced a later URL schema
+
+Category:
+TypeScript module initialization errors
+
+Keywords:
+source registry, Zod, publicSourceUrlSchema, directory evidence, initialization order
+
+Symptoms:
+The targeted source-registry test suite failed before running any test with `ReferenceError: Cannot access 'publicSourceUrlSchema' before initialization`.
+
+Root cause:
+The new directory evidence schema was declared before the exported URL schema it referenced.
+
+Fix:
+Move the dependent metadata schema below `publicSourceUrlSchema`, then rerun the module import and owning tests.
+
+Avoid:
+When adding schemas that depend on exported constants, keep declarations in dependency order and import the module immediately before continuing with data rewrites.
+
+Affected modules or artifacts:
+`src/lib/jobs/source-registry.ts`, `src/lib/jobs/source-registry.test.ts`
+
+Last updated:
+2026-12-01
+
 ## AG021 - PowerShell PSCustomObject rejected a new JSON property
 
 Category:

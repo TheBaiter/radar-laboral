@@ -4,6 +4,14 @@ import { z } from "zod";
 const dateSchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Fecha invalida");
 const sourceTagSchema = z.string().regex(/^[a-z0-9][a-z0-9-]{1,39}$/, "Tag invalido");
 const sourcePurposeSchema = z.string().trim().min(8).max(240);
+const candidateOriginSchema = z.enum(["user-provided-image", "user-provided-directory"]);
+const candidateSourceTypeSchema = z.enum(["consultora", "empresa", "portal", "publico_universitario", "remoto_freelance"]);
+
+function normalizeSourceUrl(value: string): string {
+  const target = new URL(value);
+  target.hash = "";
+  return target.toString().replace(/\/$/, "");
+}
 
 /** Accepts only public HTTPS URLs without credentials, private hosts, or secret-like query keys. */
 export const publicSourceUrlSchema = z.string().trim().url().superRefine((value, context) => {
@@ -24,6 +32,14 @@ export const publicSourceUrlSchema = z.string().trim().url().superRefine((value,
     }
   }
 });
+
+const directoryEvidenceSchema = z.object({
+  country: z.string().trim().min(1).max(80),
+  sourceType: candidateSourceTypeSchema,
+  sourceDescription: z.string().trim().min(1).max(240),
+  discoverySource: publicSourceUrlSchema.optional(),
+  verification: z.string().trim().min(1).max(80),
+}).strict();
 
 const sourceStatusSchema = z.enum([
   "existing-runtime-source",
@@ -55,6 +71,7 @@ const sourceEntrySchema = z.object({
     note: z.string().trim().min(1).max(240),
   }).strict().optional(),
   notes: z.string().trim().min(1).max(400).optional(),
+  directoryEvidence: directoryEvidenceSchema.optional(),
 }).strict();
 
 const candidateSourceEntrySchema = z.object({
@@ -67,8 +84,14 @@ const candidateSourceEntrySchema = z.object({
   eligibilityStatus: z.literal("unverified"),
   status: z.literal("candidate-manual-review"),
   catalogUse: z.literal("manual-review-only"),
-  origin: z.literal("user-provided-image"),
+  origin: candidateOriginSchema,
   notes: z.string().trim().min(1).max(400),
+  country: z.string().trim().min(1).max(80).optional(),
+  sourceType: candidateSourceTypeSchema.optional(),
+  sourceDescription: z.string().trim().min(1).max(240).optional(),
+  discoverySource: publicSourceUrlSchema.optional(),
+  verification: z.string().trim().min(1).max(80).optional(),
+  directoryEvidence: directoryEvidenceSchema.optional(),
 }).strict();
 
 export const jobSourceCatalogSchema = z.object({
@@ -95,7 +118,15 @@ export const jobSourceCatalogSchema = z.object({
     doNotInfer: z.array(z.string().trim().min(1)).min(1),
     restrictedAccess: z.array(z.string().trim().min(1)).min(1),
   }).strict(),
-  candidateSources: z.array(candidateSourceEntrySchema).max(500),
+  sourceDirectory: z.object({
+    fileName: z.string().trim().min(1).max(160),
+    importedOn: dateSchema,
+    recordCount: z.number().int().nonnegative(),
+    addedCandidateCount: z.number().int().nonnegative(),
+    deduplicatedExistingCount: z.number().int().nonnegative(),
+    deduplicatedNames: z.array(z.string().trim().min(1).max(120)).min(1),
+  }).strict(),
+  candidateSources: z.array(candidateSourceEntrySchema).max(1000),
   sources: z.array(sourceEntrySchema).min(1),
 }).strict().superRefine((catalog, context) => {
   const ids = catalog.sources.map((source) => source.id);
@@ -104,7 +135,8 @@ export const jobSourceCatalogSchema = z.object({
   }
 
   const urls = catalog.sources.flatMap((source) => [source.searchUrl, source.machineUrl, source.secondaryUrl, source.tertiaryUrl].filter((value): value is string => value !== undefined));
-  if (new Set(urls).size !== urls.length) {
+  const normalizedUrls = urls.map(normalizeSourceUrl);
+  if (new Set(normalizedUrls).size !== normalizedUrls.length) {
     context.addIssue({ code: z.ZodIssueCode.custom, path: ["sources"], message: "Las URLs de fuente no pueden repetirse" });
   }
 
@@ -124,11 +156,12 @@ export const jobSourceCatalogSchema = z.object({
   });
 
   const candidateUrls = catalog.candidateSources.map((source) => source.searchUrl);
-  if (new Set(candidateUrls).size !== candidateUrls.length) {
+  const normalizedCandidateUrls = candidateUrls.map(normalizeSourceUrl);
+  if (new Set(normalizedCandidateUrls).size !== normalizedCandidateUrls.length) {
     context.addIssue({ code: z.ZodIssueCode.custom, path: ["candidateSources"], message: "Las URLs candidatas no pueden repetirse" });
   }
-  const sourceUrlSet = new Set(urls);
-  candidateUrls.forEach((url, index) => {
+  const sourceUrlSet = new Set(normalizedUrls);
+  normalizedCandidateUrls.forEach((url, index) => {
     if (sourceUrlSet.has(url)) context.addIssue({ code: z.ZodIssueCode.custom, path: ["candidateSources", index, "searchUrl"], message: "La URL candidata ya existe en fuentes" });
   });
 
@@ -139,6 +172,9 @@ export const jobSourceCatalogSchema = z.object({
     });
   });
   catalog.candidateSources.forEach((source, index) => {
+    if (source.origin === "user-provided-directory" && (!source.country || !source.sourceType || !source.sourceDescription || !source.verification)) {
+      context.addIssue({ code: z.ZodIssueCode.custom, path: ["candidateSources", index], message: "Un candidato de directorio requiere metadata de procedencia completa" });
+    }
     source.profiles.forEach((profile, profileIndex) => {
       if (!profileIds.has(profile)) context.addIssue({ code: z.ZodIssueCode.custom, path: ["candidateSources", index, "profiles", profileIndex], message: "El perfil candidato no existe" });
     });

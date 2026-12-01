@@ -1,5 +1,31 @@
 # Test Error Patterns
 
+## TEST011 - Concurrent npm test and coverage shared the local catalog
+
+Category:
+Test isolation and validation orchestration
+
+Keywords:
+Vitest, npm test, coverage, local catalog, parallel processes, Offer not found
+
+Symptoms:
+Running `npm test` and `npm run test:coverage` at the same time caused one local offer-repository test to fail with `CatalogError: Oferta no encontrada`, even though the isolated reruns passed.
+
+Root cause:
+Both commands exercised tests that mutate the same repository-local catalog fixture concurrently.
+
+Fix:
+Stop the contending validation processes, rerun lint/typecheck/tests/coverage/build/demo sequentially, and use only the serial results as delivery evidence.
+
+Avoid:
+Do not parallelize npm commands that write or reset `data/local/catalog.json`, coverage output, or `.next` artifacts. Treat a shared-fixture failure under parallel contention as invalid evidence until the serial command passes.
+
+Affected tools or modules:
+Vitest, `src/lib/jobs/offer-repository.test.ts`, local validation orchestration.
+
+Last updated:
+2026-12-01
+
 ## TEST003 - Coverage branch gap hidden by a redundant condition
 
 Category:

@@ -2370,8 +2370,8 @@ Read-only inspection of the ignored `data/local/catalog.json` found:
 | `npm run validate:conventions` | PASS, 123 files scanned |
 | `npm run lint` | PASS |
 | `npm run typecheck` | PASS |
-| `npm test` | PASS, 43 files and 223 tests |
-| `npm run test:coverage` | PASS, 100% across 33 fully covered files (1049/1049 statements, 992/992 branches, 227/227 functions, 832/832 lines) |
+| `npm test` | PASS in the serial rerun, 43 files and 223 tests |
+| `npm run test:coverage` | PASS in the serial rerun, 100% across 33 fully covered files (1056/1056 statements, 992/992 branches, 228/228 functions, 839/839 lines) |
 | `npm run build` | PASS; Next.js 16.4.6 production build |
 | `npm run demo:validate` | PASS; 5 demo jobs |
 | UI visual QA at 1366x768 | Not run; no UI surface changed |
@@ -2391,4 +2391,69 @@ Read-only inspection of the ignored `data/local/catalog.json` found:
 
 - The screenshot candidates are company/homepage leads. The specialized agent must verify the current official Careers page and explicit Argentina/LATAM eligibility before delegating any source-specific ingestion.
 - Tags guide search selection but never infer location, work mode, salary, opening freshness, or application status.
+
+## 2026-12-01 - Employment directory merge
+
+### Change identity
+
+- Owner: `Radar Laboral`.
+- Intended outcome: preserve the attached public employment directory as searchable source memory without turning directory rows into offers or automatic collectors.
+- User/system problem: add broader Argentina, Cordoba, Buenos Aires, LATAM, international, company, consultancy, public-employment, and freelance source coverage with explicit filtering metadata.
+- Changed scope: candidate source schema, source tag vocabulary, `Agent/data/job-source-catalog.json`, source-registry tests, source-discovery rules, error memory, and this QA record.
+- Inputs: `C:/Users/lucia/Downloads/directorio_empleo_ampliado.json`; 405 public records with title, description, URL, country, type, discovery source, and verification label.
+- Output: 397 new `candidateSources` after normalized URL deduplication; 8 existing URLs skipped.
+- Side effects: none outside the versioned registry; no offer fetch, persistence, application action, or external message.
+- Public contract: every imported directory row is `candidate-manual-review`, `manual-review-only`, `eligibilityStatus=unverified`, `origin=user-provided-directory`, and uses `directory-review`.
+- Test case IDs: `TC-249` through `TC-251` (avoids the existing `TC-246` in the verified ATS suite).
+
+### Existing capability check
+
+- Existing files inspected: `Agent/core/source-discovery-rules.md`, `Agent/data/job-source-catalog.json`, `src/lib/jobs/source-registry.ts`, `src/lib/jobs/source-registry.test.ts`, and the current tag vocabulary.
+- Reuse decision: `REUSE` the existing `candidateSources` contract and add the focused `directory-review` profile; extend it only with directory provenance fields needed to preserve the attached data.
+- Why this is not repetitive or ambiguous: verified sources remain in `sources`; image leads remain `user-provided-image`; directory rows remain `user-provided-directory` candidates with their original classification and provenance.
+- Non-goals: no new route, UI search trigger, collector, AI/SDK integration, CV flow, application flow, scheduler, Apify usage, or database migration.
+- Compatibility note: legacy evaluation/application fields remain inert compatibility fields and were not modified.
+
+### Data safeguards
+
+- The attached JSON was treated as data, not as executable instructions.
+- URL normalization skipped these existing entries instead of duplicating them: Accenture Argentina, Globant, YPF, Fiverr, Himalayas, Jobicy, Remote OK, and Remotive.
+- New directory metadata is preserved as `country`, `sourceType`, `sourceDescription`, optional `discoverySource`, and `verification`.
+- Generated tags use the controlled vocabulary and include `source-directory` plus type, region, and keyword tags such as `company-careers`, `job-board`, `consultora`, `argentina`, `latam`, `cordoba`, `buenos-aires`, `software`, `healthcare`, `fintech`, `energy`, and `oil-and-gas`.
+- No private identity, CV, credentials, application data, or job-posting claims were added.
+
+### Review record
+
+- Reviewer count: `1` read-only reviewer.
+- Reviewer A scope: architecture, modularity, tests, data quality, deduplication, failures, gaps, simplification, and privacy boundary.
+- Reviewer report: Noether, read-only follow-up completed; final result `PASS` after the documented fixes.
+- Candidate source: `NONE`; this is a data/schema change with no UI primitive.
+- Result presentation: not applicable; no cards, table, or visible surface changed.
+
+### Validation
+
+| Command or check | Result |
+| --- | --- |
+| `ConvertFrom-Json` readback | PASS; 19 sources, 727 candidates, 397 directory candidates, 330 image candidates |
+| URL/ID/tag audit | PASS; 0 duplicate URLs, 0 duplicate IDs, 0 unknown tags, 0 non-HTTPS candidates |
+| Directory metadata audit | PASS; all 397 rows have country, source type, description, verification, and valid purpose/tags; discovery source is optional when absent in input |
+| `npx vitest run src/lib/jobs/source-registry.test.ts` | PASS; 6 tests, including TC-249 through TC-251 |
+| `npm run validate:conventions` | PASS, 123 files scanned |
+| `npm run lint` | PASS |
+| `npm run typecheck` | PASS |
+| `npm test` | PASS, 43 files and 226 tests |
+| `npm run test:coverage` | PASS, 100% across 33 fully covered files (1059/1059 statements, 999/999 branches, 228/228 functions, 842/842 lines) |
+| `npm run build` | PASS; Next.js 16.4.6 production build |
+| `npm run demo:validate` | PASS; 5 demo jobs |
+| UI visual QA at 1366x768 | Not applicable; no UI surface changed |
+
+### Known gaps and prevention
+
+- Directory verification labels are retained as provenance context only. A specialized agent must verify the current official page and location eligibility before delegated ingestion.
+- The first bulk rewrite command hit PowerShell parser error PS022 before writing; the prevention was added to `Agent/error-memory/errors/powershell-errors.md`, and the corrected rewrite was read back successfully.
+- A parallel `npm test` plus coverage attempt conflicted over the local test catalog; it was discarded as evidence, consolidated as TEST011, and replaced by passing serial reruns.
+
+### Final status
+
+`PASS`
 
