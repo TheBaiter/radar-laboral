@@ -38,14 +38,22 @@ These commands are retained for migration and regression coverage only. The curr
 
 The shared parser also accepts `verified:<id>` aliases backed by `src/lib/jobs/verified-ats-boards.ts`. The registry is local configuration, not a discovery service: it stores the provider, company label, board slug, official careers URL, verification source, verification date, active flag, and last queried date. The same alias works in the CLI and the settings contract, and it still uses the existing fixed-host connector and per-board limit.
 
-Active aliases verified by bounded public API probes on 2026-11-19:
+Active aliases verified by bounded public API probes on 2026-11-19 and 2026-11-30:
 
 - `verified:gitlab` -> Greenhouse `gitlab`
 - `verified:asana` -> Greenhouse `asana`
 - `verified:caseware` -> Lever `caseware`
 - `verified:linear` -> Ashby `linear`
+- `verified:vercel` -> Greenhouse `vercel`
+- `verified:notion` -> Ashby `notion`
+- `verified:ramp` -> Ashby `ramp`
+- `verified:teamsnap` -> Lever `teamsnap`
+- `verified:anchorage` -> Lever `anchorage`
+- `verified:binance` -> Lever `binance`
+- `verified:includedhealth` -> Lever `includedhealth`
 
 `verified:stripe` and `verified:cloudflare` are retained as inactive records because their `content=true` payloads exceeded the local 4 MB response bound. They are not queried through the verified alias until the connector has a tested pagination or detail strategy. The historical Lever demo board is not in the product registry and must not be used as a company board.
+`verified:datadog` is also retained as inactive because its detailed public payload exceeded the local 4 MB response bound during the 2026-11-30 probe.
 
 ## Safety and data fidelity
 - Fixed HTTPS API hosts and validated slugs only. Redirects rejected, response bodies bounded, no arbitrary URL fetch or user-controlled proxy.

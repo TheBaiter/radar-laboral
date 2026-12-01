@@ -114,7 +114,7 @@ Work directly on `main`. Do not create branches, pull requests, or GitHub Action
 
 The existing Greenhouse, Lever, and Ashby support is legacy compatibility. Public GET endpoints are available for **known company boards**, not a worldwide company index, but Radar must not initiate these calls from `/settings`, the UI, or a normal HTTP route. The specialized agent must use the delegated ingestion tool and pass the resulting batch to Radar.
 
-Accepted board references: `verified:gitlab`, `verified:asana`, `verified:caseware`, `verified:linear`, `greenhouse:board-slug`, `lever:site`, `lever-eu:site`, `ashby:job-board-name` (comma or newline separated in the UI). The `verified:` aliases resolve through the local bounded registry; inactive records are rejected. Use verified real slugs, not placeholders. Select corresponding sources when using explicit source selection; in all-enabled mode, a configured board is included automatically.
+Accepted board references: `verified:gitlab`, `verified:asana`, `verified:caseware`, `verified:linear`, `verified:vercel`, `verified:notion`, `verified:ramp`, `verified:teamsnap`, `verified:anchorage`, `verified:binance`, `verified:includedhealth`, `greenhouse:board-slug`, `lever:site`, `lever-eu:site`, `ashby:job-board-name` (comma or newline separated in the UI). The `verified:` aliases resolve through the local bounded registry; inactive records are rejected. Use verified real slugs, not placeholders. Select corresponding sources when using explicit source selection; in all-enabled mode, a configured board is included automatically.
 
 Legacy CLI example (migration/regression only):
 ```bash
@@ -154,3 +154,7 @@ npx tsx scripts/import-reviewed-offers.ts --file data/agent-staging/reviewed-off
 ```
 
 This path labels records `manual-review` and does **not** claim the system independently verified the vacancy's availability or original website. It does not automatically scrape, operate a browser, postulate or schedule anything. The operator still needs a legitimate access route and must review a site's usage terms. Manual review cannot be used to disguise prohibited automated extraction.
+
+## General source URL memory
+
+The reusable public source registry is [`Agent/data/job-source-catalog.json`](Agent/data/job-source-catalog.json), with its operating rules in [`Agent/core/source-discovery-rules.md`](Agent/core/source-discovery-rules.md). It stores public URLs, source status and technical access rules only. CVs, applications, messages, credentials and personal career data remain outside Radar Laboral and Git.

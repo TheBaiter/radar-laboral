@@ -26,6 +26,8 @@ specialized agent
 
 Radar must not fetch source pages, call job APIs, scrape, enrich, rank, interpret, or start a search from the UI or a normal HTTP route. A local filter over already stored offers is presentation behavior, not external search.
 
+Before external discovery, the specialized agent reads `Agent/core/source-discovery-rules.md` and `Agent/data/job-source-catalog.json`. That Agent-owned registry stores public search URLs, API/feed templates, location profiles, source status, and access rules only. It does not authorize Radar to fetch sources, and it never stores CVs, identity, credentials, messages, or application state.
+
 This boundary does not authorize an embedded model provider. Do not add an OpenAI SDK, another LLM SDK, a prompt pipeline, or an autonomous agent runtime to Radar. ChatGPT/Codex remains an external operator with separately authorized project and tool access.
 
 ## Batch boundary

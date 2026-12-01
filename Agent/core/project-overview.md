@@ -33,6 +33,7 @@ Radar Laboral is a private local catalog of normalized software job offers. The 
 - `scripts/collect.ts`: legacy internal collector retained only for migration safety; do not extend it without an explicit scope change.
 - `scripts/agent-ingest.ts`: compatibility import for catalog batch files.
 - `scripts/import-reviewed-offers.ts`: bounded link-and-metadata import from an explicitly reviewed local staging file, never a portal scraper. See `Agent/core/human-reviewed-offer-import.md`.
+- `Agent/data/job-source-catalog.json`: Agent-owned memory of public search URLs, source status, location profiles, and access rules; it is not a Radar search trigger.
 
 ## Main routes
 

@@ -1,0 +1,283 @@
+{
+  "schemaVersion": 1,
+  "kind": "job-source-url-catalog",
+  "owner": "Specialized agent and delegated ingestion tool",
+  "purpose": "Reusable memory of public job-search URLs and the access rule for each source.",
+  "updatedAt": "2026-11-30",
+  "privacyBoundary": {
+    "storedHere": [
+      "Public source URLs",
+      "Public API or feed templates",
+      "Technical source status and provenance rules"
+    ],
+    "neverStoredHere": [
+      "CVs or private career history",
+      "Applicant identity or contact data",
+      "Credentials or session tokens",
+      "Application messages or submitted application state"
+    ],
+    "applicationOwner": "ChatGPT or the user outside Radar Laboral when explicitly requested"
+  },
+  "searchRules": {
+    "sourcePriority": [
+      "official-public-api",
+      "official-public-feed",
+      "verified-company-ats",
+      "official-careers-page",
+      "lead-only-directory"
+    ],
+    "defaultSearchProfiles": [
+      {
+        "id": "remote-argentina-latam",
+        "label": "Remote roles that explicitly accept Argentina or LATAM",
+        "locationTerms": ["Argentina", "LATAM", "Latin America", "Remote"],
+        "mustConfirmFromOffer": true
+      },
+      {
+        "id": "argentina-national",
+        "label": "Argentina national and hybrid roles",
+        "locationTerms": ["Argentina", "Cordoba", "Buenos Aires", "Rosario", "Mendoza", "Salta"],
+        "mustConfirmFromOffer": true
+      },
+      {
+        "id": "local-cordoba",
+        "label": "Cruz del Eje and named nearby areas",
+        "locationTerms": ["Cruz del Eje, Cordoba", "Capilla del Monte, Cordoba", "Villa de Soto, Cordoba"],
+        "mustConfirmFromOffer": true
+      }
+    ],
+    "catalogEligibility": [
+      "Keep the original public offer URL and source URL.",
+      "Require an observed title, company, location or work mode, and observation time.",
+      "Use the delegated ingestion tool for parsing, mapping, formatting, and batch creation.",
+      "Import only the versioned batch into Radar and let Radar perform storage validation and deduplication."
+    ],
+    "doNotInfer": [
+      "Remote does not prove that Argentina is an eligible hiring location.",
+      "A company careers page does not prove that a vacancy is currently open.",
+      "Missing salary, location, date, or work mode stays unknown.",
+      "A lead-only directory is not authoritative offer provenance."
+    ],
+    "restrictedAccess": [
+      "Do not scrape portals that require login, CAPTCHA, bot bypass, or an unverified access path.",
+      "Do not submit an application or store application data in Radar.",
+      "Do not add a source to the automated set only because a human can open it in a browser."
+    ]
+  },
+  "sources": [
+    {
+      "id": "remotive",
+      "name": "Remotive",
+      "kind": "remote-board",
+      "status": "existing-runtime-source",
+      "catalogUse": "eligible-after-validation",
+      "searchUrl": "https://remotive.com/",
+      "machineUrl": "https://remotive.com/api/remote-jobs",
+      "access": "official-public-api",
+      "profiles": ["remote-argentina-latam"]
+    },
+    {
+      "id": "jobicy",
+      "name": "Jobicy",
+      "kind": "remote-board",
+      "status": "existing-runtime-source",
+      "catalogUse": "eligible-after-validation",
+      "searchUrl": "https://jobicy.com/",
+      "machineUrl": "https://jobicy.com/api/jobs",
+      "access": "official-public-feed",
+      "profiles": ["remote-argentina-latam"]
+    },
+    {
+      "id": "remoteok",
+      "name": "Remote OK",
+      "kind": "remote-board",
+      "status": "existing-runtime-source",
+      "catalogUse": "eligible-after-validation",
+      "searchUrl": "https://remoteok.com/",
+      "machineUrl": "https://remoteok.com/api",
+      "access": "official-public-feed",
+      "profiles": ["remote-argentina-latam"]
+    },
+    {
+      "id": "himalayas",
+      "name": "Himalayas",
+      "kind": "remote-board",
+      "status": "existing-runtime-source",
+      "catalogUse": "eligible-after-validation",
+      "searchUrl": "https://himalayas.app/",
+      "machineUrl": "https://himalayas.app/jobs/api/search",
+      "access": "official-public-api",
+      "profiles": ["remote-argentina-latam"]
+    },
+    {
+      "id": "getonbrd",
+      "name": "Get on Board",
+      "kind": "latam-tech-board",
+      "status": "existing-runtime-source",
+      "catalogUse": "eligible-after-validation",
+      "searchUrl": "https://www.getonbrd.com/",
+      "machineUrl": "https://www.getonbrd.com/api/v0/categories/programming/jobs",
+      "access": "official-public-api",
+      "profiles": ["remote-argentina-latam", "argentina-national"]
+    },
+    {
+      "id": "portal-empleo",
+      "name": "Portal Empleo",
+      "kind": "argentina-public-portal",
+      "status": "candidate-manual-review",
+      "catalogUse": "manual-review-only",
+      "searchUrl": "https://portalempleo.gob.ar/",
+      "access": "official-careers-page",
+      "profiles": ["argentina-national", "local-cordoba"],
+      "notes": "Keep as a public national lead until a bounded, permitted machine-readable path is verified."
+    },
+    {
+      "id": "trabajo-en-red",
+      "name": "Trabajo en Red",
+      "kind": "argentina-public-portal",
+      "status": "candidate-manual-review",
+      "catalogUse": "manual-review-only",
+      "searchUrl": "https://trabajoenred.argentina.gob.ar/#/inicio",
+      "access": "official-careers-page",
+      "profiles": ["argentina-national"],
+      "notes": "Use only for a human-reviewed public link until an authorized structured access path exists."
+    },
+    {
+      "id": "cessi",
+      "name": "CESSI",
+      "kind": "industry-directory",
+      "status": "lead-only",
+      "catalogUse": "lead-only",
+      "searchUrl": "https://cessi.org.ar/directorio-de-empresas/",
+      "secondaryUrl": "https://cessi.org.ar/iniciativas-it/",
+      "access": "official-careers-page",
+      "profiles": ["argentina-national"],
+      "notes": "Use the official directory to discover companies; never treat a directory entry as an offer."
+    },
+    {
+      "id": "accenture-argentina",
+      "name": "Accenture Argentina",
+      "kind": "company-careers",
+      "status": "candidate-manual-review",
+      "catalogUse": "manual-review-only",
+      "searchUrl": "https://www.accenture.com/ar-es/careers/jobsearch",
+      "access": "official-careers-page",
+      "profiles": ["argentina-national"],
+      "notes": "Official page supports location and discipline filters; do not infer eligibility from a search result alone."
+    },
+    {
+      "id": "mercado-libre",
+      "name": "Mercado Libre",
+      "kind": "company-careers",
+      "status": "candidate-manual-review",
+      "catalogUse": "manual-review-only",
+      "searchUrl": "https://careers.mercadolibre.com/",
+      "access": "official-careers-page",
+      "profiles": ["argentina-national"],
+      "notes": "Keep official offer links if a public vacancy is manually reviewed."
+    },
+    {
+      "id": "globant-argentina",
+      "name": "Globant Argentina",
+      "kind": "company-careers",
+      "status": "candidate-manual-review",
+      "catalogUse": "manual-review-only",
+      "searchUrl": "https://career.globant.com/?country=AR",
+      "access": "official-careers-page",
+      "profiles": ["argentina-national"],
+      "notes": "The page exposes Argentina positions; preserve the exact vacancy URL and published location."
+    },
+    {
+      "id": "laburocerca-tech",
+      "name": "LaburoCerca Tecnologia",
+      "kind": "aggregator-lead",
+      "status": "lead-only",
+      "catalogUse": "lead-only",
+      "searchUrl": "https://laburocerca.com.ar/empleos/rubro/tecnologia/",
+      "access": "lead-only-directory",
+      "profiles": ["remote-argentina-latam", "argentina-national"],
+      "notes": "Use only to find an official employer or original offer URL. Do not persist the aggregator as final provenance."
+    },
+    {
+      "id": "ats-public-apis",
+      "name": "Public company ATS APIs",
+      "kind": "company-ats",
+      "status": "registry-template",
+      "catalogUse": "eligible-after-validation",
+      "searchUrl": "https://boards-api.greenhouse.io/v1/boards/{board}/jobs?content=true",
+      "secondaryUrl": "https://api.lever.co/v0/postings/{board}?mode=json&skip=0&limit=100",
+      "tertiaryUrl": "https://api.ashbyhq.com/posting-api/job-board/{board}",
+      "access": "verified-company-ats",
+      "profiles": ["remote-argentina-latam", "argentina-national"],
+      "notes": "Only use board slugs in the verified registry or from an official company careers URL."
+    },
+    {
+      "id": "vercel-careers",
+      "name": "Vercel Careers",
+      "kind": "company-careers",
+      "status": "verified-company-ats",
+      "catalogUse": "eligible-after-validation",
+      "searchUrl": "https://vercel.com/careers",
+      "machineUrl": "https://boards-api.greenhouse.io/v1/boards/vercel/jobs?content=true",
+      "access": "verified-company-ats",
+      "profiles": ["remote-argentina-latam"],
+      "verification": {
+        "verifiedOn": "2026-11-30",
+        "observedStatus": 200,
+        "note": "Bounded public API probe returned a response below the local response limit."
+      },
+      "notes": "The published location and work authorization must be checked per offer."
+    },
+    {
+      "id": "notion-careers",
+      "name": "Notion Careers",
+      "kind": "company-careers",
+      "status": "verified-company-ats",
+      "catalogUse": "eligible-after-validation",
+      "searchUrl": "https://www.notion.com/careers",
+      "machineUrl": "https://api.ashbyhq.com/posting-api/job-board/notion",
+      "access": "verified-company-ats",
+      "profiles": ["remote-argentina-latam"],
+      "verification": {
+        "verifiedOn": "2026-11-30",
+        "observedStatus": 200,
+        "note": "Bounded public API probe returned a response below the local response limit."
+      },
+      "notes": "Do not label a role as Argentina-eligible without an explicit published location or eligibility statement."
+    },
+    {
+      "id": "ramp-careers",
+      "name": "Ramp Careers",
+      "kind": "company-careers",
+      "status": "verified-company-ats",
+      "catalogUse": "eligible-after-validation",
+      "searchUrl": "https://ramp.com/careers",
+      "machineUrl": "https://api.ashbyhq.com/posting-api/job-board/ramp",
+      "access": "verified-company-ats",
+      "profiles": ["remote-argentina-latam"],
+      "verification": {
+        "verifiedOn": "2026-11-30",
+        "observedStatus": 200,
+        "note": "Bounded public API probe returned a response below the local response limit."
+      },
+      "notes": "Verify country restrictions and work authorization for every remote posting."
+    },
+    {
+      "id": "datadog-careers",
+      "name": "Datadog Careers",
+      "kind": "company-careers",
+      "status": "verified-but-bounded",
+      "catalogUse": "manual-review-only",
+      "searchUrl": "https://careers.datadoghq.com/",
+      "machineUrl": "https://boards-api.greenhouse.io/v1/boards/datadog/jobs?content=true",
+      "access": "verified-company-ats",
+      "profiles": ["remote-argentina-latam"],
+      "verification": {
+        "verifiedOn": "2026-11-30",
+        "observedStatus": 200,
+        "note": "Detailed public payload exceeded the local response limit during the bounded probe."
+      },
+      "notes": "The public detailed payload exceeded the current local response bound during verification; keep disabled for automated import until pagination or a bounded strategy exists."
+    }
+  ]
+}

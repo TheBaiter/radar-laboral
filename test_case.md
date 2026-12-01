@@ -2249,3 +2249,47 @@ Read-only inspection of the ignored `data/local/catalog.json` found:
 
 `PARTIAL`: the catalog currently has no duplicate or invalid-URL evidence and no embedded AI dependency, but runtime ownership and the deterministic delegated import contract still need implementation before the system is fully protected against model-induced data loss or mutation.
 
+## 2026-11-30 - General source URL registry and coverage expansion
+
+### Preflight
+
+- Owner: `Radar Laboral` for preserving the Agent-owned source memory, validating catalog-safe metadata, and displaying imported offers.
+- Reason: expand reusable public job-search coverage without mixing source discovery or application data into Radar.
+- Out-of-scope check: no CV, Gmail/Drive, personal scoring, application sending, recurring scheduler, live Apify/credits, or embedded OpenAI/LLM SDK.
+
+### Change
+
+- Added `Agent/data/job-source-catalog.json` with 17 public source entries, three search profiles, source priority, provenance rules, privacy boundary, and explicit statuses for automated, manual-review, lead-only, template, and bounded sources.
+- Added `Agent/core/source-discovery-rules.md` as the routed owner of source expansion rules.
+- Expanded the compatibility verified ATS registry from 4 to 11 active company boards: Vercel, Notion, Ramp, TeamSnap, Anchorage Digital, Binance, and Included Health were added; Datadog remains inactive because its detailed payload exceeded the local 4 MB bound.
+- Added strict source-registry validation for HTTPS-only URLs, no credentials, no private hosts, no secret-like query keys, unique IDs/URLs, and verification evidence for verified company boards.
+- Kept Portal Empleo, Trabajo en Red, Accenture, Mercado Libre, Globant, CESSI, and LaburoCerca clearly marked as manual-review or lead-only. They do not become automatic Radar collectors.
+
+### Read-only reviewer
+
+- Reviewer: Dirac, architecture/data-flow/product-intent scope, no file edits.
+- Result: `PASS` for the Agent-owned registry approach; it is not redundant with the fragmented connector, ATS, and local-employer catalogs. Reviewer identified the remaining legacy UI/API search path as separate `PARTIAL` scope, not part of this source-memory change.
+
+### Evidence
+
+| Command or check | Result |
+| --- | --- |
+| `Get-Content Agent/data/job-source-catalog.json \| ConvertFrom-Json` | PASS; 17 sources and 3 profiles parsed |
+| `npx vitest run src/lib/jobs/source-registry.test.ts src/lib/jobs/verified-ats-boards.test.ts` | PASS; 2 files and 6 tests |
+| Bounded public API probes for Vercel, Notion, Ramp, TeamSnap, Anchorage, Binance, Included Health, and Datadog | PASS/BOUNDED; HTTP 200 observed; Datadog detailed payload exceeded the 4 MB local bound and remains inactive |
+| `npm run validate:conventions` | PASS, 123 files scanned |
+| `npm run lint` | PASS |
+| `npm run typecheck` | PASS |
+| `npm test` | PASS, 43 files and 223 tests |
+| `npm run test:coverage` | PASS, 100% across 33 fully covered files (1000/1000 statements, 970/970 branches, 210/210 functions, 796/796 lines) |
+| `npm run build` | PASS; Next.js 16.4.6 production build |
+| `npm run demo:validate` | PASS; 5 demo jobs |
+| `git diff --check` | PASS before staging; normal LF/CRLF warning only |
+| UI visual QA at 1366x768 | Not run; no UI surface changed |
+
+### Remaining gaps
+
+- The source registry is Agent memory and validation only; it does not yet drive a canonical delegated ingestion command.
+- Manual-review and lead-only sources still require an external agent or human review to produce an explicit batch.
+- Legacy Radar collection UI/API remains executable and is not expanded by this change; runtime migration remains `PARTIAL`.
+

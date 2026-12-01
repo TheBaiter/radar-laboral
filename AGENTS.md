@@ -74,6 +74,7 @@ Before writing code or accepting a new request, explicitly name the **owner** an
 - Read `Agent/core/local-agent-workflow.md` for the local catalog boundary, manual collection, and retention rules.
 - Read `Agent/error-memory/errors/INDEX.md` first when known errors or command failures are relevant.
 - For every local-employer or nearby job search, read `Agent/data/local-employer-catalog.json` before external discovery and update it after the search with verified official-domain evidence.
+- Before expanding general job-search coverage, read `Agent/core/source-discovery-rules.md` and `Agent/data/job-source-catalog.json`; preserve the URL registry and its manual-review/lead-only statuses.
 - Record only reusable errors at the end of meaningful work. Store root cause and fix, never raw logs or secrets.
 
 ## Agent context foundation
