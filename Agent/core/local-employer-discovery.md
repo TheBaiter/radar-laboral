@@ -2,13 +2,13 @@
 
 ## Purpose
 
-Use this document for the explicit local-employer pass coordinated by the specialized agent and delegated to an ingestion tool. The current confirmed scope is Cruz del Eje, Cordoba, Argentina, plus the explicitly named nearby areas Capilla del Monte and Villa de Soto. The tool may inspect official employer websites and extract only public `schema.org/JobPosting` records when permitted; Radar imports the resulting verified catalog batch.
+Use this document for the explicit local-employer pass coordinated by the specialized agent and delegated to an ingestion tool. The current confirmed scope is Cruz del Eje, Cordoba, Argentina, plus the explicitly named nearby areas Capilla del Monte and Villa de Soto. The persistent URL memory also has the user-requested priority regions Cordoba and Buenos Aires. Those regions broaden discovery memory only; they do not enable automatic scanning. The tool may inspect official employer websites and extract only public `schema.org/JobPosting` records when permitted; Radar imports the resulting verified catalog batch.
 
 ## Persistent local website memory
 
 Read `Agent/data/local-employer-catalog.json` before every local or nearby search. It is the fast first-pass index of official organization websites, activities, localities, employment channels, and verification dates. Use its `officialUrl` and `employmentUrls` before broad discovery, then search for new official domains. An `employmentUrl` may be the general official site when no dedicated careers page exists; `employmentSignal` explains that limitation.
 
-Update that JSON after every local search. Refresh top-level `updatedAt` and `lastSearch`, keep existing entries, refresh `lastVerifiedAt` and employment signals when evidence changes, add new organizations only after official HTTPS and locality verification, and record the search date and limitations in `test_case.md`. This update is mandatory even when no new vacancy is found. The JSON is agent memory and source discovery context, not evidence of an active `oferta laboral`; only the delegated ingestion tool followed by the Radar import boundary can create a job record.
+Update that JSON after every local search. Refresh top-level `updatedAt` and `lastSearch`, keep existing entries, refresh `lastVerifiedAt` and employment signals when evidence changes, add new organizations only after official HTTPS and locality verification, and record the search date and limitations in `test_case.md`. `scope.priorityRegions` is an explicit discovery-memory allowlist, not a residence, commute radius, or automatic source list. This update is mandatory even when no new vacancy is found. The JSON is agent memory and source discovery context, not evidence of an active `oferta laboral`; only the delegated ingestion tool followed by the Radar import boundary can create a job record.
 
 Do not store a home address, coordinates, commute radius, transport preference, CV, applicant identity, credentials, or raw third-party job bodies in this memory. Do not add aggregator, mirror, social, directory, or guessed URLs as official employer entries.
 
@@ -22,11 +22,11 @@ An employer directory entry, a contact page, a `Trabaja con nosotros` form, or a
 
 ## Required workflow
 
-1. Confirm the locality from the user's current instruction. Use Cruz del Eje, Capilla del Monte, and Villa de Soto only while they remain in the explicit JSON scope; do not infer a precise residence.
+1. Confirm the locality or region from the user's current instruction. Use Cruz del Eje, Capilla del Monte, and Villa de Soto as explicit nearby areas, and use Cordoba and Buenos Aires as the current priority discovery regions because the user named them. Do not infer a precise residence, commute radius, or preferred transport.
 2. Use the persistent JSON memory as the first source list, then discover candidate organizations through public search, municipal/business directories, sector associations, and local news. These are discovery leads only, never automatic offer sources.
 3. Verify the organization and exact official HTTPS domain. Prefer the organization's own website, official municipality domain, official public association page, or a verified public company board. Do not promote a directory/social/profile URL into the registry without an official-domain check. Update the persistent JSON memory with every verified new organization or changed employment channel.
 4. If a source is eligible for automatic `local-web` scanning, set its `runtime.scanEnabled`, `runtime.category`, `runtime.scanUrls`, and `runtime.verificationUrl` in the JSON memory. `src/lib/jobs/local-employer-sources.ts` derives the executable allowlist from those entries; do not maintain a second hand-written source list. Keep scan pages on the same exact HTTPS hostname.
-5. Delegate the explicit source pass to the approved ingestion tool. Do not run the Radar collector as the normal path. The current legacy command is retained only as migration reference:
+5. Delegate the explicit source pass to the approved ingestion tool. The specialized agent and that tool own retrieval, parsing, formatting, and batch creation; Radar only validates and imports the resulting versioned batch. Do not run the Radar collector as the normal path. The current legacy command is retained only as migration reference and must not be presented as the delegated flow:
 
    ```text
    npx tsx scripts/collect.ts --sources local-web --methods authorized-scraping --source-mode selected-sources --local-employers "mutual-22-de-septiembre,municipalidad-cruz-del-eje,ugo-delivery-cruz-del-eje,fincas-de-cruz-del-eje,roberto-alvarez-y-hijos" --locations "Cruz del Eje" --limit 25
@@ -48,7 +48,7 @@ An employer directory entry, a contact page, a `Trabaja con nosotros` form, or a
 - `fincas-de-cruz-del-eje`: official company page `https://fincasdecruzdeleje.com/empresa/`; local olive and honey producer.
 - `roberto-alvarez-y-hijos`: official company page `https://robertoalvarezehijos.com/nosotros`; local olive and table-olive producer.
 
-These entries are a verified starting set, not an exhaustive company directory. Candidate research such as Cooperativa Agropecuaria La Regional or other local organizations needs an official-domain verification before it becomes a scan source.
+These entries are a verified starting set, not an exhaustive company directory. Candidate research such as Cooperativa Agropecuaria La Regional or other local organizations needs an official-domain verification before it becomes a scan source. The broader Cordoba and Buenos Aires memory entries below remain discovery references until a delegated ingestion pass validates a specific source for structured postings.
 
 ## Memory-only local sources
 
@@ -58,6 +58,8 @@ The following organizations are kept in `Agent/data/local-employer-catalog.json`
 - `mayorista-santa-rita`: company site in Villa de Soto with stated coverage of Cruz del Eje; no public employment channel observed.
 - `municipalidad-capilla-del-monte`: official municipal domain discovered, but direct fetch timed out; do not scan until verified.
 - `municipalidad-villa-de-soto`: official municipal site reviewed with no structured vacancy observed.
+
+The 2026-11-30 expansion adds official employment or careers pages for organizations such as Coca-Cola Andina, Grupo Arcor, Stellantis, Renault, Bancor, Naranja X, Fudo, BYMA, Chevron Argentina, Atento, Kevingston, and Grupo Dass, plus other verified Cordoba and Buenos Aires employers. They are all memory-only (`runtime.scanEnabled=false`) in this pass. The catalog stores URLs and public verification notes, not CVs, applicant identity, credentials, or applications. Naranja X was retained with a public careers URL even though the bounded local probe returned HTTP 403; it must remain memory-only until a permitted delegated tool verifies access.
 
 For freshness, `lastVerifiedAt` means the organization/site evidence was checked. `lastOfferObservedAt` and `offerFreshness` apply only when a public role was observed; they do not assert that a vacancy is still open.
 
@@ -80,6 +82,16 @@ The import reported `received=1`, `unique=1`, and `insertedOrUpdated=1`. A local
 
 Official review page: `https://sanatoriodelacanada.com/trabaja-con-nosotros/`.
 Secondary lead kept out of the catalog: `https://dametrabajo.com/aviso/carnicero-a-capilla-del-monte-adecco-argentina-s-a-e7cc3d2486ef810`.
+
+## 2026-11-30 - Cordoba and Buenos Aires careers-memory expansion
+
+The user explicitly prioritized Cordoba and Buenos Aires and requested a broad registry of companies with an official `trabaja con nosotros`, `empleo`, `carreras`, `RRHH`, or equivalent channel. The pass added 39 official employer pages and brought the persistent memory to 48 organizations. It stores only company names, localities, official URLs, employment URLs, public evidence, and verification dates.
+
+- Official pages were verified for a broad mix of food and beverage, automotive, manufacturing, finance, technology, energy, retail, logistics, security, professional services, telecommunications, and wholesale organizations.
+- The catalog was not treated as an offer feed. No delegated ingestion run occurred, so this pass claims zero new job offers and persisted zero new offers.
+- All 39 additions have `runtime.scanEnabled=false` and empty `runtime.scanUrls`; the executable local-web allowlist remains the original five verified Cruz del Eje sources.
+- Direct bounded probes returned HTTP 200 for the accessible official pages. Naranja X returned HTTP 403 and was retained as a memory-only URL with that limitation recorded; it was not promoted to an executable source.
+- External job portals, aggregators, social profiles, and pages without an official-domain relationship were not promoted into this employer memory.
 
 ## Acceptance criteria
 

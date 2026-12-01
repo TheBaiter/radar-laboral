@@ -15,14 +15,39 @@ function isSafeOfficialUrl(value: string): boolean {
   return url.protocol === "https:" && !url.username && !url.password && !url.port;
 }
 
-function localityKey(value: string): string {
-  return value.split(",", 1)[0].trim().toLocaleLowerCase();
+const localityAliases: Record<string, string> = {
+  caba: "buenos aires",
+  "capital federal": "buenos aires",
+};
+
+function localityKeys(value: string): string[] {
+  const parts = value.split(",").slice(0, 2).map((part) => part.trim().toLocaleLowerCase().normalize("NFD").replace(/\p{Diacritic}/gu, "")).filter(Boolean);
+  return [...new Set([...parts, ...parts.flatMap((part) => localityAliases[part] ?? [])])];
 }
+
+const localEmployerCategorySchema = z.enum([
+  "mutual",
+  "municipal",
+  "local-service",
+  "healthcare",
+  "technology",
+  "manufacturing",
+  "retail",
+  "finance",
+  "logistics",
+  "energy",
+  "professional-services",
+  "food-and-beverage",
+  "automotive",
+  "security",
+  "telecommunications",
+  "wholesale",
+]);
 
 export const localEmployerSourceSchema = z.object({
   id: localEmployerIdSchema,
   name: z.string().trim().min(2).max(160),
-  category: z.enum(["mutual", "municipal", "local-service", "healthcare"]),
+  category: localEmployerCategorySchema,
   locality: z.string().trim().min(2).max(120),
   officialUrl: z.string().url(),
   scanUrls: z.array(z.string().url()).min(1).max(8),
@@ -62,7 +87,7 @@ export const localEmployerMemoryEntrySchema = z.object({
   notes: z.string().trim().min(2).max(500),
   runtime: z.object({
     scanEnabled: z.boolean(),
-    category: z.enum(["mutual", "municipal", "local-service", "healthcare"]),
+    category: localEmployerCategorySchema,
     scanUrls: z.array(z.string().url()).max(8),
     verificationUrl: z.string().url(),
   }).strict(),
@@ -105,6 +130,7 @@ export const localEmployerCatalogSchema = z.object({
   scope: z.object({
     primaryLocality: z.string().trim().min(2).max(120),
     explicitNearbyAreas: z.array(z.string().trim().min(2).max(120)).max(20),
+    priorityRegions: z.array(z.string().trim().min(2).max(120)).min(1).max(10),
     addressPolicy: z.string().trim().min(2).max(300),
   }).strict(),
   lastSearch: z.object({
@@ -141,16 +167,20 @@ export const localEmployerCatalogSchema = z.object({
     const canonicalUrl = canonicalizeUrl(employer.officialUrl);
     if (urls.has(canonicalUrl)) context.addIssue({ code: z.ZodIssueCode.custom, path: ["employers", index, "officialUrl"], message: "La URL oficial de memoria esta duplicada" });
     urls.add(canonicalUrl);
-    const allowedLocalities = new Set([value.scope.primaryLocality, ...value.scope.explicitNearbyAreas].map(localityKey));
+    const allowedLocalities = new Set([value.scope.primaryLocality, ...value.scope.explicitNearbyAreas].flatMap(localityKeys));
+    const priorityRegions = new Set(value.scope.priorityRegions.flatMap(localityKeys));
     employer.localities.forEach((locality, localityIndex) => {
-      if (!allowedLocalities.has(localityKey(locality))) {
+      const matchesScope = localityKeys(locality).some((key) => allowedLocalities.has(key) || priorityRegions.has(key));
+      if (!matchesScope) {
         context.addIssue({ code: z.ZodIssueCode.custom, path: ["employers", index, "localities", localityIndex], message: "La localidad debe pertenecer al alcance local explicito" });
       }
     });
   });
-  const allowedLocalities = new Set([value.scope.primaryLocality, ...value.scope.explicitNearbyAreas].map(localityKey));
+  const allowedLocalities = new Set([value.scope.primaryLocality, ...value.scope.explicitNearbyAreas].flatMap(localityKeys));
+  const priorityRegions = new Set(value.scope.priorityRegions.flatMap(localityKeys));
   value.lastSearch.areas.forEach((area, areaIndex) => {
-    if (!allowedLocalities.has(localityKey(area))) {
+    const matchesScope = localityKeys(area).some((key) => allowedLocalities.has(key) || priorityRegions.has(key));
+    if (!matchesScope) {
       context.addIssue({ code: z.ZodIssueCode.custom, path: ["lastSearch", "areas", areaIndex], message: "El area de busqueda debe pertenecer al alcance local explicito" });
     }
   });

@@ -61,9 +61,16 @@ describe("conector de empleadores locales", () => {
   });
 
   it("TC-238 derives the executable allowlist from the persistent memory catalog", () => {
-    expect(localEmployerWebsiteCatalog.employers).toHaveLength(9);
+    expect(localEmployerWebsiteCatalog.employers).toHaveLength(48);
+    expect(localEmployerWebsiteCatalog.scope.priorityRegions).toEqual(["Cordoba", "Buenos Aires"]);
     expect(localEmployerSources).toHaveLength(5);
+    const expandedMemoryEntries = localEmployerWebsiteCatalog.employers.filter((employer) => employer.lastCheckedAt === "2026-11-30");
+    expect(expandedMemoryEntries).toHaveLength(39);
+    expect(expandedMemoryEntries.every((employer) => !employer.runtime.scanEnabled && employer.runtime.scanUrls.length === 0)).toBe(true);
     expect(localEmployerWebsiteCatalog.employers.find((employer) => employer.id === "sanatorio-de-la-canada")?.runtime.scanEnabled).toBe(false);
+    expect(localEmployerWebsiteCatalog.employers.find((employer) => employer.id === "arcor")?.runtime.scanEnabled).toBe(false);
+    expect(localEmployerWebsiteCatalog.employers.find((employer) => employer.id === "fudo")?.runtime.scanEnabled).toBe(false);
+    expect(localEmployerWebsiteCatalog.employers.find((employer) => employer.id === "naranja-x")?.runtime.scanEnabled).toBe(false);
     expect(localEmployerSources.map((source) => source.id)).toEqual([
       "mutual-22-de-septiembre",
       "municipalidad-cruz-del-eje",
@@ -102,12 +109,16 @@ describe("conector de empleadores locales", () => {
     }).success).toBe(false);
     expect(localEmployerCatalogSchema.safeParse({
       ...localEmployerWebsiteCatalog,
-      employers: [source, { ...localEmployerWebsiteCatalog.employers[1], localities: ["Villa General Belgrano, Cordoba"] }],
+      employers: [source, { ...localEmployerWebsiteCatalog.employers[1], localities: ["Mendoza, Mendoza, Argentina"] }],
     }).success).toBe(false);
     expect(localEmployerCatalogSchema.safeParse({
       ...localEmployerWebsiteCatalog,
-      lastSearch: { ...localEmployerWebsiteCatalog.lastSearch, areas: ["Villa General Belgrano, Cordoba"] },
+      lastSearch: { ...localEmployerWebsiteCatalog.lastSearch, areas: ["Mendoza, Mendoza, Argentina"] },
     }).success).toBe(false);
+    expect(localEmployerCatalogSchema.safeParse({
+      ...localEmployerWebsiteCatalog,
+      employers: [source, { ...source, id: "priority-region-test", officialUrl: "https://priority-region.test/", employmentUrls: ["https://priority-region.test/trabaja"], localities: ["CABA, Argentina"], runtime: { ...source.runtime, scanEnabled: false, scanUrls: [], verificationUrl: "https://priority-region.test/" } }],
+    }).success).toBe(true);
     expect(localEmployerCatalogSchema.safeParse({
       ...localEmployerWebsiteCatalog,
       lastSearch: { ...localEmployerWebsiteCatalog.lastSearch, technicalRoleFamiliesUsed: ["Cobol"] },

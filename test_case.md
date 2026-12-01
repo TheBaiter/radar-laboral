@@ -2293,3 +2293,53 @@ Read-only inspection of the ignored `data/local/catalog.json` found:
 - Manual-review and lead-only sources still require an external agent or human review to produce an explicit batch.
 - Legacy Radar collection UI/API remains executable and is not expanded by this change; runtime migration remains `PARTIAL`.
 
+## 2026-11-30 - Cordoba and Buenos Aires employer URL memory expansion
+
+### Preflight
+
+- Owner: `Radar Laboral` for preserving the Agent-owned employer memory, validating safe source metadata, and displaying any later imported offers.
+- Reason: prioritize reusable official employment URLs in Cordoba and Buenos Aires so the specialized agent can delegate future discovery and deterministic processing to the approved tool.
+- Out-of-scope check: no CV, Gmail/Drive, personal scoring, application sending, recurring scheduler, live Apify/credits, embedded OpenAI/LLM SDK, or private applicant data.
+- Intended outcome: make the official company-page memory broad while keeping ingestion and offer processing outside the AI and outside the executable Radar allowlist until a delegated tool validates each source.
+
+### Change and evidence
+
+- Expanded `Agent/data/local-employer-catalog.json` from 9 to 48 organizations, adding 39 official employer/careers pages across Cordoba and Buenos Aires.
+- Added explicit `scope.priorityRegions` values `Cordoba` and `Buenos Aires`. The validator compares only the first two locality components (city and province/region), so the country suffix cannot accidentally authorize every Argentine locality.
+- All 39 new entries use `runtime.scanEnabled=false` and `runtime.scanUrls=[]`; the executable `local-web` allowlist remains exactly the original 5 verified Cruz del Eje sources.
+- Bounded official URL probes for the 39 additions: 38 returned HTTP 200, including PROMA after a follow-up probe; Naranja X returned HTTP 403 and remains memory-only with that limitation recorded. No aggregator, social, mirror, or guessed URL was added.
+- No delegated ingestion run occurred. New job offers claimed: `0`. New persisted offers: `0`. The catalog expansion is URL memory only.
+- `Naranja X` was intentionally retained as an official careers URL despite the 403, because the source is useful for future delegated verification; it is not an executable source.
+
+### Validation
+
+| Command or check | Result |
+| --- | --- |
+| `Get-Content Agent/data/local-employer-catalog.json \| ConvertFrom-Json` | PASS; 48 employers, 39 new official sites, 2 priority regions, 5 runtime-enabled sources |
+| `git diff --check` | PASS; Git reported normal LF/CRLF normalization warnings only |
+| `npx vitest run src/lib/connectors/local-employers.test.ts` | PASS; 8 tests |
+| `npm run validate:conventions` | PASS, 123 files scanned |
+| `npm run lint` | PASS |
+| `npm run typecheck` | PASS |
+| `npm test` | PASS, 43 files and 223 tests |
+| `npm run test:coverage` | PASS, 100% across 33 fully covered files (1008/1008 statements, 974/974 branches, 213/213 functions, 801/801 lines) |
+| `npm run build` | PASS; Next.js 16.4.6 production build |
+| `npm run demo:validate` | PASS; 5 demo jobs |
+| UI visual QA at 1366x768 | Not run; no UI surface changed |
+
+### Read-only review
+
+- Reviewer: Turing; architecture, data-flow, schema, source quality, privacy boundary, and intent communication.
+- Result: `PASS WITH DOCUMENTED LIMITATIONS` after follow-up fixes.
+- Resolved P1 for Git scope: the untracked `.codex-attachments/` cache was inspected as external task input and intentionally excluded from the commit; it is not staged as employer data or repository source.
+- Resolved P1: `Agent/core/local-agent-workflow.md` now records Cordoba and Buenos Aires as explicit discovery-memory priorities without inferring residence or enabling scans.
+- Resolved P2: `Agent/core/local-employer-discovery.md` now states that the legacy collector command is migration reference only; the specialized agent and delegated tool own retrieval and processing.
+- Resolved P2: the test suite asserts all 39 entries checked on 2026-11-30 are memory-only and that the executable allowlist remains at 5 sources.
+- Resolved P2: locality matching now removes accents, supports `CABA` and `Capital Federal` as Buenos Aires aliases, and ignores the country suffix.
+- Documented limitation: aggregate HTTP probe evidence is recorded in this review and per-entry public verification method/date are stored in the catalog; no runtime scan or offer ingestion is claimed.
+
+### Remaining gaps
+
+- The 39 URLs are reusable official memory, not proof of current openings. A delegated ingestion pass must validate each source and emit a versioned batch before Radar can claim or persist offers.
+- The legacy Radar-side collection UI/API remains a separate `PARTIAL` migration item and was not expanded by this memory-only change.
+
