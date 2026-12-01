@@ -1,5 +1,57 @@
 # Agent Delegation Error Patterns
 
+## AG021 - PowerShell PSCustomObject rejected a new JSON property
+
+Category:
+Windows data-rewrite errors
+
+Keywords:
+PowerShell, PSCustomObject, Add-Member, ConvertTo-Json, candidate metadata
+
+Symptoms:
+A bulk metadata rewrite changed existing properties but emitted repeated `property cannot be found` errors when assigning a new `eligibilityStatus` property to parsed JSON objects.
+
+Root cause:
+PowerShell's parsed `PSCustomObject` does not permit direct assignment of a property that was absent from the original JSON object.
+
+Fix:
+Use `Add-Member -MemberType NoteProperty` for missing fields, then parse the rewritten JSON and assert the new property count and values.
+
+Avoid:
+Do not assume a parsed JSON object accepts new properties by assignment. Check property existence, add missing fields explicitly, and keep the readback assertion in the same command.
+
+Affected modules or artifacts:
+`Agent/data/job-source-catalog.json`
+
+Last updated:
+2026-12-01
+
+## AG020 - Large JSON lead patch omitted required object keys
+
+Category:
+Source-memory data editing errors
+
+Keywords:
+JSON, candidate sources, missing id, image transcription, parser validation
+
+Symptoms:
+An image-derived candidate-source patch inserted three objects without the required `id` property, so JSON parsing and the source-registry test failed before the data could be loaded.
+
+Root cause:
+The large hand-authored patch was not parser-checked immediately after each chunk.
+
+Fix:
+Restore the missing keys, parse the JSON, run the source-registry tests, and add duplicate/metadata audits before staging.
+
+Avoid:
+Do not treat a large manual JSON patch as valid from visual inspection alone. Apply in bounded chunks and run `ConvertFrom-Json` or the owning schema test after every chunk.
+
+Affected modules or artifacts:
+`Agent/data/job-source-catalog.json`, `src/lib/jobs/source-registry.ts`, `src/lib/jobs/source-registry.test.ts`
+
+Last updated:
+2026-11-30
+
 ## AG018 - External operator was mistaken for an embedded product dependency
 
 Category:

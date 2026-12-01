@@ -2343,3 +2343,52 @@ Read-only inspection of the ignored `data/local/catalog.json` found:
 - The 39 URLs are reusable official memory, not proof of current openings. A delegated ingestion pass must validate each source and emit a versioned batch before Radar can claim or persist offers.
 - The legacy Radar-side collection UI/API remains a separate `PARTIAL` migration item and was not expanded by this memory-only change.
 
+## 2026-12-01 - Tagged source memory and screenshot lead expansion
+
+### Preflight
+
+- Owner: `Radar Laboral` for preserving the Agent-owned public source registry, validating URL metadata, and documenting how an external agent should select sources.
+- Reason: make source selection explicit by purpose and tags, then record the user-provided remote-company URLs as manual-review candidates for later delegated discovery.
+- Out-of-scope check: no CV, Gmail/Drive, personal scoring, application sending, recurring scheduler, live Apify/credits, embedded OpenAI/LLM SDK, or offer ingestion.
+
+### Change and evidence
+
+- Added required `purpose` and multi-value `tags` metadata to the existing general source entries, and added official YPF and Chevron Argentina manual-review sources for `oil-and-gas` coverage.
+- Added `searchRules.tagVocabulary`, including filters such as `frontend`, `backend`, `full-stack`, `erp`, `fintech`, `cloud`, `devops`, `data`, `security`, `healthcare`, `consulting`, `education`, and `oil-and-gas`.
+- Added 330 `candidateSources` entries transcribed from five user-provided screenshots. Each contains the visible URL, a purpose, tags, the review-only `remote-company-review` profile, `eligibilityStatus=unverified`, and `origin=user-provided-image`.
+- Candidate entries are explicitly `candidate-manual-review` and `manual-review-only`; they are not executable collectors, offer records, or evidence that the company currently hires in Argentina.
+- Duplicate candidate URLs were removed. The screenshot row that used HTTP (`Remote Garage`) and ten rows whose text or URLs were not reliably legible were excluded instead of guessed.
+- No candidate was activated as a Radar source and no offer was fetched, normalized, persisted, or claimed.
+
+### Validation
+
+| Command or check | Result |
+| --- | --- |
+| `Get-Content Agent/data/job-source-catalog.json \| ConvertFrom-Json` | PASS; 19 sources, 330 candidate sources, 0 invalid HTTP candidates, 0 missing purposes, 0 unknown tags |
+| Candidate URL/ID audit | PASS; 0 duplicate candidate URLs, 0 cross-registry URL collisions |
+| `npx vitest run src/lib/jobs/source-registry.test.ts` | PASS; 3 tests |
+| `npm run validate:conventions` | PASS, 123 files scanned |
+| `npm run lint` | PASS |
+| `npm run typecheck` | PASS |
+| `npm test` | PASS, 43 files and 223 tests |
+| `npm run test:coverage` | PASS, 100% across 33 fully covered files (1049/1049 statements, 992/992 branches, 227/227 functions, 832/832 lines) |
+| `npm run build` | PASS; Next.js 16.4.6 production build |
+| `npm run demo:validate` | PASS; 5 demo jobs |
+| UI visual QA at 1366x768 | Not run; no UI surface changed |
+
+### Read-only review
+
+- Reviewer: Anscombe; source schema, candidate data quality, tag vocabulary, privacy boundary, and product intent.
+- Result: `PASS WITH DOCUMENTED LIMITATION` after follow-up fixes.
+- Resolved P1: bumped the registry to schema version 2 and documented the migration contract.
+- Resolved P1: moved all screenshot candidates to `remote-company-review` with `eligibilityStatus=unverified`; their `remote-global` tags are lead metadata only and cannot establish Argentina/LATAM eligibility.
+- Resolved P2: added `company-careers` to direct `/careers`, `/jobs`, and recruitment URLs and removed the misleading homepage tag from those entries.
+- Resolved P2: added YPF and Chevron Argentina manual-review sources tagged `oil-and-gas` and `energy`.
+- Resolved P2: schema/tests now reject unknown profiles and duplicate IDs/URLs across verified and candidate collections.
+- Remaining P2 limitation: 322 candidates retain `remote-global` as a broad lead tag, but all remain unverified and manual-review-only by contract.
+
+### Remaining gaps
+
+- The screenshot candidates are company/homepage leads. The specialized agent must verify the current official Careers page and explicit Argentina/LATAM eligibility before delegating any source-specific ingestion.
+- Tags guide search selection but never infer location, work mode, salary, opening freshness, or application status.
+
