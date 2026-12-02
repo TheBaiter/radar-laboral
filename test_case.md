@@ -2457,3 +2457,10 @@ Read-only inspection of the ignored `data/local/catalog.json` found:
 
 `PASS`
 
+
+
+## 2026-12-01 - External personalized interview protocol
+
+- Scope: documentation only; `Agent/core/search-profile-questionnaire.md` and its root/index routing. No runtime, API, UI or data change.
+- Manual cases: see acceptance/review record in the protocol (missing, CV, reuse, partial, private file, contradictions, zero matches, privacy).
+- Evidence: static document/routing checks and remote Git readback; fresh external-agent execution, local lint/typecheck/unit tests and independent subagent review remain pending. GitHub API does not execute local Husky hooks. Owner: local Codex; run the required checks before claiming PASS. Status: PARTIAL.

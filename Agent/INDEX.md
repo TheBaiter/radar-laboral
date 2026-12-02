@@ -15,6 +15,7 @@ Use this file as the router for `Agent/`. Do not read every document by default.
 | Task area | Read |
 | --- | --- |
 | Product scope, repo layout, source of truth | `core/project-overview.md` |
+| Personalized job-search intake, multiple-choice interview, reusable private interview document | `core/search-profile-questionnaire.md` |
 | Agent discovery, delegated processing tool, batch hand-off, and Radar import boundary | `core/agent-tool-boundary.md` |
 | Local catalog workflow, ownership, retention, and no-account scope | `core/local-agent-workflow.md` |
 | Operator-assisted import of manually reviewed links (no portal scraper) | `core/human-reviewed-offer-import.md` |

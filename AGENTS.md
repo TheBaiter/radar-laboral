@@ -55,6 +55,10 @@ Before writing code or accepting a new request, explicitly name the **owner** an
 
 **Required before closing any task:** inspect diff, routes, DB schema, UI text, and tests for accidental scope drift. Document whether old evaluation/application fields are inert compatibility only and avoid destructive cleanup. Use precise labels: an **oferta laboral** is a listing; a **postulación** is a submitted action and is not a Radar Laboral record. Add/maintain executable regression checks where appropriate. See [scope guard #15](https://github.com/TheBaiter/radar-laboral/issues/15).
 
+## Mandatory personalized search intake (2026-12-01)
+
+Before a personalized job search, the external ChatGPT/Codex operator MUST read `Agent/core/search-profile-questionnaire.md`, reuse or conduct the applicable multiple-choice interview, validate and confirm the criteria, and deliver a reusable private interview file. No personalized discovery while the scope is incomplete. This is an external-agent procedure only; Radar runtime, catalog and Git never store private interview data.
+
 ## Current delivery priority — delegated ingestion phase (2026-11-30)
 
 **Current user decision:** the specialized agent owns external discovery and must delegate ingestion processing to a dedicated tool/script. Radar Laboral receives the resulting batch, preserves provenance, validates storage integrity, deduplicates, persists the local catalog, and displays it. Do not make Radar a second collector.
