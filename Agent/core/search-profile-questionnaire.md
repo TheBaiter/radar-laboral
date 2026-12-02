@@ -8,9 +8,63 @@ Out-of-scope check: no CV storage, personal profiles, personal scoring, applicat
 
 Before any personalized discovery, ask whether the user has a previous interview document, interview summary, or CV. Read the supplied document first. If a CV is provided, extract relevant facts outside Radar and ask the user to confirm them; a CV does not establish current preferences. If neither exists, administer the full applicable questionnaire. Reuse confirmed answers and ask only unresolved, changed, or contradictory questions. Generic catalog imports and non-personal source audits are outside this gate.
 
-Use ChatGPT or Codex's native multiple-choice questioning interface if available; otherwise present simple numbered/lettered options in groups of 5-8. Use the user's language. Do not ask every specialist branch: ask all applicable core questions and branch by answers. Allow multi-select wherever indicated, custom answers for "Other", and short entries only where exact values matter. Distinguish "Any" (explicitly flexible), "Not decided" (unresolved), "Not applicable", and "Prefer not to answer" (not a requirement). Do not preselect or infer answers from identity or location. No protected traits, unrelated private information, or contact details are needed.
+Use ChatGPT or Codex's native multiple-choice questioning interface if available; otherwise present simple numbered/lettered options in groups of 5-8. Use the user's language. Resolve applicable essential dimensions with the adaptive process below; never present the full reference bank as a mandatory questionnaire. Allow multi-select wherever indicated, custom answers for "Other", and short entries only where exact values matter. Distinguish "Any" (explicitly flexible), "Not decided" (unresolved), "Not applicable", and "Prefer not to answer" (not a requirement). Do not preselect or infer answers from identity or location. No protected traits, unrelated private information, or contact details are needed.
 
-## Questionnaire bank (v1)
+## Adaptive interview and question-design helper (v2)
+
+The 53-question reference bank is NOT a mandatory checklist to present to the user. Mandatory coverage means resolving material search criteria, not asking a fixed number of questions. The operator must deepen the interview in the person's actual occupation, duties and ambitions. A short generic questionnaire alone is insufficient when professional scope remains unclear.
+
+### Progressive interview
+
+1. Reuse the prior interview or CV first. Separate confirmed facts, user preferences, uncertain inferences and missing criteria. If the person has no prior material, start with a compact orientation block: target occupation/goal, relevant experience, preferred duties, location/work mode, compensation, and contract/schedule. Skip answers already available.
+2. Once a target area is known, ask a question-design helper (one read-only subagent, preferably the smallest available suitable model) for tailored questions BEFORE the next substantive block. When no target is known, first clarify the occupation or explore adjacent roles. Do not delegate a generic list of 53 questions.
+3. Ask the user once whether they want the helper to assist, unless they already authorized this use and no new data-sharing or cost boundary is involved. Explain that it proposes questions only, uses minimized non-identifying professional context and does not search or apply. If the user declines, the host has no subagent capability, or the helper fails, the lead performs the same targeted gap review itself. Do not block intake or claim fictitious delegation. Never incur additional paid API charges without authorization.
+4. Present only the highest-value unresolved questions, normally 3-5 at a time, with simple single/multiple-choice answers. Start with roughly 5-8 orientation questions only if needed, then usually 4-8 occupation-specific follow-ups and 2-4 constraint/confirmation questions. These are flexible planning ranges, not quotas, maximums or completeness requirements. Ask further questions only when the answers materially change eligibility, query terms, role selection or priorities. Resume later if the person prefers.
+5. After each block, reconcile answers and update the private interview draft. Reconsult the helper only if a new target role, important contradiction or material uncertainty emerges. Do not repeatedly delegate the same information.
+6. Before confirmation, offer 2-4 plausible adjacent roles or employer types grounded in the person's actual work, label them as suggestions and explain the relevant skill or gap. Ask which to include, exclude or keep for a separate exploratory pass. Do not infer consent to expand the scope. Finish once the essential dimensions and meaningful occupation-specific gaps are resolved or explicitly flexible.
+
+### Helper contract (external host only)
+
+Input: language; target occupations; sanitized skill/task categories and experience ranges; stated preferences; unresolved criteria; already answered question IDs or concepts. Never supply raw CV, names, exact address, contact information, private employer records, credentials or unnecessary identifiers. Do not send exact personal compensation figures to the helper when only the fact that a salary preference is missing is needed. Honor host permissions; no external data transfer or new service by default.
+
+Task: propose 3-6 prioritized, occupation-specific question candidates; identify missing distinctions and realistic adjacent roles. For each question return a stable concept key, short question, single/multiple selection, 3-7 concrete options, when to ask, what filter or recommendation changes, and why the answer is not already known. Add Other/Not applicable/Not sure where meaningful. Do not assign a seniority, invent experience, rank the person, select final criteria, or contact the user/employers. No write access, network, searches or actions are needed. The lead checks relevance, duplicate concepts, contradictions, accessible wording, and whether each choice can affect the search. Discard weak questions. Preserve reference bank IDs for reused concepts; assign stable custom IDs (X-001, X-002, etc.) for genuinely new concepts and store their wording/options with the private answers so later sessions can interpret them.
+
+Reusable helper prompt:
+    You are a read-only interview question designer for an external job-search operator.
+    Given the sanitized occupation, demonstrated duties, interests, confirmed criteria
+    and unresolved dimensions, propose 3-6 short multiple-choice questions that
+    would materially improve search filters. Prefer specific tasks and scenarios
+    over generic self-ratings. Do not repeat known facts. For each provide concept,
+    prompt, choice type, options, trigger, filter impact and reason. Suggest 2-4
+    adjacent roles only if grounded in the supplied professional facts; note gaps.
+    Do not infer answers, evaluate hiring eligibility, search, write or contact anyone.
+
+### Depth dimensions (ask only relevant unresolved items)
+
+- Career history: types of organizations/industries worked in; actual previous roles; durations and recency by role; responsibilities and deliverables; team or customer exposure; level of autonomy; projects and outcomes. Employer names and dates are optional when industry/experience range is enough.
+- Practical seniority: distinguish years of experience from autonomy, scope, mentoring, decision-making and complexity. Ask separately what level the user identifies with and what vacancies they would accept; do not derive a mandatory title from years alone.
+- Skills: distinguish studied, practiced in personal projects, used at work with supervision, independently used in production, and led/mentored. Ask which the person likes, dislikes or wants to develop; never equate knowledge with interest.
+- English and other relevant languages: ask functional reading, written communication, listening and speaking separately when the target role needs it. Use choices such as cannot yet; with translator/help; routine independent use; professional meetings; fluent negotiation. Ask whether interviews or daily work in that language are acceptable. CEFR A1-C2 may be self-reported, not invented from these answers.
+- Compensation: separate minimum acceptable and desired target; confirm currency, monthly/hourly/annual period, gross/net, employee vs contractor basis, and treatment of unknown salary when relevant. Ask exact amounts only after selecting a preference, and never silently convert or compare incompatible gross/net or contractor figures.
+- Companies: ask for preferred sectors, employer size and culture, named companies of interest or exclusions (optional), product vs services, local/international, and whether the user is willing to consider other employers. Treat named companies as preferences unless confirmed exclusive.
+- Motivation and interests: preferred tasks, tasks to avoid, desired growth, stability vs learning vs compensation, acceptable role transitions; recommendations must be based on these answers and confirmed by the person.
+
+### Example targeted question candidates (not a second fixed bank)
+
+| Trigger | Example prompt | Example choices | Search impact |
+| --- | --- | --- | --- |
+| Software developer | Which tasks have you done in a real project? (M) | APIs; interfaces; databases; tests; deployments; maintenance; none yet | Role and stack keywords |
+| Software developer | What level of responsibility have you had? (S) | Guided tasks; independent features; end-to-end ownership; architecture/mentoring; not sure | Seniority evidence, not automatic classification |
+| Backend interest | Which backend work do you want to keep doing? (M) | Business logic; integrations; data; performance; infrastructure; other | Positive and negative task filters |
+| Accounting/admin | Which processes have you handled? (M) | Invoicing; reconciliations; payroll; tax support; purchasing; reporting; none | Role alternatives and tools |
+| Logistics | Which tasks have you performed? (M) | Inventory; dispatch; route planning; warehouse; driving; supervision; none | Duties, credentials and schedule |
+| Sales/support | Which contact channels or customers have you handled? (M) | Inbound; outbound; B2B; B2C; chat/email; in-person; none | Role fit, channels and exclusions |
+| International roles | How comfortable are you with spoken English at work? (S) | Not yet; with help; routine calls; technical meetings; negotiation | Language requirement and interview preferences |
+| Employer preference unclear | Which company environments would you consider? (M) | Product company; consultancy; startup; established business; public/nonprofit; any | Employer discovery targets |
+
+Example flow: a fictional developer with a CV already listing C# and SQL does not get asked what languages they know again. Ask whether they built APIs or desktop applications, whether they owned features independently, which stack they want next, and their spoken-English comfort if international roles are acceptable. Present backend, full-stack or desktop only where supported by answers, then confirm interest. A fictional retail applicant instead receives questions about cash handling, stock, customer interaction, shift availability and supervisory duties; no software-specific questions. Both still resolve salary, location and other applicable essentials. These examples are synthetic reasoning cases, not executed interviews.
+
+## Questionnaire bank (v1; internal reference only)
 
 S = single choice; M = multiple choices; T = short conditional detail. Offer "Other" for every applicable categorical question and clarify it; offer "Any" where meaningful. Do not allow "Any" alongside exclusions in the same answer. Exact titles, geography, skills, dates, numbers and currencies may require a short follow-up.
 
@@ -116,7 +170,7 @@ State is external-only: missing (no usable input), incomplete (unanswered applic
 
 Compile a compact summary, including alternative titles/translations, positive keywords, excluded duties/terms, geographic scope and remote restrictions, experience/skills, salary/currency/period, schedule, contracts, freshness, source choices, hard filters, soft preferences and unknown-field policy. Confirm with user before search. Never silently broaden hard filters or treat unknown metadata as a verified match. Label uncertain offers separately, never invent salary, location, seniority or eligibility. If no matches, report zero and request permission for changes outside the confirmed relaxation policy.
 
-The lead operator should delegate a read-only review to a subagent when available: find gaps, duplicate questions, contradictions, unsupported inferences, privacy issues, and missing filters; pass only necessary minimized context, not raw CVs. Lead reconciles findings and confirms scope with user. If delegation unavailable, do a separate self-review, report PARTIAL review coverage; never claim a subagent ran.
+In addition to the question-design helper, the lead operator should delegate a read-only final gap review to the same helper or a separate subagent when available and authorized: find gaps, duplicate questions, contradictions, unsupported inferences, privacy issues, and missing filters; pass only necessary minimized context, not raw CVs. Lead reconciles findings and confirms scope with user. If delegation unavailable, do a separate self-review, report PARTIAL review coverage; never claim a subagent ran.
 
 Use existing public source registry and source-discovery rules. Map only supported technical fields into the existing search contract (query, keywords, locations, workModes, limit, sourceMode, sources, methods, providerOptions). Apply other confirmed constraints externally; do not add unsupported keys or repurpose catalog schema. Do not enable disabled providers. Delegate raw results to the approved ingestion tool and import only catalog data, not interview data.
 
@@ -152,7 +206,13 @@ The repository contains only this generic template, never real answers, CVs, ide
     Keywords, sources, freshness, quantity, unknown-field and relaxation policies.
     ## Respuestas y pendientes
     Stable question IDs, selected values, applicable conditional detail,
-    unanswered IDs and conflicts. Mark inferred facts separately until confirmed.
+    custom question wording/options, unanswered IDs and conflicts.
+    ## Trayectoria e intereses
+    Prior roles, actual duties, autonomy, preferred/excluded tasks, employer
+    preferences, practical language abilities and confirmed alternative roles.
+    ## Revision de alcance
+    Helper consent/use or fallback, unresolved material gaps, suggestions
+    accepted/rejected; no raw helper input or private source files. Mark inferred facts separately until confirmed.
     ## Confirmacion
     User-confirmed summary, review date and changes since previous version.
 
@@ -170,3 +230,8 @@ On reuse, check schema/version, status, completeness, changed priorities and dat
 - Private data never reaches tracked files or catalog batch.
 - Existing runtime and public ingestion contract unchanged.
 - Review: PARTIAL. External GitHub documentation edit only; local checkout, apply_patch, Husky, lint/typecheck/unit tests and independent subagent unavailable in this session. No UI or runtime implementation. Re-run checks in local Codex and test a fresh external-agent session with synthetic answers; do not use real personal data.
+
+## Adaptive intake revision (2026-12-02)
+
+- Owner: external ChatGPT/Codex operator; documentation only. Reuse the existing bank and root routing; no application or catalog behavior changes.
+- Review: lead static review only; independent subagent and local execution unavailable. Status PARTIAL. Fresh-host verification must cover consent/decline, helper unavailable, different occupational branches, no repeated known questions, custom ID reuse, and complete private file delivery. Do not claim an executed interview from these examples.

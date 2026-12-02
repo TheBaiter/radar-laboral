@@ -2464,3 +2464,10 @@ Read-only inspection of the ignored `data/local/catalog.json` found:
 - Scope: documentation only; `Agent/core/search-profile-questionnaire.md` and its root/index routing. No runtime, API, UI or data change.
 - Manual cases: see acceptance/review record in the protocol (missing, CV, reuse, partial, private file, contradictions, zero matches, privacy).
 - Evidence: static document/routing checks and remote Git readback; fresh external-agent execution, local lint/typecheck/unit tests and independent subagent review remain pending. GitHub API does not execute local Husky hooks. Owner: local Codex; run the required checks before claiming PASS. Status: PARTIAL.
+
+
+## 2026-12-02 - Adaptive external interview depth
+
+- Documentation only; owner external operator. Existing questionnaire bank preserved as reference, with targeted helper and privacy/consent/fallback contract. No runtime changes.
+- Static checks: 53 distinct original IDs preserved; adaptive section, fallback, helper output, private custom-question persistence and root routing present. Synthetic branch examples are documented, not live runs.
+- Pending fresh-host checks: CV reuse, specialist question selection, helper consent/decline/unavailable, alternative-role confirmation, private file round-trip. Local lint/typecheck/unit tests and independent reviewer not executed; remote API lacks local checkout/hooks. Status PARTIAL; local Codex owns remaining verification before PASS.

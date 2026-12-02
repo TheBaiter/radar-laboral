@@ -651,3 +651,14 @@ npm, Next.js dev server
 
 Last updated:
 2026-11-09
+
+
+## Adaptive intake - Reference bank mistaken for interview length
+
+Symptoms: user clarified that 53 general questions would be excessive and requested occupation-specific depth with a question-design helper.
+
+Root cause: the previous protocol provided a broad reference bank but did not explicitly prioritize adaptive question selection or define the helper's question-design responsibility before follow-ups.
+
+Fix/prevention: use the reference bank only to resolve missing material criteria; invoke an authorized lightweight read-only helper after occupation context is known, use targeted multiple choice, avoid repeats, and use lead fallback if delegation is unavailable. Do not equate question count with completeness. See `Agent/core/search-profile-questionnaire.md`.
+
+Last updated: 2026-12-02

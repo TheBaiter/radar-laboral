@@ -57,7 +57,7 @@ Before writing code or accepting a new request, explicitly name the **owner** an
 
 ## Mandatory personalized search intake (2026-12-01)
 
-Before a personalized job search, the external ChatGPT/Codex operator MUST read `Agent/core/search-profile-questionnaire.md`, reuse or conduct the applicable multiple-choice interview, validate and confirm the criteria, and deliver a reusable private interview file. No personalized discovery while the scope is incomplete. This is an external-agent procedure only; Radar runtime, catalog and Git never store private interview data.
+Before a personalized job search, the external ChatGPT/Codex operator MUST read `Agent/core/search-profile-questionnaire.md`, reuse or conduct a targeted adaptive multiple-choice interview (the reference bank is not a fixed questionnaire), use the authorized question-design helper when supported, validate and confirm the criteria, and deliver a reusable private interview file. No personalized discovery while the scope is incomplete. This is an external-agent procedure only; Radar runtime, catalog and Git never store private interview data.
 
 ## Current delivery priority — delegated ingestion phase (2026-11-30)
 
