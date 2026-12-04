@@ -2471,3 +2471,29 @@ Read-only inspection of the ignored `data/local/catalog.json` found:
 - Documentation only; owner external operator. Existing questionnaire bank preserved as reference, with targeted helper and privacy/consent/fallback contract. No runtime changes.
 - Static checks: 53 distinct original IDs preserved; adaptive section, fallback, helper output, private custom-question persistence and root routing present. Synthetic branch examples are documented, not live runs.
 - Pending fresh-host checks: CV reuse, specialist question selection, helper consent/decline/unavailable, alternative-role confirmation, private file round-trip. Local lint/typecheck/unit tests and independent reviewer not executed; remote API lacks local checkout/hooks. Status PARTIAL; local Codex owns remaining verification before PASS.
+
+## 2026-12-03 - Fresh autonomous search operating manual (#41)
+
+### Change identity and review
+
+- Owner: external specialized agent for discovery; Radar remains the catalog and import owner.
+- Intended outcome: a short new or repeated job-search request starts fresh external research, reuses confirmed criteria without redundant intake, and distinguishes current new offers from historical revalidation.
+- Scope: documentation and error memory only. Reused the existing root, source-discovery manual, questionnaire, README, index, tool boundary and local workflow. No new instruction tree, dependency, UI, API, schema, collector, provider, CV storage or application workflow. Legacy contracts remain unchanged.
+- Base commit: `81ae66f53afaeaea273011f7c367b0d421fdc963`; documentation checkpoint: `e3e98f085f94a47c3d6684dfb16af9d2ae398de9`.
+- Review: lead static review and remote file read-back; independent subagent unavailable. Findings: ambiguous catalog-read vs fresh-search operation, redundant ready-intake confirmation, conflicting external-owner redirection, and import timestamp confused with source observation. Corrected the written rules; executable safeguards remain pending.
+- Error memory: `Agent/error-memory/PENDING.md` records both user-reported failures; original run logs unavailable. Consolidate after regression evidence.
+
+### Validation
+
+| Check | Observed result |
+| --- | --- |
+| Remote read-back of affected documents | 17 static assertions passed: root routing/ownership/intake, foundation retained, discovery/availability/coverage/classification, ASCII manual, prior source history, README/index links, local exclusions, boundary and pending memory |
+| GitHub compare against base | 8 Markdown files changed before this QA record; no application source, configuration, registry data or schema changed |
+| Local checkout probe | BLOCKED: git ls-remote could not resolve github.com; repository not mounted |
+| Local Husky, lint, typecheck, convention checks, unit tests | Not executed; remote documentation commits through GitHub API do not run local hooks |
+| Fresh Codex session / live search / automated manifest | Not executed or implemented; open #41 |
+| UI QA and GitHub Actions | No UI changes; no Actions requested or run |
+
+Next verification: run required local checks with the current main branch and the fresh-session and fixture cases in source-discovery-rules.md and #41; test historical replay rejection, observation timestamps, novelty, sparse/duplicate-heavy coverage, unknown dates and unavailable baseline. Implement the smallest reusable external-tool observation/coverage manifest and canonical import only after inspecting existing tools and validating the actual contracts. No test IDs are claimed for unimplemented tests.
+
+Status: PARTIAL. The documentation is committed and read back; behavior, local hooks and independent review are not yet verified.
