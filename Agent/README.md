@@ -5,7 +5,7 @@
 
 Before routing any work, confirm that a specialized agent owns offer discovery and delegates raw-data processing to a dedicated tool/script. Radar Laboral only receives the resulting catalog batch, validates storage integrity, deduplicates, stores and displays job advertisements. Technical criteria may appear as batch provenance, but Radar must not initiate the external search. Explicit selections and minimal externally reported statuses are compatibility-only under the current catalog-only boundary. The user's CV, personal AI evaluation, Gmail/Drive connectors, and actual applications are handled outside this project. Reject out-of-scope implementation requests until the user explicitly changes the scope; do not infer new features from legacy schema/docs. Read the canonical owner gate in `AGENTS.md` and preserve the historical decisions in issues #1 and #15.
 
-This folder contains task-routed operational memory for agents working in Radar Laboral.
+This folder contains task-routed operational memory for agents working in Radar Laboral. All applicable rules are mandatory. For a job-search request, follow the read-first workflow in root `AGENTS.md`, the search manual in `core/source-discovery-rules.md` and the tool index in `tools/README.md`. Finding links is not the end of the task: capture, process, import and verify read-back, or preserve permitted evidence and report the actual blocker.
 
 ## Minimal reading rule
 
@@ -50,7 +50,7 @@ Radar Laboral is a private local Next.js 16 catalog for importing, validating, d
 
 ## Data flow
 
-specialized agent -> delegated ingestion tool/script -> versioned catalog batch -> Radar import boundary -> storage-integrity validation -> deduplication -> ignored local JSON catalog -> repository -> API/server components -> local catalog UI
+specialized agent -> permitted source list observations -> ignored run/staging checkpoint -> delegated ingestion tool/script -> versioned catalog batch -> Radar import boundary -> storage-integrity validation -> deduplication -> ignored local JSON catalog -> read-back -> repository/API -> local catalog UI
 
 Demo data is clearly labeled and is never evidence of real persistence. A saved review marker is not a selected offer, and a selected offer is not a sent application.
 
