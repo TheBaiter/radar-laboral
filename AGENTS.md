@@ -34,6 +34,10 @@ This bridge is mandatory for this repository. If the skill cannot be loaded, fol
 - Existing connectors, collectors, and collection routes are compatibility code until safely retired. Do not add new internal collection behavior without explicit scope change.
 
 
+### Mandatory fresh job-search operation (2026-12-03)
+
+A request to find jobs, including a repeated request or a short request referring to the user's CV, activates a fresh external investigation by the specialized agent. Read `Agent/core/source-discovery-rules.md` and `Agent/data/job-source-catalog.json` and execute the operating manual end to end. Do not require the user to explain the procedure, name portals or tools, or request a separate research step. Reuse authorized confirmed criteria and source knowledge, but never present historical offers as current without a fresh source observation. Discover new offers through independent web research and relevant project tools, expand sources and queries as needed, verify current availability, separate new from reverified results, and satisfy the coverage gate. A fixed count or a catalog read cannot complete a fresh search. Report actual search and persistence evidence separately, including material gaps. Explicit requests to view historical offers are catalog reads, not fresh searches. All ingestion, privacy, access and application boundaries remain unchanged.
+
 ### Mandatory responsibility gate — every task, issue and subagent
 
 Before writing code or accepting a new request, explicitly name the **owner** and verify the requested work is within the catalog:
@@ -57,13 +61,13 @@ Before writing code or accepting a new request, explicitly name the **owner** an
 
 ## Mandatory personalized search intake (2026-12-01)
 
-Before a personalized job search, the external ChatGPT/Codex operator MUST read `Agent/core/search-profile-questionnaire.md`, reuse or conduct a targeted adaptive multiple-choice interview (the reference bank is not a fixed questionnaire), use the authorized question-design helper when supported, validate and confirm the criteria, and deliver a reusable private interview file. No personalized discovery while the scope is incomplete. This is an external-agent procedure only; Radar runtime, catalog and Git never store private interview data.
+Before a personalized job search, the external ChatGPT/Codex operator MUST read `Agent/core/search-profile-questionnaire.md` and reuse accessible confirmed criteria first. A short explicit search request confirms unchanged ready criteria; do not repeat the interview or regenerate its file. Resolve only material gaps and contradictions with the targeted adaptive interview and authorized question-design helper when supported. Deliver or update the private interview file when an interview or material scope change actually occurs. Do not invent preferences or proceed with unresolved material scope conflicts. This is an external-agent procedure only; Radar runtime, catalog and Git never store private interview data.
 
 ## Current delivery priority — delegated ingestion phase (2026-11-30)
 
 **Current user decision:** the specialized agent owns external discovery and must delegate ingestion processing to a dedicated tool/script. Radar Laboral receives the resulting batch, preserves provenance, validates storage integrity, deduplicates, persists the local catalog, and displays it. Do not make Radar a second collector.
 
-- Prior data-first collection issues (#35-#38) are historical planning context unless the user explicitly reopens Radar-side collection. Coverage work belongs to the specialized agent and delegated tool.
+- Prior data-first collection issues (#35-#38) are historical planning context unless the user explicitly reopens Radar-side collection. Coverage work belongs to the specialized agent and delegated tool. Issue #41 is the current priority for fresh autonomous searches, coverage and verification; its automated safeguards and fresh-session validation remain open until proven.
 - Use one explicit, versioned batch contract and one tested Radar import boundary. Keep counts for received, valid, discarded, duplicate, persisted, and failed records.
 - Keep existing connectors, internal collectors, and collection routes as compatibility code only until a reviewed migration removes them. Do not add new provider behavior to Radar.
 - Operator/application issue #29 and CV/Gmail/Drive work are **P3 deferred**, not canceled; do not work on them until the user explicitly resumes that phase. ChatGPT and Codex do not automatically inherit each other's app/localhost access.
@@ -78,7 +82,7 @@ Before a personalized job search, the external ChatGPT/Codex operator MUST read 
 - Read `Agent/core/local-agent-workflow.md` for the local catalog boundary, manual collection, and retention rules.
 - Read `Agent/error-memory/errors/INDEX.md` first when known errors or command failures are relevant.
 - For every local-employer or nearby job search, read `Agent/data/local-employer-catalog.json` before external discovery and update it after the search with verified official-domain evidence.
-- Before expanding general job-search coverage, read `Agent/core/source-discovery-rules.md` and `Agent/data/job-source-catalog.json`; preserve the URL registry and its manual-review/lead-only statuses.
+- Before every live job search or source expansion, read `Agent/core/source-discovery-rules.md` and `Agent/data/job-source-catalog.json`; preserve the registry and its manual-review/lead-only statuses.
 - Record only reusable errors at the end of meaningful work. Store root cause and fix, never raw logs or secrets.
 
 ## Agent context foundation
