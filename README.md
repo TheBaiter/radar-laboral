@@ -6,6 +6,14 @@ Radar Laboral is a private local catalog of job offers. A specialized agent disc
 
 CVs, private professional profiles, personal scoring, Gmail, Drive, application sending, autonomous application workflows, embedded OpenAI/LLM SDKs, prompt pipelines, ChatGPT bridging, accounts, cron, GitHub Actions, and Apify live are outside this repository. ChatGPT/Codex may operate externally with authorized project/tool access; Radar only stores and displays the resulting catalog. `saved`, `selected`, and externally verified `sent` statuses remain distinct; a status is never evidence by itself.
 
+## Agent-operated job search
+
+Open the repository with an external agent such as Codex and ask, in your own words, for the kind of job you want to find. For example: "Find me remote software development jobs in Latin America using my CV." The agent reads `AGENTS.md` and follows the [job-search operating manual](Agent/core/source-discovery-rules.md). You do not need to specify individual websites, search commands or collection methods.
+
+Each new search request triggers a fresh external investigation, not a replay of the existing catalog. The agent reuses authorized confirmed criteria, known source URLs and available tools, searches outside the registry when useful, expands queries and source coverage, and verifies current vacancies. It separates newly discovered offers from previous offers that have actually been reverified, and reports inaccessible or unverified results separately. The previous catalog is a comparison baseline, not evidence of current availability. An explicit request to list historical offers is a different operation.
+
+The agent delegates raw-result processing to the designated tool and hands off a versioned batch to Radar for explicit import. The search report includes coverage, actual links, novelty and verification evidence, and the separate import/persistence result. If live discovery or import is unavailable, the agent reports the limitation instead of claiming success. The manual is active documentation; automated freshness/coverage safeguards and the canonical import command are follow-up work in [#41](https://github.com/TheBaiter/radar-laboral/issues/41).
+
 ## Implemented
 
 - Next.js 16 App Router, strict TypeScript, React, and Tailwind CSS.
