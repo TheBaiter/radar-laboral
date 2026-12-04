@@ -62,6 +62,13 @@ Husky runs convention validation, lint, typecheck, unit tests, coverage, build, 
 
 Start at error-memory/errors/INDEX.md when a known command or runtime failure is relevant. Record root cause and prevention, not raw logs.
 
+## Instruction and memory lifecycle
+
+- The root `AGENTS.md` is the canonical standing instruction for this repository. Do not create a competing `CODEX.md`; route detailed guidance through `Agent/README.md`, `Agent/INDEX.md`, and the owning `Agent/core/` document.
+- `Agent/error-memory/PENDING.md` is a short-lived work queue for unresolved mistakes found during the current task. It must contain only active items with a next check, not a historical list of resolved errors.
+- After verification, promote reusable prevention to the relevant `Agent/error-memory/errors/<category>.md` case and keep one routing pointer in `Agent/error-memory/errors/INDEX.md`. Put durable product or workflow rules in `AGENTS.md` or the owning `Agent/core/` document.
+- Use `test_case.md` for evidence, commands, reviewer disposition, and remaining gaps; do not use it as a substitute for the canonical rule owner.
+
 ## External operator procedures
 
 For issues #28-#31, read `core/external-operator-boundary.md` after the selection/status contract. It contains the real CLI commands, capability separation between Codex-local and ChatGPT connectors, synthetic no-side-effect simulations, and recovery rules. It does not authorize CV, Gmail, Drive, sending, reply scanning, or a Radar runtime integration.

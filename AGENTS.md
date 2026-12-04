@@ -21,7 +21,7 @@ For every repository coding, review, test, documentation, delegation, resumed, o
 
 1. Read this root `AGENTS.md`, then `Agent/README.md` and `Agent/INDEX.md`.
 2. Skim `Agent/error-memory/errors/INDEX.md` and `Agent/error-memory/PENDING.md` when present; open only matching details.
-3. Use the installed `agent-context-foundation` skill at `Agent/skills/agent-context-foundation/SKILL.md`, even when the user does not name it.
+3. Use the installed `agent-context-foundation` skill at `.agents/skills/agent-context-foundation/SKILL.md`, even when the user does not name it. The older `Agent/skills/agent-context-foundation/` copy is retained only as a vendored compatibility mirror.
 4. Route detailed context through `Agent/`; do not create a competing project instruction tree.
 5. Record meaningful agent mistakes and user corrections in project error memory, validate the actual change, and re-read the affected instructions before closeout.
 
@@ -78,6 +78,10 @@ Before a personalized job search, the external ChatGPT/Codex operator MUST read 
 
 **Current user decision:** the specialized agent owns external discovery and must delegate ingestion processing to a dedicated tool/script. Radar Laboral receives the resulting batch, preserves provenance, validates storage integrity, deduplicates, persists the local catalog, and displays it. Do not make Radar a second collector.
 
+**Default delivery channel:** after a fresh search is imported and read back, present the filtered result in Radar Laboral (`/` or the relevant `/jobs` view). The chat is an execution receipt only; do not paste the offer list there unless the user explicitly asks for chat output. Create a PDF only on an explicit PDF request.
+
+**Mandatory search-run gate:** for every new job-search request, follow the installed `agent-context-foundation` skill and `Agent/core/agent-tool-boundary.md`: use the authorized applications, skills, and repository scripts; read the profile/search contract; start with all registered enabled sources; fan out independent source/query work in the delegated tool while isolating rate limits and failures; expand only through permitted and registered source paths; use delegated versioned batches; import and read back `data/local/catalog.json`; compare fresh versus existing records; and verify the app view before reporting completion. A local filter alone is never evidence of a new search.
+
 - Prior data-first collection issues (#35-#38) are historical planning context unless the user explicitly reopens Radar-side collection. Coverage work belongs to the specialized agent and delegated tool. Issue #41 is the current priority for fresh autonomous searches, coverage and verification; its automated safeguards and fresh-session validation remain open until proven.
 - Use one explicit, versioned batch contract and one tested Radar import boundary. Keep counts for received, valid, discarded, duplicate, persisted, and failed records.
 - Keep existing connectors, internal collectors, and collection routes as compatibility code only until a reviewed migration removes them. Do not add new provider behavior to Radar.
@@ -100,8 +104,8 @@ Before a personalized job search, the external ChatGPT/Codex operator MUST read 
 
 - The repository uses `$agent-context-foundation`, maintained by TheBaiter.
 - The canonical install source is `TheBaiter/agent-context-foundation`.
-- The project-pinned skill is `Agent/skills/agent-context-foundation/SKILL.md`; read it for repository maintenance and agent-context tasks.
-- If the project-pinned copy is missing or stale, reinstall it from `TheBaiter/agent-context-foundation` before continuing and report the limitation if installation is blocked.
+- The repo-discoverable skill is `.agents/skills/agent-context-foundation/SKILL.md`; read it for repository maintenance and agent-context tasks.
+- If the repo-discoverable copy is missing or stale, reinstall it from `TheBaiter/agent-context-foundation` before continuing and report the limitation if installation is blocked. Keep the vendored compatibility mirror under `Agent/skills/` synchronized when it is intentionally retained.
 - Keep agent docs short, task-routed, English, and ASCII-only. Add new guidance only when it prevents repeated context loading or errors.
 
 ## Permanent skills

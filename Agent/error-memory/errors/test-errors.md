@@ -1,5 +1,57 @@
 # Test Error Patterns
 
+## TEST013 - New fixture omitted from the immutability expectation
+
+Category:
+Test authoring and fixture maintenance
+
+Keywords:
+Vitest, immutable input, derived fixture, coverage
+
+Symptoms:
+A focused test for the dashboard highlight ordering failed even though the implementation returned the expected order. The test created an additional invalid-date fixture but did not include it in the expected unchanged input array.
+
+Root cause:
+The fixture list and its immutability assertion were edited separately, so the assertion described the pre-extension input rather than the actual input passed to the function.
+
+Fix:
+Update the full-suite expectation immediately after adding a fixture, then rerun the focused test before the coverage gate.
+
+Avoid:
+When testing non-mutation with derived fixtures, keep the input array in one named value and assert that exact complete value after the call. Do not treat an assertion failure as a product defect until the fixture construction and expected snapshot are compared.
+
+Affected modules or artifacts:
+`src/lib/jobs/query.test.ts`, `getTechnicalHighlights`
+
+Last updated:
+2026-12-03
+
+## TEST012 - Vitest file parallelism timed out the local lock test on Windows
+
+Category:
+Test isolation and validation orchestration
+
+Keywords:
+Vitest, Windows, file parallelism, Apify usage ledger, timeout
+
+Symptoms:
+The full `npm test` run timed out `TC-051` in `src/lib/apify/usage.test.ts`, while the same file passed when run with one worker and file parallelism disabled.
+
+Root cause:
+Vitest's default multi-worker file execution contended with Windows filesystem lock-directory operations, making the test's bounded lock retry exceed Vitest's 5-second test timeout. This was validation-environment contention, not a regression in the catalog filter.
+
+Fix:
+Run repository validation serially with `--no-file-parallelism --maxWorkers=1`; keep the lock test isolated and do not change product behavior to accommodate a flaky runner.
+
+Avoid:
+Do not treat a default parallel Vitest timeout as functional evidence on this Windows workspace. Re-run the complete suite with the serial flags before delivery, and never run the test and coverage commands concurrently.
+
+Affected tools or modules:
+Vitest, `src/lib/apify/usage.test.ts`, `src/lib/apify/usage.ts`
+
+Last updated:
+2026-12-03
+
 ## TEST011 - Concurrent npm test and coverage shared the local catalog
 
 Category:

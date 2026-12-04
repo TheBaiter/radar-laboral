@@ -40,6 +40,9 @@ A repository audit failed with `ParserError: An empty pipe element is not allowe
 Root cause:
 The command attempted to pipe the result of a `foreach` statement directly into `Format-Table`. PowerShell does not accept that statement shape as a pipeline element.
 
+Observed again:
+The same parser error recurred during the 2026-12-03 route-content probe. The corrected audit accumulated rows before formatting and passed.
+
 Fix:
 Accumulate the objects in a task-specific variable, then pipe that variable in a separate statement. Rerun the audit after the parser error and do not treat the failed command as evidence.
 
@@ -50,7 +53,7 @@ Affected tools or modules:
 PowerShell repository audits.
 
 Last updated:
-2026-11-30
+2026-12-03
 
 ## PS001 - Windows path escaping in agent documentation
 
@@ -135,6 +138,32 @@ PowerShell, `rg`, Agent error-memory search.
 
 Last updated: 2026-11-19
 
+## PS023 - PowerShell stripped quotes from an inline tsx validation command
+
+Category:
+PowerShell and Windows command errors
+
+Keywords:
+PowerShell, tsx, inline eval, nested quotes, catalog readback
+
+Symptoms:
+An inline `npx tsx -e` catalog readback failed in esbuild because PowerShell passed the embedded module and string quotes without their delimiters. A follow-up HTTP smoke command also hit a PowerShell parser error when a JSON-style escaped quote was placed inside `.Contains()`.
+
+Root cause:
+The command combined a JSON-encoded shell string, PowerShell quoting, and JavaScript string literals, so the child evaluator received `import(node:fs/promises)` instead of a quoted module specifier.
+
+Fix:
+Use a PowerShell double-quoted outer argument with JavaScript single-quoted literals, use single-quoted literals inside `.Contains()`, or use a routed project script when the validation becomes more than one short expression.
+
+Avoid:
+Do not nest a single-quoted PowerShell command inside another serialized command when the child script itself depends on quote delimiters. Inspect the exact eval source in the error before treating it as a source failure.
+
+Affected tools or modules:
+PowerShell, `npx tsx -e`, catalog readback validation
+
+Last updated:
+2026-12-03
+
 ## PS018 - Bash brace expansion fails in PowerShell rg commands
 
 Category:
@@ -214,6 +243,32 @@ Affected tools or modules:
 
 Last updated:
 2026-11-19
+
+## PS012 - Multi-path audit passed invalid Get-ChildItem arguments
+
+Category:
+PowerShell and Windows command errors
+
+Keywords:
+PowerShell, Get-ChildItem, path array, audit
+
+Symptoms:
+An audit failed before scanning because multiple paths were passed as positional arguments to `Get-ChildItem`.
+
+Root cause:
+The command used a positional argument shape that PowerShell does not accept for several recursive paths.
+
+Fix:
+Use an explicit path array with `-Path`, rerun the audit, and report the result only from the successful scan.
+
+Avoid:
+Do not treat a parser or parameter-binding failure as evidence that the target paths are clean.
+
+Affected tools or modules:
+PowerShell repository audits.
+
+Last updated:
+2026-12-03
 
 ## PS016 - PowerShell array literal used JavaScript syntax
 
@@ -512,6 +567,9 @@ npm 11, next dev, hostname, forwarding, project directory
 Symptoms:
 `npm run dev -- --hostname 127.0.0.1` was received by Next as `next dev 127.0.0.1`, which failed with an invalid project directory.
 
+Observed again:
+The same npm forwarding behavior recurred during the 2026-12-03 catalog UI smoke. The direct `npx next dev --hostname 127.0.0.1` invocation started correctly.
+
 Root cause:
 The installed npm wrapper parsed the unknown option/value pair instead of preserving the intended Next.js flag.
 
@@ -525,7 +583,7 @@ Affected tools or modules:
 PowerShell, npm 11, Next.js dev server
 
 Last updated:
-2026-11-10
+2026-12-03
 
 ## PS011 - Destructive Remove-Item was blocked by the Windows tool policy
 

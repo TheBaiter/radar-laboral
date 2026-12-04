@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { demoJobs } from "./demo";
-import { countJobsBySource, filterJobs, getJobSearchText, matchesJobQuery, sortJobs } from "./query";
+import { countJobsBySource, filterJobs, filterTechnicalProfile, getJobSearchText, getTechnicalHighlights, matchesJobQuery, matchesTechnicalProfile, sortJobs } from "./query";
 
 describe("job query contract", () => {
   it("TC-056 builds one searchable projection from job identity fields", () => {
@@ -40,5 +40,50 @@ describe("job query contract", () => {
       { source: "jobicy", label: "Jobicy", count: 2 },
       { source: "remoteok", label: "Remote OK", count: 1 },
     ]);
+  });
+
+  it("TC-061 keeps technical LATAM matches without personal scoring", () => {
+    const matchingJob = {
+      ...demoJobs[0],
+      title: "Backend .NET and React Developer",
+      location: "Argentina",
+      tags: [".NET", "React", "API"],
+    };
+    const outOfRegionJob = { ...matchingJob, location: "United States" };
+    const ambiguousGlobalJob = { ...matchingJob, location: "Worldwide" };
+    const caribbeanJob = { ...matchingJob, location: "Dominican Republic" };
+    const spanishJob = { ...matchingJob, title: "Desarrollador React", location: "México", tags: ["Frontend"], description: "Desarrollo de APIs con TypeScript" };
+    const cordobaJob = { ...matchingJob, title: "Software developer", location: "Córdoba, Córdoba", tags: ["Node.js", "API"] };
+    const cabaLeadJob = { ...matchingJob, title: "Líder Técnico .NET / Next.js", location: "Retiro, Capital Federal", tags: ["Technical Lead", ".NET", "Next.js"] };
+    const falsePositiveJob = { ...matchingJob, title: "Capital Developer", location: "Argentina", tags: ["Finance"], description: "Operations and reporting" };
+    const apiOnlyJob = { ...matchingJob, title: "Backend Developer", location: "Perú", tags: [], description: "Builds one internal API" };
+    expect(matchesTechnicalProfile(matchingJob)).toBe(true);
+    expect(matchesTechnicalProfile(outOfRegionJob)).toBe(false);
+    expect(matchesTechnicalProfile(ambiguousGlobalJob)).toBe(false);
+    expect(matchesTechnicalProfile(caribbeanJob)).toBe(true);
+    expect(matchesTechnicalProfile(spanishJob)).toBe(true);
+    expect(matchesTechnicalProfile(cordobaJob)).toBe(true);
+    expect(matchesTechnicalProfile(cabaLeadJob)).toBe(true);
+    expect(matchesTechnicalProfile(falsePositiveJob)).toBe(false);
+    expect(matchesTechnicalProfile(apiOnlyJob)).toBe(false);
+    expect(filterTechnicalProfile([matchingJob, outOfRegionJob, ambiguousGlobalJob, falsePositiveJob])).toEqual([matchingJob]);
+  });
+
+  it("TC-252 orders dashboard highlights by fresh observation and keeps the input immutable", () => {
+    const older = { ...demoJobs[0], id: "older-technical", title: "Backend React Developer", location: "Argentina", discoveredAt: "2026-12-01T10:00:00.000Z", postedAt: "2026-12-01T10:00:00.000Z" };
+    const fresh = { ...demoJobs[0], id: "fresh-technical", title: "Backend React TypeScript Developer", location: "Argentina", discoveredAt: "2026-12-03T10:00:00.000Z", postedAt: "2026-12-02T10:00:00.000Z" };
+    const outOfScope = { ...fresh, id: "outside-region", location: "United States" };
+    const noDate = { ...older, id: "no-date-technical", discoveredAt: "not-a-date", postedAt: "not-a-date" };
+    const jobs = [older, outOfScope, fresh, noDate];
+    expect(getTechnicalHighlights(jobs, 3).map((job) => job.id)).toEqual(["fresh-technical", "older-technical", "no-date-technical"]);
+    expect(getTechnicalHighlights(jobs, 0)).toEqual([]);
+    expect(jobs).toEqual([older, outOfScope, fresh, noDate]);
+
+    const newerPublication = { ...older, id: "newer-publication", discoveredAt: older.discoveredAt, postedAt: fresh.postedAt };
+    expect(getTechnicalHighlights([older, newerPublication], 2).map((job) => job.id)).toEqual(["newer-publication", "older-technical"]);
+
+    const tieA = { ...older, id: "z-same", discoveredAt: fresh.discoveredAt, postedAt: fresh.postedAt };
+    const tieB = { ...older, id: "a-same", discoveredAt: fresh.discoveredAt, postedAt: fresh.postedAt };
+    expect(getTechnicalHighlights([tieA, tieB], 2).map((job) => job.id)).toEqual(["a-same", "z-same"]);
   });
 });

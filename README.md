@@ -24,7 +24,7 @@ The agent first inspects the [available tools](Agent/tools/README.md), uses perm
 - Explicit local-employer source memory and batch provenance; Radar does not initiate the source pass.
 - Optional legacy Supabase migrations and a removable integration verifier; Docker and Supabase are not needed for the normal local flow.
 - Apify adapter remains disabled and no Actor is executed.
-- Agent Context Foundation is pinned in `Agent/skills/agent-context-foundation/` and is mandatory for repository work.
+- Agent Context Foundation is installed for repository discovery in `.agents/skills/agent-context-foundation/` and is mandatory for repository work. The older `Agent/skills/agent-context-foundation/` copy is retained as a compatibility mirror.
 
 ## Local start
 

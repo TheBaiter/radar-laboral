@@ -16,6 +16,7 @@ Use this file as the router for `Agent/`. Do not read every document by default.
 | --- | --- |
 | Product scope, repo layout, source of truth | `core/project-overview.md` |
 | Personalized job-search intake, multiple-choice interview, reusable private interview document | `core/search-profile-questionnaire.md` |
+| Broad personalized job-search coverage, inventory counts, deduplication, validation, and handoff reporting | `core/external-job-search-coverage.md` |
 | Agent discovery, delegated processing tool, batch hand-off, and Radar import boundary | `core/agent-tool-boundary.md` |
 | Local catalog workflow, ownership, retention, and no-account scope | `core/local-agent-workflow.md` |
 | Operator-assisted import of manually reviewed links (no portal scraper) | `core/human-reviewed-offer-import.md` |
@@ -36,7 +37,7 @@ Use this file as the router for `Agent/`. Do not read every document by default.
 
 | Task area | Read |
 | --- | --- |
-| Agent Context Foundation rules and repository memory lifecycle | `skills/agent-context-foundation/SKILL.md` |
+| Agent Context Foundation rules and repository memory lifecycle | `../.agents/skills/agent-context-foundation/SKILL.md` |
 | Manual Codex setup for another machine or profile | `recommended-codex-customization.md` |
 | Mandatory development review record and subagent disposition | `review-template.md` |
 | Mandatory job-search tool preflight, compatible import commands, reusable scripts and tool gaps | `tools/README.md` |

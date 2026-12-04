@@ -11,3 +11,4 @@ User-reported recurring failures on 2026-12-03: the agent searched for many offe
 ## Previously consolidated
 
 The source-registry shared-evidence schema error was consolidated as AG023, the initialization-order error as AG022, the concurrent local-catalog test failure as TEST011, the source-directory PowerShell parser error as PS022, the image-derived JSON key omission as AG020, the PowerShell property rewrite as AG021, the user correction about keeping ChatGPT/Codex external as AG018, and the wrapper quoting error as AG019.
+- 2026-12-03: broad Latin American coverage remains partial after the fresh run. Next check: continue the country-by-country source matrix, official ATS attempts, and pagination review before calling coverage complete. See `AG027` and `Agent/core/external-job-search-coverage.md`.

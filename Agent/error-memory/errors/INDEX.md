@@ -145,7 +145,7 @@ Do not read when:
 
 - the task has no delegated review or agent orchestration impact.
 
-Keywords: subagent, delegation, thread limit, review coverage, partial, blocked, scope drift, CV, ChatGPT, responsibility
+Keywords: subagent, delegation, thread limit, review coverage, partial, blocked, scope drift, CV, ChatGPT, responsibility, job search, catalog UI, batch import, delivery, app-first, chat output, PDF, format, export, fallback, tools
 
 Priority: Medium for mandatory review workflows.
 

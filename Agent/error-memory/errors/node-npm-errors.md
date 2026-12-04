@@ -1,5 +1,57 @@
 # Node And npm Error Patterns
 
+## NPM008 - Windows npm forwarding broke collector flag parsing
+
+Category:
+Windows script argument forwarding
+
+Keywords:
+npm 11, npx, tsx, collect flags, work mode enum
+
+Symptoms:
+Calling `npx tsx scripts/collect.ts --output ...` produced a duplicate/unknown-option parse error; calling the npm script with lowercase work modes reached Zod with invalid values.
+
+Root cause:
+The Windows npm wrapper rewrites script flags into positional arguments/environment values, and Radar's search contract uses the exact localized work-mode enum values.
+
+Fix:
+Use the repository `collect` script with task-scoped `RADAR_COLLECT_*` environment variables when a multi-flag run is needed, and pass the exact enum values `Remoto`/`Híbrido` when filters are supported. The broad runtime sources currently reject those filters and must report `filter_not_supported` rather than silently narrowing results.
+
+Avoid:
+Do not infer that direct `npx` flag forwarding matches the parser contract, and do not translate localized enum values to English without checking the schema.
+
+Affected tools or modules:
+`scripts/collect.ts`, `src/lib/jobs/collection-command.ts`, `src/lib/jobs/search-contract.ts`, npm 11 on Windows
+
+Last updated:
+2026-12-03
+
+## NPM006 - `tsx -e` did not allow top-level await
+
+Category:
+Inline Node and tsx validation errors
+
+Keywords:
+tsx, eval, top-level await, CommonJS, catalog readback
+
+Symptoms:
+An inline `npx tsx -e` catalog check failed before reading data with `Top-level await is currently not supported with the \"cjs\" output format`.
+
+Root cause:
+The eval entry point compiled the inline module as CommonJS, so a top-level asynchronous read was not valid even though the repository itself uses ESM modules.
+
+Fix:
+Wrap asynchronous eval logic in `void (async () => { ... })()` or use a routed script, then inspect the process exit code and JSON readback.
+
+Avoid:
+Do not assume `tsx -e` inherits the package's ESM top-level-await behavior. Keep one-off checks synchronous or wrap them explicitly.
+
+Affected tools or modules:
+`npx tsx -e`, `src/lib/jobs/local-store.ts`, `src/lib/jobs/query.ts`
+
+Last updated:
+2026-12-03
+
 ## NPM007 - npm scripts unavailable before dependency bootstrap
 
 Category:
@@ -89,6 +141,32 @@ package.json, package-lock.json
 
 Last updated:
 2026-11-09
+
+## NPM003 - Concurrent Vitest suites contaminated local persistence tests
+
+Category:
+Node and npm errors
+
+Keywords:
+Vitest, coverage, local store, concurrency, npm flags
+
+Symptoms:
+Running unit and coverage suites concurrently produced inconsistent local-store and selection failures; npm also reported Vitest flags as unknown npm options when they were appended to `npm test`.
+
+Root cause:
+The tests share local persistence state, and npm did not forward the flags in the attempted invocation form.
+
+Fix:
+Run the suites sequentially with `npx vitest run --no-file-parallelism --maxWorkers=1` and invoke coverage separately with the same flags.
+
+Avoid:
+Do not run persistence suites concurrently or assume arbitrary Vitest flags were forwarded by npm; inspect the printed command and use `npx vitest` when needed.
+
+Affected tools or modules:
+Vitest, npm scripts, local catalog persistence tests.
+
+Last updated:
+2026-12-03
 
 ## NPM009 - npm 11 did not preserve collect flags on Windows
 

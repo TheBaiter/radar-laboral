@@ -24,6 +24,22 @@ specialized agent
   -> catalog UI
 ```
 
+## App-first delivery contract
+
+- A job-search request is delivered in Radar Laboral by default. The operator must run the registered source search, import and read back the catalog, then leave the filtered result available in the relevant Radar view before closing the task.
+- The chat response is an execution receipt only: it may state that the run completed, give bounded counts, identify coverage gaps, and link to the app or project evidence. It must not reproduce the offer list unless the user explicitly asks to see the results in chat.
+- A PDF is an optional export and must be created only after the user explicitly requests a PDF. Never treat a PDF or a chat list as a substitute for the catalog UI.
+- When import, readback, or rendered UI verification fails, report `PARTIAL` or `BLOCKED` and keep the result out of the completion claim; do not paste an unpersisted shortlist into chat.
+- Every broad run must start with the registered enabled sources, then record any additional source as verified, manual-review, or lead-only before using it. Compare raw, unique, new, discarded, duplicate, and technical-match counts before presenting the app view.
+
+## Tool-first and format fallback
+
+- Use the authorized connected applications, installed skills, and repository scripts for discovery, profile reading, batch processing, import, verification, and export. Do not manually reconstruct catalog rows or claim that a tool is unavailable before checking the permitted tool path.
+- Radar's persisted catalog and UI remain the source of truth. An export format is an adapter over that verified catalog, never a second source of truth.
+- When the user explicitly requests a format, use the corresponding available skill or tool (for example a PDF/document or structured data export) and preserve offer URLs, source provenance, observation time, and bounded diagnostics.
+- When no format is specified, keep delivery in the application. Do not invent a PDF, spreadsheet, attachment, or chat list.
+- If the application or requested exporter is genuinely unavailable, report the exact blocker and offer a clearly labeled fallback only after explicit user direction. Never silently downgrade an app delivery into chat output.
+
 Radar must not fetch source pages, call job APIs, scrape, enrich, rank, interpret, or start a search from the UI or a normal HTTP route. A local filter over already stored offers is presentation behavior, not external search.
 
 Before external discovery, the specialized agent reads `Agent/core/source-discovery-rules.md` and `Agent/data/job-source-catalog.json`. That Agent-owned registry stores public search URLs, API/feed templates, location profiles, source status, and access rules only. It does not authorize Radar to fetch sources, and it never stores CVs, identity, credentials, messages, or application state.
@@ -44,4 +60,4 @@ Existing internal collectors, connectors, scraping helpers, manual collection ro
 
 ## Foundation rule
 
-Every task touching this boundary must follow the project-pinned `agent-context-foundation` skill at `Agent/skills/agent-context-foundation/SKILL.md`, route context through `Agent/README.md` and `Agent/INDEX.md`, record meaningful errors, and validate actual behavior before closeout.
+Every task touching this boundary must follow the repo-discoverable `agent-context-foundation` skill at `.agents/skills/agent-context-foundation/SKILL.md`, route context through `Agent/README.md` and `Agent/INDEX.md`, record meaningful errors, and validate actual behavior before closeout.

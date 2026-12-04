@@ -17,6 +17,6 @@ async function JobsContent({ searchParams }: JobsPageProps) {
   const jobsPromise = getJobsWithOrigin();
   const params = searchParams ? await searchParams : {};
   const result = await jobsPromise;
-  const view = params.view === "saved" ? "saved" : params.view === "selected" ? "selected" : "all";
+  const view = params.view === "technical" ? "technical" : params.view === "saved" ? "saved" : params.view === "selected" ? "selected" : "all";
   return <AppShell current={view === "saved" ? "saved" : "jobs"}><JobExplorer key={view} jobs={toListJobs(result.jobs)} initialView={view} originNotice={<DataOriginNotice origin={result.origin} />} /></AppShell>;
 }
