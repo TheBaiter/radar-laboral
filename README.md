@@ -12,7 +12,7 @@ Open the repository with an external agent such as Codex and ask, in your own wo
 
 Each new search request triggers a fresh external investigation, not a replay of the existing catalog. The agent reuses authorized confirmed criteria, known source URLs and available tools, searches outside the registry when useful, expands queries and source coverage, and verifies current vacancies. It separates newly discovered offers from previous offers that have actually been reverified, and reports inaccessible or unverified results separately. The previous catalog is a comparison baseline, not evidence of current availability. An explicit request to list historical offers is a different operation.
 
-The agent delegates raw-result processing to the designated tool and hands off a versioned batch to Radar for explicit import. The search report includes coverage, actual links, novelty and verification evidence, and the separate import/persistence result. If live discovery or import is unavailable, the agent reports the limitation instead of claiming success. The manual is active documentation; automated freshness/coverage safeguards and the canonical import command are follow-up work in [#41](https://github.com/TheBaiter/radar-laboral/issues/41).
+The agent first inspects the [available tools](Agent/tools/README.md), uses permitted filtered result lists or APIs before opening individual details, checkpoints each source pass, delegates processing and imports the eligible results into the local catalog. A normal search request includes saving; no separate instruction is needed unless the user opts out. The agent verifies the actual stored identities by read-back and reports coverage, links, novelty, saved artifacts and pending records. An unsaved or unverified import is not a completed end-to-end search. If live discovery, staging or import is unavailable, preserve the permitted evidence and report the exact limitation. The manual is mandatory; the automated checkpoint/freshness/coverage safeguards and canonical import command remain follow-up work in [#41](https://github.com/TheBaiter/radar-laboral/issues/41).
 
 ## Implemented
 
@@ -47,7 +47,7 @@ specialized agent -> delegated ingestion tool/script -> versioned batch
 
 The specialized agent owns source discovery and invokes the tool. The tool owns raw-data parsing, formatting, field mapping, and batch creation. The agent must not manually normalize or merge records. Radar only validates the batch contract and storage integrity, deduplicates, persists, and displays.
 
-The repository still contains legacy collection and import commands for migration and regression coverage. They are not the current product flow, and no new provider behavior should be added to them. The single canonical import command for the delegated batch is a follow-up implementation item and must not be documented as available until it exists with executable tests.
+The repository still contains legacy collection and import commands for migration and regression coverage. They are not the current product flow, and no new provider behavior should be added to them. A bounded reviewed-reference importer is available for its specific compatible inputs; see below and the [tool index](Agent/tools/README.md). The single canonical import command for delegated batches, including verified read-back, remains a follow-up implementation item. Do not invent its command or use demo storage as a fallback.
 
 ## Demo
 
