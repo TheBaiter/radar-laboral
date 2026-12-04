@@ -21,7 +21,7 @@ Use this file as the router for `Agent/`. Do not read every document by default.
 | Operator-assisted import of manually reviewed links (no portal scraper) | `core/human-reviewed-offer-import.md` |
 | Manual collection, staging, compatibility ingestion, and batch contracts | `core/collection-and-agent-ingestion.md` |
 | Local employer websites, Cruz del Eje discovery, and official JobPosting scan | `core/local-employer-discovery.md` and `data/local-employer-catalog.json` |
-| General job-search URLs, source coverage, locations, and access rules | `core/source-discovery-rules.md` and `data/job-source-catalog.json` |
+| Mandatory autonomous job-search manual, fresh observations, historical comparison, coverage, and source access | `core/source-discovery-rules.md` and `data/job-source-catalog.json` |
 | Search criteria, source/method/provider contract, and shared collection runner | `core/collection-and-agent-ingestion.md` and source `src/lib/jobs/search-contract.ts` |
 | Persistent offer selection, external status semantics, and proposed CLI/JSON contracts | `core/selection-and-external-status-contract.md` |
 | External operator boundary and procedures for issues #28-#31 | `core/external-operator-boundary.md` |
