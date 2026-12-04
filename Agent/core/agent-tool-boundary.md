@@ -34,7 +34,7 @@ This boundary does not authorize an embedded model provider. Do not add an OpenA
 
 The batch must contain only catalog data and technical provenance. It must not contain CVs, personal career history, applicant identity, credentials, message bodies, private files, or application state. Unknown private annotations are rejected or discarded at the import boundary according to the batch contract.
 
-The import path must be explicit, reproducible, idempotent, and testable. Keep source URLs, external identifiers, observation times, origin, and bounded diagnostics. Never claim that data was collected or persisted until the tool output was imported and the local catalog was read back successfully.
+The import path must be explicit, reproducible, idempotent, and testable. Keep source URLs, external identifiers, observation times, origin, and bounded diagnostics. Report collection, batch creation, import and persistence separately. Live collection requires current source evidence; persistence requires a successful import and local read-back. A batch generation or import timestamp is not a source observation. Follow the freshness and coverage evidence rules in `source-discovery-rules.md`; do not present historical reimports as new discoveries. The automated observation/coverage manifest is pending #41.
 
 The repository still contains legacy importers and internal collectors. A single canonical catalog-import command is a follow-up implementation item; do not document a command as available until it exists and has executable tests.
 
