@@ -1,5 +1,20 @@
 # AGENTS.md - Radar Laboral
 
+## Read first - non-optional operating rules
+
+These are mandatory instructions, not suggestions. Apply every rule relevant to the task, including routed documents and delegated work. A rule that is not applicable must not become an unnecessary step. Never silently skip a required step because a tool is inconvenient, because results were found, or because time/context is limited. Respect higher-priority instructions, explicit user scope, permissions, privacy and source access restrictions. If a required step is genuinely blocked, state the exact blocker, preserve all permitted work already completed, continue with safe independent steps, and mark the affected outcome PARTIAL or BLOCKED. Do not claim compliance without evidence.
+
+For a user request to find job offers, the following order is mandatory:
+
+1. Understand the requested criteria and reuse authorized confirmed context. Read the foundation entry points below and the operating manual in `Agent/core/source-discovery-rules.md`. Do not ask the user to explain the procedure.
+2. Inspect `Agent/tools/README.md`, `package.json` and the relevant ingestion contract before researching. Identify the available capture, processing, import and read-back paths and whether the private local staging/catalog is writable. A search request authorizes the ordinary in-scope local catalog import when the host permits it, unless the user explicitly asks not to save. It does not authorize applications, paid access or new external integrations.
+3. Execute fresh, broad discovery. Prefer permitted search result lists, job-board filters, public APIs/feeds and company ATS list endpoints over one-page-per-offer navigation. Use independent web research and registered sources together. Extract the relevant permitted result set once per list/page/batch, then selectively verify details that are missing or ambiguous. Do not crawl entire portals or evade access limits.
+4. Capture and checkpoint each productive source pass as it happens, using the existing delegated tools and ignored private staging. Do not leave the only copy of discoveries in a model context, browser tab or final chat message. Reuse a suitable existing tool; if none fits, implement and test the smallest reusable external helper within the allowed scope, or explicitly record the tool gap and preserve permitted evidence in a recoverable artifact.
+5. Process raw permitted observations through the designated versioned tool, verify freshness, deduplicate, explicitly import eligible catalog results and read the actual local catalog back. Reconcile captured, excluded, duplicate, pending, processed and stored records. No silently discarded offers, fabricated dates, direct catalog JSON edits, demo substitution or historical replay.
+6. Finish with evidence, not intent. Report search coverage, current verified/new/reverified offers, actual staging artifacts, import and read-back results, and any pending records or blockers. A search is not end-to-end COMPLETE if eligible discovered offers remain unsaved without an explicit user opt-out. Never report a write as successful merely because a file was prepared, a command was planned or the importer returned a count.
+
+The detailed search, capture, coverage and completion procedure lives in `Agent/core/source-discovery-rules.md`; the processing/import boundary lives in `Agent/core/agent-tool-boundary.md`. Historical catalog reads and application requests are distinct operations. Radar remains a local catalog, not the external search agent.
+
 ## Agent Context Foundation - standing bridge
 
 For every repository coding, review, test, documentation, delegation, resumed, or handoff task:
@@ -33,10 +48,6 @@ This bridge is mandatory for this repository. If the skill cannot be loaded, fol
 - The canonical flow is `specialized agent -> delegated ingestion tool -> versioned batch -> Radar import -> local catalog -> catalog UI`.
 - Existing connectors, collectors, and collection routes are compatibility code until safely retired. Do not add new internal collection behavior without explicit scope change.
 
-
-### Mandatory fresh job-search operation (2026-12-03)
-
-A request to find jobs, including a repeated request or a short request referring to the user's CV, activates a fresh external investigation by the specialized agent. Read `Agent/core/source-discovery-rules.md` and `Agent/data/job-source-catalog.json` and execute the operating manual end to end. Do not require the user to explain the procedure, name portals or tools, or request a separate research step. Reuse authorized confirmed criteria and source knowledge, but never present historical offers as current without a fresh source observation. Discover new offers through independent web research and relevant project tools, expand sources and queries as needed, verify current availability, separate new from reverified results, and satisfy the coverage gate. A fixed count or a catalog read cannot complete a fresh search. Report actual search and persistence evidence separately, including material gaps. Explicit requests to view historical offers are catalog reads, not fresh searches. All ingestion, privacy, access and application boundaries remain unchanged.
 
 ### Mandatory responsibility gate — every task, issue and subagent
 
@@ -111,7 +122,7 @@ Before a personalized job search, the external ChatGPT/Codex operator MUST read 
 - Do not add accounts, login, sign-up, password recovery, user sessions, role management, authentication UI, CV storage, or identity/personal career profiles. Technical search criteria are allowed when they contain only catalog filters and source/method choices.
 - Apify is frozen for this delivery: never execute Actors or consume credits. Keep the adapter disabled until a separate, explicit user request authorizes live usage. Keep all credentials out of Git.
 - Never commit `.env.local`, secrets, private resumes, personal data, API keys, service-role keys, or credentials.
-- The specialized agent invokes the delegated ingestion tool only on explicit user demand. Radar Laboral imports the resulting batch, validates storage integrity, deduplicates, stores, and shows offers; it does not embed an external collector, a UI search trigger, an AI reviewer, CV workflow, application flow, cron, periodic polling, scheduled tasks, or GitHub Actions.
+- An explicit job-search request is the demand to execute the full authorized search, delegated ingestion and local persistence workflow, unless the user explicitly excludes saving. The agent must not wait for a redundant request to store the results. Radar Laboral imports the resulting batch, validates storage integrity, deduplicates, stores, and shows offers; it does not embed an external collector, a UI search trigger, an AI reviewer, CV workflow, application flow, cron, periodic polling, scheduled tasks, or GitHub Actions.
 - Validate the delegated batch with Zod and deduplicate it before persistence. Field mapping, formatting, enrichment, and semantic normalization belong to the delegated tool.
 - The delegated ingestion tool must isolate provider failures and respect rate limits and 429 responses; Radar records only bounded diagnostics from its imported batch.
 - Use `apply_patch` for source and documentation edits. Keep changes small and traceable.
