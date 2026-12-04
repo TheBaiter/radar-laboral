@@ -40,7 +40,7 @@ A request to find jobs, including a repeated request or a short request referrin
 
 ### Mandatory responsibility gate — every task, issue and subagent
 
-Before writing code or accepting a new request, explicitly name the **owner** and verify the requested work is within the catalog:
+Before writing code or accepting an implementation request, explicitly name the **owner** and verify the requested work is within the catalog. A user request to find jobs is an external-agent operation under the fresh-search manual, not a request to add a Radar feature:
 
 | Work | Owner | Repository action |
 | --- | --- | --- |
@@ -55,7 +55,7 @@ Before writing code or accepting a new request, explicitly name the **owner** an
 | Apply to jobs, send messages/forms, or run application workflows | ChatGPT outside this repository | FORBIDDEN |
 | Connect ChatGPT to localhost or transfer applicant data for applications | Out of catalog scope | FORBIDDEN |
 
-**Required preflight in every issue and implementation report:** `Owner: Radar Laboral`; `Reason: <which collecting/storing/displaying need this serves>`; `Out-of-scope check: no CV, Gmail/Drive, personal scoring, application sending, recurring scheduler, or live Apify/credits`. If the requested task belongs to ChatGPT, do **not** build it here; document it as outside scope and refer it back to the user. This applies to subagents and overrides older instructions or examples.
+**Required preflight in every issue and implementation report:** `Owner: Radar Laboral`; `Reason: <which collecting/storing/displaying need this serves>`; `Out-of-scope check: no CV, Gmail/Drive, personal scoring, application sending, recurring scheduler, or live Apify/credits`. If an implementation request would embed external-agent responsibilities in Radar, do **not** build it here. When the user asks the specialized agent to find jobs, perform the external-agent operation with authorized tools instead of redirecting the user or treating it as out of scope. This applies to subagents and overrides older instructions or examples.
 
 **Required before closing any task:** inspect diff, routes, DB schema, UI text, and tests for accidental scope drift. Document whether old evaluation/application fields are inert compatibility only and avoid destructive cleanup. Use precise labels: an **oferta laboral** is a listing; a **postulación** is a submitted action and is not a Radar Laboral record. Add/maintain executable regression checks where appropriate. See [scope guard #15](https://github.com/TheBaiter/radar-laboral/issues/15).
 
@@ -161,7 +161,7 @@ Before a personalized job search, the external ChatGPT/Codex operator MUST read 
 - Use `npm run demo:ingest -- path/to/batch.json` only for demo-only import; it does not claim database persistence.
 - Do not claim that real offers are stored unless the local catalog file was actually written and read back successfully.
 - Keep data provenance visible in the UI and in runtime validation.
-- Radar Laboral does not implement `Revisa postulaciones para mi`, CV reading, personal scoring, Gmail/Drive access, application sending, or a bridge to ChatGPT. It may expose explicitly selected offers and display minimal statuses reported by an external operator; the personal work remains outside this repository.
+- Radar runtime does not implement `Revisa postulaciones para mi`, CV reading, personal scoring, Gmail/Drive access, application sending, or a bridge to ChatGPT. A request to find available job offers is handled by the external specialized agent under the mandatory fresh-search operation; do not reject or redirect this request merely because Radar does not search. Explicit selections and externally reported statuses remain compatibility-only.
 - Never submit an application, contact an employer, or send an external message automatically. `saved`, `selected`, and `sent` remain distinct compatibility fields only; external operator procedures remain routed through `Agent/core/external-operator-boundary.md` and are not Radar runtime features.
 
 ## Debugging contract
