@@ -1,7 +1,7 @@
 # Human-reviewed offer import (no portal scraper)
 
 ## When to read
-Read when building or running the operator/browser-assisted job **import** boundary. The next source-acquisition priority is [#35](https://github.com/TheBaiter/radar-laboral/issues/35); this module does not replace public API collection, the company-board registry, or the permitted JSON-LD parser.
+Read when building or running the operator/browser-assisted job **import** boundary. The current external-agent discovery and persistence priority is [#41](https://github.com/TheBaiter/radar-laboral/issues/41); this narrow importer does not replace public API collection, the company-board registry, or the permitted JSON-LD parser.
 
 ## Product and permission boundary
 Owner: Radar Laboral, catalog ingestion only. ChatGPT/Codex/Work may review sources in their *own* separately authorized environment, but this repository never controls those sessions, inherits their credentials, accesses a local computer by implication, or fetches pages on behalf of the operator.
@@ -32,7 +32,7 @@ The importer consumes **only** a local JSON file inside the existing git-ignored
 ```
 This is **fictional sample data**; it must never be included in real success counts. URLs, title and company are mandatory. Location, work mode, published date and short tech tags are optional, and may be included **only when established by the supplied evidence**. No description, copied job body, account identifiers, personal scores, applicant data, cookies, tokens or CV are accepted. `reviewedAt` is the supplied observation time, not an independent verified publication date.
 
-The importer generates a stable SHA-256 URL identity, normalizes tracking parameters using the existing canonicalizer, sets source=`manual-review`, and passes the result through the existing `prepareJobBatch` and `persistJobs`. Missing publication dates remain unknown: the database stores `published_at = NULL` (never the review time), and the detail page displays `No informada`. A repeat import without a known publication date must not erase a date previously observed with evidence. The original URL identifies the website; source identity refers to **manual entry**, not an active scraper.
+The importer generates a stable SHA-256 URL identity, normalizes tracking parameters using the existing canonicalizer, sets source=`manual-review`, and passes the result through the existing `prepareJobBatch` and `persistJobs`. The current local JSON representation uses the epoch sentinel for unknown publication dates, never the review time. The UI must treat it as unknown. A repeat import without a known publication date must not erase a date previously observed with evidence; the current same-source replacement in `persistJobs` needs regression coverage and a preservation fix in #41. Until then, do not import a minimal reference over a known record if it would erase known facts; preserve its pending evidence separately. The original URL identifies the website; source identity refers to **manual entry**, not an active scraper.
 
 ## Usage on the local PC
 Save a locally reviewed file inside the ignored staging directory, for example `data/agent-staging/reviewed-offers.json`:
@@ -41,16 +41,16 @@ Save a locally reviewed file inside the ignored staging directory, for example `
 # Preview: parses, validates and deduplicates; never contacts a website or Supabase.
 npx tsx scripts/import-reviewed-offers.ts --file data/agent-staging/reviewed-offers.json
 
-# Explicit persistence ONLY after reviewing the batch and configuring the REAL local database:
+# Explicit persistence after preview/review, with authorized writable local JSON storage:
 npx tsx scripts/import-reviewed-offers.ts --file data/agent-staging/reviewed-offers.json --persist
 ```
 
-The default command is read-only preview with one JSON summary line and `persisted=0`. A persist request writes the ignored local catalog file. Stored records keep their URLs and are deduplicated by the local store's canonical URL rules. The batch importer does **not** promise independently verified vacancy status or an automatic original-site validation. The write is not a scheduled process. CLI errors emit safe, bounded JSON to stderr and do not print file contents or secrets.
+The default command is read-only preview with one JSON summary line and `persisted=0`. A persist request writes the ignored local catalog file. No Supabase setup is required. Stored records keep their URLs and are deduplicated by the local store's canonical URL rules. The caller must independently read back expected URL/source identities and account for any missing records; an insertedOrUpdated count is not a read-back receipt. The batch importer does **not** promise independently verified vacancy status or an automatic original-site validation. The write is not a scheduled process. CLI errors emit safe, bounded JSON to stderr and do not print file contents or secrets.
 
 ## QA for local agents
 1. Read `AGENTS.md`, `Agent/README.md`, `Agent/INDEX.md`, this file, the collection/ingestion document, and relevant error memory.
 2. Run conventions, lint, typecheck, all unit tests/coverage, build and demo validation.
 3. Exercise `reviewed-import.test.ts` with metadata, duplicates, URL schemes, date semantics, unknown/private fields, and size guards.
 4. Preview one **synthetic** local file, prove no external requests/database writes, and test missing/oversized/path-escaped files. Verify symlink escape protection.
-5. On **isolated local Supabase**, persist an authorized user-provided sample, verify the canonical URL and `manual-review` attribution, repeat import, verify dedupe, and check visibility in `/jobs`. Do not erase unrelated data. Count it separately from API-verified records.
+5. In isolated local JSON storage under `data/local/` (using the existing `RADAR_LOCAL_DATA_FILE` override), persist a synthetic reviewed sample, read it back by canonical URL/source identity, repeat import, verify dedupe and preservation of known metadata, and check visibility in `/jobs` when runtime QA is available. Do not erase unrelated data. Count it separately from API-verified records.
 6. Review README/Agent routing, source-of-truth and UI if changed; use mandatory independent read-only reviewers and record actual evidence in `test_case.md`. The GitHub connector cannot execute this PC QA and must not claim PASS.
