@@ -21,7 +21,7 @@ Use this file as the router for `Agent/`. Do not read every document by default.
 | Operator-assisted import of manually reviewed links (no portal scraper) | `core/human-reviewed-offer-import.md` |
 | Manual collection, staging, compatibility ingestion, and batch contracts | `core/collection-and-agent-ingestion.md` |
 | Local employer websites, Cruz del Eje discovery, and official JobPosting scan | `core/local-employer-discovery.md` and `data/local-employer-catalog.json` |
-| Mandatory autonomous job-search manual, fresh observations, historical comparison, coverage, and source access | `core/source-discovery-rules.md` and `data/job-source-catalog.json` |
+| Mandatory autonomous job-search manual, list-first discovery, checkpoints, freshness, coverage and verified storage | `core/source-discovery-rules.md` and `data/job-source-catalog.json` |
 | Search criteria, source/method/provider contract, and shared collection runner | `core/collection-and-agent-ingestion.md` and source `src/lib/jobs/search-contract.ts` |
 | Persistent offer selection, external status semantics, and proposed CLI/JSON contracts | `core/selection-and-external-status-contract.md` |
 | External operator boundary and procedures for issues #28-#31 | `core/external-operator-boundary.md` |
@@ -39,7 +39,7 @@ Use this file as the router for `Agent/`. Do not read every document by default.
 | Agent Context Foundation rules and repository memory lifecycle | `skills/agent-context-foundation/SKILL.md` |
 | Manual Codex setup for another machine or profile | `recommended-codex-customization.md` |
 | Mandatory development review record and subagent disposition | `review-template.md` |
-| Reusable scripts, generated files, encoding, fragile procedures | `tools/README.md` |
+| Mandatory job-search tool preflight, compatible import commands, reusable scripts and tool gaps | `tools/README.md` |
 | Test inventory, coverage scope, hooks, and open test gaps | `../test_case.md` and `core/env-scripts-quality.md` |
 | Compare this repository with the reusable foundation skill | `skill-coverage-checklist.md` |
 
