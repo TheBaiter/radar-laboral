@@ -1,3 +1,6 @@
+set -e
+npm run validate:privacy
+npm run test:privacy
 npm run validate:conventions
 npm run lint
 npm run typecheck

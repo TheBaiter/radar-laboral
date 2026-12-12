@@ -67,6 +67,26 @@ next-env.d.ts
 # Private external-agent user context (never tracked).
 /usuario/
 /Usuario/
+[Uu][Ss][Uu][Aa][Rr][Ii][Oo]/
+
+# Private documents accidentally placed outside usuario/.
+[Ee]ntrevista-[Ll]aboral*.md
+[Pp]re-[Ee]ntrevista*.md
+[Mm]emoria.md
+[Mm]emoria-[Pp]ersonal*.md
+[Cc][Vv]*.[Pp][Dd][Ff]
+[Cc][Vv]*.[Dd][Oo][Cc]
+[Cc][Vv]*.[Dd][Oo][Cc][Xx]
+[Cc]urriculum*.[Pp][Dd][Ff]
+[Cc]urriculum*.[Dd][Oo][Cc]
+[Cc]urriculum*.[Dd][Oo][Cc][Xx]
+[Rr]esume*.[Pp][Dd][Ff]
+[Rr]esume*.[Dd][Oo][Cc]
+[Rr]esume*.[Dd][Oo][Cc][Xx]
+*.key
+*.p12
+*.pfx
+/.privacy-test-*/
 
 # Windows and editor noise
 Thumbs.db

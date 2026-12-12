@@ -12,6 +12,8 @@
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
     "test:watch": "vitest",
+    "validate:privacy": "node scripts/validate-privacy.mjs",
+    "test:privacy": "node --test scripts/validate-privacy.test.mjs",
     "validate:conventions": "tsx scripts/validate-conventions.ts",
     "collect": "tsx scripts/collect.ts",
     "manual:import": "tsx scripts/import-reviewed-offers.ts",
