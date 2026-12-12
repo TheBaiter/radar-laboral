@@ -1,0 +1,17 @@
+# Pending Development Error Memory
+
+## Pending verification - passive-toolkit scope drift (#41, 2026-12-12)
+
+User correction: Radar must be a tool used by external agents, not an internal collector, even on manual execution. The agent decides what to save. Confirmed code conflicts: settings-form POST /api/collections/run -> manual-runner -> collection-service -> persistence; scripts/collect.ts fetches and persists by default; scripts/scrape-jobposting.ts fetches externally. Legacy provider integrations are not a new feature requirement.
+
+Root cause: product intent was documented but legacy acquisition remained reachable, and old documentation treated it as a compatibility workflow. Permanent prevention: read the root AGENTS.md mission and README before work; allow only source knowledge, offline explicit import/read and catalog presentation. Never revive collectors, add provider clients or auto-save discovery. Check actual runtime entry points, not just docs. Preserve data and reuse offline contracts.
+
+Documentation correction read back on main: README.md, AGENTS.md, Agent/README.md, Agent/tools/README.md, Agent/core/agent-tool-boundary.md and Agent/core/source-discovery-rules.md. Runtime cleanup, dependency audit, offline import roundtrip, no-network regression and independent review remain pending #41. Local checkout unavailable; Git DNS failed. Do not consolidate as a resolved runtime error yet.
+
+## Pending verification - known publication date overwritten (#41)
+
+Also observed by code review: same-source replacement in `persistJobs` can replace a previously known publication date with the unknown epoch from the reviewed importer. Protect known facts and add a regression test before using that path for such updates. Verify local persistence and regression tests before resolving. Search impact is tracked by reference in job-search memory.
+
+## Pending verification - mixed memory domains (2026-12-12)
+
+User identified that development errors and operational job-search errors were mixed. Root cause: one broad Agent index and a shared agent-errors/PENDING queue routed both concerns. Prevention: select the task domain first, load only its index and memory, keep distinct canonical records, and link rather than copy cross-domain failures. Static migration verification is recorded in test_case.md; confirm fresh local agent routing and run local checks before closing. Historical consolidated development references: AG023, AG022, TEST011, PS022, AG020, AG021, AG018, AG019.
