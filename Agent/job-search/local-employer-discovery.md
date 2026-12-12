@@ -2,13 +2,13 @@
 
 ## Purpose
 
-Use this document for the explicit local-employer pass coordinated by the specialized agent and delegated to an ingestion tool. The current confirmed scope is Cruz del Eje, Cordoba, Argentina, plus the explicitly named nearby areas Capilla del Monte and Villa de Soto. The persistent URL memory also has the user-requested priority regions Cordoba and Buenos Aires. Those regions broaden discovery memory only; they do not enable automatic scanning. The tool may inspect official employer websites and extract only public `schema.org/JobPosting` records when permitted; Radar imports the resulting verified catalog batch.
+Use this document for the explicit local-employer pass coordinated by the specialized agent and delegated to an ingestion tool. The shared registry contains public employer references from several Argentine localities and regions. These describe existing directory coverage, never a person's desired geography. Recover the actual search scope from the current user's ignored private interview or explicit request; no location is a universal default. The tool may inspect official employer websites and extract only public `schema.org/JobPosting` records when permitted; Radar imports the resulting verified catalog batch.
 
 ## Persistent local website memory
 
 Read `Agent/data/local-employer-catalog.json` before every local or nearby search. It is the fast first-pass index of official organization websites, activities, localities, employment channels, and verification dates. Use its `officialUrl` and `employmentUrls` before broad discovery, then search for new official domains. An `employmentUrl` may be the general official site when no dedicated careers page exists; `employmentSignal` explains that limitation.
 
-Update that JSON with verified reusable public source knowledge when it changes. Refresh top-level `updatedAt` and `lastSearch`, keep existing entries, refresh `lastVerifiedAt` and employment signals when evidence changes, add new organizations only after official HTTPS and locality verification, and record the search date and limitations in the private run evidence, not the development test inventory. `scope.priorityRegions` is an explicit discovery-memory allowlist, not a residence, commute radius, or automatic source list. Do not rewrite unchanged public source knowledge merely because another search occurred. The JSON is agent memory and source discovery context, not evidence of an active `oferta laboral`; only the delegated ingestion tool followed by the Radar import boundary can create a job record.
+Update that JSON with verified reusable public source knowledge when it changes. Refresh top-level `updatedAt` only when public knowledge changes; do not write `lastSearch` or personal run metrics to the shared registry; keep existing entries, refresh `lastVerifiedAt` and employment signals when evidence changes, add new organizations only after official HTTPS and locality verification, and record the search date and limitations in the private run evidence, not the development test inventory. Legacy `scope` fields describe registry coverage only, not a user's residence, commute radius, preferences, or automatic source list. Do not rewrite unchanged public source knowledge merely because another search occurred. The JSON is agent memory and source discovery context, not evidence of an active `oferta laboral`; only the delegated ingestion tool followed by the Radar import boundary can create a job record.
 
 Do not store a home address, coordinates, commute radius, transport preference, CV, applicant identity, credentials, or raw third-party job bodies in this memory. Do not add aggregator, mirror, social, directory, or guessed URLs as official employer entries.
 
@@ -22,7 +22,7 @@ An employer directory entry, a contact page, a `Trabaja con nosotros` form, or a
 
 ## Required workflow
 
-1. Confirm the locality or region from the user's current instruction. Use the previously recorded Cruz del Eje, Capilla del Monte, Villa de Soto, Cordoba and Buenos Aires source references only when the current user's confirmed scope warrants them; they are not defaults for other users. Do not infer a precise residence, commute radius, or preferred transport.
+1. Confirm the locality or region from the user's current instruction. Filter public employer records against the current user's confirmed geography; discover additional regions when required. Do not infer a precise residence, commute radius, or preferred transport.
 2. Use the persistent JSON memory as the first source list, then discover candidate organizations through public search, municipal/business directories, sector associations, and local news. These are discovery leads only, never automatic offer sources.
 3. Verify the organization and exact official HTTPS domain. Prefer the organization's own website, official municipality domain, official public association page, or a verified public company board. Do not promote a directory/social/profile URL into the registry without an official-domain check. Update the persistent JSON memory with every verified new organization or changed employment channel.
 4. Treat existing runtime fields as historical compatibility metadata. Record verified public career URLs and source evidence; do not enable scanning or modify executable allowlists during a job search.
@@ -58,7 +58,7 @@ For freshness, `lastVerifiedAt` means the organization/site evidence was checked
 
 ## 2026-11-20 - Nearby-area manual offer review
 
-The user explicitly expanded the search request to Cruz del Eje and its surroundings. The nearby pass used Capilla del Monte as an explicit search area; it did not infer a home address, commute radius, or transport preference.
+Historical public-source review example: an official careers page in Capilla del Monte had a published role. This is source evidence, not a user's location preference or a current vacancy claim.
 
 - The official Sanatorio de la Canada careers page publishes `Enfermero/a Especialista` in Capilla del Monte and lists intensive-care certification, nursing credentials, hospital experience, and an application link. The page also publishes the recruitment email `seleccion@sanatoriodelacanada.com.ar`.
 - The page was reviewed as a public official source on 2026-11-20. Its HTML did not expose a machine-readable `JobPosting`, and its linked external portal required JavaScript verification in the search environment. Therefore it was not represented as an automatic `local-web` result.
@@ -78,7 +78,7 @@ Secondary lead kept out of the catalog: `https://dametrabajo.com/aviso/carnicero
 
 ## 2026-11-30 - Cordoba and Buenos Aires careers-memory expansion
 
-The user explicitly prioritized Cordoba and Buenos Aires and requested a broad registry of companies with an official `trabaja con nosotros`, `empleo`, `carreras`, `RRHH`, or equivalent channel. The pass added 39 official employer pages and brought the persistent memory to 48 organizations. It stores only company names, localities, official URLs, employment URLs, public evidence, and verification dates.
+A public directory expansion added official employment channels in Cordoba and Buenos Aires. This describes public source coverage, not personal preferences. The pass added 39 official employer pages and brought the persistent memory to 48 organizations. It stores only company names, localities, official URLs, employment URLs, public evidence, and verification dates.
 
 - Official pages were verified for a broad mix of food and beverage, automotive, manufacturing, finance, technology, energy, retail, logistics, security, professional services, telecommunications, and wholesale organizations.
 - The catalog was not treated as an offer feed. No delegated ingestion run occurred, so this pass claims zero new job offers and persisted zero new offers.

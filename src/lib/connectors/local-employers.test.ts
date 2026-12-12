@@ -62,6 +62,7 @@ describe("conector de empleadores locales", () => {
 
   it("TC-238 derives the executable allowlist from the persistent memory catalog", () => {
     expect(localEmployerWebsiteCatalog.employers).toHaveLength(48);
+    expect(localEmployerWebsiteCatalog.lastSearch).toBeUndefined();
     expect(localEmployerWebsiteCatalog.scope.priorityRegions).toEqual(["Cordoba", "Buenos Aires"]);
     expect(localEmployerSources).toHaveLength(5);
     const expandedMemoryEntries = localEmployerWebsiteCatalog.employers.filter((employer) => employer.lastCheckedAt === "2026-11-30");
@@ -111,9 +112,20 @@ describe("conector de empleadores locales", () => {
       ...localEmployerWebsiteCatalog,
       employers: [source, { ...localEmployerWebsiteCatalog.employers[1], localities: ["Mendoza, Mendoza, Argentina"] }],
     }).success).toBe(false);
+    // Synthetic legacy audit fixture: never use a real person's run summary.
+    const legacyAudit = {
+      checkedAt: "2026-01-01T00:00:00Z",
+      areas: [localEmployerWebsiteCatalog.scope.primaryLocality],
+      officialSitesReviewed: 0, newOfficialSitesAdded: 0, automaticJobPostingsFound: 0,
+      newManualReviewOffersTracked: 0, manualReviewOffersPresentInCatalog: 0,
+      technicalRoleFamiliesUsed: [localEmployerWebsiteCatalog.technicalRoleFamilies[0]],
+      collectorResult: { connectors: 0, received: 0, valid: 0, unique: 0, failed: 0, persisted: 0 },
+      notes: "Synthetic compatibility fixture",
+    };
+    expect(localEmployerCatalogSchema.safeParse({ ...localEmployerWebsiteCatalog, lastSearch: legacyAudit }).success).toBe(true);
     expect(localEmployerCatalogSchema.safeParse({
       ...localEmployerWebsiteCatalog,
-      lastSearch: { ...localEmployerWebsiteCatalog.lastSearch, areas: ["Mendoza, Mendoza, Argentina"] },
+      lastSearch: { ...legacyAudit, areas: ["Mendoza, Mendoza, Argentina"] },
     }).success).toBe(false);
     expect(localEmployerCatalogSchema.safeParse({
       ...localEmployerWebsiteCatalog,
@@ -121,7 +133,7 @@ describe("conector de empleadores locales", () => {
     }).success).toBe(true);
     expect(localEmployerCatalogSchema.safeParse({
       ...localEmployerWebsiteCatalog,
-      lastSearch: { ...localEmployerWebsiteCatalog.lastSearch, technicalRoleFamiliesUsed: ["Cobol"] },
+      lastSearch: { ...legacyAudit, technicalRoleFamiliesUsed: ["Cobol"] },
     }).success).toBe(false);
   });
 

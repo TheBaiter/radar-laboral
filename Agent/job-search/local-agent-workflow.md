@@ -28,15 +28,15 @@ Check provider terms, API availability, limits, and allowed domains. Do not evad
 
 ## Local-area search memory
 
-- The user confirmed Cruz del Eje, Cordoba, Argentina as the locality to include in future job-search passes and later prioritized Cordoba and Buenos Aires for broader employer-page discovery. `Agent/data/local-employer-catalog.json` records those two regions as explicit priority discovery memory; this does not infer or store the user's exact home address, coordinates, commute history, or other private residence data.
-- Only when the current user's confirmed scope includes these areas, perform a relevant local-employer discovery pass. Do not impose the historical regions on other users. Respect explicit geographic and work-mode exclusions and record why any pass is omitted. Check public employers, cooperatives, mutuals, commerce, health, education, public organizations, and nearby-area options through official websites and other permitted public sources. Priority-region entries remain memory-only until the specialized agent delegates a permitted source pass and the resulting batch is validated.
+- Derive the current locality, nearby areas, region, occupation and work-mode constraints exclusively from the authorized private interview/current request. `Agent/data/local-employer-catalog.json` is reusable public employer coverage; its legacy scope fields describe the directory's coverage, never a person's preferences.
+- Perform a local-employer pass only when the confirmed scope warrants it. Respect explicit exclusions; discover new relevant employers through permitted public sources. Save private search plans and evidence in the ignored local workspace/run files, not in shared Agent/.
 - Verify the legal or public name before recording a local organization. The Mutual 22 de Septiembre is a confirmed local lead with an official site at `https://mutual22deseptiembre.net/`; check its official vacancies or public contact/application channel when the user requests a fresh search. Do not assume that a directory entry means a vacancy exists.
 - Persist only verified public job offers and technical provenance in Radar Laboral. A local employer directory, a walk-in target, or a speculative contact without an open offer is not an `oferta laboral`; report it separately as research context and never fabricate a listing.
 - Never contact an employer, submit a CV, send a message, or automate an in-person visit. Local application guidance remains outside the catalog runtime and requires an explicit user request handled outside this repository.
 
 ## Boundaries
 
-- Never read or store a CV or personal profile in this project.
+- Radar runtime never reads CVs or personal profiles. Only the external agent may read the current user's authorized private `usuario/` files or external references for personalized work; never import them into the catalog.
 - Never calculate match scores or personal reasons.
 - Never submit an application, contact an employer, or send a message.
 - Never add a scheduler or execute Apify Actors.

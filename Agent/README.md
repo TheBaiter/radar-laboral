@@ -29,6 +29,10 @@ The Agent entry documents are mandatory on every task, not optional excerpts. Hi
 - Run checks that match the change and update test_case.md.
 - In either domain, add error memory only for reusable root causes, to the active domain. Keep ordinary search evidence in ignored run/staging files, not the development test inventory.
 
+## Shared versus private memory
+
+Agent/ is tracked, reusable knowledge for all users. Never put a person's name, actual interview, personal search conditions, CV, local user-specific path or results in it. The root AGENTS.md private workspace contract defines ignored `usuario/`, which is created only on the authorized local machine. Personalized searches recover `usuario/Entrevista-laboral.md` first; user-specific corrections go to `usuario/memoria.md` or ignored run evidence. Do not open that directory for development or public-source audits. Keep separate checkouts/catalogs for separate people. No runtime user accounts are implied.
+
 ## Documentation rules
 
 - Agent-facing documentation must be English and ASCII-only.

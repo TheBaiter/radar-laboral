@@ -2,7 +2,7 @@
 
 ## When to read
 
-Read this document when the external ChatGPT/Codex operator is asked for a broad or personalized job search, especially across Latin America, or when the user challenges search coverage. This document is for external discovery and reporting. It does not add a live search feature to Radar Laboral.
+Read this document when the external ChatGPT/Codex operator is asked for a broad or personalized job search, in any confirmed geographic scope, or when the user challenges search coverage. This document is for external discovery and reporting. It does not add a live search feature to Radar Laboral.
 
 ## Owner and boundary
 
@@ -24,15 +24,15 @@ Never use the number of final recommendations as the number of market opportunit
 
 1. Read `job-search/search-profile-questionnaire.md` and the reusable private interview.
 2. Confirm geography, remote/hybrid/on-site preference, contract preference, language constraints, recency window, and whether adjacent stacks should be retained.
-3. Keep private profile facts outside Radar and Git.
+3. Keep private profile facts in authorized ignored `usuario/` memory, never the Radar runtime, catalog or Git.
 
 ### Pass 1 - broad inventory
 
 Build a search matrix before ranking results.
 
-- Geography: Argentina, Bolivia, Brazil, Chile, Colombia, Costa Rica, Ecuador, Guatemala, Mexico, Panama, Paraguay, Peru, Uruguay, and remote LATAM/global where eligibility is explicit.
-- Geography coverage is a hard gate: include the remaining LATAM buckets when relevant (Dominican Republic, El Salvador, Honduras, Nicaragua, Venezuela, Puerto Rico, Haiti, and any source-supported Caribbean market), or record why the source is unavailable. Do not silently equate a few remote-LATAM boards with all Latin America.
-- Role families: Full Stack, Backend .NET/C#, Frontend React/Next, Node/TypeScript, API/integration/ERP, cloud/platform, and adjacent Java/Python roles.
+- Geography: use only the current user's confirmed country, region, city, remote eligibility or explicitly broad scope. For a regional request, enumerate relevant markets; Latin America is an example, not a default.
+- Geography coverage is a hard gate within the agreed scope. For a broad regional request, cover relevant constituent markets and disclose unavailable or excluded buckets. Do not equate a few regional boards with an entire region.
+- Role families: derive them from the current interview/request for any occupation. Do not use a hard-coded software stack or profession.
 - Search variants: use synonyms and neighboring technologies; do not require every CV keyword in the title or snippet.
 - Sources: start with `data/job-source-catalog.json`, then review public boards, official ATS pages, and lead-only sources according to their status rules.
 - Pagination: inspect more than the first result page where the source permits it. Record the query, source URL, timestamp, result count, and blocked or unavailable paths.
@@ -83,7 +83,7 @@ Do not stop after an arbitrary number of good matches. Stop broad discovery only
 For every subsequent run:
 
 1. Read the last persisted catalog and its latest `updatedAt`/`discoveredAt` values before discovery.
-2. Re-run every registered enabled source and the selected geography/role matrix; add new sources only after classifying them in the source registry.
+2. Use the relevant registered and newly discovered permitted sources for the selected geography/role matrix, through the agent's own tools. Never run Radar's legacy collectors.
 3. Use the delegated versioned ingestion tool to create batches. Do not hand-edit normalized records.
 4. Import the batches, read the catalog back, and compare raw, unique, new, duplicate, discarded, stale/closed, and technical-match counts with the previous run.
 5. Leave the imported technical projection in Radar. The dashboard's `Destacadas` section is a deterministic triage view led by fresh observation time; it is not personal fit scoring.
@@ -95,7 +95,7 @@ No scheduler, cron, background collector, or paid actor is created by this contr
 
 The objective is broad coverage with bounded latency, not a longer serial list of websites. Use the source registry to build three passes:
 
-1. **Fast pack:** fan out the registered runtime feeds (`remotive`, `jobicy`, `remoteok`, `himalayas`, and `getonbrd`) in parallel. Run role-family and geography variants in the same delegated execution when the source supports them.
+1. **Fast pack:** if relevant and permitted, use the external agent's tools to inspect public feeds (`remotive`, `jobicy`, `remoteok`, `himalayas`, and `getonbrd`) in parallel. Run role-family and geography variants in the same delegated execution when the source supports them.
 2. **ATS pack:** fan out only verified public Greenhouse, Lever, and Ashby boards from the registry. Keep each board bounded, preserve its board identity, and isolate failures so one slow board does not block the pack.
 3. **Review pack:** inspect `candidate-manual-review` and `lead-only` entries after the fast packs. These are not automatic sources until the official careers path, offer URL, location eligibility, and access method are verified.
 

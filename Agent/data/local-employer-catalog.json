@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "kind": "local-employer-website-catalog",
   "owner": "Radar Laboral",
-  "purpose": "Persistent memory of verified official employer websites for local job discovery.",
+  "purpose": "Reusable public directory of official employer websites and coverage; not an individual's search scope.",
   "updatedAt": "2026-11-30",
   "technicalRoleFamilies": [
     "Backend",
@@ -37,65 +37,19 @@
       "Cordoba",
       "Buenos Aires"
     ],
-    "addressPolicy": "Do not store or infer a home address, coordinates, commute radius, or transport preference."
-  },
-  "lastSearch": {
-    "checkedAt": "2026-11-30T23:03:48-03:00",
-    "areas": [
-      "Cruz del Eje, Cordoba",
-      "Capilla del Monte, Cordoba",
-      "Villa de Soto, Cordoba",
-      "Cordoba",
-      "Buenos Aires"
-    ],
-    "officialSitesReviewed": 48,
-    "newOfficialSitesAdded": 39,
-    "automaticJobPostingsFound": 0,
-    "newManualReviewOffersTracked": 0,
-    "manualReviewOffersPresentInCatalog": 1,
-    "technicalRoleFamiliesUsed": [
-      "Backend",
-      "Full Stack",
-      "React",
-      "TypeScript",
-      "ERP",
-      ".NET",
-      "API Integration",
-      "Software Engineer",
-      "Sales",
-      "Administration",
-      "Operations",
-      "Manufacturing",
-      "Logistics",
-      "Finance",
-      "Healthcare",
-      "Customer Support",
-      "Quality",
-      "Maintenance",
-      "Security",
-      "Human Resources",
-      "Data"
-    ],
-    "collectorResult": {
-      "connectors": 5,
-      "received": 0,
-      "valid": 0,
-      "unique": 0,
-      "failed": 0,
-      "persisted": 0
-    },
-    "notes": "Thirty-nine verified official employer or careers pages were added across Cordoba and Buenos Aires. No delegated ingestion run was executed, so no new job offer is claimed or persisted. The prior Sanatorio de la Canada manual role remains in the offer catalog."
+    "addressPolicy": "These fields describe public registry coverage only, not personal preferences, residence, commute radius or transport."
   },
   "operatingPolicy": {
     "beforeEveryLocalSearch": [
-      "Read this catalog before external discovery.",
-      "Open the officialUrl and employmentUrls first, then search for new official domains.",
-      "Use the listed locality and nearby-area scope only; expand it only when the user names another area."
+      "Read this catalog when relevant to the confirmed local scope.",
+      "Use relevant officialUrl and employmentUrls, then discover new official domains.",
+      "Filter against the current user's authorized private interview or explicit request; registry coverage does not define search scope."
     ],
     "afterEveryLocalSearch": [
       "Keep existing entries and update lastVerifiedAt, employmentSignal, employmentUrls, and notes when evidence changes.",
       "Add newly discovered organizations only after verifying their official HTTPS domain and locality.",
-      "Record excluded or blocked leads in the task evidence, not as official employers in this catalog."
+      "Record excluded or blocked leads in the task evidence, not as official employers in this catalog.",
+      "Store actual search queries, role preferences, results and run metrics only in ignored local files."
     ],
     "sourceRules": [
       "Use official HTTPS domains as the durable source memory.",
@@ -347,9 +301,13 @@
       "id": "coca-cola-andina",
       "name": "Coca-Cola Andina",
       "activity": "Food and beverage manufacturing",
-      "localities": ["Cordoba, Cordoba, Argentina"],
+      "localities": [
+        "Cordoba, Cordoba, Argentina"
+      ],
       "officialUrl": "https://www.koandina.com/trabaja-con-nosotros/",
-      "employmentUrls": ["https://www.koandina.com/trabaja-con-nosotros/"],
+      "employmentUrls": [
+        "https://www.koandina.com/trabaja-con-nosotros/"
+      ],
       "employmentChannel": "careers-page",
       "employmentSignal": "official-careers-page-observed",
       "discoveryStatus": "verified-official-domain",
@@ -357,15 +315,24 @@
       "lastCheckedAt": "2026-11-30",
       "verificationMethod": "official-careers-page-and-locality-review",
       "notes": "Official company page links Argentina openings to an external hiring portal; keep the company page as provenance and do not scan the external portal.",
-      "runtime": {"scanEnabled": false, "category": "food-and-beverage", "scanUrls": [], "verificationUrl": "https://www.koandina.com/trabaja-con-nosotros/"}
+      "runtime": {
+        "scanEnabled": false,
+        "category": "food-and-beverage",
+        "scanUrls": [],
+        "verificationUrl": "https://www.koandina.com/trabaja-con-nosotros/"
+      }
     },
     {
       "id": "cool-meals",
       "name": "Cool Meals",
       "activity": "Food manufacturing",
-      "localities": ["Cordoba, Cordoba, Argentina"],
+      "localities": [
+        "Cordoba, Cordoba, Argentina"
+      ],
       "officialUrl": "https://coolmeals.com.ar/empleo/",
-      "employmentUrls": ["https://coolmeals.com.ar/empleo/"],
+      "employmentUrls": [
+        "https://coolmeals.com.ar/empleo/"
+      ],
       "employmentChannel": "employment-page",
       "employmentSignal": "official-careers-page-observed",
       "discoveryStatus": "verified-official-domain",
@@ -373,15 +340,24 @@
       "lastCheckedAt": "2026-11-30",
       "verificationMethod": "official-careers-page-and-locality-review",
       "notes": "Official employment page for plant, office, and food-industry opportunities in Cordoba.",
-      "runtime": {"scanEnabled": false, "category": "food-and-beverage", "scanUrls": [], "verificationUrl": "https://coolmeals.com.ar/empleo/"}
+      "runtime": {
+        "scanEnabled": false,
+        "category": "food-and-beverage",
+        "scanUrls": [],
+        "verificationUrl": "https://coolmeals.com.ar/empleo/"
+      }
     },
     {
       "id": "centro-motor",
       "name": "Centro Motor",
       "activity": "Automotive dealership and services",
-      "localities": ["Cordoba, Cordoba, Argentina"],
+      "localities": [
+        "Cordoba, Cordoba, Argentina"
+      ],
       "officialUrl": "https://www.centromotorsa.com.ar/sumate-al-trabajo/",
-      "employmentUrls": ["https://www.centromotorsa.com.ar/sumate-al-trabajo/"],
+      "employmentUrls": [
+        "https://www.centromotorsa.com.ar/sumate-al-trabajo/"
+      ],
       "employmentChannel": "employment-form",
       "employmentSignal": "official-careers-page-observed",
       "discoveryStatus": "verified-official-domain",
@@ -389,15 +365,24 @@
       "lastCheckedAt": "2026-11-30",
       "verificationMethod": "official-careers-page-and-locality-review",
       "notes": "Official Cordoba dealership page with a work-with-us form; no vacancy is inferred from the form alone.",
-      "runtime": {"scanEnabled": false, "category": "automotive", "scanUrls": [], "verificationUrl": "https://www.centromotorsa.com.ar/sumate-al-trabajo/"}
+      "runtime": {
+        "scanEnabled": false,
+        "category": "automotive",
+        "scanUrls": [],
+        "verificationUrl": "https://www.centromotorsa.com.ar/sumate-al-trabajo/"
+      }
     },
     {
       "id": "hospital-italiano-cordoba",
       "name": "Hospital Italiano de Cordoba",
       "activity": "Healthcare and hospital services",
-      "localities": ["Cordoba, Cordoba, Argentina"],
+      "localities": [
+        "Cordoba, Cordoba, Argentina"
+      ],
       "officialUrl": "https://www.hospital-italiano.org.ar/recursos-humanos/",
-      "employmentUrls": ["https://www.hospital-italiano.org.ar/recursos-humanos/"],
+      "employmentUrls": [
+        "https://www.hospital-italiano.org.ar/recursos-humanos/"
+      ],
       "employmentChannel": "human-resources-page",
       "employmentSignal": "official-careers-page-with-active-searches",
       "discoveryStatus": "verified-official-domain",
@@ -405,15 +390,24 @@
       "lastCheckedAt": "2026-11-30",
       "verificationMethod": "official-careers-page-and-locality-review",
       "notes": "Official human-resources page exposes current searches and an external application link; keep the official page as the durable source.",
-      "runtime": {"scanEnabled": false, "category": "healthcare", "scanUrls": [], "verificationUrl": "https://www.hospital-italiano.org.ar/recursos-humanos/"}
+      "runtime": {
+        "scanEnabled": false,
+        "category": "healthcare",
+        "scanUrls": [],
+        "verificationUrl": "https://www.hospital-italiano.org.ar/recursos-humanos/"
+      }
     },
     {
       "id": "tonadita",
       "name": "Tonadita",
       "activity": "Food manufacturing and distribution",
-      "localities": ["Villa Maria, Cordoba, Argentina"],
+      "localities": [
+        "Villa Maria, Cordoba, Argentina"
+      ],
       "officialUrl": "https://www.tonadita.com/rrhh",
-      "employmentUrls": ["https://www.tonadita.com/rrhh"],
+      "employmentUrls": [
+        "https://www.tonadita.com/rrhh"
+      ],
       "employmentChannel": "human-resources-page",
       "employmentSignal": "official-careers-page-observed",
       "discoveryStatus": "verified-official-domain",
@@ -421,15 +415,24 @@
       "lastCheckedAt": "2026-11-30",
       "verificationMethod": "official-careers-page-and-locality-review",
       "notes": "Official Villa Maria page with a work-with-us channel and a public HR contact; no application data is stored here.",
-      "runtime": {"scanEnabled": false, "category": "food-and-beverage", "scanUrls": [], "verificationUrl": "https://www.tonadita.com/rrhh"}
+      "runtime": {
+        "scanEnabled": false,
+        "category": "food-and-beverage",
+        "scanUrls": [],
+        "verificationUrl": "https://www.tonadita.com/rrhh"
+      }
     },
     {
       "id": "pintecord",
       "name": "Pintecord",
       "activity": "Retail and construction supplies",
-      "localities": ["Cordoba, Cordoba, Argentina"],
+      "localities": [
+        "Cordoba, Cordoba, Argentina"
+      ],
       "officialUrl": "https://pintecord.com.ar/jobs",
-      "employmentUrls": ["https://pintecord.com.ar/jobs"],
+      "employmentUrls": [
+        "https://pintecord.com.ar/jobs"
+      ],
       "employmentChannel": "jobs-page",
       "employmentSignal": "official-careers-page-with-openings",
       "discoveryStatus": "verified-official-domain",
@@ -437,15 +440,24 @@
       "lastCheckedAt": "2026-11-30",
       "verificationMethod": "official-careers-page-and-locality-review",
       "notes": "Official jobs page with Cordoba commercial and technical openings.",
-      "runtime": {"scanEnabled": false, "category": "retail", "scanUrls": [], "verificationUrl": "https://pintecord.com.ar/jobs"}
+      "runtime": {
+        "scanEnabled": false,
+        "category": "retail",
+        "scanUrls": [],
+        "verificationUrl": "https://pintecord.com.ar/jobs"
+      }
     },
     {
       "id": "ingersoll-argentina",
       "name": "Ingersoll Argentina",
       "activity": "Industrial manufacturing",
-      "localities": ["Monte Maiz, Cordoba, Argentina"],
+      "localities": [
+        "Monte Maiz, Cordoba, Argentina"
+      ],
       "officialUrl": "https://www.ingersollarg.com.ar/la-gente",
-      "employmentUrls": ["https://www.ingersollarg.com.ar/la-gente"],
+      "employmentUrls": [
+        "https://www.ingersollarg.com.ar/la-gente"
+      ],
       "employmentChannel": "employment-form",
       "employmentSignal": "official-careers-page-observed",
       "discoveryStatus": "verified-official-domain",
@@ -453,15 +465,24 @@
       "lastCheckedAt": "2026-11-30",
       "verificationMethod": "official-careers-page-and-locality-review",
       "notes": "Official company page identifies Monte Maiz, Cordoba and provides a work-with-us form.",
-      "runtime": {"scanEnabled": false, "category": "manufacturing", "scanUrls": [], "verificationUrl": "https://www.ingersollarg.com.ar/la-gente"}
+      "runtime": {
+        "scanEnabled": false,
+        "category": "manufacturing",
+        "scanUrls": [],
+        "verificationUrl": "https://www.ingersollarg.com.ar/la-gente"
+      }
     },
     {
       "id": "forcor",
       "name": "FORCOR",
       "activity": "Automotive dealerships and services",
-      "localities": ["Cordoba, Cordoba, Argentina"],
+      "localities": [
+        "Cordoba, Cordoba, Argentina"
+      ],
       "officialUrl": "https://www.forcor.com.ar/trabaja-con-nosotros",
-      "employmentUrls": ["https://www.forcor.com.ar/trabaja-con-nosotros"],
+      "employmentUrls": [
+        "https://www.forcor.com.ar/trabaja-con-nosotros"
+      ],
       "employmentChannel": "careers-page",
       "employmentSignal": "official-careers-page-observed",
       "discoveryStatus": "verified-official-domain",
@@ -469,15 +490,24 @@
       "lastCheckedAt": "2026-11-30",
       "verificationMethod": "official-careers-page-and-locality-review",
       "notes": "Official work-with-us page lists Cordoba and other company locations.",
-      "runtime": {"scanEnabled": false, "category": "automotive", "scanUrls": [], "verificationUrl": "https://www.forcor.com.ar/trabaja-con-nosotros"}
+      "runtime": {
+        "scanEnabled": false,
+        "category": "automotive",
+        "scanUrls": [],
+        "verificationUrl": "https://www.forcor.com.ar/trabaja-con-nosotros"
+      }
     },
     {
       "id": "montaris-lucendra",
       "name": "Montaris Lucendra",
       "activity": "Financial technology and automated trading",
-      "localities": ["Cordoba, Cordoba, Argentina"],
+      "localities": [
+        "Cordoba, Cordoba, Argentina"
+      ],
       "officialUrl": "https://montaris-lucendra.com/careers/",
-      "employmentUrls": ["https://montaris-lucendra.com/careers/"],
+      "employmentUrls": [
+        "https://montaris-lucendra.com/careers/"
+      ],
       "employmentChannel": "careers-page",
       "employmentSignal": "official-careers-page-with-openings",
       "discoveryStatus": "verified-official-domain",
@@ -485,15 +515,24 @@
       "lastCheckedAt": "2026-11-30",
       "verificationMethod": "official-careers-page-and-locality-review",
       "notes": "Official careers page describes remote and Cordoba roles; preserve each published location and role status separately.",
-      "runtime": {"scanEnabled": false, "category": "technology", "scanUrls": [], "verificationUrl": "https://montaris-lucendra.com/careers/"}
+      "runtime": {
+        "scanEnabled": false,
+        "category": "technology",
+        "scanUrls": [],
+        "verificationUrl": "https://montaris-lucendra.com/careers/"
+      }
     },
     {
       "id": "ypf-guareschi-hermes",
       "name": "YPF Guareschi Hermes",
       "activity": "Energy retail and service stations",
-      "localities": ["Rio Tercero, Cordoba, Argentina"],
+      "localities": [
+        "Rio Tercero, Cordoba, Argentina"
+      ],
       "officialUrl": "https://www.ypfguareschi.com.ar/?page_id=149",
-      "employmentUrls": ["https://www.ypfguareschi.com.ar/?page_id=149"],
+      "employmentUrls": [
+        "https://www.ypfguareschi.com.ar/?page_id=149"
+      ],
       "employmentChannel": "employment-page",
       "employmentSignal": "official-careers-page-observed",
       "discoveryStatus": "verified-official-domain",
@@ -501,15 +540,24 @@
       "lastCheckedAt": "2026-11-30",
       "verificationMethod": "official-careers-page-and-locality-review",
       "notes": "Official YPF Directo Rio Tercero page with a work-with-us channel.",
-      "runtime": {"scanEnabled": false, "category": "energy", "scanUrls": [], "verificationUrl": "https://www.ypfguareschi.com.ar/?page_id=149"}
+      "runtime": {
+        "scanEnabled": false,
+        "category": "energy",
+        "scanUrls": [],
+        "verificationUrl": "https://www.ypfguareschi.com.ar/?page_id=149"
+      }
     },
     {
       "id": "porta",
       "name": "Porta Hermanos",
       "activity": "Bioethanol, spirits, vinegar, and food manufacturing",
-      "localities": ["Cordoba, Cordoba, Argentina"],
+      "localities": [
+        "Cordoba, Cordoba, Argentina"
+      ],
       "officialUrl": "https://www.porta.com.ar/contacto/",
-      "employmentUrls": ["https://www.porta.com.ar/contacto/"],
+      "employmentUrls": [
+        "https://www.porta.com.ar/contacto/"
+      ],
       "employmentChannel": "official-contact-careers-link",
       "employmentSignal": "official-careers-link-observed",
       "discoveryStatus": "verified-official-domain",
@@ -517,15 +565,25 @@
       "lastCheckedAt": "2026-11-30",
       "verificationMethod": "official-company-page-and-locality-review",
       "notes": "Official Cordoba contact page links to vacancies and CV upload; do not treat the contact form itself as a vacancy.",
-      "runtime": {"scanEnabled": false, "category": "manufacturing", "scanUrls": [], "verificationUrl": "https://www.porta.com.ar/contacto/"}
+      "runtime": {
+        "scanEnabled": false,
+        "category": "manufacturing",
+        "scanUrls": [],
+        "verificationUrl": "https://www.porta.com.ar/contacto/"
+      }
     },
     {
       "id": "naranja-x",
       "name": "Naranja X",
       "activity": "Financial technology",
-      "localities": ["Cordoba, Cordoba, Argentina", "Buenos Aires, Buenos Aires, Argentina"],
+      "localities": [
+        "Cordoba, Cordoba, Argentina",
+        "Buenos Aires, Buenos Aires, Argentina"
+      ],
       "officialUrl": "https://careers.naranjax.com/posiciones-abiertas",
-      "employmentUrls": ["https://careers.naranjax.com/posiciones-abiertas"],
+      "employmentUrls": [
+        "https://careers.naranjax.com/posiciones-abiertas"
+      ],
       "employmentChannel": "careers-portal",
       "employmentSignal": "official-careers-page-access-limited",
       "discoveryStatus": "verified-official-domain",
@@ -533,15 +591,24 @@
       "lastCheckedAt": "2026-11-30",
       "verificationMethod": "official-careers-search-result-and-location-review",
       "notes": "Official careers portal listed Cordoba and Buenos Aires roles; direct local probe returned 403, so keep it memory-only until a permitted structured path is verified.",
-      "runtime": {"scanEnabled": false, "category": "finance", "scanUrls": [], "verificationUrl": "https://careers.naranjax.com/posiciones-abiertas"}
+      "runtime": {
+        "scanEnabled": false,
+        "category": "finance",
+        "scanUrls": [],
+        "verificationUrl": "https://careers.naranjax.com/posiciones-abiertas"
+      }
     },
     {
       "id": "renault-argentina",
       "name": "Renault Argentina",
       "activity": "Automotive manufacturing and mobility",
-      "localities": ["Cordoba, Cordoba, Argentina"],
+      "localities": [
+        "Cordoba, Cordoba, Argentina"
+      ],
       "officialUrl": "https://www.renault.com.ar/trabaja-en-renault.html",
-      "employmentUrls": ["https://www.renault.com.ar/trabaja-en-renault.html"],
+      "employmentUrls": [
+        "https://www.renault.com.ar/trabaja-en-renault.html"
+      ],
       "employmentChannel": "careers-page",
       "employmentSignal": "official-careers-page-observed",
       "discoveryStatus": "verified-official-domain",
@@ -549,15 +616,25 @@
       "lastCheckedAt": "2026-11-30",
       "verificationMethod": "official-careers-page-and-company-location-review",
       "notes": "Official Argentina careers page; each vacancy must provide its own location and eligibility before import.",
-      "runtime": {"scanEnabled": false, "category": "automotive", "scanUrls": [], "verificationUrl": "https://www.renault.com.ar/trabaja-en-renault.html"}
+      "runtime": {
+        "scanEnabled": false,
+        "category": "automotive",
+        "scanUrls": [],
+        "verificationUrl": "https://www.renault.com.ar/trabaja-en-renault.html"
+      }
     },
     {
       "id": "banco-nacion",
       "name": "Banco de la Nacion Argentina",
       "activity": "Banking and financial services",
-      "localities": ["Buenos Aires, Buenos Aires, Argentina", "Cordoba, Cordoba, Argentina"],
+      "localities": [
+        "Buenos Aires, Buenos Aires, Argentina",
+        "Cordoba, Cordoba, Argentina"
+      ],
       "officialUrl": "https://www.bna.com.ar/Institucional/IngresaTuCurriculum",
-      "employmentUrls": ["https://www.bna.com.ar/Institucional/IngresaTuCurriculum"],
+      "employmentUrls": [
+        "https://www.bna.com.ar/Institucional/IngresaTuCurriculum"
+      ],
       "employmentChannel": "human-resources-page",
       "employmentSignal": "official-work-with-us-page-observed",
       "discoveryStatus": "verified-official-domain",
@@ -565,15 +642,24 @@
       "lastCheckedAt": "2026-11-30",
       "verificationMethod": "official-work-with-us-page-and-national-scope-review",
       "notes": "National employer page with official CV intake; store only the public source URL, never applicant data.",
-      "runtime": {"scanEnabled": false, "category": "finance", "scanUrls": [], "verificationUrl": "https://www.bna.com.ar/Institucional/IngresaTuCurriculum"}
+      "runtime": {
+        "scanEnabled": false,
+        "category": "finance",
+        "scanUrls": [],
+        "verificationUrl": "https://www.bna.com.ar/Institucional/IngresaTuCurriculum"
+      }
     },
     {
       "id": "montironi-fiat",
       "name": "Montironi Fiat",
       "activity": "Automotive dealership and services",
-      "localities": ["Cordoba, Cordoba, Argentina"],
+      "localities": [
+        "Cordoba, Cordoba, Argentina"
+      ],
       "officialUrl": "https://www.montironifiat.com.ar/quienes_somos/",
-      "employmentUrls": ["https://www.montironifiat.com.ar/quienes_somos/"],
+      "employmentUrls": [
+        "https://www.montironifiat.com.ar/quienes_somos/"
+      ],
       "employmentChannel": "official-company-careers-form",
       "employmentSignal": "official-work-with-us-form-observed",
       "discoveryStatus": "verified-official-domain",
@@ -581,15 +667,24 @@
       "lastCheckedAt": "2026-11-30",
       "verificationMethod": "official-company-page-and-locality-review",
       "notes": "Official company page contains the Trabaja con nosotros form and lists Cordoba operations.",
-      "runtime": {"scanEnabled": false, "category": "automotive", "scanUrls": [], "verificationUrl": "https://www.montironifiat.com.ar/quienes_somos/"}
+      "runtime": {
+        "scanEnabled": false,
+        "category": "automotive",
+        "scanUrls": [],
+        "verificationUrl": "https://www.montironifiat.com.ar/quienes_somos/"
+      }
     },
     {
       "id": "bancor",
       "name": "Bancor",
       "activity": "Banking and financial services",
-      "localities": ["Cordoba, Cordoba, Argentina"],
+      "localities": [
+        "Cordoba, Cordoba, Argentina"
+      ],
       "officialUrl": "https://www.bancor.com.ar/institucional/sumate-a-nuestro-equipo",
-      "employmentUrls": ["https://www.bancor.com.ar/institucional/sumate-a-nuestro-equipo"],
+      "employmentUrls": [
+        "https://www.bancor.com.ar/institucional/sumate-a-nuestro-equipo"
+      ],
       "employmentChannel": "careers-page",
       "employmentSignal": "official-careers-page-observed",
       "discoveryStatus": "verified-official-domain",
@@ -597,15 +692,25 @@
       "lastCheckedAt": "2026-11-30",
       "verificationMethod": "official-careers-page-and-locality-review",
       "notes": "Official Cordoba bank careers page with active-search and talent-base language.",
-      "runtime": {"scanEnabled": false, "category": "finance", "scanUrls": [], "verificationUrl": "https://www.bancor.com.ar/institucional/sumate-a-nuestro-equipo"}
+      "runtime": {
+        "scanEnabled": false,
+        "category": "finance",
+        "scanUrls": [],
+        "verificationUrl": "https://www.bancor.com.ar/institucional/sumate-a-nuestro-equipo"
+      }
     },
     {
       "id": "dcs",
       "name": "DCS S.A.",
       "activity": "Networks, cybersecurity, and infrastructure services",
-      "localities": ["Cordoba, Cordoba, Argentina", "Buenos Aires, Buenos Aires, Argentina"],
+      "localities": [
+        "Cordoba, Cordoba, Argentina",
+        "Buenos Aires, Buenos Aires, Argentina"
+      ],
       "officialUrl": "https://dcssa.com.ar/carreras.html",
-      "employmentUrls": ["https://dcssa.com.ar/carreras.html"],
+      "employmentUrls": [
+        "https://dcssa.com.ar/carreras.html"
+      ],
       "employmentChannel": "careers-page",
       "employmentSignal": "official-careers-page-with-openings",
       "discoveryStatus": "verified-official-domain",
@@ -613,15 +718,24 @@
       "lastCheckedAt": "2026-11-30",
       "verificationMethod": "official-careers-page-and-location-review",
       "notes": "Official careers page lists Cordoba and CABA positions in technical and commercial areas.",
-      "runtime": {"scanEnabled": false, "category": "technology", "scanUrls": [], "verificationUrl": "https://dcssa.com.ar/carreras.html"}
+      "runtime": {
+        "scanEnabled": false,
+        "category": "technology",
+        "scanUrls": [],
+        "verificationUrl": "https://dcssa.com.ar/carreras.html"
+      }
     },
     {
       "id": "plastimil",
       "name": "Plastimil",
       "activity": "Flexible packaging manufacturing",
-      "localities": ["Villa Allende, Cordoba, Argentina"],
+      "localities": [
+        "Villa Allende, Cordoba, Argentina"
+      ],
       "officialUrl": "https://www.plastimil.com.ar/trabaja-con-nosotros",
-      "employmentUrls": ["https://www.plastimil.com.ar/trabaja-con-nosotros"],
+      "employmentUrls": [
+        "https://www.plastimil.com.ar/trabaja-con-nosotros"
+      ],
       "employmentChannel": "employment-form",
       "employmentSignal": "official-careers-page-observed",
       "discoveryStatus": "verified-official-domain",
@@ -629,15 +743,24 @@
       "lastCheckedAt": "2026-11-30",
       "verificationMethod": "official-careers-page-and-locality-review",
       "notes": "Official Villa Allende page accepts plant, administration, sales, purchasing, and HR profiles.",
-      "runtime": {"scanEnabled": false, "category": "manufacturing", "scanUrls": [], "verificationUrl": "https://www.plastimil.com.ar/trabaja-con-nosotros"}
+      "runtime": {
+        "scanEnabled": false,
+        "category": "manufacturing",
+        "scanUrls": [],
+        "verificationUrl": "https://www.plastimil.com.ar/trabaja-con-nosotros"
+      }
     },
     {
       "id": "pscorp",
       "name": "PSCORP Seguridad Privada",
       "activity": "Private security services",
-      "localities": ["Cordoba, Cordoba, Argentina"],
+      "localities": [
+        "Cordoba, Cordoba, Argentina"
+      ],
       "officialUrl": "https://ps-corp.com.ar/trabaja-con-nosotros/",
-      "employmentUrls": ["https://ps-corp.com.ar/trabaja-con-nosotros/"],
+      "employmentUrls": [
+        "https://ps-corp.com.ar/trabaja-con-nosotros/"
+      ],
       "employmentChannel": "employment-form",
       "employmentSignal": "official-careers-page-observed",
       "discoveryStatus": "verified-official-domain",
@@ -645,15 +768,24 @@
       "lastCheckedAt": "2026-11-30",
       "verificationMethod": "official-careers-page-and-locality-review",
       "notes": "Official Cordoba work-with-us page with a CV form; it is a channel, not a published vacancy.",
-      "runtime": {"scanEnabled": false, "category": "security", "scanUrls": [], "verificationUrl": "https://ps-corp.com.ar/trabaja-con-nosotros/"}
+      "runtime": {
+        "scanEnabled": false,
+        "category": "security",
+        "scanUrls": [],
+        "verificationUrl": "https://ps-corp.com.ar/trabaja-con-nosotros/"
+      }
     },
     {
       "id": "guabi-cordoba",
       "name": "Guabi Cordoba",
       "activity": "Internet and technical services",
-      "localities": ["Cordoba, Cordoba, Argentina"],
+      "localities": [
+        "Cordoba, Cordoba, Argentina"
+      ],
       "officialUrl": "https://www.guabi.com.ar/rrhh",
-      "employmentUrls": ["https://www.guabi.com.ar/rrhh"],
+      "employmentUrls": [
+        "https://www.guabi.com.ar/rrhh"
+      ],
       "employmentChannel": "human-resources-page",
       "employmentSignal": "official-careers-page-with-openings",
       "discoveryStatus": "verified-official-domain",
@@ -661,15 +793,25 @@
       "lastCheckedAt": "2026-11-30",
       "verificationMethod": "official-careers-page-and-locality-review",
       "notes": "Official Cordoba HR page lists customer-service, administration, and technical roles.",
-      "runtime": {"scanEnabled": false, "category": "telecommunications", "scanUrls": [], "verificationUrl": "https://www.guabi.com.ar/rrhh"}
+      "runtime": {
+        "scanEnabled": false,
+        "category": "telecommunications",
+        "scanUrls": [],
+        "verificationUrl": "https://www.guabi.com.ar/rrhh"
+      }
     },
     {
       "id": "siccba",
       "name": "SICCBA",
       "activity": "Distribution and local services",
-      "localities": ["Cordoba, Cordoba, Argentina", "Hernando, Cordoba, Argentina"],
+      "localities": [
+        "Cordoba, Cordoba, Argentina",
+        "Hernando, Cordoba, Argentina"
+      ],
       "officialUrl": "https://siccba.com.ar/trabaja-con-nosotros/",
-      "employmentUrls": ["https://siccba.com.ar/trabaja-con-nosotros/"],
+      "employmentUrls": [
+        "https://siccba.com.ar/trabaja-con-nosotros/"
+      ],
       "employmentChannel": "employment-form",
       "employmentSignal": "official-work-with-us-form-observed",
       "discoveryStatus": "verified-official-domain",
@@ -677,15 +819,24 @@
       "lastCheckedAt": "2026-11-30",
       "verificationMethod": "official-company-page-and-location-review",
       "notes": "Official company page lists Cordoba and Hernando locations and a work-with-us form.",
-      "runtime": {"scanEnabled": false, "category": "wholesale", "scanUrls": [], "verificationUrl": "https://siccba.com.ar/trabaja-con-nosotros/"}
+      "runtime": {
+        "scanEnabled": false,
+        "category": "wholesale",
+        "scanUrls": [],
+        "verificationUrl": "https://siccba.com.ar/trabaja-con-nosotros/"
+      }
     },
     {
       "id": "proma-argentina",
       "name": "PROMA Argentina",
       "activity": "Automotive components manufacturing",
-      "localities": ["Cordoba, Cordoba, Argentina"],
+      "localities": [
+        "Cordoba, Cordoba, Argentina"
+      ],
       "officialUrl": "https://promaargentina.com.ar/",
-      "employmentUrls": ["https://promaargentina.com.ar/"],
+      "employmentUrls": [
+        "https://promaargentina.com.ar/"
+      ],
       "employmentChannel": "official-site-careers-contact",
       "employmentSignal": "official-work-with-us-channel-observed",
       "discoveryStatus": "verified-official-domain",
@@ -693,15 +844,25 @@
       "lastCheckedAt": "2026-11-30",
       "verificationMethod": "official-company-page-and-locality-review",
       "notes": "Official Cordoba site publishes a human-resources work-with-us channel; no vacancy is fabricated from the contact alone.",
-      "runtime": {"scanEnabled": false, "category": "automotive", "scanUrls": [], "verificationUrl": "https://promaargentina.com.ar/"}
+      "runtime": {
+        "scanEnabled": false,
+        "category": "automotive",
+        "scanUrls": [],
+        "verificationUrl": "https://promaargentina.com.ar/"
+      }
     },
     {
       "id": "arcor",
       "name": "Grupo Arcor",
       "activity": "Food, packaging, and agribusiness manufacturing",
-      "localities": ["Cordoba, Cordoba, Argentina", "Buenos Aires, Buenos Aires, Argentina"],
+      "localities": [
+        "Cordoba, Cordoba, Argentina",
+        "Buenos Aires, Buenos Aires, Argentina"
+      ],
       "officialUrl": "https://www.arcor.com/es/rrhh-busquedas-argentina",
-      "employmentUrls": ["https://www.arcor.com/es/rrhh-busquedas-argentina"],
+      "employmentUrls": [
+        "https://www.arcor.com/es/rrhh-busquedas-argentina"
+      ],
       "employmentChannel": "careers-page",
       "employmentSignal": "official-careers-page-with-national-openings",
       "discoveryStatus": "verified-official-domain",
@@ -709,15 +870,24 @@
       "lastCheckedAt": "2026-11-30",
       "verificationMethod": "official-careers-page-and-plant-location-review",
       "notes": "Official Argentina careers page covers multiple businesses and plants, including Cordoba and Buenos Aires locations.",
-      "runtime": {"scanEnabled": false, "category": "manufacturing", "scanUrls": [], "verificationUrl": "https://www.arcor.com/es/rrhh-busquedas-argentina"}
+      "runtime": {
+        "scanEnabled": false,
+        "category": "manufacturing",
+        "scanUrls": [],
+        "verificationUrl": "https://www.arcor.com/es/rrhh-busquedas-argentina"
+      }
     },
     {
       "id": "stellantis-cordoba",
       "name": "Stellantis Cordoba",
       "activity": "Automotive manufacturing",
-      "localities": ["Cordoba, Cordoba, Argentina"],
+      "localities": [
+        "Cordoba, Cordoba, Argentina"
+      ],
       "officialUrl": "https://careers.stellantis.com/es/en-donde-nos-encontramos/latam-careers-home/",
-      "employmentUrls": ["https://careers.stellantis.com/es/en-donde-nos-encontramos/latam-careers-home/"],
+      "employmentUrls": [
+        "https://careers.stellantis.com/es/en-donde-nos-encontramos/latam-careers-home/"
+      ],
       "employmentChannel": "careers-portal",
       "employmentSignal": "official-careers-page-with-cordoba-location",
       "discoveryStatus": "verified-official-domain",
@@ -725,15 +895,25 @@
       "lastCheckedAt": "2026-11-30",
       "verificationMethod": "official-careers-page-and-location-review",
       "notes": "Official Stellantis careers page identifies Cordoba as an Argentina location; keep role-level location checks mandatory.",
-      "runtime": {"scanEnabled": false, "category": "automotive", "scanUrls": [], "verificationUrl": "https://careers.stellantis.com/es/en-donde-nos-encontramos/latam-careers-home/"}
+      "runtime": {
+        "scanEnabled": false,
+        "category": "automotive",
+        "scanUrls": [],
+        "verificationUrl": "https://careers.stellantis.com/es/en-donde-nos-encontramos/latam-careers-home/"
+      }
     },
     {
       "id": "vitopel-argentina",
       "name": "Vitopel Argentina",
       "activity": "Industrial films manufacturing",
-      "localities": ["Villa del Totoral, Cordoba, Argentina", "Buenos Aires, Buenos Aires, Argentina"],
+      "localities": [
+        "Villa del Totoral, Cordoba, Argentina",
+        "Buenos Aires, Buenos Aires, Argentina"
+      ],
       "officialUrl": "https://www.vitopelargentina.com/empleos/",
-      "employmentUrls": ["https://www.vitopelargentina.com/empleos/"],
+      "employmentUrls": [
+        "https://www.vitopelargentina.com/empleos/"
+      ],
       "employmentChannel": "jobs-page",
       "employmentSignal": "official-jobs-page-with-openings",
       "discoveryStatus": "verified-official-domain",
@@ -741,15 +921,24 @@
       "lastCheckedAt": "2026-11-30",
       "verificationMethod": "official-jobs-page-and-location-review",
       "notes": "Official jobs page lists Villa del Totoral plant roles and a Buenos Aires commercial office.",
-      "runtime": {"scanEnabled": false, "category": "manufacturing", "scanUrls": [], "verificationUrl": "https://www.vitopelargentina.com/empleos/"}
+      "runtime": {
+        "scanEnabled": false,
+        "category": "manufacturing",
+        "scanUrls": [],
+        "verificationUrl": "https://www.vitopelargentina.com/empleos/"
+      }
     },
     {
       "id": "fudo",
       "name": "Fudo",
       "activity": "Restaurant software and technology",
-      "localities": ["Buenos Aires, Buenos Aires, Argentina"],
+      "localities": [
+        "Buenos Aires, Buenos Aires, Argentina"
+      ],
       "officialUrl": "https://fu.do/es-ar/trabaja-con-nosotros/",
-      "employmentUrls": ["https://fu.do/es-ar/trabaja-con-nosotros/"],
+      "employmentUrls": [
+        "https://fu.do/es-ar/trabaja-con-nosotros/"
+      ],
       "employmentChannel": "careers-page",
       "employmentSignal": "official-careers-page-with-openings",
       "discoveryStatus": "verified-official-domain",
@@ -757,15 +946,24 @@
       "lastCheckedAt": "2026-11-30",
       "verificationMethod": "official-careers-page-and-location-review",
       "notes": "Official page lists CABA hybrid engineering, data, finance, and support roles.",
-      "runtime": {"scanEnabled": false, "category": "technology", "scanUrls": [], "verificationUrl": "https://fu.do/es-ar/trabaja-con-nosotros/"}
+      "runtime": {
+        "scanEnabled": false,
+        "category": "technology",
+        "scanUrls": [],
+        "verificationUrl": "https://fu.do/es-ar/trabaja-con-nosotros/"
+      }
     },
     {
       "id": "noly",
       "name": "Noly",
       "activity": "Food manufacturing",
-      "localities": ["Caseros, Buenos Aires, Argentina"],
+      "localities": [
+        "Caseros, Buenos Aires, Argentina"
+      ],
       "officialUrl": "https://noly.com.ar/postulaciones/",
-      "employmentUrls": ["https://noly.com.ar/postulaciones/"],
+      "employmentUrls": [
+        "https://noly.com.ar/postulaciones/"
+      ],
       "employmentChannel": "employment-page",
       "employmentSignal": "official-work-with-us-page-observed",
       "discoveryStatus": "verified-official-domain",
@@ -773,15 +971,24 @@
       "lastCheckedAt": "2026-11-30",
       "verificationMethod": "official-careers-page-and-locality-review",
       "notes": "Official Caseros page invites candidates to join the company and preserves the public origin URL.",
-      "runtime": {"scanEnabled": false, "category": "food-and-beverage", "scanUrls": [], "verificationUrl": "https://noly.com.ar/postulaciones/"}
+      "runtime": {
+        "scanEnabled": false,
+        "category": "food-and-beverage",
+        "scanUrls": [],
+        "verificationUrl": "https://noly.com.ar/postulaciones/"
+      }
     },
     {
       "id": "danaide",
       "name": "Danaide",
       "activity": "Professional services",
-      "localities": ["Buenos Aires, Buenos Aires, Argentina"],
+      "localities": [
+        "Buenos Aires, Buenos Aires, Argentina"
+      ],
       "officialUrl": "https://danaide.com.ar/es/sumate-a-nuestro-equipo/",
-      "employmentUrls": ["https://danaide.com.ar/es/sumate-a-nuestro-equipo/"],
+      "employmentUrls": [
+        "https://danaide.com.ar/es/sumate-a-nuestro-equipo/"
+      ],
       "employmentChannel": "careers-page",
       "employmentSignal": "official-careers-page-with-hiring-portal",
       "discoveryStatus": "verified-official-domain",
@@ -789,15 +996,24 @@
       "lastCheckedAt": "2026-11-30",
       "verificationMethod": "official-careers-page-and-location-review",
       "notes": "Official CABA page links to the company's hiring portal; do not treat the external portal as an unverified employer.",
-      "runtime": {"scanEnabled": false, "category": "professional-services", "scanUrls": [], "verificationUrl": "https://danaide.com.ar/es/sumate-a-nuestro-equipo/"}
+      "runtime": {
+        "scanEnabled": false,
+        "category": "professional-services",
+        "scanUrls": [],
+        "verificationUrl": "https://danaide.com.ar/es/sumate-a-nuestro-equipo/"
+      }
     },
     {
       "id": "adcap",
       "name": "Adcap",
       "activity": "Financial services and capital markets",
-      "localities": ["Buenos Aires, Buenos Aires, Argentina"],
+      "localities": [
+        "Buenos Aires, Buenos Aires, Argentina"
+      ],
       "officialUrl": "https://www.ad-cap.com.ar/carreras/busquedas",
-      "employmentUrls": ["https://www.ad-cap.com.ar/carreras/busquedas"],
+      "employmentUrls": [
+        "https://www.ad-cap.com.ar/carreras/busquedas"
+      ],
       "employmentChannel": "careers-page",
       "employmentSignal": "official-careers-page-with-openings",
       "discoveryStatus": "verified-official-domain",
@@ -805,15 +1021,24 @@
       "lastCheckedAt": "2026-11-30",
       "verificationMethod": "official-careers-page-and-location-review",
       "notes": "Official careers page lists Buenos Aires finance, technology, sales, and internship roles.",
-      "runtime": {"scanEnabled": false, "category": "finance", "scanUrls": [], "verificationUrl": "https://www.ad-cap.com.ar/carreras/busquedas"}
+      "runtime": {
+        "scanEnabled": false,
+        "category": "finance",
+        "scanUrls": [],
+        "verificationUrl": "https://www.ad-cap.com.ar/carreras/busquedas"
+      }
     },
     {
       "id": "berkley-argentina",
       "name": "Berkley Argentina",
       "activity": "Insurance and financial services",
-      "localities": ["Buenos Aires, Buenos Aires, Argentina"],
+      "localities": [
+        "Buenos Aires, Buenos Aires, Argentina"
+      ],
       "officialUrl": "https://www.berkley.com.ar/rrhh",
-      "employmentUrls": ["https://www.berkley.com.ar/rrhh"],
+      "employmentUrls": [
+        "https://www.berkley.com.ar/rrhh"
+      ],
       "employmentChannel": "human-resources-page",
       "employmentSignal": "official-work-with-us-channel-observed",
       "discoveryStatus": "verified-official-domain",
@@ -821,15 +1046,24 @@
       "lastCheckedAt": "2026-11-30",
       "verificationMethod": "official-human-resources-page-and-location-review",
       "notes": "Official Argentina HR page accepts public CV references; keep the page URL only.",
-      "runtime": {"scanEnabled": false, "category": "finance", "scanUrls": [], "verificationUrl": "https://www.berkley.com.ar/rrhh"}
+      "runtime": {
+        "scanEnabled": false,
+        "category": "finance",
+        "scanUrls": [],
+        "verificationUrl": "https://www.berkley.com.ar/rrhh"
+      }
     },
     {
       "id": "byma",
       "name": "BYMA",
       "activity": "Capital markets and financial infrastructure",
-      "localities": ["Buenos Aires, Buenos Aires, Argentina"],
+      "localities": [
+        "Buenos Aires, Buenos Aires, Argentina"
+      ],
       "officialUrl": "https://empleos.byma.com.ar/",
-      "employmentUrls": ["https://empleos.byma.com.ar/"],
+      "employmentUrls": [
+        "https://empleos.byma.com.ar/"
+      ],
       "employmentChannel": "careers-portal",
       "employmentSignal": "official-employment-portal-with-openings",
       "discoveryStatus": "verified-official-domain",
@@ -837,15 +1071,24 @@
       "lastCheckedAt": "2026-11-30",
       "verificationMethod": "official-employment-portal-and-location-review",
       "notes": "Official BYMA employment portal with Buenos Aires hybrid roles.",
-      "runtime": {"scanEnabled": false, "category": "finance", "scanUrls": [], "verificationUrl": "https://empleos.byma.com.ar/"}
+      "runtime": {
+        "scanEnabled": false,
+        "category": "finance",
+        "scanUrls": [],
+        "verificationUrl": "https://empleos.byma.com.ar/"
+      }
     },
     {
       "id": "chevron-argentina",
       "name": "Chevron Argentina",
       "activity": "Energy and shared services",
-      "localities": ["Buenos Aires, Buenos Aires, Argentina"],
+      "localities": [
+        "Buenos Aires, Buenos Aires, Argentina"
+      ],
       "officialUrl": "https://careers.chevron.com/argentina",
-      "employmentUrls": ["https://careers.chevron.com/argentina"],
+      "employmentUrls": [
+        "https://careers.chevron.com/argentina"
+      ],
       "employmentChannel": "careers-page",
       "employmentSignal": "official-careers-page-with-argentina-roles",
       "discoveryStatus": "verified-official-domain",
@@ -853,15 +1096,25 @@
       "lastCheckedAt": "2026-11-30",
       "verificationMethod": "official-careers-page-and-location-review",
       "notes": "Official Argentina careers page identifies a Buenos Aires shared-services center and multiple disciplines.",
-      "runtime": {"scanEnabled": false, "category": "energy", "scanUrls": [], "verificationUrl": "https://careers.chevron.com/argentina"}
+      "runtime": {
+        "scanEnabled": false,
+        "category": "energy",
+        "scanUrls": [],
+        "verificationUrl": "https://careers.chevron.com/argentina"
+      }
     },
     {
       "id": "argentina-valores",
       "name": "Argentina Valores",
       "activity": "Capital markets and financial services",
-      "localities": ["Buenos Aires, Buenos Aires, Argentina", "Cordoba, Cordoba, Argentina"],
+      "localities": [
+        "Buenos Aires, Buenos Aires, Argentina",
+        "Cordoba, Cordoba, Argentina"
+      ],
       "officialUrl": "https://www.avsa.com.ar/trabaja-con-nosotros/",
-      "employmentUrls": ["https://www.avsa.com.ar/trabaja-con-nosotros/"],
+      "employmentUrls": [
+        "https://www.avsa.com.ar/trabaja-con-nosotros/"
+      ],
       "employmentChannel": "employment-page",
       "employmentSignal": "official-work-with-us-page-observed",
       "discoveryStatus": "verified-official-domain",
@@ -869,15 +1122,24 @@
       "lastCheckedAt": "2026-11-30",
       "verificationMethod": "official-careers-page-and-office-location-review",
       "notes": "Official page states offices in Buenos Aires and Cordoba and provides a work-with-us channel.",
-      "runtime": {"scanEnabled": false, "category": "finance", "scanUrls": [], "verificationUrl": "https://www.avsa.com.ar/trabaja-con-nosotros/"}
+      "runtime": {
+        "scanEnabled": false,
+        "category": "finance",
+        "scanUrls": [],
+        "verificationUrl": "https://www.avsa.com.ar/trabaja-con-nosotros/"
+      }
     },
     {
       "id": "gestos",
       "name": "Gestos",
       "activity": "Professional services",
-      "localities": ["Buenos Aires, Buenos Aires, Argentina"],
+      "localities": [
+        "Buenos Aires, Buenos Aires, Argentina"
+      ],
       "officialUrl": "https://gestos.com.ar/sumate-a-nuestro-equipo/",
-      "employmentUrls": ["https://gestos.com.ar/sumate-a-nuestro-equipo/"],
+      "employmentUrls": [
+        "https://gestos.com.ar/sumate-a-nuestro-equipo/"
+      ],
       "employmentChannel": "employment-form",
       "employmentSignal": "official-careers-form-observed",
       "discoveryStatus": "verified-official-domain",
@@ -885,15 +1147,24 @@
       "lastCheckedAt": "2026-11-30",
       "verificationMethod": "official-careers-page-and-location-review",
       "notes": "Official CABA page with a public application form; no application data is copied into the catalog memory.",
-      "runtime": {"scanEnabled": false, "category": "professional-services", "scanUrls": [], "verificationUrl": "https://gestos.com.ar/sumate-a-nuestro-equipo/"}
+      "runtime": {
+        "scanEnabled": false,
+        "category": "professional-services",
+        "scanUrls": [],
+        "verificationUrl": "https://gestos.com.ar/sumate-a-nuestro-equipo/"
+      }
     },
     {
       "id": "itan",
       "name": "ITAN S.A.",
       "activity": "Manufacturing and administration",
-      "localities": ["San Andres, Buenos Aires, Argentina"],
+      "localities": [
+        "San Andres, Buenos Aires, Argentina"
+      ],
       "officialUrl": "https://itan.com.ar/rrhh/",
-      "employmentUrls": ["https://itan.com.ar/rrhh/"],
+      "employmentUrls": [
+        "https://itan.com.ar/rrhh/"
+      ],
       "employmentChannel": "human-resources-form",
       "employmentSignal": "official-work-with-us-form-observed",
       "discoveryStatus": "verified-official-domain",
@@ -901,15 +1172,24 @@
       "lastCheckedAt": "2026-11-30",
       "verificationMethod": "official-human-resources-page-and-location-review",
       "notes": "Official San Andres HR page covers administration, sales, and production profiles.",
-      "runtime": {"scanEnabled": false, "category": "manufacturing", "scanUrls": [], "verificationUrl": "https://itan.com.ar/rrhh/"}
+      "runtime": {
+        "scanEnabled": false,
+        "category": "manufacturing",
+        "scanUrls": [],
+        "verificationUrl": "https://itan.com.ar/rrhh/"
+      }
     },
     {
       "id": "grupo-mercel",
       "name": "Grupo Mercel",
       "activity": "Software and technology services",
-      "localities": ["Buenos Aires, Buenos Aires, Argentina"],
+      "localities": [
+        "Buenos Aires, Buenos Aires, Argentina"
+      ],
       "officialUrl": "https://www.grupomercel.com/trabaja-con-nosotros/",
-      "employmentUrls": ["https://www.grupomercel.com/trabaja-con-nosotros/"],
+      "employmentUrls": [
+        "https://www.grupomercel.com/trabaja-con-nosotros/"
+      ],
       "employmentChannel": "careers-page",
       "employmentSignal": "official-careers-page-with-openings",
       "discoveryStatus": "verified-official-domain",
@@ -917,15 +1197,24 @@
       "lastCheckedAt": "2026-11-30",
       "verificationMethod": "official-careers-page-and-location-review",
       "notes": "Official page identifies a Buenos Aires team and active technology searches.",
-      "runtime": {"scanEnabled": false, "category": "technology", "scanUrls": [], "verificationUrl": "https://www.grupomercel.com/trabaja-con-nosotros/"}
+      "runtime": {
+        "scanEnabled": false,
+        "category": "technology",
+        "scanUrls": [],
+        "verificationUrl": "https://www.grupomercel.com/trabaja-con-nosotros/"
+      }
     },
     {
       "id": "atento-argentina",
       "name": "Atento Argentina",
       "activity": "Customer service and business process services",
-      "localities": ["Buenos Aires, Buenos Aires, Argentina"],
+      "localities": [
+        "Buenos Aires, Buenos Aires, Argentina"
+      ],
       "officialUrl": "https://atento.com/es/trabaja-con-nosotros-argentina",
-      "employmentUrls": ["https://atento.com/es/trabaja-con-nosotros-argentina"],
+      "employmentUrls": [
+        "https://atento.com/es/trabaja-con-nosotros-argentina"
+      ],
       "employmentChannel": "careers-page",
       "employmentSignal": "official-careers-page-with-vacancies",
       "discoveryStatus": "verified-official-domain",
@@ -933,15 +1222,24 @@
       "lastCheckedAt": "2026-11-30",
       "verificationMethod": "official-careers-page-and-argentina-scope-review",
       "notes": "Official Argentina work-with-us page with customer service, sales, and technical support vacancy categories.",
-      "runtime": {"scanEnabled": false, "category": "professional-services", "scanUrls": [], "verificationUrl": "https://atento.com/es/trabaja-con-nosotros-argentina"}
+      "runtime": {
+        "scanEnabled": false,
+        "category": "professional-services",
+        "scanUrls": [],
+        "verificationUrl": "https://atento.com/es/trabaja-con-nosotros-argentina"
+      }
     },
     {
       "id": "kevingston",
       "name": "Kevingston",
       "activity": "Fashion retail",
-      "localities": ["Buenos Aires, Buenos Aires, Argentina"],
+      "localities": [
+        "Buenos Aires, Buenos Aires, Argentina"
+      ],
       "officialUrl": "https://empleos.kevingston.com/home",
-      "employmentUrls": ["https://empleos.kevingston.com/home"],
+      "employmentUrls": [
+        "https://empleos.kevingston.com/home"
+      ],
       "employmentChannel": "careers-portal",
       "employmentSignal": "official-employment-portal-with-openings",
       "discoveryStatus": "verified-official-domain",
@@ -949,15 +1247,24 @@
       "lastCheckedAt": "2026-11-30",
       "verificationMethod": "official-employment-portal-and-location-review",
       "notes": "Official employment portal lists Buenos Aires retail searches.",
-      "runtime": {"scanEnabled": false, "category": "retail", "scanUrls": [], "verificationUrl": "https://empleos.kevingston.com/home"}
+      "runtime": {
+        "scanEnabled": false,
+        "category": "retail",
+        "scanUrls": [],
+        "verificationUrl": "https://empleos.kevingston.com/home"
+      }
     },
     {
       "id": "grupo-dass",
       "name": "Grupo Dass",
       "activity": "Sportswear manufacturing and retail",
-      "localities": ["Buenos Aires, Buenos Aires, Argentina"],
+      "localities": [
+        "Buenos Aires, Buenos Aires, Argentina"
+      ],
       "officialUrl": "https://grupodass.com/es/trabaja-con-nosotros/",
-      "employmentUrls": ["https://grupodass.com/es/trabaja-con-nosotros/"],
+      "employmentUrls": [
+        "https://grupodass.com/es/trabaja-con-nosotros/"
+      ],
       "employmentChannel": "careers-page",
       "employmentSignal": "official-work-with-us-page-observed",
       "discoveryStatus": "verified-official-domain",
@@ -965,7 +1272,12 @@
       "lastCheckedAt": "2026-11-30",
       "verificationMethod": "official-careers-page-and-location-review",
       "notes": "Official page includes Argentina office and store opportunities in Buenos Aires.",
-      "runtime": {"scanEnabled": false, "category": "manufacturing", "scanUrls": [], "verificationUrl": "https://grupodass.com/es/trabaja-con-nosotros/"}
+      "runtime": {
+        "scanEnabled": false,
+        "category": "manufacturing",
+        "scanUrls": [],
+        "verificationUrl": "https://grupodass.com/es/trabaja-con-nosotros/"
+      }
     }
   ]
 }

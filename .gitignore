@@ -64,6 +64,10 @@ next-env.d.ts
 # Local catalog data is user-generated and must stay on the workstation.
 /data/local/
 
+# Private external-agent user context (never tracked).
+/usuario/
+/Usuario/
+
 # Windows and editor noise
 Thumbs.db
 Desktop.ini

@@ -133,6 +133,7 @@ export const localEmployerCatalogSchema = z.object({
     priorityRegions: z.array(z.string().trim().min(2).max(120)).min(1).max(10),
     addressPolicy: z.string().trim().min(2).max(300),
   }).strict(),
+  // Legacy local run metadata may be read for compatibility; shared registry must omit it.
   lastSearch: z.object({
     checkedAt: z.string().datetime({ offset: true }),
     areas: z.array(z.string().trim().min(2).max(120)).min(1).max(20),
@@ -151,7 +152,7 @@ export const localEmployerCatalogSchema = z.object({
       persisted: z.number().int().nonnegative(),
     }).strict(),
     notes: z.string().trim().min(2).max(500),
-  }).strict(),
+  }).strict().optional(),
   operatingPolicy: z.object({
     beforeEveryLocalSearch: z.array(z.string().trim().min(2)).min(1),
     afterEveryLocalSearch: z.array(z.string().trim().min(2)).min(1),
@@ -178,13 +179,13 @@ export const localEmployerCatalogSchema = z.object({
   });
   const allowedLocalities = new Set([value.scope.primaryLocality, ...value.scope.explicitNearbyAreas].flatMap(localityKeys));
   const priorityRegions = new Set(value.scope.priorityRegions.flatMap(localityKeys));
-  value.lastSearch.areas.forEach((area, areaIndex) => {
+  value.lastSearch?.areas.forEach((area, areaIndex) => {
     const matchesScope = localityKeys(area).some((key) => allowedLocalities.has(key) || priorityRegions.has(key));
     if (!matchesScope) {
       context.addIssue({ code: z.ZodIssueCode.custom, path: ["lastSearch", "areas", areaIndex], message: "El area de busqueda debe pertenecer al alcance local explicito" });
     }
   });
-  value.lastSearch.technicalRoleFamiliesUsed.forEach((family, familyIndex) => {
+  value.lastSearch?.technicalRoleFamiliesUsed.forEach((family, familyIndex) => {
     if (!value.technicalRoleFamilies.includes(family)) {
       context.addIssue({ code: z.ZodIssueCode.custom, path: ["lastSearch", "technicalRoleFamiliesUsed", familyIndex], message: "La familia tecnica usada debe estar registrada en la memoria" });
     }
