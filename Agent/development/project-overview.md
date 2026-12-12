@@ -57,12 +57,12 @@ Keep data provenance and demo origin visible. Do not describe a demo snapshot as
 - Local cleanup uses catalog-cleanup.ts and removed-offers.ts with the existing lock/schema; catalog events now include lifecycle boundaries. Local browser/server refresh never fetches an external job source. Access need not be loopback-only, but this does not authorize exposing private user files or changing mutation safeguards.
 - The full local dependency audit/build and new cleanup integration suite are pending. Do not delete compatibility code merely to reduce file count.
 
-## Open issue routing (2026-12-12, 17 open issues)
+## Open issue routing (2026-12-12, 3 open issues)
 
-- #41 is the implementation owner. Follow its Dec 12 scope and latest acceptance comments. #16 and #17 retain the ownership split only. Their earlier acquisition and application assumptions are superseded.
-- #39 remains relevant for safe offline import QA. Use radar save and refresh as the primary path. Remote storage checks are separate compatibility work.
-- #21, #27, #35, #36, #37 and #40 need reframing. Keep public source references, access constraints and external coverage research. Remove internal provider integration, acquisition metrics and network tests from catalog requirements.
-- #22, #24, #25, #26 and #38 are obsolete as implementation requests. Do not restore collection controls, shared runners, Actor configuration or scraping. Keep offline parsing and provenance only where required.
-- #20 and #29 remain deferred external operator work. They do not authorize applicant features in Radar.
+- #41 (P0): finish offline client QA, retire residual acquisition/remote compatibility safely. #39 import QA consolidated here.
+- #36 (P0): fresh external-agent search and repeat-search validation, with actual CLI receipts and frontend readback. Not an engineering collector task.
+- #37 (P1): public source knowledge, verified URLs and access constraints. No internal provider integration.
 
-This is a local assessment. No issue was changed or closed.
+Closed as obsolete or outside scope: #16, #20, #22, #24, #25, #26, #29, #38, #40. Consolidated: #21, #27, #35, #39. Completed scope reconciliation: #17. Historical issue text remains available; no issue deletion. The current mission in AGENTS.md supersedes old plans.
+
+Client runtime checks remain pending for changes after 301a163; do not claim that the backlog review completed them.

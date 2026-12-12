@@ -133,6 +133,10 @@ The date is illustrative. Preview never writes. Only non-active offers with a kn
 
 Frontend access does not have to be restricted to loopback. The host/network choice is left to the user; this does not authorize publication of private files, remote catalog editing, deployment, or removal of existing mutation safeguards. The UI presents job advertisements; ignored interview/CV files remain outside the application.
 
+## Active backlog
+
+[ #41 - Client and technical QA ](https://github.com/TheBaiter/radar-laboral/issues/41), [ #36 - External live-search validation ](https://github.com/TheBaiter/radar-laboral/issues/36), and [ #37 - Public source knowledge ](https://github.com/TheBaiter/radar-laboral/issues/37) are the only active workstreams after the December 12 scope review. Closed internal acquisition and application tasks are historical. Do not reopen or duplicate them without an explicit scope change.
+
 ## Scope cleanup status
 
 The target above is the approved direction, not a claim that all legacy code has already been removed. [Issue #41](https://github.com/TheBaiter/radar-laboral/issues/41) owns the cleanup of legacy collectors, search API/UI triggers, provider SDKs and optional remote storage compatibility. Do not use these obsolete acquisition paths for new investigations. Preserve existing user data, identifiers, provenance, bookmarks, and historical metadata; remove only after dependency audit and regression tests.

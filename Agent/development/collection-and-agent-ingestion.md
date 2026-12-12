@@ -8,7 +8,7 @@ Read this document when changing connectors, collection scripts, batch validatio
 
 ## Historical data-acquisition checkpoint (2026-11-19)
 
-Primary work for this phase is the [data-first epic #35](https://github.com/TheBaiter/radar-laboral/issues/35): [#36](https://github.com/TheBaiter/radar-laboral/issues/36) establishes an observed real-source coverage baseline; [#37](https://github.com/TheBaiter/radar-laboral/issues/37) improves verified company-board registry and ATS coverage; [#38](https://github.com/TheBaiter/radar-laboral/issues/38) reuses the authorized static JobPosting parser if a source permits access.
+Historical work for that retired phase was the [data-first epic #35](https://github.com/TheBaiter/radar-laboral/issues/35): [#36](https://github.com/TheBaiter/radar-laboral/issues/36) establishes an observed real-source coverage baseline; [#37](https://github.com/TheBaiter/radar-laboral/issues/37) improves verified company-board registry and ATS coverage; [#38](https://github.com/TheBaiter/radar-laboral/issues/38) reuses the authorized static JobPosting parser if a source permits access.
 
 This checkpoint records the previous Radar-side collection phase. It remains useful as migration context and test history, but it does not override the current mandatory agent-to-tool boundary. Postulation/CV/Gmail workflows remain deliberately postponed.
 
@@ -37,28 +37,14 @@ The Radar UI and normal HTTP routes must not call external job providers. Existi
 | Multi-provider collection | `src/lib/jobs/collection.ts` | Legacy compatibility only; not the normal Radar flow. |
 | Search contract and runner | `src/lib/jobs/search-contract.ts`, `src/lib/jobs/collection-service.ts` | Legacy compatibility only; Radar must not select sources or start an external search. |
 | Batch validation | `src/lib/jobs/batch.ts` | Validate versioned envelopes and catalog fields; never invent personal evaluation. |
-| Manual CLI | `scripts/collect.ts` | Legacy compatibility only; do not extend as a Radar-side collector. |
+| Retired manual CLI | `scripts/collect.ts` | Removed in 301a163; never restore. |
 | Local manual HTTP runner | `src/lib/jobs/manual-runner.ts`, `src/app/api/collections/run/route.ts` | Legacy compatibility only; no new UI or HTTP search trigger. |
 | Local file writes | `src/lib/jobs/local-store.ts` | Idempotent persistence of offers, source links, source-run receipts, saved markers, selections, and minimal external statuses. |
 | UI projection | `src/lib/jobs/repository.ts` and Next.js | Show catalog metadata, provenance, original URLs, filters, and technical run history. |
 
-## Legacy internal collection (compatibility only)
+## Retired internal collection
 
-Use an explicit query and limit:
-
-```text
-npm run collect -- --query "Backend .NET" --limit 25
-```
-
-This command is retained for migration and regression coverage. It is not the current product flow and must not be presented as the way Radar performs ingestion. The current flow is a specialized agent calling the delegated ingestion tool, followed by an explicit Radar batch import.
-
-The versioned search contract keeps these concepts separate: `source` is the job site, `method` is API/feed, authorized scraping, or Apify, and `provider` is the executor. Current public connectors implement only `api`. LinkedIn is represented as unavailable until an authorized access path is verified. Apify is never added by the default factory and no Actor is run by this contract.
-
-The old search contract remains readable only for compatibility and tests. Do not extend it with new providers, UI triggers, or agent processing shortcuts. Any future replacement must preserve an explicit batch contract and a tested import boundary.
-
-The old settings screen and collection route are compatibility surfaces. They must not be expanded to start external searches under the current boundary. The catalog UI may filter already imported records locally.
-
-With `--output`, the command writes a versioned catalog batch for replay or inspection. It is not a personal review hand-off and must not contain private context.
+The old collect and scrape npm entry points were removed in 301a163; POST /api/collections/run returns 410. No executable discovery command is supported by Radar. Remaining runner, connector and provider code is historical compatibility pending safe retirement in #41. Use the canonical radar CLI for agent-selected inputs. Public source knowledge and actual external discovery belong to #37 and #36 respectively.
 
 ## Human-reviewed import boundary (2026-11-19)
 
@@ -70,17 +56,9 @@ Current modes are `collected` and `demo`. `agent-input` and `agent-processed` re
 
 A malformed versioned envelope must not fall back to the old jobs-only shape. A valid offer batch can persist without any AI or personal review.
 
-## Static JobPosting
+## Retired static JobPosting acquisition
 
-For a known corporate page whose terms allow automated access, set the exact hostname in private `.env.local` and run:
-
-```text
-npm run scrape:jobposting -- --url https://careers.example.com/jobs/example --output data/agent-staging/corporate.json
-```
-
-The parser is HTTPS-only, exact-host allowlisted, bounded, and does not follow redirects or bypass login, CAPTCHA, bot controls, robots, or terms. It emits a collected catalog batch. No Puppeteer or Apify is required.
-
-For the explicit local-employer pass, use the curated registry and shared collector documented in `Agent/job-search/local-employer-discovery.md`. It scans only selected official pages, keeps one source-run per employer, and records a completed zero-result run when a page has no structured `JobPosting`; the Runs UI labels that technical state as `Sin vacantes publicas`. It is not enabled by generic all-source searches.
+The old scrape:jobposting command no longer exists. A public JobPosting document may be useful to an external agent using authorized tools; Radar must not fetch it. Preserve original URL and actual observed dates, then use the normal offline import. Do not restore old employer scanning or provider routing.
 
 ## Demo and retention
 

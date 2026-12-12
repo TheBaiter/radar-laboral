@@ -90,7 +90,7 @@ This bridge is mandatory for this repository. If the skill cannot be loaded, fol
 - Do not embed an OpenAI SDK, another model-provider SDK, an LLM prompt pipeline, or an autonomous agent runtime in Radar. ChatGPT/Codex is an external operator that may use the project and its authorized tools; Radar only stores and displays the resulting catalog data.
 - Existing legacy evaluation/application fields or scripts are NOT new product requirements. Simplify/remove only with safe migrations, tests, and no user-data loss.
 - No periodic collector, cron, GitHub Actions, or Apify charges. Apify stays disabled pending separate explicit user authorization.
-- Source of truth for the current scope is [epic #16](https://github.com/TheBaiter/radar-laboral/issues/16) and its implementation contract in [#23](https://github.com/TheBaiter/radar-laboral/issues/23). Issues #1 and #15 remain historical records of the previous catalog-only boundary. Scope changes require explicit user direction; never infer them from old issues or docs.
+- Source of truth is the permanent mission at the top of this file. Active work is #41 (client and technical QA), #36 (external live-search validation) and #37 (public source knowledge). Historical closed epics and issues are not implementation authority. Scope changes require explicit user direction; never infer them from old issues or docs.
 
 ### Mandatory agent-to-tool ingestion boundary (2026-11-30)
 
@@ -134,10 +134,10 @@ Before a personalized job search, the external ChatGPT/Codex operator MUST read 
 
 **Mandatory search-run gate:** for every new job-search request, follow the installed `agent-context-foundation` skill and `Agent/job-search/agent-tool-boundary.md`: use the authorized applications, skills, and repository scripts; read the profile/search contract; consult relevant registered sources and discover additional permitted sources with the agent's own tools; isolate external access failures; explicitly select offers and use offline versioned batches; import and read back `data/local/catalog.json`; compare fresh versus existing records; and verify the app view before reporting completion. A local filter alone is never evidence of a new search.
 
-- Prior data-first collection issues (#35-#38) are historical planning context unless the user explicitly reopens Radar-side collection. Coverage work belongs to the specialized agent and delegated tool. Issue #41 is the current priority for fresh autonomous searches, coverage and verification; its automated safeguards and fresh-session validation remain open until proven.
+- Prior internal data-acquisition plans are superseded. #36 owns fresh external search, coverage and operational verification; #37 owns public source knowledge; #41 owns the offline client and its technical QA. Do not create a new issue for an already covered task. Close obsolete or superseded tasks with a reason and a pointer to the active owner.
 - Use one explicit, versioned batch contract and one tested Radar import boundary. Keep counts for received, valid, discarded, duplicate, persisted, and failed records.
 - Retire internal acquisition entry points and their dependencies after dependency/data audit and regression testing. Until removed they are prohibited in normal operation.
-- Operator/application issue #29 and CV/Gmail/Drive work are **P3 deferred**, not canceled; do not work on them until the user explicitly resumes that phase. ChatGPT and Codex do not automatically inherit each other's app/localhost access.
+- Operator/application issues #20 and #29 are closed as outside the active Radar backlog, not completed. Preserve historical guidance; resume only as an external task when explicitly requested. ChatGPT and Codex do not automatically inherit each other's app/localhost access.
 - No cron, background monitoring, paid Actors, embedded AI/SDK integration, outbound emails, application submissions, or UI-triggered external searches under this phase.
 
 ## First-read contract

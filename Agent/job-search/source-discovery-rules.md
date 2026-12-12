@@ -16,6 +16,17 @@ The registry is schema version 2. Version 2 is intentional: it makes `purpose`, 
 
 The detailed verified company-board allowlist remains in `src/lib/jobs/verified-ats-boards.ts` for compatibility and is referenced by the public ATS source entry. Do not duplicate company board slugs in this file.
 
+## External source reference notes (checked 2026-12-12)
+
+These are documentation references for the external agent, not verified employer boards, live vacancies, or permission to integrate a provider. Select relevant sources only; confirm the employer and offer during the actual search.
+
+- SmartRecruiters: official [Posting API list](https://developers.smartrecruiters.com/reference/v1listpostings) and [authentication guide](https://developers.smartrecruiters.com/docs/authentication). Public posting reads are documented; use an employer identifier verified from its official careers page, explicit destination=PUBLIC, bounded limit (maximum 100) and offset. The documented q, country, region, city, locationType and releasedAfter parameters may help scope discovery. Never use internal destinations or credentials for private postings. The [2026-11-16 change](https://developers.smartrecruiters.com/changelog/scheduled-auto-unpublish-date) documents an optional scheduledUnpublishDate on public list/detail results; when present and applicable it can inform expiresAt, not a guessed deadline. No specific company board or vacancy was checked in this documentation audit.
+- LinkedIn: [official prohibited software guidance](https://www.linkedin.com/help/linkedin/answer/a1341387?lang=es) explicitly restricts scraping and automated activity. Keep as manual/authorized discovery reference only, not a scraper or automatic agent browsing target; prefer original employer careers links and respect access restrictions.
+- Apify: [official Store pricing guidance](https://docs.apify.com/actors/store) describes per-Actor charges and possible separate platform costs. Reference only. No execution, account access, credits or integration is authorized by Radar.
+- Greenhouse, Lever, Ashby and corporate JobPosting: existing public templates in the registry are leads; verify each employer and applicability. Do not restore the removed collector.
+
+Track verified source improvements in #37, external search outcomes in #36, and client defects in #41. The registry remains unchanged until a specific source entry meets its schema and evidence requirements.
+
 ## Status meanings
 
 - `existing-runtime-source`: a historical registry label for a known feed; reference knowledge only. It never authorizes a Radar runtime connector.
@@ -77,7 +88,7 @@ Start an identified run in the existing ignored `data/agent-runs/` and/or `data/
 
 Each captured observation must receive a disposition: pending verification/processing, selected for import, duplicate, excluded with reason, unverified lead, or failed with reason. Keep distinct counts so a failed conversion, interruption or duplicate-heavy pass cannot silently discard observations. Reuse the existing batch and import contracts; do not invent unsupported fields inside the catalog. Save pending/unverified evidence separately in the ignored run/staging artifact, never label it a verified vacancy.
 
-If work is interrupted, the next authorized run can inspect the saved checkpoint, process pending observations, and revalidate stale offers before claiming current availability. Resume only with actual saved evidence, not reconstructed memory. Where local staging is inaccessible, provide a real permitted export or a recoverable set of links and diagnostics in the available host; distinguish that from local catalog persistence. If nothing can be saved, disclose the exact limitation and keep the task PARTIAL. The external-tool checkpoint and run manifest implementation is tracked in #41; these instructions do not assert a new command already exists.
+If work is interrupted, the next authorized run can inspect the saved checkpoint, process pending observations, and revalidate stale offers before claiming current availability. Resume only with actual saved evidence, not reconstructed memory. Where local staging is inaccessible, provide a real permitted export or a recoverable set of links and diagnostics in the available host; distinguish that from local catalog persistence. If nothing can be saved, disclose the exact limitation and keep the task PARTIAL. External-tool checkpoint/coverage validation belongs to #36; do not add an orchestration engine to Radar; these instructions do not assert a new command already exists.
 
 ### Verify current availability and distinguish novelty
 
@@ -108,7 +119,7 @@ Provide actual links, saved artifact paths (only when observed), import/read-bac
 
 ### Regression gate
 
-Issue #41 tracks executable coverage/freshness validation and canonical import local verification. The operating manual is mandatory now; an automated external-tool manifest and fresh-agent execution are not proven by documentation alone. Before closing #41, test a fresh session with a short natural-language request and a ready profile; a sparse pass with unvisited relevant sources; a historical-only input; a previous catalog with A open, B closed, C inaccessible, and newly discovered D open; duplicate D, an unknown baseline, and an unchanged reimport. The expected verified new result is D, A is reverified, B is closed, and C is unverified. A missing live observation cannot be replaced by an import timestamp. Test against real permitted sources separately. Do not claim runtime or persistence success without observed evidence.
+Issue #36 tracks fresh-agent coverage/freshness validation; #41 tracks canonical client import verification. The operating manual is mandatory now; an automated external-tool manifest and fresh-agent execution are not proven by documentation alone. Before closing #36, test a fresh session with a short natural-language request and a ready profile; a sparse pass with unvisited relevant sources; a historical-only input; a previous catalog with A open, B closed, C inaccessible, and newly discovered D open; duplicate D, an unknown baseline, and an unchanged reimport. The expected verified new result is D, A is reverified, B is closed, and C is unverified. A missing live observation cannot be replaced by an import timestamp. Test against real permitted sources separately. Do not claim runtime or persistence success without observed evidence.
 
 ## Tagging contract
 

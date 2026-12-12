@@ -1,5 +1,9 @@
 # Test Case Inventory
 
+## 2026-12-12 - Backlog scope reconciliation
+
+Documentation and issue maintenance only. 17 open issues reviewed; 14 closed with individual reasons and original descriptions retained, three active issues rewritten with bounded acceptance and historical descriptions. No real catalog access, remote data migration, application, or provider execution. Official SmartRecruiters/LinkedIn/Apify documentation checked and reference-only notes added; no specific vacancy or employer board verified. No registry/schema/runtime/dependency change. GitHub DNS prevents local checkout; local hooks/full suite and fresh-agent search not executed. Remote state and changed text verified separately. #41, #36 and #37 remain open for actual implementation/verification.
+
 ## 2026-12-12 - Explicit catalog cleanup and timed local refresh
 
 - Owner: Radar Laboral; reuse the existing local store, lock, lifecycle, CLI and event stream. No external requests, model SDK, dependency changes, automatic deletion, remote migration or real catalog operations. Frontend loopback-only restriction not required by user.
