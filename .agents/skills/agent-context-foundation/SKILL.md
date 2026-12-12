@@ -23,7 +23,7 @@ For agent-context maintenance, correct the actual source of conflicting, stale, 
 
 ## 3. Learn during work
 
-On a meaningful mistake, including a user-discovered correction, immediately create or update one short Markdown file per cause in the active domain's `pending/` folder and one line in `pending/INDEX.md`. **Every pending requires a verified link to a real owning issue**: reuse a matching issue or create one when authorized, never invent a number. Record symptom/evidence, cause if known, status, owner, last review and next concrete check. If issue access or safe publication is blocked, preserve a private task note outside the formal pending queue and report the traceability blocker; link it before promotion. Skip harmless retries and never publish private details. See `references/modules/error-memory.md` for the layout.
+**Classify before recording:** planned features, improvements and ordinary unfinished implementation belong only in their owning issue. Reserve `pending/` for meaningful errors or concrete missing required verification, not a second backlog. On a meaningful mistake, including a user-discovered correction, immediately capture it in the active domain's pending memory. Reuse an existing file for the same cause or shared acceptance workflow; preserve distinct checks. Create one short Markdown file and one index row only when no existing pending covers it. **Every pending requires a verified link to a real owning issue**: reuse a matching issue or create one when authorized, never invent a number. Record symptom/evidence, cause if known, status, owner, last review and next concrete check. If issue access or safe publication is blocked, preserve a private task note outside the formal pending queue and report the traceability blocker; link it before promotion. Skip harmless retries and never publish private details. See `references/modules/error-memory.md` for the layout.
 
 If a documented mistake recurs, check whether the earlier prevention was loaded, correct, and actually applied. Improve the existing rule or regression test rather than adding a duplicate lesson. Escalate a repeated mechanical failure to a tool only when justified by evidence.
 
@@ -43,7 +43,8 @@ Read the active pending index again; open only selected files. Review all entrie
 For each reviewed entry:
 
 - **Verified:** preserve reusable prevention in the routed error index/case, link actual task/issue/test evidence, then remove the resolved file and its pending index row.
-- **Duplicate:** merge into the canonical cause without losing unresolved evidence.
+- **Duplicate:** merge into the existing cause or acceptance workflow without losing unresolved checks.
+- **Backlog only:** confirm the owning issue retains the action and evidence, then remove the duplicate pending file and row; do not mark the work complete.
 - **Superseded:** preserve the scope decision and historical anchor, then retire the obsolete work without calling it fixed.
 - **Open or blocked:** keep one concise file with the exact next check, evidence, issue link, owner and review date. Keep task history in its issue.
 

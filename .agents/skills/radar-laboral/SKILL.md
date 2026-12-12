@@ -97,7 +97,7 @@ In actual work use the real source observation timestamp with offset or UTC, not
 
 ## Error-memory closeout
 
-Follow the canonical lifecycle in Agent/README.md. Reconcile only the active job-search queue with the current passive-client mission; do not carry retired collector tasks forward. Open only relevant pending files; every pending and its index row must link its real owning issue. Consolidate verified reusable operational lessons, remove resolved files and index rows after preserving evidence, and keep blocked checks with their actual owner (#36 live search, #37 public source knowledge). Link technical defects to #41 and switch to development when needed. No private run data in shared memory. A passing synthetic client test does not prove a real search or interview.
+Follow the canonical lifecycle in Agent/README.md. Reconcile only the active job-search queue with the current passive-client mission; do not carry retired collector tasks forward. Keep ordinary planned work in its issue, not pending memory. Open only relevant pending files; reuse matching records and group related acceptance checks without dropping criteria. Every pending and its index row must link its real owning issue. Consolidate verified reusable operational lessons, remove resolved files and index rows after preserving evidence, and keep blocked checks with their actual owner (#36 live search, #37 public source knowledge). Link technical defects to #41 and switch to development when needed. No private run data in shared memory. A passing synthetic client test does not prove a real search or interview.
 
 ## Boundaries and validation status
 

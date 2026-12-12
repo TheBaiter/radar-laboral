@@ -11,7 +11,7 @@ Prior [CI 49035991735](https://github.com/TheBaiter/radar-laboral/actions/runs/4
 ## Next check
 
 - On the final local checkout run required privacy/Husky, conventions, lint, typecheck, unit/coverage, build and demo gates. Use synthetic catalog integration and desktop `npm run qa:visual` (1366x768); verify cleanup safeguards, concurrency and timed refresh. No real cleanup without approved preview and backup.
-- In a fresh local agent session verify actual installed skill, correct domain routing, issue-linked memory capture/closeout and ignored/untracked private workspace with synthetic fixtures.
+- In a fresh local agent session verify actual installed skill, correct domain routing, issue-linked memory capture/closeout (exclude planned work, reuse/group related checks, retire redundant backlog copies without claiming completion) and ignored/untracked private workspace with synthetic fixtures.
 - Record observed results on #41; remove this file only when both required checks pass. Operational search acceptance belongs to #36.
 
 History: [DEV-01](https://github.com/TheBaiter/radar-laboral/blob/30a6e7b7be63017da50ff17d03b0b1a1cfdd9080/Agent/development/error-memory/pending/issue-41-dev-01.md), [DEV-03](https://github.com/TheBaiter/radar-laboral/blob/30a6e7b7be63017da50ff17d03b0b1a1cfdd9080/Agent/development/error-memory/pending/issue-41-dev-03.md). DEV-02 implementation remains solely in #41; [prior record](https://github.com/TheBaiter/radar-laboral/blob/30a6e7b7be63017da50ff17d03b0b1a1cfdd9080/Agent/development/error-memory/pending/issue-41-dev-02.md).

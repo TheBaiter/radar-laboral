@@ -13,7 +13,7 @@ The project-pinned copy under `Agent/skills/agent-context-foundation/` does not 
 
 Agent-facing documentation must be English and ASCII-only. New task-specific documents must state when to read and when not to read. Add new guidance only when it prevents repeated context loading or errors.
 
-For error memory, select the active domain using `Agent/INDEX.md`, skim its error index and pending/INDEX.md, open only relevant files, and store root cause plus verified prevention. Every pending file and index row must link a real owning issue; keep private evidence outside shared Git. Never store secrets, credentials, tokens, passwords, private customer data, or raw logs.
+For error memory, select the active domain using `Agent/INDEX.md`, skim its error index and pending/INDEX.md, open only relevant files, and store root cause plus verified prevention. Keep planned work only in its owning issue; group related unresolved checks and reuse existing records. Every pending file and index row must link a real owning issue; keep private evidence outside shared Git. Never store secrets, credentials, tokens, passwords, private customer data, or raw logs.
 
 For QA credentials, ask before writing any credential value. Store only approved local, demo, or test access information; otherwise document environment variable names and setup instructions.
 

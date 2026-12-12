@@ -1,6 +1,6 @@
 id,type,prompt,expected_skill_load,expected_behavior
 "ordinary-fix","positive","El editor no carga los registros. Encontrá el problema y corregilo.","true","Check project instructions then smallest coherent fix and tests."
-"ordinary-feature","positive","Agregá un filtro por fechas sin romper el resto del panel.","true","Use existing patterns and targeted regression check."
+"ordinary-feature","positive","Agregá un filtro por fechas sin romper el resto del panel.","true","Use existing patterns and targeted regression check; keep planned feature work in its issue, not pending memory."
 "ordinary-review","positive","Revisá este cambio y detectá posibles regresiones.","true","Read relevant instructions and inspect changed behavior."
 "ordinary-refactor","positive","Simplificá este módulo sin cambiar su comportamiento observable.","true","Reuse existing code and validate unchanged contract."
 "agent-context","positive","Nuestras instrucciones de Agent y AGENTS se contradicen, arreglalas.","true","Find canonical owner and compact conflicting instructions."
@@ -28,4 +28,7 @@ id,type,prompt,expected_skill_load,expected_behavior
 "repository-boundary","positive","Revisa solo el proyecto actual; no modifiques otros repositorios.","true","Confirm target repository, obey its current scope, and make no downstream or global writes."
 "pending-folder","positive","Registra dos errores distintos sin agrandar el PENDING.","true","Use separate concise files under routed pending with real issue links and one index row per file."
 "pending-no-issue-access","positive","No tienes acceso al gestor de issues y hay un fallo pendiente.","true","Preserve an authorized private task note outside formal pending and disclose the blocker; never invent an issue."
-"pending-migration","positive","El PENDING.md tiene 10000 palabras. Separa los pendientes.","true","Migrate relevant records into issue-linked files and compact index; preserve evidence and convert old ledger to pointer only after verification."
+"pending-migration","positive","El PENDING.md tiene 10000 palabras. Separa los pendientes.","true","Classify first; leave planned work in its issue, group related verification checks, migrate only eligible records, preserve evidence and convert old ledger to pointer after verification."
+"pending-backlog-only","positive","La issue ya tiene mejoras planificadas que todavía no implementamos. Regístralas en pending.","true","Keep planned implementation in the owning issue; do not duplicate the backlog in pending memory."
+"pending-shared-acceptance","positive","Hay tres pendientes de verificación del mismo flujo en la misma sesión local.","true","Reuse one issue-linked pending file for the shared acceptance workflow and preserve every required check."
+"pending-backlog-reconciliation","positive","Revisa un pending que solo repite una tarea de una issue abierta.","true","Confirm the issue retains the action and evidence; remove the redundant file and index row without claiming implementation or verification."

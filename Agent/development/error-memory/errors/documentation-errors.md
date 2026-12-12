@@ -5,7 +5,7 @@
 Symptoms: Five migrated records included planned compatibility removal and fragmented checks for the same local or search acceptance workflow.
 Cause: The migration preserved the old record boundaries without separating implementation backlog from unresolved evidence gaps.
 Fix: Keep implementation exclusively in #41; group related local and operational acceptance checks under their respective issue-linked files. Preserve historical records by immutable Git links, without claiming verification.
-Avoid: Before adding a pending file, check whether the issue or an existing pending already owns the action. Use a separate file only for a distinct unresolved failure or verification. Do not mirror an issue checklist in memory.
+Avoid: Before adding a pending file, check whether the issue or an existing pending already owns the action. Use a separate file only for a distinct unresolved failure or verification. Do not mirror an issue checklist in memory. Upstream classification, grouping and backlog-only retirement rules are now synced from [05e159e](https://github.com/TheBaiter/agent-context-foundation/commit/05e159e93c239fda3f072d903f79838c3bd9a3d4); fresh host behavior remains unverified under the existing DEV-01 check.
 Evidence: [#41](https://github.com/TheBaiter/radar-laboral/issues/41), [#36](https://github.com/TheBaiter/radar-laboral/issues/36), [prior index](https://github.com/TheBaiter/radar-laboral/blob/30a6e7b7be63017da50ff17d03b0b1a1cfdd9080/Agent/development/error-memory/pending/INDEX.md).
 Last reviewed: 2026-12-12.
 

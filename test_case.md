@@ -1,5 +1,10 @@
 # Test Case Inventory
 
+## 2026-12-12 - Pending classification skill sync (#41)
+
+- Scope: synchronize both retained foundation packages to upstream 05e159e93c239fda3f072d903f79838c3bd9a3d4, align standing and operator guidance, preserve DOC004 and its existing acceptance check. No product source, dependencies, private data, root hooks or workflow changes. Planned work remains in #41/#36/#37; the two blocked acceptance records remain the only active Radar pending files.
+- Review: exact package Git blob parity, changed-path and pending-index checks; no independent reviewer or fresh local dependency-based checks available. No new GitHub Actions run. Prior synthetic CI evidence is unchanged. Actual fresh-host classification and operational acceptance remain unverified. Status: PARTIAL.
+
 ## 2026-12-12 - Pending memory audit (#41 / #36)
 
 - Scope: review and consolidate memory only. Five active records reduced to two blocked acceptance files; DEV-02 implementation remains in #41, DEV-03 and SEARCH-02 checks preserved in combined records. No issue or required check declared complete. Prior records retained at 30a6e7b7be63017da50ff17d03b0b1a1cfdd9080.
