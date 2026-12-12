@@ -1,17 +1,17 @@
-# SEARCH-01 - Fresh discovery, coverage and durable results
+# SEARCH-01 - End-to-end external search acceptance
 
 - Issue: [#36](https://github.com/TheBaiter/radar-laboral/issues/36)
 - Status: blocked
 - Owner: #36 / external operator
 - Last reviewed: 2026-12-12
-- Blocker: a real external-agent run with authorized local CLI/catalog access.
+- Blocker: fresh authorized operator session with access to the same local CLI/catalog.
 
-## Evidence
-
-prior narrow/historical-replay and unsaved-result reports; original logs unavailable. Existing operational contracts and CLI receipts are documented, not proof of actual behavior.
-
-[Previous ledger](https://github.com/TheBaiter/radar-laboral/blob/75dd9f9c7ef46e8a13878c343cf240b41985dc26/Agent/job-search/error-memory/PENDING.md).
+Prior reports of narrow/historical replay and unsaved results lack original logs. Current instructions and synthetic CLI tests are not proof of a real search.
 
 ## Next check
 
-run fresh permitted source queries within confirmed scope, compare baseline and pagination/coverage, capture evidence in ignored staging, execute validate/save/refresh and verify catalog readback and presentation. Repeat to verify dedupe and novelty. Keep unselected leads out, report blockers honestly; #37 owns reusable public source updates, #41 owns actual technical defects. Never invoke retired internal collectors or require a fixed geography/role.
+- Test interview recovery with synthetic confirmed criteria: no repeated questions, only missing fields, correct job-search memory and tool use.
+- Run a real permitted search with confirmed scope; compare baseline, source coverage and pagination; checkpoint selected offers in ignored staging. Execute validate/save/refresh, verify actual receipts, catalog readback and UI. Repeat to check novelty/deduplication.
+- Record actual results and blockers on #36; remove this file only when both checks pass. Reusable source improvements belong to #37; technical defects to #41. No private details in Git.
+
+History: [SEARCH-01](https://github.com/TheBaiter/radar-laboral/blob/30a6e7b7be63017da50ff17d03b0b1a1cfdd9080/Agent/job-search/error-memory/pending/issue-36-search-01.md), [SEARCH-02](https://github.com/TheBaiter/radar-laboral/blob/30a6e7b7be63017da50ff17d03b0b1a1cfdd9080/Agent/job-search/error-memory/pending/issue-36-search-02.md).

@@ -1,5 +1,11 @@
 # Test Case Inventory
 
+## 2026-12-12 - Pending memory audit (#41 / #36)
+
+- Scope: review and consolidate memory only. Five active records reduced to two blocked acceptance files; DEV-02 implementation remains in #41, DEV-03 and SEARCH-02 checks preserved in combined records. No issue or required check declared complete. Prior records retained at 30a6e7b7be63017da50ff17d03b0b1a1cfdd9080.
+- Evidence: confirmed #41/#36/#37 open, prior CI evidence in inventory, package.json still lists Apify/Supabase, retired POST route returns 410, normal catalog repository uses local storage. No external provider calls or private data access. Current change does not modify product source or installed skills.
+- Verification: readback and tree/index/link checks; fresh lint/typecheck/unit suite and independent reviewers not available in this host. Local browser/agent and actual external search acceptance remain blocked. Status: PARTIAL.
+
 ## 2026-12-12 - Foundation sync and domain pending migration (#41 / #36)
 
 - Scope: documentation, vendored skill package and memory routing only; no product source, private data, dependencies, root hook installation, workflow or provider changes. Upstream `7d6b0db2e75b7862f1f933f0e0a4184f9f4457fa`. Existing domain issue owners and immutable old ledger anchors retained. Independent subagent review unavailable in this connector host; manual read-back and tree comparison used instead.

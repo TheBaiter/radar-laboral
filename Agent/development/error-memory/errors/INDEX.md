@@ -44,6 +44,7 @@ Scope notes: Windows command execution and path handling.
 File: `documentation-errors.md`
 
 - DOC003 covers stale CLI examples, staging hints and zero-write checks.
+- DOC004 covers duplicate issue backlog and fragmented pending acceptance.
 
 Read when:
 

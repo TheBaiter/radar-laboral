@@ -1,17 +1,17 @@
-# DEV-01 - Local technical QA and desktop acceptance
+# DEV-01 - Local client and fresh-host acceptance
 
 - Issue: [#41](https://github.com/TheBaiter/radar-laboral/issues/41)
 - Status: blocked
 - Owner: #41 / development
 - Last reviewed: 2026-12-12
-- Blocker: authorized local checkout and desktop browser access.
+- Blocker: authorized local checkout, fresh agent session and desktop browser unavailable.
 
-## Evidence
-
-main CI run 49035673546 passed dependency installation, privacy (8), conventions, source synchronization, lint and typecheck; Vitest passed 235/236. TC-030 had a Windows-specific test fixture; corrected in 3d908431 without production changes. Follow-up [run 49035991735](https://github.com/TheBaiter/radar-laboral/actions/runs/49035991735) passed on Linux and Windows: 47 test files / 236 tests on each, eight synthetic privacy tests, conventions, source index check, lint/typecheck, build and demo validation; strict configured Windows coverage was 100% across all four metrics. CI covered synthetic CLI/store tests, not a real local host.
-
-[Previous ledger](https://github.com/TheBaiter/radar-laboral/blob/75dd9f9c7ef46e8a13878c343cf240b41985dc26/Agent/development/error-memory/PENDING.md).
+Prior [CI 49035991735](https://github.com/TheBaiter/radar-laboral/actions/runs/49035991735) passed 236 tests per OS, privacy (8), lint, typecheck, build, demo and configured Windows coverage. That does not establish real local acceptance. See [test_case.md](../../../../test_case.md).
 
 ## Next check
 
-Verify final local checkout with configured Husky gates and desktop 1366x768 browser smoke/visual QA using an isolated synthetic catalog. Confirm real local integration checks not established by CI; coordinate fresh host acceptance with DEV-03. Never run actual cleanup without approved preview and backup.
+- On the final local checkout run required privacy/Husky, conventions, lint, typecheck, unit/coverage, build and demo gates. Use synthetic catalog integration and desktop `npm run qa:visual` (1366x768); verify cleanup safeguards, concurrency and timed refresh. No real cleanup without approved preview and backup.
+- In a fresh local agent session verify actual installed skill, correct domain routing, issue-linked memory capture/closeout and ignored/untracked private workspace with synthetic fixtures.
+- Record observed results on #41; remove this file only when both required checks pass. Operational search acceptance belongs to #36.
+
+History: [DEV-01](https://github.com/TheBaiter/radar-laboral/blob/30a6e7b7be63017da50ff17d03b0b1a1cfdd9080/Agent/development/error-memory/pending/issue-41-dev-01.md), [DEV-03](https://github.com/TheBaiter/radar-laboral/blob/30a6e7b7be63017da50ff17d03b0b1a1cfdd9080/Agent/development/error-memory/pending/issue-41-dev-03.md). DEV-02 implementation remains solely in #41; [prior record](https://github.com/TheBaiter/radar-laboral/blob/30a6e7b7be63017da50ff17d03b0b1a1cfdd9080/Agent/development/error-memory/pending/issue-41-dev-02.md).

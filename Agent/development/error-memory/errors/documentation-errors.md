@@ -1,5 +1,14 @@
 # Documentation Error Patterns
 
+## DOC004 - Pending memory duplicated the issue backlog
+
+Symptoms: Five migrated records included planned compatibility removal and fragmented checks for the same local or search acceptance workflow.
+Cause: The migration preserved the old record boundaries without separating implementation backlog from unresolved evidence gaps.
+Fix: Keep implementation exclusively in #41; group related local and operational acceptance checks under their respective issue-linked files. Preserve historical records by immutable Git links, without claiming verification.
+Avoid: Before adding a pending file, check whether the issue or an existing pending already owns the action. Use a separate file only for a distinct unresolved failure or verification. Do not mirror an issue checklist in memory.
+Evidence: [#41](https://github.com/TheBaiter/radar-laboral/issues/41), [#36](https://github.com/TheBaiter/radar-laboral/issues/36), [prior index](https://github.com/TheBaiter/radar-laboral/blob/30a6e7b7be63017da50ff17d03b0b1a1cfdd9080/Agent/development/error-memory/pending/INDEX.md).
+Last reviewed: 2026-12-12.
+
 ## DOC003 - CLI onboarding and recovery
 
 Fixed dates in example batches age out. Use the current synthetic help example and validate it through the real subprocess. A generic path hint for malformed JSON initially obscured the syntax problem. Match hints to staging reasons and assert that failed imports and validation leave the isolated catalog absent. See TC-CLI-HELP.
