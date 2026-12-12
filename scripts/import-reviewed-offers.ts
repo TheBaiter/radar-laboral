@@ -23,7 +23,7 @@ function insideDirectory(root: string, target: string): boolean {
 }
 
 /** Strictly reads one ignored staging file; symlinks may not escape the project. */
-export async function readReviewedImportFile(inputPath: string, projectRoot: string): Promise<unknown> {
+export async function readReviewedImportFile(inputPath: string, projectRoot: string, maxBytes = MAX_INPUT_BYTES): Promise<unknown> {
   const staging = resolve(projectRoot, "data/agent-staging");
   const target = resolveProjectPath(inputPath, projectRoot);
   if (!insideDirectory(staging, target) || !target.endsWith(".json")) {
@@ -34,7 +34,7 @@ export async function readReviewedImportFile(inputPath: string, projectRoot: str
   const realStaging = resolve(realRoot, "data/agent-staging");
   if (!insideDirectory(realStaging, realFile)) throw new Error("No se permiten archivos fuera del staging");
   const info = await stat(realFile);
-  if (!info.isFile() || info.size > MAX_INPUT_BYTES) throw new Error("Archivo inválido o demasiado grande (máximo 256 KB)");
+  if (!info.isFile() || info.size > maxBytes) throw new Error("Archivo inválido o demasiado grande");
   return JSON.parse(await readFile(realFile, "utf8")) as unknown;
 }
 

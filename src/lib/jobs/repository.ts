@@ -3,6 +3,7 @@ import { getSupabaseAdminClient } from "../supabase/admin";
 import { demoJobs } from "./demo";
 import { localCatalogExists, readLocalCatalog } from "./local-store";
 import { jobSchema, type DataOrigin, type Job } from "./types";
+import { catalogStatus } from "./catalog-lifecycle";
 
 // Standalone Node collector scripts must load .env.local just like Next.js.
 loadEnvConfig(process.cwd());
@@ -59,7 +60,7 @@ function mapRow(row: Record<string, unknown>): Job | null {
   return parsed.success ? parsed.data : null;
 }
 
-export async function getJobsWithOrigin(): Promise<JobsResult> {
+export async function getJobsWithOrigin(options: { includeArchived?: boolean } = {}): Promise<JobsResult> {
   if (dataMode === "demo") return { jobs: demoJobs, origin: "demo" };
   if (dataMode === "supabase") {
     const client = getSupabaseAdminClient();
@@ -77,7 +78,7 @@ export async function getJobsWithOrigin(): Promise<JobsResult> {
 
   try {
     const local = await readLocalCatalog();
-    return local ? { jobs: local.jobs, origin: "local" } : { jobs: demoJobs, origin: "demo" };
+    return local ? { jobs: options.includeArchived ? local.jobs : local.jobs.filter((job) => catalogStatus(job) === "active"), origin: "local" } : { jobs: demoJobs, origin: "demo" };
   } catch {
     return { jobs: demoJobs, origin: "fallback" };
   }
@@ -90,7 +91,7 @@ export async function getJobs(): Promise<Job[]> {
 
 /** Resolves one job from the current projection without exposing persistence details. */
 export async function getJobById(id: string): Promise<Job | undefined> {
-  const jobs = await getJobs();
+  const { jobs } = await getJobsWithOrigin({ includeArchived: true });
   return jobs.find((job) => job.id === id);
 }
 

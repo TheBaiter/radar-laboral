@@ -1,0 +1,34 @@
+import type { Job } from "./types";
+
+export const unknownPublication = "1970-01-01T00:00:00.000Z";
+export const reviewMaxAgeDays = 30;
+export type CatalogStatus = "active" | "needs-review" | "expired" | "closed";
+
+/** Local display policy, not a claim of remote vacancy availability. */
+export function catalogStatus(job: Job, now = new Date()): CatalogStatus {
+  if (job.lifecycle?.closedAt) return "closed";
+  if (job.lifecycle?.expiresAt && Date.parse(job.lifecycle.expiresAt) <= now.valueOf()) return "expired";
+  const observed = Date.parse(job.lifecycle?.lastVerifiedAt ?? job.discoveredAt);
+  if (!Number.isFinite(observed) || observed <= 0 ||
+      now.valueOf() - observed >= reviewMaxAgeDays * 86_400_000) return "needs-review";
+  return "active";
+}
+
+/** Keep established facts when a later observation omits them; never reset identity or history. */
+export function mergeKnownFacts(existing: Job, incoming: Job): Job {
+  return {
+    ...existing,
+    ...incoming,
+    id: existing.id,
+    isNew: existing.isNew,
+    isFixture: existing.isFixture,
+    location: incoming.location === "No informado" ? existing.location : incoming.location,
+    workMode: incoming.workMode === "No informado" ? existing.workMode : incoming.workMode,
+    salary: incoming.salary ?? existing.salary,
+    postedAt: incoming.postedAt === unknownPublication ? existing.postedAt : incoming.postedAt,
+    discoveredAt: existing.discoveredAt === unknownPublication ? incoming.discoveredAt : existing.discoveredAt,
+    description: incoming.description || existing.description,
+    tags: incoming.tags.length ? incoming.tags : existing.tags,
+    ...(existing.lifecycle ? { lifecycle: existing.lifecycle } : {}),
+  };
+}

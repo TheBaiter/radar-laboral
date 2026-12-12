@@ -16,6 +16,7 @@
     "test:privacy": "node --test scripts/validate-privacy.test.mjs",
     "validate:conventions": "tsx scripts/validate-conventions.ts",
     "collect": "tsx scripts/collect.ts",
+    "radar": "tsx scripts/radar.ts",
     "manual:import": "tsx scripts/import-reviewed-offers.ts",
     "selections:list": "tsx scripts/offer-cli.ts list",
     "selections:set": "tsx scripts/offer-cli.ts select",

@@ -19,6 +19,13 @@ export const jobSchema = z.object({
   tags: z.array(z.string()),
   isNew: z.boolean(),
   isFixture: z.boolean(),
+  // Optional for legacy catalogs: never invent a first-save or verification date.
+  lifecycle: z.object({
+    firstSavedAt: z.string().datetime().nullable(),
+    lastVerifiedAt: z.string().datetime(),
+    expiresAt: z.string().datetime().nullable(),
+    closedAt: z.string().datetime().nullable(),
+  }).strict().optional(),
 });
 
 export type Job = z.infer<typeof jobSchema>;

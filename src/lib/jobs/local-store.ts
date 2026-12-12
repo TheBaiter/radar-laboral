@@ -6,6 +6,7 @@ import { z } from "zod";
 import type { JobConnector } from "@/lib/connectors/contracts";
 import type { CollectionResult } from "./collection";
 import { canonicalizeUrl } from "./normalize";
+import { mergeKnownFacts } from "./catalog-lifecycle";
 import type { SearchCriteria } from "./search-contract";
 import { jobSchema, type Job } from "./types";
 
@@ -138,7 +139,9 @@ export async function updateLocalCatalog(
   const operation = mutationQueue.then(async () => {
     return withFileLock(filePath, async () => {
       const current = await readLocalCatalog(filePath) ?? emptyState();
-      const next = localStateSchema.parse(await mutate(current));
+      const candidate = await mutate(current);
+      if (candidate === current) return current;
+      const next = localStateSchema.parse(candidate);
       await writeLocalCatalog(next, filePath);
       return next;
     });
@@ -197,7 +200,7 @@ export async function persistJobs(jobs: Job[]): Promise<PersistenceSummary> {
       const existing = sameSource ?? sameUrl;
       const now = new Date().toISOString();
       const job = existing && sameSource
-        ? { ...incoming, id: existing.id, isNew: existing.isNew }
+        ? mergeKnownFacts(existing, incoming)
         : existing
           ? existing
           : { ...incoming, id: incoming.id || `${incoming.source}:${incoming.externalId}` };

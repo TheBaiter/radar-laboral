@@ -3,6 +3,7 @@ import { z } from "zod";
 import { prepareJobBatch, createJobBatch } from "./batch";
 import { canonicalizeUrl, normalizeText } from "./normalize";
 import { workModeSchema, type Job } from "./types";
+import { unknownPublication } from "./catalog-lifecycle";
 
 const MAX_REVIEWED_OFFERS = 50;
 export const manualReviewSource = "manual-review";
@@ -49,7 +50,27 @@ export type PreparedReviewedOffers = {
   reviewedAt: string;
 };
 
-const UNKNOWN_PUBLICATION = "1970-01-01T00:00:00.000Z";
+/** Shared offline normalization for reviewed public facts. */
+export function normalizeReviewedOffer(item: z.infer<typeof reviewedOfferSchema>, reviewedAt: string) {
+    const url = canonicalizeUrl(item.url);
+    return {
+      externalId: createHash("sha256").update(url).digest("hex"),
+      source: manualReviewSource,
+      sourceLabel: "Revisión manual (sin extracción automática)",
+      title: normalizeText(item.title),
+      company: normalizeText(item.company),
+      location: normalizeText(item.location ?? "No informado"),
+      workMode: item.workMode ?? "No informado",
+      salary: null,
+      postedAt: item.postedAt ? new Date(item.postedAt).toISOString() : unknownPublication,
+      discoveredAt: reviewedAt,
+      url,
+      description: "",
+      tags: item.tags ?? [],
+      isNew: false,
+    };
+}
+
 
 /**
  * Convert manually supplied, minimal facts into the existing collected-batch
@@ -68,25 +89,7 @@ export function prepareReviewedOffers(input: unknown, now = new Date()): Prepare
     }
   }
 
-  const minimalJobs = parsed.offers.map((item) => {
-    const url = canonicalizeUrl(item.url);
-    return {
-      externalId: createHash("sha256").update(url).digest("hex"),
-      source: manualReviewSource,
-      sourceLabel: "Revisión manual (sin extracción automática)",
-      title: normalizeText(item.title),
-      company: normalizeText(item.company),
-      location: normalizeText(item.location ?? "No informado"),
-      workMode: item.workMode ?? "No informado",
-      salary: null,
-      postedAt: item.postedAt ? new Date(item.postedAt).toISOString() : UNKNOWN_PUBLICATION,
-      discoveredAt: reviewedAt,
-      url,
-      description: "",
-      tags: item.tags ?? [],
-      isNew: false,
-    };
-  });
+  const minimalJobs = parsed.offers.map((item) => normalizeReviewedOffer(item, reviewedAt));
   const prepared = prepareJobBatch(createJobBatch(minimalJobs, "collected", reviewedAt));
   return {
     jobs: prepared.jobs,
