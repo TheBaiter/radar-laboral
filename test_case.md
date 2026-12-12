@@ -1,5 +1,14 @@
 # Test Case Inventory
 
+## 2026-12-12 - Shared repository and local user privacy boundary
+
+Owner: Radar Laboral engineering and agent context. The tracked instructions must be reusable for any user and occupation. The external agent's private interview, preferences, corrections and search history belong in ignored usuario/ or existing ignored data paths. No personal search criteria are committed. Public source coverage remains reusable.
+
+Changes: added /usuario/ and /Usuario/ to .gitignore, standardized private interview recovery, neutralized shared geographic/professional defaults, removed previous personal run summary from the shared employer directory, and retained optional legacy audit schema compatibility. The test fixture for legacy validation is synthetic. Historical operational evidence in this inventory has been minimized; prior Git history is unchanged.
+
+Remote static verification: confirmed ignore entries, private recovery rule, public registry has no lastSearch, all 48 employer records unchanged, optional schema guard and synthetic test fixture present. Local Git ignore/tracking checks, actual unit tests, lint/typecheck and fresh agent recovery remain pending. Do not claim these were executed. Audit legacy technical frontend projection separately under #41; no default user profile is authorized. Status: PARTIAL.
+
+
 ## 2026-12-12 - Explicit single-domain context gate
 
 Owner: Radar Laboral development documentation. Expected routing: a client/CLI change opens only development context; a fresh search opens only job-search context; an interview or public URL research skips unrelated procedures; a catalog-only read does not start a new search; a code defect found during research triggers an explicit domain switch. Shared root/Agent entry files are always required. Cross-domain contracts are narrow exceptions, not permission to open both histories. Ordinary search does not execute engineering tests or use test_case.md as a run log. Source knowledge updates use relevant registry validation.
@@ -1684,114 +1693,7 @@ No new JSON-LD extraction was added. The existing staging-only parser remains ou
 
 ## 2026-11-20 - Operational broad public acquisition run
 
-### Responsibility gate
-
-- Owner: `Radar Laboral`.
-- Reason: collect, validate, normalize, deduplicate and prepare current public software-development offers for the catalog.
-- Out-of-scope check: no CV, Gmail/Drive, personal scoring in Radar, application sending, recurring scheduler, GitHub Actions, restricted-portal scraping, Apify Actors or paid credits.
-
-### User story and environment
-
-The verified story was: explicit manual CLI criteria -> existing public connectors -> Zod validation/normalization/deduplication -> catalog batch -> optional Supabase persistence -> local catalog UI.
-
-- `AGENTS.md`, `README.md`, `Agent/README.md`, `Agent/INDEX.md`, routed collection/ATS/import/UI/quality/security documents, `test_case.md`, and relevant error memory were read before execution.
-- `git status --short --branch` showed `main...origin/main` with pre-existing untracked `evidence/`; that directory was preserved.
-- `.env.local` was absent and no `RADAR_*`, `SUPABASE_*` or `APIFY_*` environment variables were present.
-- The Supabase CLI was not installed. The running Docker stack was named `mini-erp`; it was not used because it is unrelated to this repository.
-- No migration, reset, database write, or destructive command was run.
-
-### Current public collection
-
-All runs used direct `npx tsx scripts/collect.ts` to avoid the known npm 11 Windows flag-forwarding behavior. The native public sources were Remotive, Jobicy, Remote OK, Himalayas and Get on Board. Each staged batch reported zero invalid records and zero within-batch duplicates.
-
-| Query | Received | Valid | Unique | Invalid | Duplicates |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| Backend | 50 | 50 | 50 | 0 | 0 |
-| Full Stack Developer | 44 | 44 | 44 | 0 | 0 |
-| React TypeScript | 46 | 46 | 46 | 0 | 0 |
-| ERP Developer | 37 | 37 | 37 | 0 | 0 |
-| Backend .NET | 36 | 36 | 36 | 0 | 0 |
-| Software Engineer | 50 | 50 | 50 | 0 | 0 |
-| API Integration | 50 | 50 | 50 | 0 | 0 |
-| Freelance web developer | 16 | 16 | 16 | 0 | 0 |
-
-Native query totals were 329 valid records across eight searches. The batches contained 187 distinct canonical URLs after cross-query comparison. Cross-query repetition is expected; it is not a persistence count.
-
-Source totals across those batches were: Remotive 80, Jobicy 65, Remote OK 46, Himalayas 75, and Get on Board 63. The broad set contained 309 remote and 20 hybrid normalized records. A simple location-text scan found 61 records mentioning Argentina, including multi-country lists; this is not proof of legal hiring eligibility.
-
-### Verified ATS coverage
-
-The existing active aliases were queried with `Engineer`, `limit=10`, selected source mode and public API only:
-
-- Greenhouse `verified:gitlab` and `verified:asana`.
-- Lever `verified:caseware`.
-- Ashby `verified:linear`.
-
-Result: 40 received, 40 valid, 40 unique, 0 invalid, 0 duplicates, and 0 connector failures. ATS records without a published date retain the unknown-date sentinel and must render as `No informada`; no observation timestamp was substituted.
-
-### Remote preference and repeatability
-
-- `Full Stack Developer` with `workModes=Remoto` returned 34 valid and unique records from four exact-capable native connectors. Get on Board was explicitly skipped because it cannot apply that work-mode filter exactly.
-- Repeating the unfiltered `Full Stack Developer` query returned 44/44 URLs overlapping the first run, with zero first-only and zero repeat-only URLs. This supports provider repeatability and collection deduplication only; no database idempotency claim is made.
-- Provider keyword semantics remain partial for Remotive, Jobicy and Himalayas where documented by the routed connector contract. The report must not call every broad result an exact query match.
-
-### Persistence and rendered application verification
-
-- A direct non-staged `Backend .NET`, `limit=1` run completed with `received=5`, `valid=5`, `unique=5`, `failed=0`, `persisted=0`, followed by `collect.persistence_skipped` with reason `supabase_mode_or_admin_credentials_missing`.
-- `GET /api/health` returned HTTP 200 with `dataOrigin=demo`.
-- `GET /api/jobs?limit=10` returned HTTP 200 with 5 rows and `origin=demo`; every row was marked `isFixture=true`.
-- The dashboard rendered the labeled `Snapshot local` state and the five demo offers. It did not display the newly collected public batches, so no real persistence or real-data UI claim is made.
-- Browser console errors and warnings were empty on the fresh desktop smoke. The captured Chrome viewport measured `1366x633`; no overlap, clipping or hidden text was observed in the visible region. Exact `1366x768` capture was unavailable from the controlled surface, so visual status is `PARTIAL`, not `PASS`.
-
-### External report candidates
-
-The external report may classify observed offers qualitatively as A/B/C from their published title, location, modality, salary string, tags and description only. It must preserve unknown salary/currency/period, distinguish contractor/freelance from employment, flag English/time-zone requirements, and avoid invented compatibility percentages or legal work-eligibility claims. No candidate classification or private profile was stored in Radar.
-
-### Review record
-
-- Date: 2026-11-20.
-- Commit: no source commit; operational evidence and error-memory updates only.
-- Intended outcome: obtain a broad, reproducible real-source baseline and prepare a truthful external report without claiming unavailable persistence.
-- User or system problem: the requested search required current coverage across role families and sources while this checkout lacked project-local Supabase configuration.
-- Changed scope: no runtime code, route, schema, or UI behavior; only this evidence record and reusable error-memory entries were updated.
-- Owner module or layer: existing `scripts/collect.ts`, `src/lib/jobs/collection-service.ts`, native connectors, ATS registry and local catalog boundary.
-- Inputs and outputs: technical role queries and public provider responses in; validated staging batches and structured collection metrics out. No applicant data.
-- Side effects: bounded public GET requests and local ignored staging files, later removed. No database or external submission side effect.
-- Public contract: five native APIs plus four verified public ATS boards, manual-only collection, provenance-first catalog fields.
-- Test case IDs: `ACQ-20261120-01` through `ACQ-20261120-11`.
-- Existing capability check: reused the existing collector, query parser, connector factory, verified ATS registry, batch writer and UI repository; no second collector or new UI owner was introduced.
-- Reuse decision: `REUSE`; no new product primitive was added.
-- Generic work avoided: no scraper, browser automation against employment portals, Apify, scheduler, application flow, CV handling or Gmail/Drive connector.
-- Reviewer count: 1 requested read-only reviewer.
-- Reviewer scope: source metrics, deduplication/persistence wording, catalog boundary, external-report claims and failure/partial status.
-- Reviewer report: unavailable after two bounded waits; reviewer was closed and coverage is recorded as `PARTIAL`, not approval.
-
-### Validation
-
-| Command or check | Result |
-| --- | --- |
-| `npx tsx scripts/collect.ts` native query family | PASS: 329 valid staged records, no invalid or within-batch duplicates |
-| Verified ATS collection | PASS: 40 valid, 40 unique, 0 failures |
-| Repeated Full Stack URL comparison | PASS: 44/44 overlap |
-| Persistence attempt without Supabase | PASS negative-path evidence: `persisted=0`, persistence skipped explicitly |
-| `npm run validate:conventions` | PASS, 111 files scanned |
-| `npm run lint` | PASS |
-| `npm run typecheck` | PASS |
-| `npm test` | PASS, 37 files and 189 tests |
-| `npm run test:coverage` | PASS, 100% statements/branches/functions/lines across 28 modules |
-| `npm run build` | PASS, Next.js 16.4.6 production build |
-| `npm run demo:validate` | PASS, 5 demo offers and 3 demo sources; not real evidence |
-| `git diff --check` | PASS |
-| `GET /api/health` | PASS route smoke, but data origin is demo |
-| `GET /api/jobs?limit=10` | PASS route smoke, 5 demo fixtures only |
-| Fresh desktop browser smoke | PARTIAL: console clean and no visible overlap; measured viewport `1366x633`, not exact `1366x768` |
-| `agent-context-foundation` and `intensive-ui-questioning` skills | PARTIAL: referenced paths unavailable on this machine |
-
-### Cleanup and final status
-
-- Temporary `data/agent-staging/ops-20261120-*.json` batches were used for inspection and then removed; pre-existing `evidence/` was not touched.
-- The current repository still contains no verified real offers in Supabase. The demo snapshot remains clearly non-real.
-- Final status: `PARTIAL/BLOCKED FOR PERSISTENCE`. Public collection and normalization passed; Supabase persistence, database dedupe, and real-data UI verification require the project-local Supabase environment and credentials. Exact desktop visual measurement and independent reviewer coverage also remain partial.
+Historical legacy collector smoke: acquisition and normalization passed; database persistence and independent/visual review were partial or blocked. The legacy collector is no longer an approved workflow.
 
 ## 2026-11-20 - Local file persistence
 
@@ -1857,60 +1759,7 @@ The external report may classify observed offers qualitatively as A/B/C from the
 
 ## 2026-11-20 - Regenerated broad catalog for local frontend
 
-### Responsibility gate
-
-- Owner: `Radar Laboral`.
-- Reason: repeat the previously staged public job searches and persist their validated catalog results in the ignored local file so the frontend can display them.
-- Out-of-scope check: no CV, Gmail/Drive, personal scoring, application sending, recurring scheduler, GitHub Actions, restricted-portal scraping, Apify Actors or paid credits.
-
-### Reproducible collection evidence
-
-All runs used the current direct local collector, public API connectors, `methods=api`, and no `--output` staging flag. Each result was validated, normalized, deduplicated and persisted to `data/local/catalog.json`.
-
-| Query or run | Received | Valid | Unique | Duplicates | Persisted |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| `Backend` | 176 | 176 | 175 | 1 | 175 |
-| `Full Stack Developer` | 119 | 119 | 118 | 1 | 118 |
-| `React TypeScript` | 144 | 144 | 144 | 0 | 144 |
-| `ERP Developer` | 62 | 62 | 62 | 0 | 62 |
-| `Backend .NET` | 72 | 72 | 72 | 0 | 72 |
-| `Software Engineer` | 196 | 196 | 192 | 4 | 192 |
-| `API Integration` | 146 | 146 | 145 | 1 | 145 |
-| `Freelance web developer` | 22 | 22 | 22 | 0 | 22 |
-| `Full Stack Developer` with `workModes=Remoto` on four selected native sources | 107 | 107 | 107 | 0 | 107 |
-| `Engineer` on verified GitLab, Asana, Caseware and Linear boards | 40 | 40 | 40 | 0 | 40 |
-
-The eight broad native queries produced `937 received`, `931 valid`, `930 unique` and `7` within-query duplicates. The remote-only and ATS runs were additional coverage and were deduplicated against the same local catalog. A prior single-board GitLab probe overlapped the comprehensive ATS run and did not create duplicate jobs.
-
-### Local readback and runtime evidence
-
-- Read-back of `data/local/catalog.json`: `547 jobs`, `547 sourceLinks`, `50 sourceRuns`, `0 fixture jobs`, `0 saved markers`, `1 cleared selection`, `0 external statuses`.
-- Source counts: Himalayas `209`, Jobicy `125`, Get on Board `109`, Remote OK `48`, Greenhouse/GitLab `20`, Remotive `16`, Greenhouse/Asana `10`, Lever/Caseware `10`, Ashby/Linear `10`.
-- `GET /api/health`: HTTP 200, `dataOrigin=local`.
-- `GET /api/jobs?limit=1000`: HTTP 200, `origin=local`, `547` jobs, all `isFixture=false`.
-- Home and explorer returned HTTP 200 with no application-error text. The dashboard reports `547` results and presents a bounded 12-card preview with a link to the full explorer. The explorer presents the complete filtered corpus through 24-item client-side pagination.
-- An encoded Himalayas provider-ID detail link returned HTTP 200 and rendered the matching offer title after the catch-all route reconstruction; this prevents URL-shaped IDs from falling through to the not-found state.
-- Fresh CUA desktop smoke rendered the local provenance banner, 547-result metric, dashboard preview, first explorer card, source counts, filters and selection controls without observed overlap or clipping. The available in-app browser surface did not expose an exact 1366x768 measurement; this visual evidence is `PARTIAL` for the exact-size requirement.
-
-### Validation after the presentation hardening
-
-| Command or check | Result |
-| --- | --- |
-| `npm test` | PASS, 41 files and 206 tests |
-| `npm run test:coverage` | PASS, 100% statements/branches/functions/lines; 30 modules fully covered |
-| `npm run lint` | PASS |
-| `npm run typecheck` | PASS |
-| `npm run validate:conventions` | PASS, 114 files scanned |
-| `npm run demo:validate` | PASS, demo snapshot remains separate and non-real |
-| `npm run build` | PASS, Next.js 16.4.6 production build with dynamic local-file routes |
-| API and route smoke | PASS, local origin and 547 non-fixture jobs |
-| Visual QA | PARTIAL: fresh CUA smoke passed; exact 1366x768 measurement unavailable in this browser surface |
-
-### Review record
-
-- Intended outcome: expose the regenerated public catalog in the frontend without shipping a multi-megabyte dashboard or hiding the complete local corpus.
-- Reuse decision: `REUSE` existing `RadarDashboard`, `JobExplorer`, `PageFrame`, `DataOriginNotice`, query helpers and local repository; `CUSTOM` only the bounded list projection and pagination behavior needed for the observed 547-offer volume.
-- Reviewer count: 2 read-only reviewers requested after implementation, with disjoint architecture/data and product/UI scopes. Two bounded review rounds were attempted; all four agents remained running and were closed without a report. Review coverage is therefore `PARTIAL`, not approval. The lead validation above covers the observed payload, API, route and CUA behavior, but it does not substitute for the missing independent reports.
+Historical engineering smoke: local import/read-back, list projection, pagination and rendering were exercised. Independent review was partial. No user-specific queries, run totals or catalog selections are shared.
 
 ## 2026-11-20 - Local employer website discovery flow
 
@@ -1997,42 +1846,7 @@ The five sites responded successfully but exposed no structured `JobPosting` on 
 
 ## 2026-11-20 - Nearby-area search and official manual review
 
-### Responsibility gate
-
-- Owner: `Radar Laboral`.
-- Reason: search public employer websites around the explicitly requested Cruz del Eje locality, filter inaccurate aggregator results, and show a provenance-preserving offer in the local catalog.
-- Out-of-scope check: no CV, Gmail/Drive, personal scoring, application sending, employer contact, recurring scheduler, restricted-portal scraping, Apify Actors or paid credits.
-
-### Search and filtering evidence
-
-- Cruz del Eje official pages already scanned by the local-web pass: Mutual 22 de Septiembre, Municipalidad de Cruz del Eje, UGO Delivery, Fincas de Cruz del Eje, and Roberto Alvarez e Hijos. The five completed runs returned zero structured `JobPosting` records; this remains a valid zero-result technical outcome, not a claim that those organizations never hire.
-- The nearby area was explicitly bounded to Capilla del Monte for this pass. The official [Sanatorio de la Canada careers page](https://sanatoriodelacanada.com/trabaja-con-nosotros/) published `Enfermero/a Especialista`, with nursing credentials, intensive-care certification, hospital experience, and an application link. Its linked external portal required JavaScript verification, and the page did not expose a machine-readable `JobPosting`, so it was manually reviewed rather than counted as an automatic local-web result.
-- A secondary [Carnicero/a Capilla del Monte mirror](https://dametrabajo.com/aviso/carnicero-a-capilla-del-monte-adecco-argentina-s-a-e7cc3d2486ef810) was rejected from the catalog because it attributed the listing to Computrabajo and the primary page could not be confirmed in the search environment. Generic CV forms, remote results, stale postings, and mislocated aggregator results were excluded.
-
-### Persistence and frontend evidence
-
-```text
-npx tsx scripts/import-reviewed-offers.ts --file data/agent-staging/local-search-2026-11-20.json --persist
-```
-
-- Import result: PASS, `received=1`, `unique=1`, `insertedOrUpdated=1`.
-- Local readback: PASS, `548 jobs`, `548 sourceLinks`, `61 sourceRuns`; one `manual-review` offer for Sanatorio de la Canada, Capilla del Monte, with the official source URL. Publication date remains unknown because the page did not provide one.
-- The manual record is intentionally not counted as a `local-web` source-run result and is labeled as manual review in the catalog provenance.
-- The staging JSON was temporary and was removed after the readback; exact-path absence was verified.
-- Frontend smoke: PASS. `npm run dev` served `/jobs` and the encoded offer detail with HTTP 200; filtering for `Enfermero` showed exactly one opportunity, and the detail view showed the manual-review provenance, Capilla del Monte location, Presencial mode, and original Sanatorio link. The available browser surface showed no overlap, clipping, hidden text, or stale image; exact 1366x768 measurement remains unavailable.
-
-### Review record
-
-- Intended outcome: add one carefully filtered nearby opportunity to the local frontend while keeping unverified mirrors out of the catalog.
-- Existing capability check: reused the sanctioned human-reviewed offer importer and existing catalog/detail UI; no new collector, source, UI primitive, or application workflow was added.
-- Reuse decision: `REUSE` the importer, local repository, provenance label, and existing explorer/detail surfaces.
-- Maintenance owner: Radar Laboral local catalog and manual-review operating procedure.
-- Evidence limitation: the imported record confirms that the official page published the role when reviewed, but does not automatically confirm the external application portal, freshness, or later vacancy status.
-- Independent review: no new code or UI was changed in this pass; the prior two read-only local-employer review reports remain `PARTIAL`, and the manual data action was checked directly with importer output and catalog readback.
-
-### Current status
-
-`COMPLETE` for the requested Cruz del Eje plus explicitly bounded nearby search: one official nearby opportunity is persisted and visible in the frontend, local official zero-results are preserved honestly, and unverified aggregator leads were excluded. Exact 1366x768 viewport measurement remains `PARTIAL` because the available browser surface did not expose that exact size.
+Historical manual-import smoke: verified official listing import and UI provenance were observed; exact desktop viewport was not verified. Personal search scope and results are not shared.
 
 ## 2026-11-20 - Persistent local employer website memory
 
@@ -2086,56 +1900,7 @@ npx tsx scripts/import-reviewed-offers.ts --file data/agent-staging/local-search
 
 ## 2026-11-20 - Repeat local search with memory-first discovery
 
-### Responsibility gate
-
-- Owner: `Radar Laboral`.
-- Reason: repeat the local job search using the persistent official-site memory, find new local websites, and filter technical and local results without fabricating a vacancy.
-- Out-of-scope check: no CV, Gmail/Drive, personal scoring, application sending, employer contact, recurring scheduler, restricted-portal scraping, Apify Actors or paid credits.
-
-### Search evidence
-
-- Read `Agent/data/local-employer-catalog.json` first. Before this pass it contained the existing Cruz del Eje sources and the nearby Sanatorio de la Canada entry.
-- Rechecked the stored official pages for Mutual 22 de Septiembre, Municipalidad de Cruz del Eje, UGO Delivery, Fincas de Cruz del Eje, Roberto Alvarez e Hijos, and Sanatorio de la Canada.
-- Added these verified or explicitly qualified local websites to the memory catalog: [Mayorista Santa Rita](https://santaritadistribuciones.wordpress.com/) in Villa de Soto with coverage of Cruz del Eje; [Municipalidad de Villa de Soto](https://villadesoto.gob.ar/); and the official [Municipalidad de Capilla del Monte](https://www.capilladelmonte.gob.ar/) domain. The Capilla del Monte domain was discovered through official-domain search but timed out on direct fetch, so it remains memory-only until directly verified.
-- The five executable Cruz del Eje sources were collected with this technical query:
-
-```text
-npx tsx scripts/collect.ts --sources local-web --methods authorized-scraping --source-mode selected-sources --local-employers "mutual-22-de-septiembre,municipalidad-cruz-del-eje,ugo-delivery-cruz-del-eje,fincas-de-cruz-del-eje,roberto-alvarez-y-hijos" --locations "Cruz del Eje" --query "Backend Full Stack React TypeScript ERP .NET API Integration Software Engineer" --limit 25
-```
-
-- Collector result: PASS, `connectors=5`, `received=0`, `valid=0`, `unique=0`, `failed=0`, `persisted=0`.
-- The official Sanatorio page still exposes the nearby `Enfermero/a Especialista` role, but it was already present as a manual-review offer and no new record was inserted. No official local offer matching the stored technical families was confirmed in this pass.
-- Aggregator results were excluded when they were remote, copied, assigned to the wrong locality, or blocked at the primary source. They remain research leads, not official employer entries or confirmed offers.
-
-### Catalog update and review
-
-- Updated `Agent/data/local-employer-catalog.json` with `updatedAt=2026-11-20`, the new nearby scope `Villa de Soto`, `officialSitesReviewed=9`, `newOfficialSitesAdded=3`, the exact collector receipt, and the new official URLs.
-- Stored the reusable technical families in `technicalRoleFamilies` and mirrored them in the current search receipt; this is a technical search contract, not a personal CV or profile.
-- Current memory readback: 9 organizations, 5 executable local-web sources, 4 memory-only sources, unique IDs and official URLs, HTTPS validation passed.
-- Local offer catalog readback after the pass: `548 jobs`, `548 sourceLinks`, `66 sourceRuns`, and `1 manual-review` offer; the current technical local run added no jobs.
-- Clarified freshness: `lastVerifiedAt` records site evidence, while `lastOfferObservedAt` and `offerFreshness` describe the previously observed Sanatorio role; `newManualReviewOffersTracked=0` is distinct from `manualReviewOffersPresentInCatalog=1`.
-- The JSON remains employer-source memory; the local offer catalog remains the only place where a validated `oferta laboral` is persisted. No `postulacion` or personal profile data was added.
-- Existing runtime source derivation and tests were updated to recognize the expanded memory without enabling unverified or non-structured pages.
-
-### Validation
-
-| Command or check | Result |
-| --- | --- |
-| JSON parse, count, unique IDs, unique official URLs and HTTPS | PASS, 9 entries; 5 enabled and 4 memory-only |
-| `npx vitest run src/lib/connectors/local-employers.test.ts` | PASS, 1 file and 8 tests |
-| `npx tsx scripts/collect.ts ...` local technical search | PASS, zero result without failure or persistence |
-| `npm test` | PASS, 42 files and 219 tests |
-| `npm run test:coverage` | PASS, 100% statements/branches/functions/lines across 32 modules |
-| `npm run typecheck` | PASS |
-| `npm run lint` | PASS |
-| `npm run validate:conventions` | PASS, 121 files scanned |
-| `npm run build` | PASS, Next.js 16.4.6 |
-| `npm run demo:validate` | PASS |
-| Visual QA | Not applicable; no visible UI changed |
-
-### Current status
-
-`PARTIAL`: the memory catalog and current local search are complete and validated, with no new technical vacancy confirmed; the Capilla del Monte municipal domain remains a qualified memory-only URL until a direct fetch succeeds. Future passes must read the catalog first and continue expanding it.
+Historical public-registry maintenance and engineering smoke: schema, tests, lint, typecheck, build and demo validation passed at the time; source discovery remained partial. Public source URLs are preserved in the registry. Personal queries/results are not shared.
 
 ## 2026-11-20 - Final local-memory hardening and validation
 
@@ -2149,7 +1914,7 @@ npx tsx scripts/collect.ts --sources local-web --methods authorized-scraping --s
 
 - Two fresh read-only reviews were completed after the local search: Lagrange (architecture/data) and Bernoulli (product/scope). Both found the JSON-to-runtime connection correct and returned `PARTIAL` only for non-blocking hardening points.
 - Fixed the reported date gap with calendar-valid ISO dates, rejected official/employment/verification/scan URLs containing credentials or explicit ports, and enforced that employer localities and search areas belong to the explicit JSON scope.
-- Clarified that the current explicit scope is Cruz del Eje plus Capilla del Monte and Villa de Soto, and that a general official site may be retained as an employment URL only when `employmentSignal` explains that no dedicated careers page exists.
+- Clarified that the legacy registry has public coverage in several localities, and that a general official site may be retained as an employment URL only when `employmentSignal` explains that no dedicated careers page exists.
 - Added negative tests for impossible dates, unsafe URLs, out-of-scope localities, and unregistered technical families. The first coverage run exposed one untested family branch; TC-239 now covers it and the error is recorded as TEST010.
 
 ### Final validation
@@ -2349,7 +2114,7 @@ Read-only inspection of the ignored `data/local/catalog.json` found:
 - Reviewer: Turing; architecture, data-flow, schema, source quality, privacy boundary, and intent communication.
 - Result: `PASS WITH DOCUMENTED LIMITATIONS` after follow-up fixes.
 - Resolved P1 for Git scope: the untracked `.codex-attachments/` cache was inspected as external task input and intentionally excluded from the commit; it is not staged as employer data or repository source.
-- Resolved P1: `Agent/core/local-agent-workflow.md` now records Cordoba and Buenos Aires as explicit discovery-memory priorities without inferring residence or enabling scans.
+- Resolved P1: `Agent/core/local-agent-workflow.md` now records Cordoba and Buenos Aires as public directory coverage without inferring residence or enabling scans.
 - Resolved P2: `Agent/core/local-employer-discovery.md` now states that the legacy collector command is migration reference only; the specialized agent and delegated tool own retrieval and processing.
 - Resolved P2: the test suite asserts all 39 entries checked on 2026-11-30 are memory-only and that the executable allowlist remains at 5 sources.
 - Resolved P2: locality matching now removes accents, supports `CABA` and `Capital Federal` as Buenos Aires aliases, and ignores the country suffix.
@@ -2417,7 +2182,7 @@ Read-only inspection of the ignored `data/local/catalog.json` found:
 - Intended outcome: preserve the attached public employment directory as searchable source memory without turning directory rows into offers or automatic collectors.
 - User/system problem: add broader Argentina, Cordoba, Buenos Aires, LATAM, international, company, consultancy, public-employment, and freelance source coverage with explicit filtering metadata.
 - Changed scope: candidate source schema, source tag vocabulary, `Agent/data/job-source-catalog.json`, source-registry tests, source-discovery rules, error memory, and this QA record.
-- Inputs: `C:/Users/lucia/Downloads/directorio_empleo_ampliado.json`; 405 public records with title, description, URL, country, type, discovery source, and verification label.
+- Inputs: `authorized public-source directory input (local path omitted)`; 405 public records with title, description, URL, country, type, discovery source, and verification label.
 - Output: 397 new `candidateSources` after normalized URL deduplication; 8 existing URLs skipped.
 - Side effects: none outside the versioned registry; no offer fetch, persistence, application action, or external message.
 - Public contract: every imported directory row is `candidate-manual-review`, `manual-review-only`, `eligibilityStatus=unverified`, `origin=user-provided-directory`, and uses `directory-review`.
@@ -2581,7 +2346,7 @@ Status: PARTIAL. Rules and documentation are committed; executable checkpoint/im
 | `npx vitest run --no-file-parallelism --maxWorkers=1` | PASS serially; 43 files and 228 tests |
 | `npx vitest run --coverage --no-file-parallelism --maxWorkers=1` | PASS serially; 100% across 33 fully covered files (1078/1078 statements, 1006/1006 branches, 237/237 functions, 857/857 lines) |
 | `npm run build` | PASS; Next.js 16.4.6 production build |
-| Local catalog readback | PASS; 548 persisted offers, 205 technical/LATAM matches, updated 2026-11-20 |
+| Local catalog readback | Historical local read-back observed; private counts omitted |
 | Runtime `/` smoke | PASS; 200, technical filter heading and local-origin notice rendered |
 | Runtime `/jobs?view=technical` smoke | PASS; 200, technical heading/tab/count rendered |
 | Runtime `/api/jobs?q=React` smoke | PASS; 200 and jobs payload returned |
@@ -2605,49 +2370,14 @@ Status: PARTIAL. Rules and documentation are committed; executable checkpoint/im
 | ID | Severity | Finding | Disposition | Evidence |
 | --- | --- | --- | --- | --- |
 | R-001 | P1 | Broad substring matching could accept false technical signals. | fixed | `src/lib/jobs/query.ts`, TC-061, serial Vitest and coverage |
-| R-002 | P1 | Role, stack, description, and regional variants were under-specified. | fixed | `src/lib/jobs/query.ts`, TC-061, catalog readback 205/548 |
+| R-002 | P1 | Role, stack, description, and regional variants were under-specified. | fixed | `src/lib/jobs/query.ts`, TC-061, historical catalog read-back (private counts omitted) |
 | R-003 | P1 | The filtered result needed a visible application handoff instead of chat-only delivery. | fixed | `/`, `/jobs?view=technical`, `AG024`, runtime HTTP smoke |
 | R-004 | P2 | Technical view state and tab semantics were not shareable or explicit. | fixed | `src/lib/jobs/routes.ts`, semantic `Link` navigation, route tests |
 | R-005 | P2 | One follow-up reviewer report and exact 1366x768 visual evidence were unavailable. | deferred / PARTIAL | reviewer closeout, missing intensive UI skill, `test_case.md` validation table |
 
 ## 2026-12-03 - Fresh external search, delegated batches, and local catalog import
 
-- Owner: `Radar Laboral` for importing, validating, deduplicating, persisting, and displaying the catalog; the specialized external operator owned public discovery and used the CV only outside Radar to choose technical search terms.
-- Reason: replace the mistaken local-only projection with an actual fresh discovery and import run for the user's current Full Stack profile.
-- Out-of-scope check: no CV, Gmail/Drive content, private profile, personal score, application sending, recurring scheduler, live Apify/credits, or UI-triggered external search was stored in Radar.
-- Profile-derived search terms: `Full Stack`, `backend`, `React`, `Node`, `.NET`, `ERP`, and `API`, based on the external Drive CV; the CV itself was not written to the repository or batch.
-- Sources executed: Remotive, Himalayas, Get on Board, Jobicy, and Remote OK through `scripts/collect.ts`; 11 verified ATS boards were also attempted for `Argentina`/`LATAM` and returned zero eligible records. Unsupported location filters were reported rather than silently applied.
-- Delegated flow: each versioned batch was written under ignored `data/agent-staging/2026-12-03-*.json`, then passed through `scripts/agent-ingest.ts`; no normalized rows were hand-edited in model output.
-
-### Discovery and import counts
-
-| Count | Result |
-| --- | --- |
-| Raw valid records across seven role queries | 1,591 |
-| Invalid/discarded records at staging | 0 |
-| Within-query duplicate records reported | 7 |
-| Unique fresh observations after cross-query/source deduplication | 748 |
-| Fresh technical/LATAM matches | 246 |
-| Technical matches in the full persisted catalog | 379 |
-| Persisted catalog size after readback | 1,162 |
-| Catalog `updatedAt` | 2026-12-03T23:17:51.294Z |
-
-### Verification
-
-- Local readback confirmed `data/local/catalog.json` contains 1,162 offers and 748 observations from the fresh run; the dashboard and `/jobs?view=technical` rendered HTTP 200 and contained the 379-result technical projection after import.
-- The source matrix is materially expanded but not complete for every country-specific board and official ATS family. The run remains `PARTIAL` for exhaustive Latin American coverage; no claim of “all offers” is made.
-- This run directly corrects `AG025`: the UI projection now has a real imported catalog behind it, while its technical filter remains a presentation projection and does not claim personal compatibility scoring.
-
-### Delivery-channel correction
-
-- User correction recorded as `AG026`: future job-search runs are app-first. Radar is the result surface; chat is limited to a completion receipt, bounded counts, source coverage, gaps, and the relevant route/evidence pointer. A PDF is produced only on explicit request.
-- The application currently exposes the imported result through `/` and `/jobs?view=technical`; no offer list is required in the chat handoff.
-- The broader prior mistake is now promoted from a pending note to `AG027`: the 27-offer result was a narrow shortlist, not complete Latin American coverage. Its prevention is the mandatory search-run gate in `AGENTS.md` and the app-first delivery contract.
-
-### Tool and format correction
-
-- User correction recorded as `AG028`: use authorized applications, installed skills, and repository scripts as the mandatory path for discovery, profile reading, batch processing, import, verification, and explicit exports.
-- No format is invented when the user has not requested one. The app remains the default delivery; PDF/document/structured-data export is an adapter over the verified catalog, and a fallback requires an explicit blocker plus user direction.
+Historical operational correction: a local-only projection is not a fresh search. Agent-owned live source verification, explicit offline import, catalog read-back, tool preflight and app-first delivery remain mandatory. Do not reuse historical offers as new results. Personal criteria, source-query evidence and actual catalog totals belong only in ignored local run files.
 
 ## 2026-12-03 - Repeatable search contract and dashboard highlights
 
@@ -2705,44 +2435,5 @@ Status: PARTIAL. Rules and documentation are committed; executable checkpoint/im
 
 ## 2026-12-03 - Broad refresh, browser-reviewed offers, and evidence buckets
 
-- Owner: `Radar Laboral` for catalog import, integrity validation, deduplication, persistence, and display; the specialized external operator owned Google/Chrome and public-source discovery. Reason: refresh the catalog from zero, include the user's requested Google/Computrabajo path, and leave the result in the application. Out-of-scope check: no CV/Drive storage, personal scoring in Radar, application sending, scheduler, Apify credits, or Radar-side external search.
-- Profile intake used outside Radar: remote first; Córdoba/CABA hybrid acceptable to discuss; provisional salary floor `ARS 1,800,000/month` with gross/net and currency ambiguity kept explicit. No private profile data was written to Git or the catalog.
-- Runtime sources refreshed through `scripts/collect.ts` and `scripts/agent-ingest.ts`: Remotive, Jobicy, Remote OK, Himalayas, and Get on Board. ATS and local official sites remained part of the registered matrix; this run did not claim exhaustive country-by-country coverage.
-- Browser-reviewed public sources: Google search results, Computrabajo offer pages, and Get on Board detail pages. Five minimal references were previewed and persisted through `scripts/import-reviewed-offers.ts`; manual-review rows keep source attribution and do not claim independently verified vacancy status.
+Historical engineering smoke: import, rendering, filtering and runtime checks passed; broader search coverage and exact desktop QA remained partial. Keep known and unknown salary fields distinct, preserve original source values and do not silently normalize compensation. Personal preferences, search evidence and selected offers are private.
 
-### Counts and readback
-
-| Count | Result |
-| --- | --- |
-| Runtime raw records | 375 |
-| Runtime valid/discarded/within-batch duplicates | 375 / 0 / 0 |
-| Human-reviewed references | 5 / 5 unique / 0 duplicates |
-| Persisted catalog after both imports | 1,268 offers |
-| Technical projection read from raw catalog | 402 |
-| Technical projection visible in rendered list/dashboard | 213 |
-| Runtime API readback | `/api/health` 200 with `dataOrigin=local`; `/api/jobs?q=React&limit=5` 200 |
-
-### Product change and validation
-
-- `src/lib/jobs/query.ts` now recognizes Argentine localities used by the project scope (`Córdoba`, `Cruz del Eje`, `Capilla del Monte`, `Villa de Soto`, `Buenos Aires`, `CABA`, and `Capital Federal`) plus technical leadership/architecture role terms and `Fullstack`/`NodeJS`/`NextJS` variants. `query.test.ts` covers Córdoba and CABA lead matches.
-- `src/components/radar-dashboard.tsx` now derives three non-personal evidence buckets: remote with a published range, Córdoba/CABA location, and most recent technical observation. Highlight cards show salary, work mode, location, and the existing save action.
-- Reuse decision: `REUSE` the existing `JobCard`, `SaveJobButton`, query filter, provenance notice, source list, routes, and pagination; no new UI dependency or second catalog was added. Maintenance owner remains `RadarDashboard` plus `src/lib/jobs/query.ts`.
-
-| Command or check | Result |
-| --- | --- |
-| `npx vitest run src/lib/jobs/query.test.ts --no-file-parallelism --maxWorkers=1` | PASS; 7 tests |
-| `npm run lint` | PASS |
-| `npm run typecheck` | PASS |
-| `npx vitest run --no-file-parallelism --maxWorkers=1` | PASS; 43 files, 229 tests |
-| `npm run test:coverage` | PASS; 100% across 33 covered files (1089/1089 statements, 1013/1013 branches, 240/240 functions, 866/866 lines) |
-| `npm run validate:conventions` | PASS; 123 files scanned |
-| `npm run build` | PASS; Next.js 16.4.6 |
-| `npm run demo:validate` | PASS; 5 demo offers |
-| Browser `/` smoke | PASS; local-origin notice, 1,268 catalog offers, 213 technical results, and all three evidence buckets rendered |
-| Browser `/jobs?view=technical` smoke | PASS; 213 technical opportunities, source filter, pagination, and original-detail links rendered |
-| Visual inspection | PARTIAL; CUA screenshot showed no overlap/clipping in the observed dashboard and highlight cards, but exact 1366x768 measurement was unavailable because the required `intensive-ui-questioning` skill is missing and Chrome headless did not produce a capture |
-| Independent subagent review | PARTIAL with actionable findings addressed; two read-only reviewers returned `PARTIAL`, and their findings on stack variants, modality, location readability, focus ring, and save action were addressed. Repost groups and exact 1366x768 remain open. |
-
-### Status and remaining gap
-
-`PARTIAL`: functional import, app rendering, technical filtering, and runtime checks passed. The broad LATAM coverage item in `Agent/error-memory/PENDING.md` remains open because the country/source/pagination matrix is not yet exhaustive. Salary comparisons are not silently normalized: the catalog preserves source strings, and manual-reviewed rows show `Salario no informado` in Radar when the importer is not permitted to store the observed figure.

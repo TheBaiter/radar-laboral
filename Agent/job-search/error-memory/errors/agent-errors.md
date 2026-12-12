@@ -60,10 +60,10 @@ Category:
 External job-search coverage errors
 
 Keywords:
-27 offers, shortlist, coverage matrix, pagination, Latin America, source families, incomplete search
+shortlist, coverage matrix, pagination, regional scope, source families, incomplete search
 
 Symptoms:
-The operator presented 27 validated offers as if they represented the available Latin American market, even though only a narrow exact-stack and direct-ATS slice had been reviewed.
+The operator presented a narrow validated shortlist as if it represented the entire requested regional market, even though only a narrow role and direct-ATS slice had been reviewed.
 
 Root cause:
 The search stopped after a small set of attractive results. It did not complete the country, role-family, source-family, synonym, pagination, duplicate, stale, and blocked-source inventory required for a broad search.

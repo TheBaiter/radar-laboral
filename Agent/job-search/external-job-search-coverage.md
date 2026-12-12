@@ -12,7 +12,7 @@ Read this document when the external ChatGPT/Codex operator is asked for a broad
 - Reason: make search coverage measurable and prevent a short validated shortlist from being presented as the full market.
 - Out-of-scope check: no CV, Gmail/Drive, private identity, application sending, recurring scheduler, live Apify credits, or external search trigger in Radar.
 
-The user's CV and personal fit assessment remain outside the repository. If raw public offers are transformed for Radar, route them through the delegated, versioned ingestion tool and explicit import boundary. Do not hand-edit a normalized catalog batch in model output.
+The user's CV and personal fit assessment remain outside tracked files and outside the Radar runtime. If raw public offers are transformed for Radar, route them through the delegated, versioned ingestion tool and explicit import boundary. Do not hand-edit a normalized catalog batch in model output.
 
 ## Failure this prevents
 

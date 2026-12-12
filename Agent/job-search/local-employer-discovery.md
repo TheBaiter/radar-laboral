@@ -56,25 +56,9 @@ The 2026-11-30 expansion adds official employment or careers pages for organizat
 
 For freshness, `lastVerifiedAt` means the organization/site evidence was checked. `lastOfferObservedAt` and `offerFreshness` apply only when a public role was observed; they do not assert that a vacancy is still open.
 
-## 2026-11-20 - Nearby-area manual offer review
+## Historical source review lesson
 
-Historical public-source review example: an official careers page in Capilla del Monte had a published role. This is source evidence, not a user's location preference or a current vacancy claim.
-
-- The official Sanatorio de la Canada careers page publishes `Enfermero/a Especialista` in Capilla del Monte and lists intensive-care certification, nursing credentials, hospital experience, and an application link. The page also publishes the recruitment email `seleccion@sanatoriodelacanada.com.ar`.
-- The page was reviewed as a public official source on 2026-11-20. Its HTML did not expose a machine-readable `JobPosting`, and its linked external portal required JavaScript verification in the search environment. Therefore it was not represented as an automatic `local-web` result.
-- One human-reviewed catalog offer was imported from the official page with `source=manual-review`, the original URL, `workMode=Presencial`, and an unknown publication date. This makes it visible in the local frontend without claiming that the application portal or vacancy freshness was automatically verified.
-- A secondary `Carnicero/a` result attributed to Adecco in Capilla del Monte was not imported: the mirror attributed it to Computrabajo, the primary page was blocked by robot verification, and the listing could not be confirmed from an official Adecco page. Aggregators, job mirrors, generic CV forms, and remote or mislocated results remain research leads only.
-
-### Reproducible evidence
-
-```text
-npx tsx scripts/import-reviewed-offers.ts --file data/agent-staging/local-search-2026-11-20.json --persist
-```
-
-The import reported `received=1`, `unique=1`, and `insertedOrUpdated=1`. A local readback reported `548 jobs`, `548 sourceLinks`, and `61 sourceRuns`; the imported offer is the single `manual-review` record and is intentionally not counted as a `local-web` source-run result. The staging file was temporary and must be removed after readback.
-
-Official review page: `https://sanatoriodelacanada.com/trabaja-con-nosotros/`.
-Secondary lead kept out of the catalog: `https://dametrabajo.com/aviso/carnicero-a-capilla-del-monte-adecco-argentina-s-a-e7cc3d2486ef810`.
+Official career pages may provide public listings without structured JobPosting data. Verify original sources and eligibility; inaccessible mirrors, generic application pages and unverified listings stay leads. Actual selected offers, queries and prior run evidence remain local, not in shared Agent/.
 
 ## 2026-11-30 - Cordoba and Buenos Aires careers-memory expansion
 

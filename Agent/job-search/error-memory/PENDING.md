@@ -2,7 +2,7 @@
 
 ## Pending verification - premature completion and historical recycling (#41)
 
-User-reported on 2026-12-03: a search returned 27 offers after consulting only a subset of sites; a later CV-based LATAM request reused prior listings without checking whether they were still open. Original run logs were not available. Repository instructions lacked an explicit fresh-investigation/coverage gate, and the existing import timestamp is not source-observation evidence. The operating manual and root routing now require live discovery, query/source expansion, historical comparison, real availability evidence and separate reporting. Verify in a fresh agent session and add the executable regression guard before consolidating this entry into agent-errors.md. Do not treat import time or historical rows as new evidence. See issue #41.
+User-reported on 2026-12-03: a search returned a narrow shortlist after consulting only a subset of sites; a later personalized request reused prior listings without checking whether they were still open. Original run logs were not available. Repository instructions lacked an explicit fresh-investigation/coverage gate, and the existing import timestamp is not source-observation evidence. The operating manual and root routing now require live discovery, query/source expansion, historical comparison, real availability evidence and separate reporting. Verify in a fresh agent session and add the executable regression guard before consolidating this entry into agent-errors.md. Do not treat import time or historical rows as new evidence. See issue #41.
 
 ## Pending verification - discovery without durable capture (#41)
 
@@ -10,7 +10,7 @@ User-reported recurring failures on 2026-12-03: the agent searched for many offe
 
 ## Pending verification - regional coverage
 
-2026-12-03: broad Latin American coverage remains partial. Continue country-by-country source matrix, official ATS attempts and pagination review before claiming complete coverage. See AG027 and Agent/job-search/external-job-search-coverage.md.
+2026-12-03: a prior broad regional search remained partial. Continue the agreed regional source matrix, official ATS attempts and pagination review before claiming complete coverage. See AG027 and Agent/job-search/external-job-search-coverage.md.
 
 ## Pending verification - interview recovery and actual execution (2026-12-12)
 
