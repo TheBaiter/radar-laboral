@@ -10,11 +10,18 @@ permissions:
 jobs:
   technical-qa:
     if: github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     env:
       CI: 'true'
       NEXT_TELEMETRY_DISABLED: '1'
+    defaults:
+      run:
+        shell: bash
     steps:
       - uses: actions/checkout@v4
         with:
@@ -38,7 +45,9 @@ jobs:
         run: npm run typecheck
       - name: Unit tests
         run: npm test
-      - name: Coverage
+      # The existing strict coverage gate includes the Windows cross-drive rejection branch.
+      - name: Coverage (Windows)
+        if: runner.os == 'Windows'
         run: npm run test:coverage
       - name: Build
         run: npm run build
