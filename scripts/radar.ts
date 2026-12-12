@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { catalogStatus } from "../src/lib/jobs/catalog-lifecycle";
+import { catalogStatus, reviewMaxAgeDays } from "../src/lib/jobs/catalog-lifecycle";
 import { readLocalCatalog } from "../src/lib/jobs/local-store";
 import { closeRadarJob, findRadarJob, parseRadarBatch, radarBatchSchema, radarMaxBytes, radarMaxItems, saveRadarBatch } from "../src/lib/jobs/radar-client";
 import { readReviewedImportFile } from "./import-reviewed-offers";
@@ -18,7 +18,7 @@ async function main(args: string[]) {
   const [command = "help", argument, ...rest] = args;
   if (rest.length) throw new Error("USAGE");
   if (["help", "schema", "stats"].includes(command) && argument !== undefined) throw new Error("USAGE");
-  if (command === "help") { print({ version: 1, commands, maxItems: radarMaxItems, maxBytes: radarMaxBytes, reviewMaxAgeDays: 30, exitCodes: { success: 0, invalidOrFailed: 2, rejectedRowsOrNotFound: 3 } }); return; }
+  if (command === "help") { print({ version: 1, commands, maxItems: radarMaxItems, maxBytes: radarMaxBytes, reviewMaxAgeDays, exitCodes: { success: 0, invalidOrFailed: 2, rejectedRowsOrNotFound: 3 } }); return; }
   if (command === "schema") { print(z.toJSONSchema(radarBatchSchema, { unrepresentable: "any" })); return; }
   if (["validate", "save", "refresh"].includes(command)) {
     if (!argument) throw new Error("USAGE");

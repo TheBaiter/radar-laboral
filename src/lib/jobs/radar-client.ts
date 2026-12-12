@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import { mergeKnownFacts, reviewMaxAgeDays, unknownPublication } from "./catalog-lifecycle";
 import { canonicalizeUrl } from "./normalize";
@@ -74,6 +75,7 @@ export async function saveRadarBatch(input: unknown, operation: "save" | "refres
   const timestamp = now.toISOString();
   const rows: Receipt[] = [];
   const expected = new Map<string, { job: Job; link: LocalCatalogState["sourceLinks"][number] }>();
+  const runId = "radar-import-" + randomUUID();
 
   await updateLocalCatalog((state) => {
     const jobs = [...state.jobs];
@@ -127,7 +129,16 @@ export async function saveRadarBatch(input: unknown, operation: "save" | "refres
       expected.set(job.id, { job, link });
       receipt(existing ? "refreshed" : "inserted", job);
     });
-    return expected.size ? { ...state, jobs, sourceLinks } : state;
+    if (!expected.size) return state;
+    const sourceRun: LocalCatalogState["sourceRuns"][number] = {
+      id: runId, source: "manual-review", sourceLabel: "Importacion del agente", status: "completed",
+      startedAt: timestamp, finishedAt: new Date().toISOString(), fetchedCount: rows.length,
+      insertedCount: rows.filter((row) => row.outcome === "inserted").length,
+      updatedCount: rows.filter((row) => row.outcome === "refreshed").length,
+      errorCount: rows.filter((row) => !["inserted", "refreshed", "duplicate"].includes(row.outcome)).length,
+      errorMessage: null, criteria: { operation, reviewedAt, rejected: rows.filter((row) => !["inserted", "refreshed"].includes(row.outcome)).length },
+    };
+    return { ...state, jobs, sourceLinks, sourceRuns: [...state.sourceRuns, sourceRun].slice(-500) };
   });
 
   // Read the actual persisted file, not just the return count from a mutator.
@@ -141,9 +152,10 @@ export async function saveRadarBatch(input: unknown, operation: "save" | "refres
       item.externalId === expectedLink.externalId && item.sourceUrl === expectedLink.sourceUrl && item.lastSeenAt === reviewedAt);
     if (!link) throw new Error("READBACK_MISMATCH");
   }
+  if (expected.size && !persisted?.sourceRuns.some((run) => run.id === runId)) throw new Error("READBACK_MISMATCH");
   const written = rows.filter((row) => row.outcome === "inserted" || row.outcome === "refreshed").length;
   return { version: 1, operation, received: rows.length, written,
-    rejected: rows.length - written, readbackVerified: expected.size, rows };
+    rejected: rows.length - written, readbackVerified: expected.size, runId: expected.size ? runId : null, rows };
 }
 
 /** Lookup canonical URL (including known source aliases) or exact internal ID. */
