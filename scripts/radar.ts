@@ -124,8 +124,8 @@ async function sources(args: string[]) {
     }, tokens: true });
   } catch { throw new Error("USAGE"); }
   const { values, tokens } = parsed;
-  const once = tokens.filter(token => token.kind === "option" && token.name !== "tag");
-  if (new Set(once.map(token => token.name)).size !== once.length) throw new Error("USAGE");
+  const once = tokens.flatMap(token => token.kind === "option" && token.name !== "tag" ? [token.name] : []);
+  if (new Set(once).size !== once.length) throw new Error("USAGE");
   const { tag: tags, kind, category, country, id, limit, offset } = values;
   if ([...(tags ?? []), kind, category, country, id].some(value => value !== undefined && !value.trim())) throw new Error("USAGE");
   if (kind && !["source", "candidate", "employer", "ats"].includes(kind)) throw new Error("USAGE");

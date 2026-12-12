@@ -1,5 +1,9 @@
 # Test Case Inventory
 
+## 2026-12-12 - Source directory context budget
+
+Retain all canonical records (19 sources, 727 candidates, 48 employers, 14 ATS); derive 42 bounded Markdown pages plus INDEX. Pure projection executed in V8 against existing registry data and parsed ATS literals: 10 assertions passed (counts, distinct keys, tags, bounded output, details, empty results and page size). Added synchronization and CLI subprocess regression tests. No new dependency, no network, no private catalog write. Full local lint/typecheck/Vitest/coverage/build/Husky not run; Git checkout blocked by DNS. Status PARTIAL; see #37/#41.
+
 ## 2026-12-12 - Backlog scope reconciliation
 
 Documentation and issue maintenance only. 17 open issues reviewed; 14 closed with individual reasons and original descriptions retained, three active issues rewritten with bounded acceptance and historical descriptions. No real catalog access, remote data migration, application, or provider execution. Official SmartRecruiters/LinkedIn/Apify documentation checked and reference-only notes added; no specific vacancy or employer board verified. No registry/schema/runtime/dependency change. GitHub DNS prevents local checkout; local hooks/full suite and fresh-agent search not executed. Remote state and changed text verified separately. #41, #36 and #37 remain open for actual implementation/verification.

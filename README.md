@@ -63,7 +63,7 @@ Run manually with `npm run validate:privacy` after staging and `npm run test:pri
 ## How to use it with an external agent
 
 1. Ask the agent in natural language for the jobs you want.
-2. The agent reads the mandatory entry documents and [operator skill](.agents/skills/radar-laboral/SKILL.md), [interview guidance](Agent/job-search/search-profile-questionnaire.md), [search guide](Agent/job-search/source-discovery-rules.md), [source registry](Agent/data/job-source-catalog.json) and [tool index](Agent/job-search/tools.md).
+2. The agent reads the mandatory entry documents and [operator skill](.agents/skills/radar-laboral/SKILL.md), [interview guidance](Agent/job-search/search-profile-questionnaire.md), [search guide](Agent/job-search/source-discovery-rules.md), [source index](Agent/data/sources/INDEX.md) and [tool index](Agent/job-search/tools.md).
 3. Recover the authorized prior interview Markdown and CV/confirmed context. Conduct a broad adaptive interview for new or incomplete criteria; a compact interview is allowed if the user prefers. Save and read back the private `usuario/Entrevista-laboral.md` in the ignored local workspace; reuse it on future searches without repeating unchanged questions. Keep incomplete drafts separate.
 4. Define roles, country/province/city or remote eligibility, work conditions and flexible versus hard criteria. Choose actual relevant source/search URLs and discover additional sources on the internet. The agent researches independently, verifies fresh offers and decides which to save. Unknown dates, salaries and eligibility stay unknown.
 5. Stage the selected JSON and execute `npm run --silent radar -- validate FILE` then `npm run --silent radar -- save FILE`. Read the per-row receipt; use `refresh` only for genuinely newer observations, and `get`/`list`/`stats` to inspect stored results.
@@ -85,10 +85,23 @@ Radar manages local data. The agent manages search and relevance. Use list and s
 
 ## Source knowledge, not integrations
 
-- [Source registry](Agent/data/job-source-catalog.json): public source URLs, purpose, tags, profiles, access status and candidate leads.
+- [Source index](Agent/data/sources/INDEX.md): small generated pages, at most 25 records each, grouped by category. Read only relevant pages or query the CLI.
+- [Canonical source registry](Agent/data/job-source-catalog.json): full original data, for maintenance only; no need to load it into an agent's context.
 - [Local employers](Agent/data/local-employer-catalog.json): official employer references.
 - [Source discovery rules](Agent/job-search/source-discovery-rules.md): fresh research, permitted access, verification and coverage.
 - [Agent tools](Agent/job-search/tools.md): actual commands and limitations.
+
+Query the public directory without a job catalog or server:
+
+```bash
+npm run --silent radar -- sources tags
+npm run --silent radar -- sources --tag argentina --tag job-board
+npm run --silent radar -- sources --kind employer --tag cordoba
+npm run --silent radar -- sources --category portal --country Argentina --limit 15
+npm run --silent radar -- sources --id source:remotive
+```
+
+Tags are exact and multiple tags use AND. Default 25, maximum 100 records, `--offset` and nextOffset for pagination. Source/candidate/employer/ats keys identify records; details preserve original access and verification metadata. Country describes the directory's coverage, not hiring eligibility. Update canonical data only with evidence, run `npm run sources:index` and `npm run sources:index -- --check`. Generated pages are not independently edited. The synchronization test detects missing, stale and orphaned pages.
 
 The agent may use relevant official APIs or its own external tools if permitted. Reference examples: [Remotive API](https://remotive.com/remote-jobs/api), [Jobicy API](https://github.com/Jobicy/remote-jobs-api), [Remote OK FAQ](https://remoteok.com/faq), [Himalayas API](https://himalayas.app/docs/remote-jobs-api), [Get on Board API](https://www.getonbrd.com/user-manual/get-on-board-s-api), [Apify Store](https://apify.com/store). These are references, not authorization to automate a site or incur costs. Verify current access terms before use.
 

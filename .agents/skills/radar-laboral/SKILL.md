@@ -9,9 +9,9 @@ Read this full skill for operation. Do not inspect the application's source code
 
 ## Route by operation
 
-- Fresh search or revalidation: Agent/job-search/INDEX.md, its error index/PENDING, search-profile-questionnaire.md, source-discovery-rules.md, external-job-search-coverage.md, agent-tool-boundary.md, local-agent-workflow.md and relevant public registry Agent/data/job-source-catalog.json.
+- Fresh search or revalidation: Agent/job-search/INDEX.md, its error index/PENDING, search-profile-questionnaire.md, source-discovery-rules.md, external-job-search-coverage.md, agent-tool-boundary.md, local-agent-workflow.md and Agent/data/sources/INDEX.md with selected pages or CLI results, not the full registry.
 - Interview only: job-search index and interview guide, authorized ignored usuario/Entrevista-laboral.md or Pre-entrevista.md and relevant memoria.md. Recover existing confirmed scope first; do not re-interview an unchanged ready profile.
-- Local employer research: add Agent/job-search/local-employer-discovery.md and Agent/data/local-employer-catalog.json.
+- Local employer research: add Agent/job-search/local-employer-discovery.md and relevant employer pages or `sources --kind employer` queries.
 - Public source expansion: source-discovery guide and relevant public registry; no private interview needed.
 - Save, refresh, close, list, get, stats: this skill, job-search index and relevant boundary/error notes; no new interview or web research for mere catalog reads.
 - Development: use agent-context-foundation and Agent/development/INDEX.md, not this search workflow.
@@ -35,6 +35,21 @@ Concurrency gate: independent CLI processes passed the local Windows tests in TC
 Use list or stats with --tag "Exact label", --from YYYY-MM-DD and/or --to YYYY-MM-DD. Bounds include both UTC days. The default is actual first save. Add --date verified for the last verification. Unknown dates do not match a range. Tag matching is case-sensitive. Stats counts matching rows across statuses and groups active offers by source, tag and location. Stats also reports removedTotal, the total number of retained suppression records regardless of current filters.
 
 Old means a local age criterion, not remote closure. Keep publication date, first-save date and last verification distinct; never guess missing legacy dates. Already archived expired/closed offers do not need routine review. The default 30-day verification threshold hides old unverified offers without deleting them. Use cleanup preview YYYY-MM-DD for older, non-active offers with a known first-save date; the cutoff is exclusive midnight UTC. It returns IDs, URLs, dates, statuses, protected count and an exact confirmation token without writing. Bookmarks, any selection/status metadata and ambiguous identities are excluded. The lead must show the preview, obtain explicit user approval for those rows, and make a local backup before cleanup apply YYYY-MM-DD TOKEN. Apply rechecks eligibility and identity under lock; CLEANUP_CHANGED means preview again and obtain approval again. Removed records disappear from the catalog and archive; minimal IDs, aliases, source identities and removal/save dates stay in ignored local storage. Save/refresh returns removed for a suppressed identity. Full content recovery requires a prior backup; there is no automatic restore or purge. Never delete from a worker or to evade deduplication. Do not use the new apply command until the current local integration suite has passed. Do not mix old clients with the current catalog.
+
+## Source lookup (before external research)
+
+Read `Agent/data/sources/INDEX.md`. Pick only relevant small pages, or use the CLI below. Source tags are distinct from saved-offer tags. Each returned record has a namespaced key, name, URL, tags, purpose, country metadata, status and access; request the full record by key only when needed. Default 25, max 100, nextOffset indicates more. Multiple tags are exact AND; use separate queries for OR. Directory country is not hiring eligibility. No network or personal catalog access. If no matching references, broaden the source queries and research the web; do not conclude there are no jobs.
+
+| Command | Meaning |
+| --- | --- |
+| npm run --silent radar -- sources tags | Available tags and counts |
+| npm run --silent radar -- sources --tag argentina --tag job-board | Exact AND |
+| npm run --silent radar -- sources --kind employer --tag cordoba | Local employers |
+| npm run --silent radar -- sources --kind ats | Historical company boards |
+| npm run --silent radar -- sources --category portal --country Argentina --limit 10 --offset 0 | Bounded source lookup |
+| npm run --silent radar -- sources --id source:remotive | Full original source metadata |
+
+For verified source changes update canonical data, regenerate `npm run sources:index` and verify `npm run sources:index -- --check`. No manual edits of generated views. Never change a candidate into a verified opening based only on its directory entry.
 
 ## CLI reference
 

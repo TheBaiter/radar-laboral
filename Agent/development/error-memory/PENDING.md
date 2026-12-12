@@ -43,3 +43,7 @@ A stale open view did not reflect time boundaries without a file event; use the 
 ## Pending verification - obsolete backlog and scope routing (2026-12-12)
 
 The open issue list still contained retired collection/application epics after the client mission changed. Root cause: issue lifecycle and old routing references were not reconciled when scope changed. Prevention: close obsolete issues with rationale, consolidate duplicate acceptance criteria, route current client work to #41, actual search validation to #36 and public knowledge to #37; AGENTS.md is authoritative. Do not revive a closed collector task from historical docs. Remote readback required. Local Git checkout still blocked by DNS; no new executable changes or local hooks/tests in this checkpoint.
+
+## Pending verification - source context budget (2026-12-12)
+
+Mandatory full registry reading forced agents to load hundreds of irrelevant entries and read legacy ATS code. Prevention: generated bounded pages and one Markdown index; source CLI exact tag/category/country queries, pagination and namespaced detail. Canonical registries unchanged. Regenerate/check after public knowledge updates. V8 pure projection assertions passed against all existing records; full CLI/Zod and local hooks remain pending. Metadata is not availability or eligibility. #37 owns knowledge; #41 owns runtime validation.

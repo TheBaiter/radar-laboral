@@ -34,7 +34,7 @@ Build a search matrix before ranking results.
 - Geography coverage is a hard gate within the agreed scope. For a broad regional request, cover relevant constituent markets and disclose unavailable or excluded buckets. Do not equate a few regional boards with an entire region.
 - Role families: derive them from the current interview/request for any occupation. Do not use a hard-coded software stack or profession.
 - Search variants: use synonyms and neighboring technologies; do not require every CV keyword in the title or snippet.
-- Sources: start with `data/job-source-catalog.json`, then review public boards, official ATS pages, and lead-only sources according to their status rules.
+- Sources: start with `Agent/data/sources/INDEX.md` and bounded `radar sources` queries or selected pages, then review public boards, official ATS pages, and lead-only sources according to their status rules. Do not load the full registry into context.
 - Pagination: inspect more than the first result page where the source permits it. Record the query, source URL, timestamp, result count, and blocked or unavailable paths.
 
 Keep a raw inventory before filtering. Each raw record should retain the original URL and source evidence, not just a title copied from a search result.

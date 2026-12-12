@@ -2,7 +2,7 @@
 
 ## When to read
 
-Read this document and `Agent/data/job-source-catalog.json` before every live job search, including repeated searches, or before adding a source URL. This is the mandatory operating manual for the external specialized agent. It is not a CV, application, or private career-management procedure.
+Read this document and `Agent/data/sources/INDEX.md` before every live job search, including repeated searches, or before adding a source URL. Read only relevant generated pages or use the bounded source CLI; do not load the giant canonical JSON files just to search. This is the mandatory operating manual for the external specialized agent. It is not a CV, application, or private career-management procedure.
 
 ## Ownership
 
@@ -14,7 +14,7 @@ The external agent owns discovery using its own authorized tools, verification, 
 
 The registry is schema version 2. Version 2 is intentional: it makes `purpose`, `tags`, the tag vocabulary, and the candidate-lead contract explicit. Do not silently load a version 1 registry; migrate it by adding the required metadata and validating the full JSON before use.
 
-The detailed verified company-board allowlist remains in `src/lib/jobs/verified-ats-boards.ts` for compatibility and is referenced by the public ATS source entry. Do not duplicate company board slugs in this file.
+The historical company-board allowlist remains in `src/lib/jobs/verified-ats-boards.ts` for compatibility. The source index and `radar sources --kind ats` expose it without reading TypeScript. Do not duplicate board slugs.
 
 ## External source reference notes (checked 2026-12-12)
 
@@ -27,6 +27,12 @@ These are documentation references for the external agent, not verified employer
 
 Track verified source improvements in #37, external search outcomes in #36, and client defects in #41. The registry remains unchanged until a specific source entry meets its schema and evidence requirements.
 
+## Targeted directory access
+
+The generated index groups the original source records by category, with small pages of up to 25 records. Use it manually when the CLI is unavailable. With the CLI use `npm run --silent radar -- sources tags` to discover labels, then `sources --tag TAG --tag TAG` (exact AND), `--kind source|candidate|employer|ats`, `--category CATEGORY`, `--country COUNTRY`, `--limit N` and `--offset N`. The response includes total and nextOffset. Use `sources --id KIND:ID` for full metadata (including API URLs, source evidence or employer employment URLs). No source query visits the web or reads the user's catalog. Country and tags are recorded metadata, not proof of eligibility; missing metadata or stale classifications can miss useful sources. Try alternative tags/category/country and independent web discovery. Never restrict coverage to the filtered subset.
+
+Canonical JSON/ATS data is unchanged. For verified public updates edit only the appropriate owner record, regenerate `npm run sources:index`, and check `npm run sources:index -- --check`; never edit a generated view. Remove obsolete generated files only after reviewing the reported paths.
+
 ## Status meanings
 
 - `existing-runtime-source`: a historical registry label for a known feed; reference knowledge only. It never authorizes a Radar runtime connector.
@@ -38,7 +44,7 @@ Track verified source improvements in #37, external search outcomes in #36, and 
 
 ## Mandatory rules
 
-1. Read the registry and preserve existing entries. Use it as reusable knowledge, not an exclusive allowlist of search destinations or a ceiling on coverage. Source-specific access restrictions still apply.
+1. Use the source index or targeted CLI results and preserve existing canonical entries. Use it as reusable knowledge, not an exclusive allowlist of search destinations or a ceiling on coverage. Source-specific access restrictions still apply.
 2. Prefer official APIs, feeds, and company ATS boards. Preserve the original offer URL and source URL.
 3. Confirm location, work mode, publication date when available, and hiring eligibility from the published offer. Mark missing evidence unknown. Never infer eligibility from the source brand or the word `remote`.
 4. The agent selects offers; send selected input through the offline ingestion tool. Never edit the persisted catalog directly or fabricate missing fields.

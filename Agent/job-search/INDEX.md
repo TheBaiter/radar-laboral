@@ -8,10 +8,10 @@ Always read the complete [Radar operator skill](../../.agents/skills/radar-labor
 
 | Operation | Read next (relative to this folder) |
 | --- | --- |
-| Fresh personalized search or revalidation | search-profile-questionnaire.md (reuse ready private Markdown), source-discovery-rules.md, external-job-search-coverage.md, tools.md, agent-tool-boundary.md, local-agent-workflow.md, ../data/job-source-catalog.json |
+| Fresh personalized search or revalidation | search-profile-questionnaire.md (reuse ready private Markdown), source-discovery-rules.md, external-job-search-coverage.md, tools.md, agent-tool-boundary.md, local-agent-workflow.md, ../data/sources/INDEX.md and only selected pages or CLI results |
 | Interview/preferences only | search-profile-questionnaire.md and authorized previous private interview/CV; no discovery or import required |
-| Public source research/update only | source-discovery-rules.md and relevant public JSON registry; no interview required |
-| Nearby/local-employer research | local-employer-discovery.md and ../data/local-employer-catalog.json in addition to the applicable operation |
+| Public source research/update only | source-discovery-rules.md, source index and relevant canonical records only; no interview required |
+| Nearby/local-employer research | local-employer-discovery.md and bounded employer results or employer pages from ../data/sources/INDEX.md in addition to the applicable operation |
 | Parallel search | Operator skill execution modes and concurrency gate, same search instructions for assigned scopes; no engineering history |
 | Catalog maintenance | Operator skill maintenance contract and tools.md; use only implemented commands, no direct deletion |
 | Catalog read/filter only | tools.md and applicable local-agent-workflow.md/agent-tool-boundary.md; no live discovery or interview |
@@ -33,6 +33,6 @@ Do not repeat a completed ready interview. Read deferred external operator proce
 | Existing executable offline commands and limitations | [tools.md](tools.md) |
 | Deferred external operator procedures, only if expressly requested | [external-operator-boundary.md](external-operator-boundary.md) |
 
-Public source knowledge remains in [source registry](../data/job-source-catalog.json) and [local employers](../data/local-employer-catalog.json) at their established machine-readable paths. Those data files are owned by this domain; paths are retained for runtime compatibility, not permission for internal acquisition. For personalized searches, the agent must first recover the current user's private `usuario/Entrevista-laboral.md`, and relevant `Pre-entrevista.md`/`memoria.md` if present. This ignored local directory is not tracked or part of Agent/. Follow the root private workspace contract before creating files. For public-source audits, skip it. Public region tags are source coverage, not default user criteria.
+Start at [source index](../data/sources/INDEX.md) and use `radar sources` or small relevant pages; no full registry reading for routine operations. Public source knowledge remains in [source registry](../data/job-source-catalog.json) and [local employers](../data/local-employer-catalog.json) at their established machine-readable paths. Those data files are owned by this domain; paths are retained for runtime compatibility, not permission for internal acquisition. For personalized searches, the agent must first recover the current user's private `usuario/Entrevista-laboral.md`, and relevant `Pre-entrevista.md`/`memoria.md` if present. This ignored local directory is not tracked or part of Agent/. Follow the root private workspace contract before creating files. For public-source audits, skip it. Public region tags are source coverage, not default user criteria.
 
 Error memory: [index](error-memory/errors/INDEX.md), [pending](error-memory/PENDING.md). Record operational mistakes here, not implementation bugs. When an implementation defect blocks a search, record the observed operational impact and link the single development case.
