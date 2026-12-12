@@ -82,7 +82,7 @@ describe("job repository boundary", () => {
     const localJob = {
       id: "remotive:local-1", externalId: "local-1", source: "remotive", sourceLabel: "Remotive",
       title: "Local backend role", company: "Example Co", location: "Remote", workMode: "Remoto",
-      salary: null, postedAt: "2026-11-20T00:00:00.000Z", discoveredAt: "2026-11-20T00:00:00.000Z",
+      salary: null, postedAt: "2026-11-20T00:00:00.000Z", discoveredAt: new Date().toISOString(),
       url: "https://example.com/jobs/local-1", description: "", tags: [], isNew: true, isFixture: false,
     };
     vi.doMock("./local-store", () => ({
@@ -94,8 +94,17 @@ describe("job repository boundary", () => {
     }));
     const repository = await import("./repository");
     await expect(repository.getJobsWithOrigin()).resolves.toMatchObject({ origin: "local", jobs: [localJob] });
+    await expect(repository.getJobsWithOrigin({ includeArchived: true })).resolves.toMatchObject({ origin: "local", jobs: [localJob] });
     await expect(repository.getSourceRuns()).resolves.toEqual({ runs: [], origin: "local" });
     expect(repository.getDataOrigin()).toBe("local");
+  });
+
+  it("hides historical local rows from the default catalog but preserves explicit access", async () => {
+    const oldJob = { id: "old", discoveredAt: "1970-01-01T00:00:00.000Z" };
+    vi.doMock("./local-store", () => ({ readLocalCatalog: vi.fn().mockResolvedValue({ jobs: [oldJob] }), localCatalogExists: vi.fn().mockReturnValue(true) }));
+    const repository = await import("./repository");
+    await expect(repository.getJobsWithOrigin()).resolves.toEqual({ origin: "local", jobs: [] });
+    await expect(repository.getJobById("old")).resolves.toEqual(oldJob);
   });
 
   it("TC-062 maps valid rows and discards rows that fail the job contract", async () => {

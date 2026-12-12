@@ -59,6 +59,13 @@ describe("local catalog store", () => {
     expect(run?.criteria.diagnostics).not.toHaveProperty("connectors");
   });
 
+  it("preserves known publication and salary on a minimal legacy repeat", async () => {
+    const first = { ...fixtureJobs[0], postedAt: "2026-11-01T00:00:00.000Z", salary: "1000 USD" };
+    await persistJobs([first]);
+    await persistJobs([{ ...first, postedAt: "1970-01-01T00:00:00.000Z", salary: null }]);
+    expect((await readLocalCatalog())?.jobs[0]).toMatchObject({ postedAt: first.postedAt, salary: first.salary });
+  });
+
   it("TC-219 rejects conflicting source and URL identities", async () => {
     const first = { ...fixtureJobs[0], id: "remotive:one", externalId: "one", source: "remotive", url: "https://example.com/jobs/one" };
     const second = { ...fixtureJobs[0], id: "jobicy:two", externalId: "two", source: "jobicy", sourceLabel: "Jobicy", url: "https://example.com/jobs/two" };

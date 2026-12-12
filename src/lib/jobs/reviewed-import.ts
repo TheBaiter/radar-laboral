@@ -52,25 +52,24 @@ export type PreparedReviewedOffers = {
 
 /** Shared offline normalization for reviewed public facts. */
 export function normalizeReviewedOffer(item: z.infer<typeof reviewedOfferSchema>, reviewedAt: string) {
-    const url = canonicalizeUrl(item.url);
-    return {
-      externalId: createHash("sha256").update(url).digest("hex"),
-      source: manualReviewSource,
-      sourceLabel: "Revisión manual (sin extracción automática)",
-      title: normalizeText(item.title),
-      company: normalizeText(item.company),
-      location: normalizeText(item.location ?? "No informado"),
-      workMode: item.workMode ?? "No informado",
-      salary: null,
-      postedAt: item.postedAt ? new Date(item.postedAt).toISOString() : unknownPublication,
-      discoveredAt: reviewedAt,
-      url,
-      description: "",
-      tags: item.tags ?? [],
-      isNew: false,
-    };
+  const url = canonicalizeUrl(item.url);
+  return {
+    externalId: createHash("sha256").update(url).digest("hex"),
+    source: manualReviewSource,
+    sourceLabel: "Revisión manual (sin extracción automática)",
+    title: normalizeText(item.title),
+    company: normalizeText(item.company),
+    location: normalizeText(item.location ?? "No informado"),
+    workMode: item.workMode ?? "No informado",
+    salary: null,
+    postedAt: item.postedAt ? new Date(item.postedAt).toISOString() : unknownPublication,
+    discoveredAt: reviewedAt,
+    url,
+    description: "",
+    tags: item.tags ?? [],
+    isNew: false,
+  };
 }
-
 
 /**
  * Convert manually supplied, minimal facts into the existing collected-batch

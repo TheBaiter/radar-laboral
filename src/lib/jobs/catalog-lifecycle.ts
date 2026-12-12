@@ -8,8 +8,8 @@ export type CatalogStatus = "active" | "needs-review" | "expired" | "closed";
 export function catalogStatus(job: Job, now = new Date()): CatalogStatus {
   if (job.lifecycle?.closedAt) return "closed";
   if (job.lifecycle?.expiresAt && Date.parse(job.lifecycle.expiresAt) <= now.valueOf()) return "expired";
-  const observed = Date.parse(job.lifecycle?.lastVerifiedAt ?? job.discoveredAt);
-  if (!Number.isFinite(observed) || observed <= 0 ||
+  const observed = Date.parse(job.lifecycle ? job.lifecycle.lastVerifiedAt ?? "" : job.discoveredAt);
+  if (!Number.isFinite(observed) || observed <= 0 || observed > now.valueOf() + 300_000 ||
       now.valueOf() - observed >= reviewMaxAgeDays * 86_400_000) return "needs-review";
   return "active";
 }

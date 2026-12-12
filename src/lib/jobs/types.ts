@@ -22,7 +22,7 @@ export const jobSchema = z.object({
   // Optional for legacy catalogs: never invent a first-save or verification date.
   lifecycle: z.object({
     firstSavedAt: z.string().datetime().nullable(),
-    lastVerifiedAt: z.string().datetime(),
+    lastVerifiedAt: z.string().datetime().nullable(),
     expiresAt: z.string().datetime().nullable(),
     closedAt: z.string().datetime().nullable(),
   }).strict().optional(),

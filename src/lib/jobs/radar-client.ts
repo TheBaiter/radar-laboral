@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { catalogStatus, mergeKnownFacts, reviewMaxAgeDays } from "./catalog-lifecycle";
+import { mergeKnownFacts, reviewMaxAgeDays, unknownPublication } from "./catalog-lifecycle";
 import { canonicalizeUrl } from "./normalize";
 import { normalizeReviewedOffer, reviewedOfferSchema } from "./reviewed-import";
 import { readLocalCatalog, updateLocalCatalog, type LocalCatalogState } from "./local-store";
@@ -26,7 +26,7 @@ type RadarBatch = z.infer<typeof radarBatchSchema>;
 type Outcome = "inserted" | "refreshed" | "duplicate" | "not-found" | "conflict" | "outdated" | "expired";
 type Receipt = {
   index: number; url: string; outcome: Outcome; id: string | null;
-  firstSavedAt: string | null; lastVerifiedAt: string | null;
+  firstSavedAt: string | null; firstObservedAt: string | null; lastVerifiedAt: string | null;
 };
 
 /** Validate the entire batch before any write; the supplied review time is external evidence. */
@@ -73,7 +73,7 @@ export async function saveRadarBatch(input: unknown, operation: "save" | "refres
   const reviewedAt = new Date(batch.reviewedAt).toISOString();
   const timestamp = now.toISOString();
   const rows: Receipt[] = [];
-  const expected = new Map<string, Job>();
+  const expected = new Map<string, { job: Job; link: LocalCatalogState["sourceLinks"][number] }>();
 
   await updateLocalCatalog((state) => {
     const jobs = [...state.jobs];
@@ -90,6 +90,7 @@ export async function saveRadarBatch(input: unknown, operation: "save" | "refres
       const receipt = (outcome: Outcome, job?: Job) => rows.push({
         index, url, outcome, id: job?.id ?? null,
         firstSavedAt: job?.lifecycle?.firstSavedAt ?? null,
+        firstObservedAt: job?.discoveredAt && job.discoveredAt !== unknownPublication ? job.discoveredAt : null,
         lastVerifiedAt: job?.lifecycle?.lastVerifiedAt ?? null,
       });
       if (matches.size > 1 || (matches.size > 0 && !existing) ||
@@ -97,7 +98,9 @@ export async function saveRadarBatch(input: unknown, operation: "save" | "refres
       if (operation === "save" && existing) { receipt("duplicate", existing); return; }
       if (operation === "refresh" && (!existing || position === undefined)) { receipt("not-found"); return; }
 
-      const expiry = offer.expiresAt === undefined ? existing?.lifecycle?.expiresAt ?? null : incoming.lifecycle!.expiresAt;
+      const existingLink = sourceLinks.find((item) => item.source === incoming.source && item.externalId === incoming.externalId);
+      if (existingLink && existingLink.jobId !== (existing?.id ?? incoming.id)) { receipt("conflict", existing); return; }
+      const expiry = offer.expiresAt === undefined ? existing?.lifecycle?.expiresAt ?? null : offer.expiresAt ? new Date(offer.expiresAt).toISOString() : null;
       if (expiry && Date.parse(expiry) <= now.valueOf()) { receipt("expired", existing); return; }
       let job = incoming;
       if (existing && position !== undefined) {
@@ -121,7 +124,7 @@ export async function saveRadarBatch(input: unknown, operation: "save" | "refres
       const linkIndex = sourceLinks.findIndex((item) => item.source === link.source && item.externalId === link.externalId);
       if (linkIndex >= 0) sourceLinks[linkIndex] = link;
       else sourceLinks.push(link);
-      expected.set(job.id, job);
+      expected.set(job.id, { job, link });
       receipt(existing ? "refreshed" : "inserted", job);
     });
     return expected.size ? { ...state, jobs, sourceLinks } : state;
@@ -129,12 +132,13 @@ export async function saveRadarBatch(input: unknown, operation: "save" | "refres
 
   // Read the actual persisted file, not just the return count from a mutator.
   const persisted = await readLocalCatalog();
-  for (const [id, job] of expected) {
+  for (const [id, { job, link: expectedLink }] of expected) {
     const actual = persisted?.jobs.find((item) => item.id === id);
     if (!actual || JSON.stringify(jobSchema.parse(actual)) !== JSON.stringify(jobSchema.parse(job))) {
       throw new Error("READBACK_MISMATCH");
     }
-    const link = persisted?.sourceLinks.some((item) => item.jobId === id && item.lastSeenAt === reviewedAt);
+    const link = persisted?.sourceLinks.some((item) => item.jobId === id && item.source === expectedLink.source &&
+      item.externalId === expectedLink.externalId && item.sourceUrl === expectedLink.sourceUrl && item.lastSeenAt === reviewedAt);
     if (!link) throw new Error("READBACK_MISMATCH");
   }
   const written = rows.filter((row) => row.outcome === "inserted" || row.outcome === "refreshed").length;
@@ -155,25 +159,23 @@ export function findRadarJob(state: LocalCatalogState | null, key: string): Job 
 
 /** Closure is externally reported, never inferred from age or an inaccessible website. */
 export async function closeRadarJob(key: string, now = new Date()) {
-  let closed: Job | undefined;
   let changed = false;
-  await updateLocalCatalog((state) => {
+  const result = await updateLocalCatalog((state) => {
     const job = findRadarJob(state, key);
-    if (!job) return state;
-    if (job.lifecycle?.closedAt) { closed = job; return state; }
-    const observed = job.lifecycle?.lastVerifiedAt ?? new Date(0).toISOString();
-    closed = { ...job, lifecycle: {
+    if (!job || job.lifecycle?.closedAt) return state;
+    const closed: Job = { ...job, lifecycle: {
       firstSavedAt: job.lifecycle?.firstSavedAt ?? null,
-      lastVerifiedAt: observed,
+      lastVerifiedAt: job.lifecycle?.lastVerifiedAt ?? null,
       expiresAt: job.lifecycle?.expiresAt ?? null,
       closedAt: now.toISOString(),
     } };
     changed = true;
-    return { ...state, jobs: state.jobs.map((item) => item.id === job.id ? closed! : item) };
+    return { ...state, jobs: state.jobs.map((item) => item.id === job.id ? closed : item) };
   });
+  const closed = findRadarJob(result, key);
   if (!closed) return { version: 1, operation: "close", outcome: "not-found" };
   const actual = findRadarJob(await readLocalCatalog(), closed.id);
-  if (!actual || actual.lifecycle?.closedAt !== closed.lifecycle?.closedAt) throw new Error("READBACK_MISMATCH");
+  if (!actual?.lifecycle?.closedAt || actual.lifecycle.closedAt !== closed.lifecycle?.closedAt) throw new Error("READBACK_MISMATCH");
   return { version: 1, operation: "close", outcome: changed ? "closed" : "already-closed",
-    id: actual.id, url: actual.url, closedAt: actual.lifecycle?.closedAt, readbackVerified: 1 };
+    id: actual.id, url: actual.url, closedAt: actual.lifecycle.closedAt, readbackVerified: 1 };
 }

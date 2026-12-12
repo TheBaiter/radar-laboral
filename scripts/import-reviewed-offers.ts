@@ -1,7 +1,7 @@
 import { readFile, realpath, stat } from "node:fs/promises";
 import { isAbsolute, relative, resolve } from "node:path";
-import { prepareReviewedOffers } from "../src/lib/jobs/reviewed-import";
-import { persistJobs } from "../src/lib/jobs/local-store";
+import { prepareReviewedOffers, reviewedOfferInputSchema } from "../src/lib/jobs/reviewed-import";
+import { saveRadarBatch } from "../src/lib/jobs/radar-client";
 import { resolveProjectPath } from "../src/lib/jobs/collection-command";
 
 const MAX_INPUT_BYTES = 256_000;
@@ -51,17 +51,10 @@ async function main() {
     }) + "\n");
     return;
   }
-  const persisted = await persistJobs(prepared.jobs);
-  if (persisted.insertedOrUpdated !== prepared.unique) {
-    throw new Error("La persistencia no confirmó todos los elementos");
-  }
-  process.stdout.write(JSON.stringify({
-    version: 1, operation: "persist", origin: "local", source: "human-review",
-    received: prepared.received, unique: prepared.unique, duplicates: prepared.duplicates,
-    insertedOrUpdated: persisted.insertedOrUpdated,
-    sourceHosts: prepared.sourceHosts,
-    notice: "Ofertas informadas manualmente; no se verificó su vigencia mediante scraping",
-  }) + "\n");
+  const reviewed = reviewedOfferInputSchema.parse(input);
+  const receipt = await saveRadarBatch({ ...reviewed, kind: "radar-offers" }, "save");
+  process.stdout.write(JSON.stringify(receipt) + "\n");
+  if (receipt.rejected) process.exitCode = 3;
 }
 
 const isDirectInvocation = process.argv[1]?.replaceAll("\\", "/").endsWith("/import-reviewed-offers.ts");
