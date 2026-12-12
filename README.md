@@ -15,15 +15,16 @@ Keep the project as small as possible: reusable job-search knowledge, determinis
 
 **Never add:** an internal job-search engine, provider API clients or scrapers, frontend search triggers, automatic collection/import, AI SDKs, embedded agents, orchestration engines, schedulers, applicant profiles, CV storage, Gmail/Drive integrations or application sending. Apify is a reference for external research only; no Actor execution or spending is authorized by this project. Local filtering of saved offers is allowed.
 
-Read [AGENTS.md](AGENTS.md) first; it is the canonical scope and takes precedence over historical issues and examples. Before adding a feature, check whether it directly supports knowledge, explicit local import/read or catalog presentation. If not, leave it outside Radar.
+Read the complete README and [AGENTS.md](AGENTS.md) first, then the complete [Agent/README.md](Agent/README.md) and [Agent/INDEX.md](Agent/INDEX.md); AGENTS.md is the canonical scope and takes precedence over historical issues and examples. Before adding a feature, check whether it directly supports knowledge, explicit local import/read or catalog presentation. If not, leave it outside Radar.
 
 ## How to use it with an external agent
 
 1. Ask the agent in natural language for the jobs you want.
-2. The agent reads [Agent/README.md](Agent/README.md), the [search guide](Agent/core/source-discovery-rules.md) and [source registry](Agent/data/job-source-catalog.json). Reuse [interview guidance](Agent/core/search-profile-questionnaire.md) if needed.
-3. The agent researches independently using its own authorized tools, verifies fresh offers and decides which to save. Unselected or unverified leads do not become confirmed catalog entries. Unknown dates, salaries and eligibility stay unknown.
-4. Use the existing supported offline import tool (see [tool index](Agent/tools/README.md)). Verify the stored identities by reading the real catalog back.
-5. Open Radar's frontend to see the results. Report actual blockers; a prepared JSON file is not proof of persistence.
+2. The agent reads the mandatory entry documents, [interview guidance](Agent/core/search-profile-questionnaire.md), [search guide](Agent/core/source-discovery-rules.md), [source registry](Agent/data/job-source-catalog.json) and [tool index](Agent/tools/README.md).
+3. Recover the authorized prior interview Markdown and CV/confirmed context. Conduct a broad adaptive interview for new or incomplete criteria; a compact interview is allowed if the user prefers. Save and read back the private `Entrevista-laboral.md` outside the repository; reuse it on future searches without repeating unchanged questions. Keep incomplete drafts separate.
+4. Define roles, country/province/city or remote eligibility, work conditions and flexible versus hard criteria. Choose actual relevant source/search URLs and discover additional sources on the internet. The agent researches independently, verifies fresh offers and decides which to save. Unknown dates, salaries and eligibility stay unknown.
+5. Actually execute the supported local offline processing and import tools when running on the workstation. Verify the stored identities by reading the real catalog back.
+6. Open Radar's frontend to see the results. Report actual blockers; a prepared JSON file is not proof of persistence. Retain verified reusable public source knowledge, not personal interview answers, in Agent/.
 
 ```text
 External agent + its own research tools
