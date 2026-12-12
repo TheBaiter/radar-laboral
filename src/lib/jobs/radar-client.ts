@@ -3,7 +3,7 @@ import { z } from "zod";
 import { mergeKnownFacts, reviewMaxAgeDays, unknownPublication } from "./catalog-lifecycle";
 import { canonicalizeUrl } from "./normalize";
 import { normalizeReviewedOffer, reviewedOfferSchema } from "./reviewed-import";
-import { readLocalCatalog, updateLocalCatalog, type LocalCatalogState } from "./local-store";
+import { updateLocalCatalog, type LocalCatalogState } from "./local-store";
 import { jobSchema, type Job } from "./types";
 
 export const radarMaxItems = 500;
@@ -83,7 +83,7 @@ export async function saveRadarBatch(input: unknown, operation: "save" | "refres
   const expected = new Map<string, { job: Job; link: LocalCatalogState["sourceLinks"][number] }>();
   const runId = "radar-import-" + randomUUID();
 
-  await updateLocalCatalog((state) => {
+  const persisted = await updateLocalCatalog((state) => {
     const jobs = [...state.jobs];
     const sourceLinks = [...state.sourceLinks];
     const byId = new Map(jobs.map((job, index) => [job.id, index]));
@@ -148,8 +148,7 @@ export async function saveRadarBatch(input: unknown, operation: "save" | "refres
     return { ...state, jobs, sourceLinks, sourceRuns: [...state.sourceRuns, sourceRun].slice(-500) };
   });
 
-  // Read the actual persisted file, not just the return count from a mutator.
-  const persisted = await readLocalCatalog();
+  // Verify the on-disk snapshot read under the transaction lock.
   for (const [id, { job, link: expectedLink }] of expected) {
     const actual = persisted?.jobs.find((item) => item.id === id);
     if (!actual || JSON.stringify(jobSchema.parse(actual)) !== JSON.stringify(jobSchema.parse(job))) {
@@ -192,9 +191,11 @@ export async function closeRadarJob(key: string, now = new Date()) {
     return { ...state, jobs: state.jobs.map((item) => item.id === job.id ? closed : item) };
   });
   const closed = findRadarJob(result, key);
-  if (!closed) return { version: 1, operation: "close", outcome: "not-found" };
-  const actual = findRadarJob(await readLocalCatalog(), closed.id);
-  if (!actual?.lifecycle?.closedAt || actual.lifecycle.closedAt !== closed.lifecycle?.closedAt) throw new Error("READBACK_MISMATCH");
+  if (!closed) {
+    if (changed) throw new Error("READBACK_MISMATCH");
+    return { version: 1, operation: "close", outcome: "not-found" };
+  }
+  if (!closed.lifecycle?.closedAt || (changed && closed.lifecycle.closedAt !== now.toISOString())) throw new Error("READBACK_MISMATCH");
   return { version: 1, operation: "close", outcome: changed ? "closed" : "already-closed",
-    id: actual.id, url: actual.url, closedAt: actual.lifecycle.closedAt, readbackVerified: 1 };
+    id: closed.id, url: closed.url, closedAt: closed.lifecycle.closedAt, readbackVerified: 1 };
 }

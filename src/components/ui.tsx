@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import type { DataOrigin } from "@/lib/jobs/types";
+import { CatalogRefresh } from "./catalog-refresh";
 import { OriginWarning } from "./origin-warning";
 
 export type IconName =
@@ -68,21 +69,16 @@ export function PageHeader({ eyebrow, title, description, action }: { eyebrow: s
   </div>;
 }
 
-export function DataOriginNotice({ origin }: { origin: DataOrigin }) {
+export function DataOriginNotice({ origin, showArchive = false }: { origin: DataOrigin; showArchive?: boolean }) {
   const isFallback = origin === "fallback";
   const isDemo = origin === "demo";
-  const isLocal = origin === "local";
-  return <>
+  return <aside className={origin === "local" ? "mb-4 flex items-center gap-3 text-[12px] text-[var(--ink-muted)]" : "mode-notice"} role="status">
     <OriginWarning origin={origin} />
-    {origin !== "supabase" && <aside className="mode-notice" role="status">
-      <span className="mode-notice-icon"><Icon name="database" size={16} /></span>
-      <div className="min-w-0 flex-1">
-        <p><strong>{isFallback ? "Respaldo local." : isDemo ? "Snapshot de ejemplo." : "Archivo local."}</strong> {isFallback ? "No se pudo leer el catálogo local y mostramos el último snapshot disponible." : isDemo ? "La vista usa el lote procesado disponible en este equipo." : "La vista usa ofertas registradas en el archivo local del proyecto."}</p>
-        <p className="mt-1 text-[11px] opacity-80">{isDemo ? "Una recopilación manual puede crear el catálogo local." : isLocal ? "Las ofertas y acciones del catálogo se guardan dentro de data/local/." : "Revisá el historial técnico para recuperar el estado de la vista."}</p>
-      </div>
-      <Link href={isDemo || isFallback ? "/runs#demo" : "/runs"} className="mode-notice-link">{isDemo || isFallback ? "Ver snapshot" : "Ver historial"}</Link>
-    </aside>}
-  </>;
+    <Icon name="database" size={16} />
+    <p className="flex-1">{isFallback ? "No se pudo leer el catálogo local. Revisá el archivo y volvé a intentar." : isDemo ? "Modo de ejemplo. Las ofertas son ficticias y el catálogo local está desactivado." : "Catálogo local"}</p>
+    {showArchive && <Link href="/jobs?view=archive" className="font-semibold underline underline-offset-4">Históricas</Link>}
+    {!isDemo && <CatalogRefresh />}
+  </aside>;
 }
 
 export function EmptyState({ title, description, action, role }: { title: string; description: string; action?: ReactNode; role?: "status" | "alert" }) {

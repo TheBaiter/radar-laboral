@@ -19,11 +19,10 @@ This document routes frontend behavior, visible state, and interaction ownership
 - The home is the primary almost-static surface: one hero, compact metrics, search, filters, tags, and floating cards.
 - Desktop is the supported presentation target and uses a shared sidebar, topbar, content gutter, and constrained content width.
 - Mobile and responsive layout are blocked/out of scope for the current delivery; do not add new mobile behavior or use mobile QA as an acceptance gate.
-- Each job has one primary detail link. Save is the existing review action; the separate explicit "Seleccionar" action records intent only when Supabase persistence is real. Both actions must remain distinguishable.
+- Each job has one primary detail link. Saved markers and existing selections are separate local compatibility actions.
 - Demo or fallback provenance must remain explicit and derived from the repository result.
 - Search, source, sort, view, and saved state are component state unless a persistence layer is verified.
-- `/settings` stores only technical search criteria in browser local storage. Saving is separate from execution; the execution control uses the last saved criteria and reports unavailable Supabase, blocked filters, duplicates, and completed runs inline.
-- Source controls come from `searchSourceCatalog`: five enabled native API sources are selectable, while LinkedIn is explanatory only. Do not expose Apify actors, tokens, or scraping controls in this surface.
+- `/settings` explains offline imports. Active and historical views share the explorer. Local file events refresh server projections without resetting filters. No collector controls.
 - Do not add workflow complexity to the frontend for agent processing that happens upstream.
 - Every visible addition must have a stated user intent and must be checked for existing, repetitive, redundant, or ambiguous patterns before implementation.
 - Prefer natural language, compact hierarchy, comfortable interaction, and restrained modern patterns. Do not introduce unusual UI or UX patterns without a documented reason.

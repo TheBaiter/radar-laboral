@@ -17,7 +17,7 @@ This is the canonical product scope. README.md and Agent/README.md summarize it;
 
 The operator skill owns the detailed solo/parallel search and maintenance contract. Before each new search run, ask once for individual vs external subagent execution unless explicitly selected for that run; use suitable lightweight workers where available and authorized. The lead owns intake, scope, source allocation, relevance and final receipts. The CLI owns deterministic local data handling: validation, dedupe, storage, dates, status, lookup, counting, filtering and explicit authorized maintenance. Do not make the agent manually manipulate catalog JSON or add internal agent orchestration to Radar.
 
-External workers can use the shared CLI only within their assigned scope and existing permissions. Parallel discovery is allowed; concurrent catalog writes require actual cross-process safety validation (see operator skill). Until validated, use separate ignored staging files and serialized CLI writes. No worker deletion; age is not closure. Tag/date query and safe explicit cleanup are pending #41; no automatic or unapproved purge.
+External workers can use the shared CLI only within their assigned scope and existing permissions. Use distinct ignored staging files. Same-version local Windows writers passed TC-CLI-PARALLEL. Follow the operator skill's concurrency gate elsewhere. Use list/stats for tag and date queries. No worker deletion, automatic or unapproved purge. Age is not closure.
 
 ## Private local user workspace
 
@@ -223,7 +223,7 @@ Before a personalized job search, the external ChatGPT/Codex operator MUST read 
 - The local file catalog is the default; `RADAR_DATA_MODE=demo` explicitly forces the labeled demo snapshot.
 - The canonical demo snapshot is `data/demo/jobs.json`.
 - Use `npm run demo:validate` to validate the snapshot.
-- Do not run `npm run collect` or its `--output` mode for job searches; they are obsolete acquisition paths pending removal.
+- Collection and scraping commands were retired. POST /api/collections/run returns 410.
 - Use the canonical offline `npm run --silent radar -- save FILE` and `refresh FILE` for agent-selected batches. `validate`, `list`, `get`, `stats` and `close` are documented in the operator skill. The client rejects existing canonical URLs on save; refresh requires a newer observation and preserves known facts and identity. Keep original URL, first observation, actual first-save date, verification date and known expiry separate; do not re-date old records. Local active views exclude closed, expired and needs-review (30 days without new verification); retain archive and bookmarks. Full local validation remains required under #41.
 - Use `npm run demo:ingest -- path/to/batch.json` only for demo-only import; it does not claim database persistence.
 - Do not claim that real offers are stored unless the local catalog file was actually written and read back successfully.
@@ -270,12 +270,12 @@ When UI is changed, run the local server, smoke the relevant interaction, and pe
 - `src/lib/jobs/local-employer-sources.ts` and `src/lib/connectors/local-employers.ts`: curated official local pages and explicit, bounded `JobPosting` extraction for Cruz del Eje; see `Agent/job-search/local-employer-discovery.md`.
 - `Agent/data/local-employer-catalog.json`: canonical memory of verified local employer websites and employment channels; the executable local-web allowlist is derived from its `runtime` fields.
 - `supabase/migrations`: versioned database schema.
-- `scripts/collect.ts`: legacy internal collector retained for migration safety; explicit batch import is the current write path.
+- `scripts/radar.ts`: explicit offline CLI. Use `npm run qa:visual` after a production build for the synthetic desktop round trip.
 - `Agent/job-search/local-agent-workflow.md`: canonical local agent orchestration and retention contract.
 
 ## Honest status
 
-The interface starts with an explicit demo snapshot until a delegated ingestion batch is imported and writes `data/local/catalog.json`. Local persistence is active only after the file is written and read back successfully. Supabase is legacy compatibility pending safe retirement; scheduled collection is out of scope, not an optional product feature. The demo snapshot is not a set of real offers. There is no public production deployment or account system in scope.
+The interface starts empty without `data/local/catalog.json`. Demo requires explicit opt-in. Read failures must remain visible. Local persistence is active only after the file is written and read back successfully. Supabase is legacy compatibility pending safe retirement; scheduled collection is out of scope, not an optional product feature. The demo snapshot is not a set of real offers. There is no public production deployment or account system in scope.
 
 <!-- BEGIN:nextjs-agent-rules -->
 

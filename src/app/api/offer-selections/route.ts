@@ -28,13 +28,15 @@ function errorResponse(error: unknown) {
 export async function GET(request: Request) {
   if (!localRequest(request)) return Response.json({ error: "Origen no permitido" }, { status: 403 });
   try {
-    const items = await listSelectedMarkers();
+    if (process.env.RADAR_DATA_MODE === "demo") return Response.json({ version: 1, origin: "demo", items: [] });
+    const items = await listSelectedMarkers(true);
     return Response.json({ version: 1, origin: "local", items }, { headers: { "cache-control": "no-store" } });
   } catch (error) { return errorResponse(error); }
 }
 
 /** Explicit user selection only; never sends an application or touches CV/email. */
 export async function PUT(request: Request) {
+  if (process.env.RADAR_DATA_MODE === "demo") return Response.json({ error: "Modo de ejemplo" }, { status: 403 });
   if (!localRequest(request)) return Response.json({ error: "Origen no permitido" }, { status: 403 });
   if (!(request.headers.get("content-type") ?? "").startsWith("application/json")) {
     return Response.json({ error: "Se requiere JSON" }, { status: 415 });
@@ -43,7 +45,7 @@ export async function PUT(request: Request) {
     let body: unknown;
     try { body = await request.json(); }
     catch { return Response.json(catalogErrorResponse(new CatalogError("INVALID_INPUT", "JSON invalido")), { status: 400 }); }
-    const receipt = await writeSelection(body);
+    const receipt = await writeSelection(body, true);
     return Response.json(receipt, { headers: { "cache-control": "no-store" } });
   } catch (error) { return errorResponse(error); }
 }

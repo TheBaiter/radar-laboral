@@ -3,7 +3,7 @@ export function jobDetailPath(jobId: string): string {
   return `/jobs/${encodeURIComponent(jobId)}`;
 }
 
-export type JobCatalogView = "all" | "technical" | "saved" | "selected";
+export type JobCatalogView = "all" | "archive" | "saved" | "selected";
 
 /** Builds the shareable catalog URL for one catalog view. */
 export function jobCatalogPath(view: JobCatalogView): string {

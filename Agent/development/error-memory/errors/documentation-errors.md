@@ -1,5 +1,9 @@
 # Documentation Error Patterns
 
+## DOC003 - CLI onboarding and recovery
+
+Fixed dates in example batches age out. Use the current synthetic help example and validate it through the real subprocess. A generic path hint for malformed JSON initially obscured the syntax problem. Match hints to staging reasons and assert that failed imports and validation leave the isolated catalog absent. See TC-CLI-HELP.
+
 ## DOC002 - Error-memory path was selected without reading the router
 
 Category:

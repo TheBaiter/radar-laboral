@@ -5,6 +5,13 @@ import { saveRadarBatch } from "../src/lib/jobs/radar-client";
 
 const MAX_INPUT_BYTES = 256_000;
 
+/** Safe staging diagnostics shared with Radar. Never expose paths or parser excerpts. */
+export class StagingError extends Error {
+  constructor(readonly reason: "INVALID_PATH" | "NOT_FOUND" | "NOT_FILE" | "TOO_LARGE" | "INVALID_JSON" | "UNREADABLE") {
+    super(reason);
+  }
+}
+
 export function parseReviewedImportArgs(args: readonly string[]): { file: string; persist: boolean } {
   const isPersist = args.includes("--persist");
   const flags = args.filter((arg) => arg === "--persist");
@@ -26,15 +33,23 @@ export async function readReviewedImportFile(inputPath: string, projectRoot: str
   const staging = resolve(projectRoot, "data/agent-staging");
   const target = resolve(projectRoot, inputPath);
   if (!insideDirectory(staging, target) || !target.endsWith(".json")) {
-    throw new Error("El archivo debe ser JSON y estar dentro de data/agent-staging");
+    throw new StagingError("INVALID_PATH");
   }
-  const realRoot = await realpath(projectRoot);
-  const realFile = await realpath(target);
-  const realStaging = resolve(realRoot, "data/agent-staging");
-  if (!insideDirectory(realStaging, realFile)) throw new Error("No se permiten archivos fuera del staging");
-  const info = await stat(realFile);
-  if (!info.isFile() || info.size > maxBytes) throw new Error("Archivo inválido o demasiado grande");
-  return JSON.parse(await readFile(realFile, "utf8")) as unknown;
+  try {
+    const realRoot = await realpath(projectRoot);
+    const realFile = await realpath(target);
+    const realStaging = resolve(realRoot, "data/agent-staging");
+    if (!insideDirectory(realStaging, realFile)) throw new StagingError("INVALID_PATH");
+    const info = await stat(realFile);
+    if (!info.isFile()) throw new StagingError("NOT_FILE");
+    if (info.size > maxBytes) throw new StagingError("TOO_LARGE");
+    return JSON.parse(await readFile(realFile, "utf8")) as unknown;
+  } catch (error) {
+    if (error instanceof StagingError) throw error;
+    if (error instanceof SyntaxError) throw new StagingError("INVALID_JSON");
+    if (error instanceof Error && "code" in error && error.code === "ENOENT") throw new StagingError("NOT_FOUND");
+    throw new StagingError("UNREADABLE");
+  }
 }
 
 async function main() {

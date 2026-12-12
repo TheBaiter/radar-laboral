@@ -5,7 +5,7 @@ import type { DataOrigin } from "@/lib/jobs/types";
 import { notifyWarningOnce } from "./notifications";
 
 const originWarningMessages: Partial<Record<DataOrigin, string>> = {
-  fallback: "No pudimos leer el catálogo local: mostramos el snapshot de ejemplo para no ocultar el estado de la vista.",
+  fallback: "No pudimos leer el catálogo local.",
 };
 
 /** Escalates only unexpected fallback state while expected local provenance stays inline. */

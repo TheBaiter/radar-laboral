@@ -1,5 +1,9 @@
 # Node And npm Error Patterns
 
+## NPM009 - Windows CLI concurrency and forwarding (TC-CLI-PARALLEL)
+
+Windows rename could replace a legacy lock file before detecting contention. Inspect lock type before publication, refuse links and files, confirm a dead PID before removing its unique marker, and read the disk snapshot under lock. Wait for pending writers in tests instead of assuming a startup delay. A PowerShell npm function also consumed the unquoted separator despite passing direct Node tests. Use npm run --silent radar "--" list with flags and verify the actual shell command.
+
 ## NPM008 - Windows npm forwarding broke collector flag parsing
 
 Category:

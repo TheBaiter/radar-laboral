@@ -1,3 +1,4 @@
+#!/bin/sh
 set -e
 npm run validate:privacy
 npm run test:privacy

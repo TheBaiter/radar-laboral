@@ -2,6 +2,8 @@
 
 > **Radar Laboral is a tool for agents, not an agent.** It provides knowledge and a small offline CLI to store job offers that an external agent has investigated and explicitly selected. The frontend only presents the catalog.
 
+**CLI quick start** (repository root, after `npm ci`). Run `npm run --silent radar` for the workflow and a synthetic JSON example to validate only. Use `npm run --silent radar -- help save` for one command or `npm run --silent radar -- schema` for all fields. No frontend server is required for the CLI.
+
 ## Permanent objective
 
 Keep the project as small as possible: reusable job-search knowledge, deterministic local data tools, JSON storage and a simple catalog interface. The external agent (Codex, ChatGPT or any other authorized agent) owns the entire investigation and all decisions about relevance and what to save. Radar must work without a model provider, agent runtime or job-provider connection.
@@ -77,9 +79,9 @@ External agent + its own research tools
 
 ## Two ways to search
 
-Before a new search, the lead asks once: individual or external subagents (unless already selected in the request). It reads the operator skill, authorized CV/interview, local stats and relevant offers, then public source knowledge. It starts with the confirmed local market and expands within authorized scope. In parallel mode, external workers get distinct source/region/role packages and may use the same CLI with isolated staging and receipts; simultaneous writes are gated on cross-process concurrency tests. Until then, search in parallel and serialize imports. No agent runtime is embedded in Radar.
+Before a new search, the lead asks once about individual or external subagent execution unless already selected. It reads the operator skill, authorized CV/interview, local stats and relevant offers, then public source knowledge. It starts with the confirmed local market and expands within authorized scope. In parallel mode, assign distinct source/region/role packages and separate staging files. Same-version local Windows writers passed the concurrency gate. See the operator skill for other environments.
 
-Radar manages local data; the agent manages search and relevance. Current commands support counts by status, saving, refresh, archive views, lookup and closure. Tag grouping, date filters and explicit safe old-record cleanup are pending #41, not available commands. No automatic deletion; archived offers are not routinely rechecked. The [operator skill](.agents/skills/radar-laboral/SKILL.md) is the canonical workflow and command manual.
+Radar manages local data. The agent manages search and relevance. Use list and stats with exact tags and inclusive UTC dates. Date filters use actual first save by default or last verification with --date verified. Archived records are retained. No automatic deletion. See the [operator skill](.agents/skills/radar-laboral/SKILL.md) for examples.
 
 ## Source knowledge, not integrations
 
@@ -97,7 +99,11 @@ npm ci
 npm run dev
 ```
 
-The current application uses Next.js, TypeScript, React, Tailwind and Zod. Local JSON is the default; no Supabase or Docker service is required. The initial demo projection is labeled and is not real search evidence.
+The current application uses Next.js, TypeScript, React, Tailwind and Zod. Local JSON is the default; no Supabase or Docker service is required. Missing catalogs open empty. A read error is visible and never replaced by examples. Only RADAR_DATA_MODE=demo activates fixtures and disables CLI catalog operations. Legacy Supabase settings cannot redirect the dashboard.
+
+Use the same checkout and environment for the CLI and Next. Keep RADAR_DATA_MODE and RADAR_LOCAL_DATA_FILE in .env.local or .env across both processes, never in mode-specific files. Restart Next after changes. The optional path must be inside data/local/. The default is data/local/catalog.json.
+
+The dashboard and /jobs show active offers by first save (first observation for older imports without a save date). New means active and first saved less than seven days ago. Verification never resets that date. /jobs?view=archive contains closed, expired and overdue offers. Bookmarks retain access. Manual imports are grouped by hostname. Open pages refresh from local file events and provide a manual refresh that preserves filters.
 
 The canonical local agent CLI accepts up to 500 selected offers and 4 MB of JSON per staged file:
 
@@ -108,9 +114,11 @@ npm run --silent radar -- validate data/agent-staging/offers.json
 npm run --silent radar -- save data/agent-staging/offers.json
 npm run --silent radar -- list
 npm run --silent radar -- stats
+npm run --silent radar "--" list all --tag "Example" --date verified --from 2026-01-01
+npm run --silent radar "--" stats --from 2026-01-01 --to 2026-01-31
 ```
 
-Use the [operator skill](.agents/skills/radar-laboral/SKILL.md) for the exact schema, receipt, refresh, close and archive commands. Save rejects existing canonical URLs; a newer explicit refresh preserves IDs and known omitted fields. Actual first-save and supplied observation times remain distinct from publication time. Known expired/closed offers and offers needing revalidation after 30 days are omitted from ordinary active views, but retained locally. No automatic deletion or external verification. This implementation is pending full local runtime/visual validation. Legacy importers are compatibility paths, not the normal workflow.
+Use the [operator skill](.agents/skills/radar-laboral/SKILL.md) for the exact schema, receipt, refresh, close and archive commands. Save rejects existing canonical URLs; a newer explicit refresh preserves IDs and known omitted fields. Actual first-save and supplied observation times remain distinct from publication time. Known expired/closed offers and offers needing revalidation after 30 days are omitted from ordinary active views, but retained locally. No automatic deletion or external verification. See test_case.md for local verification. Legacy importers are compatibility paths, not the normal workflow.
 
 ## Scope cleanup status
 
@@ -128,6 +136,7 @@ npm test
 npm run test:coverage
 npm run build
 npm run demo:validate
+npm run qa:visual # after build, requires Chrome, uses an isolated synthetic catalog
 ```
 
 See [test_case.md](test_case.md) for actual verification evidence and the separate [development pending memory](Agent/development/error-memory/PENDING.md) and [job-search pending memory](Agent/job-search/error-memory/PENDING.md) for unresolved failures. Never claim a runtime fix from documentation alone.

@@ -14,7 +14,7 @@ describe("job detail routes", () => {
 
   it("builds stable shareable URLs for catalog views", () => {
     expect(jobCatalogPath("all")).toBe("/jobs");
-    expect(jobCatalogPath("technical")).toBe("/jobs?view=technical");
+    expect(jobCatalogPath("archive")).toBe("/jobs?view=archive");
     expect(jobCatalogPath("saved")).toBe("/jobs?view=saved");
   });
 });

@@ -28,21 +28,24 @@ In either mode the lead reads the shared entry, operator skill and routed search
 
 Parallel mode: assign independent source/geography/role work packages and minimally necessary non-identifying criteria, with shared run identifier and distinct worker staging/receipt paths under ignored data/agent-staging/ and data/agent-runs/. Each external worker reads the operator skill and applicable source rules, uses its own permitted tools, verifies and selects within the delegated scope, and may invoke the same local CLI save/refresh/get/list/stats on the same authorized catalog when the concurrency safety gate below passes. No embedded agents, dispatcher, scheduler, model SDK, separate catalog per worker or direct JSON catalog edits. Workers inherit existing permissions, do not request routine approvals, never delete catalog records, send applications, modify code or commit private data, and report actual blockers to the lead. Minimize raw CV and personal data disclosure; share only relevant search criteria.
 
-Concurrency gate: existing file lock and duplicate handling are implemented but cross-process CLI save/refresh/read-back safety is not yet proven. Before allowing simultaneous writers, verify independent OS processes against an isolated synthetic local catalog, including overlapping URLs, unrelated URLs, mixed refresh/save, stale observations, read-back during concurrent writes, lock recovery and retained markers. In particular, a read-back after releasing the write lock may observe another legitimate refresh, and stale-lock removal must not evict a live writer. Until these checks pass and any defects are fixed, workers may search in parallel and stage independently; the lead serializes their CLI writes. Once verified, workers may write directly through the CLI and reconcile receipts; never retry blindly after an ambiguous commit. The lead checks actual final stats, relevant identities, source coverage, duplicate/rejected/pending counts and the frontend; report partial coverage and real blockers. Parallel discovery is not proof of parallel persistence.
+Concurrency gate: independent CLI processes passed the local Windows tests in TC-CLI-PARALLEL. Use the same current version on one machine, one local filesystem and one PID namespace. Use distinct staging files. The CLI serializes mutations and reads back the disk snapshot under lock. For other environments serialize writes until the subprocess tests pass there. Never share via network mounts or mix old writers. On CATALOG_BUSY or INVALID_CATALOG_LOCK inspect the catalog and writer state before retrying. Never remove an active lock. Reconcile row outcomes, final stats, relevant identities and the frontend.
 
 ## Catalog maintenance target
 
-Existing commands: help, schema, validate, save, refresh, list (active/all/needs-review/expired/closed), get, stats and close. Tags are stored already, but the CLI does not yet provide tag grouping/filtering, historical-age filters or deletion. The next minimal offline additions, tracked in #41, are: status totals and counts by tag/source/location, list filters by tag/date/status (including actual first-save and last-verified times), and explicit maintenance of old records. Keep the existing store and CLI rather than adding a second system. Names/syntax for pending commands are proposals, not executable tools.
+Use list or stats with --tag "Exact label", --from YYYY-MM-DD and/or --to YYYY-MM-DD. Bounds include both UTC days. The default is actual first save. Add --date verified for the last verification. Unknown dates do not match a range. Tag matching is case-sensitive. Stats counts matching rows across statuses and groups active offers by source, tag and location. No deletion command.
 
 Old means a local age criterion, not remote closure. Keep publication date, first-save date and last verification distinct; never guess missing legacy dates. Already archived expired/closed offers do not need routine review. The default 30-day verification threshold hides old unverified offers without deleting them. A future cleanup command should preview by explicit cutoff and status, return candidate IDs/URLs/dates and counts, exclude bookmarks/selections and unresolved records by default, and apply only an authorized explicit selection under the same lock after rechecking status/age. Never auto-purge, delete to evade deduplication or use a destructive command in a worker. If permanent removal is supported, preserve minimal local identity suppression or equivalent dedupe protection and handle source links/history without dangling references; define recovery and test it before enabling removal. No cleanup was executed by this document.
 
 ## CLI reference
 
+Use shared .env.local or .env catalog settings in the same checkout. DEMO_MODE blocks catalog commands. CATALOG_ENV_CONFLICT indicates mode-specific settings. INVALID_CATALOG_PATH indicates a path outside data/local/. Stats includes newActive (first saved in the last seven days) and activeBySource. The archive explorer is /jobs?view=archive.
+
 Run from the repository root after npm ci. The silent npm form emits a single JSON result on stdout; errors are JSON on stderr. These commands never visit a URL or use a database/provider API.
 
 | Command | Meaning |
 | --- | --- |
-| npm run --silent radar -- help | Commands, bounds, exit codes |
+| npm run --silent radar | Quick start, commands, bounds, exit codes and a current synthetic example |
+| npm run --silent radar -- help save | Syntax and guidance for one command (replace save as needed) |
 | npm run --silent radar -- schema | JSON Schema for the current input envelope |
 | npm run --silent radar -- validate FILE | Strict schema/date validation, zero writes; not catalog duplicate checking |
 | npm run --silent radar -- save FILE | Explicit insert of new canonical URLs; rejects duplicates, conflicts and expired records |
@@ -53,36 +56,18 @@ Run from the repository root after npm ci. The silent npm form emits a single JS
 | npm run --silent radar -- list expired | Offers past an explicitly known expiry |
 | npm run --silent radar -- list closed | Externally reported closed offers |
 | npm run --silent radar -- get ID_OR_URL | Lookup by ID or canonical/known alias URL, including archive |
-| npm run --silent radar -- stats | Counts by local status |
+| npm run --silent radar -- stats | Counts by status and active groups |
+| npm run --silent radar "--" list all --tag "Example" --date verified --from 2026-01-01 | Matching verified dates, including archive |
+| npm run --silent radar "--" stats --from 2026-01-01 --to 2026-01-31 | Offers first saved in January UTC |
 | npm run --silent radar -- close ID_OR_URL | Mark closed after actual source evidence; no delete |
 
 No global radar binary or extra SDK is required. The FILE must be JSON in ignored data/agent-staging/; 1-500 offers and at most 4,000,000 bytes per file. Break larger permitted source captures into bounded batches; do not write data/local/catalog.json directly. No source code read is needed for routine operation; use help, schema and this skill.
 
-## Input envelope (synthetic example only)
+## Input envelope
 
-```json
-{
-  "version": 1,
-  "kind": "radar-offers",
-  "reviewedAt": "2026-01-01T12:00:00Z",
-  "offers": [
-    {
-      "url": "https://example.com/jobs/123",
-      "title": "Example position",
-      "company": "Example Company",
-      "location": "Example City",
-      "workMode": "Presencial",
-      "postedAt": "2025-12-29T10:00:00Z",
-      "salary": "1000 USD/month",
-      "summary": "Short permitted public summary",
-      "tags": ["Example"],
-      "expiresAt": "2026-01-20T12:00:00Z"
-    }
-  ]
-}
-```
+Use the top-level example from help for a validation smoke test only. Never save it. For USAGE read error.usage. For staging failures read error.reason and error.hint before retrying.
 
-The dates and URL above are fictional. Never import the example as a real offer. In actual work use the real source observation timestamp with offset or UTC, not today's date substituted for publication. Use the envelope reviewedAt as the default actual observation time. Set optional per-offer reviewedAt when observations differ so one file can carry an entire batch without falsifying dates. Required: version, kind, reviewedAt, offers; per offer: public HTTPS original offer URL (no credentials/tracking secrets), title, company. Optional: location, workMode (JSON values Remoto, H\u00edbrido, Presencial, No informado), reviewedAt per offer when different from the envelope, postedAt, salary as published, a short authorized summary (2000 chars), tags (max 10), expiresAt if explicitly provided. Omit unknown facts. A nullable expiresAt is only for explicit clearing of a previously recorded deadline when the new source evidence supports that correction. Never paste full restricted posting text, CV, personal identity, salary expectation, match score, credentials or application state.
+In actual work use the real source observation timestamp with offset or UTC, not today's date substituted for publication. Use the envelope reviewedAt as the default actual observation time. Set optional per-offer reviewedAt when observations differ so one file can carry an entire batch without falsifying dates. Required: version, kind, reviewedAt, offers; per offer: public HTTPS original offer URL (no credentials/tracking secrets), title, company. Optional: location, workMode (JSON values Remoto, H\u00edbrido, Presencial, No informado), reviewedAt per offer when different from the envelope, postedAt, salary as published, a short authorized summary (2000 chars), tags (max 10), expiresAt if explicitly provided. Omit unknown facts. A nullable expiresAt is only for explicit clearing of a previously recorded deadline when the new source evidence supports that correction. Never paste full restricted posting text, CV, personal identity, salary expectation, match score, credentials or application state.
 
 ## Save and revalidation protocol
 

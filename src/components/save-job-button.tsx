@@ -37,7 +37,7 @@ export function SaveJobButton({ job, compact = false }: { job: Job; compact?: bo
     }
   }
 
-  const button = <button type="button" onClick={() => { void toggleSaved(); }} disabled={pending} aria-busy={pending} aria-pressed={saved} aria-label={saved ? `Quitar ${job.title} de guardados` : `Guardar ${job.title}`} className={`save-button ${compact ? "save-button-compact" : ""} ${saved ? "save-button-active" : ""}`}>
+  const button = <button type="button" onClick={() => { void toggleSaved(); }} disabled={pending || job.isFixture} aria-busy={pending} aria-pressed={saved} aria-label={saved ? `Quitar ${job.title} de guardados` : `Guardar ${job.title}`} className={`save-button ${compact ? "save-button-compact" : ""} ${saved ? "save-button-active" : ""}`}>
     <Icon name="bookmark" size={compact ? 15 : 17} />
     {!compact && <span>{saved ? "Guardado" : "Guardar"}</span>}
     <span className="sr-only">{saved ? "Oferta guardada en el catálogo local" : "Oferta no guardada"}</span>

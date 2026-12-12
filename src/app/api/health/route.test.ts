@@ -10,7 +10,7 @@ describe("GET /api/health", () => {
     const body = await response.json();
 
     expect(response.status).toBe(200);
-    expect(body).toMatchObject({ ok: true, service: "radar-laboral", dataOrigin: "demo" });
+    expect(body).toMatchObject({ ok: true, service: "radar-laboral", dataOrigin: "local" });
     expect(body.checkedAt).toEqual(expect.any(String));
   });
 });

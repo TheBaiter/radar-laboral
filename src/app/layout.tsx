@@ -15,7 +15,7 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: "Radar Laboral",
-  description: "Búsqueda laboral enfocada en oportunidades de desarrollo de software.",
+  description: "Catálogo local de ofertas laborales.",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

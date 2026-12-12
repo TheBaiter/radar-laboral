@@ -50,9 +50,9 @@ Radar Laboral is a private local CLI-first toolkit and Next.js catalog for expli
 - /: catalog dashboard.
 - /jobs: searchable offer explorer.
 - /jobs/[id]: offer detail with source and original URL.
-- /providers: compatibility source metadata; no live search from the UI.
+- /providers: active catalog counts by source.
 - /runs: imported-batch and persistence history.
-- /settings: target is catalog/import guidance only. The current legacy external-search control must be removed under #41; do not use it.
+- /settings: local import guidance only. POST /api/collections/run returns 410.
 
 ## Data flow
 

@@ -217,3 +217,9 @@ Affected tools or modules:
 `src/components/job-explorer.tsx`, `src/components/selected-offers-client.ts`, `src/components/selected-offers-client.test.ts`.
 
 Last updated: 2026-11-19
+
+## Catalog round trip - #41 (2026-12-12)
+
+Profile-specific subsets, stored isNew flags and automatic fixtures hid real imports. Use one lifecycle projection, first-save ordering, hostname groups for manual links, and explicit empty, error and archive views. Preserve known publication dates on refresh. Validate a real CLI process against the opened production UI using npm run qa:visual. Check the filter remains selected on external writes and the primary input is wide enough for its placeholder. Avoid capturing active navigation transitions.
+
+Related checks: Node ESM needs the default @next/env export even when TypeScript accepts named imports. Replace retired projection tests with executable contract tests. Keep the Git hook interpreter and LF endings for raw Git on Windows and assert the privacy rejection reason. Use explicit paths for PowerShell rg, check connector errors before reading payloads, wait for helper initialization, and check npm argument forwarding in actual command output. See test_case.md for evidence.

@@ -32,3 +32,12 @@ export function mergeKnownFacts(existing: Job, incoming: Job): Job {
     ...(existing.lifecycle ? { lifecycle: existing.lifecycle } : {}),
   };
 }
+
+export const newOfferDays = 7;
+
+/** Read-time projection shared by CLI and web. Never trust a stale stored badge. */
+export function catalogEntry(job: Job, now: Date) {
+  const status = catalogStatus(job, now);
+  const age = now.valueOf() - Date.parse(job.lifecycle?.firstSavedAt ?? "");
+  return { ...job, catalogStatus: status, isNew: status === "active" && age >= 0 && age < newOfferDays * 86_400_000 };
+}

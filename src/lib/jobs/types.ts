@@ -28,6 +28,6 @@ export const jobSchema = z.object({
   }).strict().optional(),
 });
 
-export type Job = z.infer<typeof jobSchema>;
+export type Job = z.infer<typeof jobSchema> & { catalogStatus?: import("./catalog-lifecycle").CatalogStatus };
 
 export type DataOrigin = "local" | "supabase" | "demo" | "fallback";

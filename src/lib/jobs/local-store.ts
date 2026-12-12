@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
-import { mkdir, open, readFile, rename, stat, unlink, writeFile } from "node:fs/promises";
-import { accessSync, constants } from "node:fs";
+import { lstat, mkdir, readFile, readdir, rename, rmdir, unlink, writeFile } from "node:fs/promises";
+import { existsSync, readFileSync } from "node:fs";
+import { parseEnv } from "node:util";
 import { dirname, resolve } from "node:path";
 import { z } from "zod";
 import type { JobConnector } from "@/lib/connectors/contracts";
@@ -51,13 +52,25 @@ export type PersistenceSummary = {
 
 export const localCatalogPath = resolve(process.cwd(), "data", "local", "catalog.json");
 
+/** Prevent dev/start and the CLI from silently selecting different catalogs. */
+export function assertSharedCatalogEnv(root: string) {
+  for (const name of [".env.development", ".env.production", ".env.development.local", ".env.production.local"]) {
+    const file = resolve(/* turbopackIgnore: true */ root, name);
+    if (!existsSync(file)) continue;
+    const env = parseEnv(readFileSync(/* turbopackIgnore: true */ file, "utf8"));
+    if ("RADAR_LOCAL_DATA_FILE" in env || "RADAR_DATA_MODE" in env) throw new Error("CATALOG_ENV_CONFLICT");
+  }
+}
+
 /** Allows isolated tests to use another ignored file while keeping production data under data/local/. */
 export function getLocalCatalogPath(): string {
+  assertSharedCatalogEnv(process.cwd());
   const configured = process.env.RADAR_LOCAL_DATA_FILE?.trim();
   if (!configured) return localCatalogPath;
   const localDirectory = resolve(process.cwd(), "data", "local");
   const candidate = resolve(/* turbopackIgnore: true */ process.cwd(), configured);
-  return candidate === localDirectory || candidate.startsWith(`${localDirectory}${process.platform === "win32" ? "\\" : "/"}`) ? candidate : localCatalogPath;
+  if (!candidate.startsWith(`${localDirectory}${process.platform === "win32" ? "\\" : "/"}`)) throw new Error("INVALID_CATALOG_PATH");
+  return candidate;
 }
 
 function emptyState(): LocalCatalogState {
@@ -73,7 +86,7 @@ function emptyState(): LocalCatalogState {
   };
 }
 
-/** Reads the ignored local catalog file; a missing file means the app is still in demo mode. */
+/** Reads the ignored local catalog file; a missing file means an empty catalog. */
 export async function readLocalCatalog(filePath = getLocalCatalogPath()): Promise<LocalCatalogState | null> {
   try {
     const raw = await readFile(/* turbopackIgnore: true */ filePath, "utf8");
@@ -84,50 +97,81 @@ export async function readLocalCatalog(filePath = getLocalCatalogPath()): Promis
   }
 }
 
-/** Synchronous provenance check used only by the metadata helper; request-time readers use readLocalCatalog. */
-export function localCatalogExists(filePath = getLocalCatalogPath()): boolean {
-  try {
-    accessSync(filePath, constants.F_OK);
-    return true;
-  } catch { return false; }
-}
-
 async function writeLocalCatalog(state: LocalCatalogState, filePath: string): Promise<void> {
   const directory = dirname(filePath);
   await mkdir(directory, { recursive: true });
   const temporaryPath = `${filePath}.${process.pid}.${randomUUID()}.tmp`;
-  await writeFile(temporaryPath, `${JSON.stringify({ ...state, updatedAt: new Date().toISOString() }, null, 2)}\n`, "utf8");
-  await rename(temporaryPath, filePath);
+  try {
+    await writeFile(temporaryPath, `${JSON.stringify({ ...state, updatedAt: new Date().toISOString() }, null, 2)}\n`, "utf8");
+    await rename(temporaryPath, filePath);
+  } finally {
+    await unlink(temporaryPath).catch(() => undefined);
+  }
 }
 
 let mutationQueue = Promise.resolve();
 
-async function withFileLock<T>(filePath: string, work: () => Promise<T>): Promise<T> {
-  const lockPath = `${filePath}.lock`;
-  await mkdir(dirname(filePath), { recursive: true });
-  const deadline = Date.now() + 10_000;
-  let handle: Awaited<ReturnType<typeof open>> | undefined;
-  while (!handle) {
-    try {
-      handle = await open(lockPath, "wx");
-    } catch (error) {
-      const code = error && typeof error === "object" && "code" in error ? (error as { code?: string }).code : undefined;
-      if (code !== "EEXIST" || Date.now() >= deadline) throw error;
-      try {
-        const lock = await stat(lockPath);
-        if (Date.now() - lock.mtimeMs > 60_000) await unlink(lockPath);
-      } catch (statError) {
-        const statCode = statError && typeof statError === "object" && "code" in statError ? (statError as { code?: string }).code : undefined;
-        if (statCode !== "ENOENT") throw statError;
-      }
-      await new Promise((resolvePromise) => setTimeout(resolvePromise, 25));
-    }
-  }
+/** Check before rename (Windows can replace a file). Only reap a confirmed dead owner's marker. */
+async function lockPresent(lock: string): Promise<boolean> {
   try {
+    const info = await lstat(lock);
+    if (!info.isDirectory() || info.isSymbolicLink()) throw new Error("INVALID_CATALOG_LOCK");
+    const entries = await readdir(lock);
+    if (entries.length === 0) {
+      await rmdir(lock);
+      return false;
+    }
+    const owner = entries[0];
+    const match = /^([1-9]\d*)-[a-f0-9-]{36}$/.exec(owner);
+    if (entries.length !== 1 || !match) throw new Error("INVALID_CATALOG_LOCK");
+    try {
+      process.kill(Number(match[1]), 0);
+      return true;
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code !== "ESRCH") return true;
+    }
+    await unlink(resolve(lock, owner));
+    await rmdir(lock);
+    return false;
+  } catch (error) {
+    // Other contenders may already have recovered the directory or acquired it.
+    const code = (error as NodeJS.ErrnoException).code;
+    if (code === "ENOENT") return false;
+    if (!["ENOTEMPTY", "EEXIST", "EPERM"].includes(code ?? "")) throw error;
+    return true;
+  }
+}
+
+/** Publish a nonempty directory atomically. A live writer never expires by age. */
+async function withFileLock<T>(filePath: string, work: () => Promise<T>): Promise<T> {
+  const lock = filePath + ".lock";
+  const owner = process.pid + "-" + randomUUID();
+  const pending = lock + "." + owner;
+  await mkdir(dirname(filePath), { recursive: true });
+  await mkdir(pending);
+  let acquired = false;
+  try {
+    await writeFile(resolve(pending, owner), "");
+    const deadline = Date.now() + 10_000;
+    while (!acquired) {
+      if (!(await lockPresent(lock))) {
+        try {
+          await rename(pending, lock);
+          acquired = true;
+          break;
+        } catch (error) {
+          if (!["EEXIST", "ENOTEMPTY", "EPERM", "EACCES", "ENOTDIR"].includes((error as NodeJS.ErrnoException).code ?? "")) throw error;
+        }
+      }
+      if (Date.now() >= deadline) throw new Error("CATALOG_BUSY");
+      await new Promise((done) => setTimeout(done, 25));
+    }
     return await work();
   } finally {
-    await handle.close();
-    await unlink(lockPath).catch(() => undefined);
+    const directory = acquired ? lock : pending;
+    await unlink(resolve(directory, owner)).catch(() => undefined);
+    // An empty directory may already have been replaced by the next writer.
+    await rmdir(directory).catch(() => undefined);
   }
 }
 
@@ -143,7 +187,10 @@ export async function updateLocalCatalog(
       if (candidate === current) return current;
       const next = localStateSchema.parse(candidate);
       await writeLocalCatalog(next, filePath);
-      return next;
+      // Return this transaction's disk snapshot before a later writer can replace it.
+      const persisted = await readLocalCatalog(filePath);
+      if (!persisted) throw new Error("READBACK_MISMATCH");
+      return persisted;
     });
   });
   mutationQueue = operation.then(() => undefined, () => undefined);

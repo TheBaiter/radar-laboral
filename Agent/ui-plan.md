@@ -59,7 +59,7 @@ Keep floating cards as the canonical result view for the current catalog: each o
 - New visual changes require a fresh desktop browser QA pass; mobile/responsive QA is intentionally blocked for this delivery.
 
 - Demo mode is explicit and points to the processed local snapshot.
-- Fallback mode is reserved for a Supabase failure.
+- Fallback means a local read error. Show recovery without demo data or false zero counts.
 - Do not invent operational history when only the demo snapshot exists.
 - `/runs#demo` explains the snapshot, offer count, source count, batch date, and the explicit external-ingestion/import boundary.
 

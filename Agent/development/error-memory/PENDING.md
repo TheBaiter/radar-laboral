@@ -2,15 +2,7 @@
 
 ## Pending verification - passive-toolkit scope drift (#41, 2026-12-12)
 
-User correction: Radar must be a tool used by external agents, not an internal collector, even on manual execution. The agent decides what to save. Confirmed code conflicts: settings-form POST /api/collections/run -> manual-runner -> collection-service -> persistence; scripts/collect.ts fetches and persists by default; scripts/scrape-jobposting.ts fetches externally. Legacy provider integrations are not a new feature requirement.
-
-Root cause: product intent was documented but legacy acquisition remained reachable, and old documentation treated it as a compatibility workflow. Permanent prevention: read the root AGENTS.md mission and README before work; allow only source knowledge, offline explicit import/read and catalog presentation. Never revive collectors, add provider clients or auto-save discovery. Check actual runtime entry points, not just docs. Preserve data and reuse offline contracts.
-
-Documentation correction read back on main: README.md, AGENTS.md, Agent/README.md, Agent/tools/README.md, Agent/core/agent-tool-boundary.md and Agent/core/source-discovery-rules.md. Runtime cleanup, dependency audit, offline import roundtrip, no-network regression and independent review remain pending #41. Local checkout unavailable; Git DNS failed. Do not consolidate as a resolved runtime error yet.
-
-## Pending verification - known publication date overwritten (#41)
-
-Also observed by code review: same-source replacement in `persistJobs` can replace a previously known publication date with the unknown epoch from the reviewed importer. Protect known facts and add a regression test before using that path for such updates. Verify local persistence and regression tests before resolving. Search impact is tracked by reference in job-search memory.
+The UI, HTTP and npm acquisition triggers are retired. Browser and CLI verification is recorded in test_case.md. Remaining #41 work is a dependency audit and safe retirement of unused internal runner libraries, provider SDKs and remote compatibility scripts. Do not restore acquisition or migrate remote records without a data audit.
 
 ## Pending verification - mixed memory domains (2026-12-12)
 
@@ -42,10 +34,4 @@ During isolated helper validation, the manually reconstructed lifecycle file did
 
 ## Pending verification - parallel operator writes and catalog maintenance (2026-12-12)
 
-User clarified that Radar must handle deterministic catalog tasks rather than forcing manual JSON management, and external operators must offer individual/parallel search. Existing stats/status/list/save/refresh/close are implemented; tag/date aggregation and safe explicit cleanup are missing. Existing lock serializes mutations but read-back is outside the lock and lock expiry can race a live writer; no actual independent-process mixed-writer test has passed yet. Prevention: documented worker isolation and concurrency gate, serialize CLI writes until verified, test same/independent URLs, newer refreshes, lock recovery and read-back, preserve saved markers. No destructive worker operations. Track remaining tools in #41. No code change in this checkpoint.
-
-## Pending verification - CLI-to-frontend visibility and refresh review (2026-12-12)
-
-A shared default JSON path is necessary but does not establish end-to-end visibility. Review of main 1965b286 confirmed: dashboard filters all displayed results and tag/source groups through hard-coded software/LATAM criteria (query.ts, radar-dashboard.tsx); reviewed-import.ts initializes isNew=false and dashboard's Nuevas filter excludes canonical CLI imports; list sort uses postedAt rather than actual first-save/observation; all manual imports share one source label, so source counts are import-method counts rather than website counts. Both page routes read on server request, but no catalog refresh is triggered by external CLI writes; the explorer refresh icon resets filters. CLI does not load Next env files or honor RADAR_DATA_MODE, while repository.ts does, so non-default mode/path can diverge. Default active view omits historical records; only saved/selected views or known detail IDs expose archive rows, no general historical view. On missing/corrupt file the UI falls back to labeled demo data, which differs from empty/error CLI state. Settings still calls legacy collection endpoint contrary to product mission.
-
-Actual isolated Node 22 verification: query.ts Git blob hash 9d1dee937116541340b7672ce0f2d468455de61f matched remote source exactly. Six assertions passed, reproducing generic list 3/3 vs dashboard/highlights 1/3, new filter 0/3 for imported isNew=false, single manual source group and publication-based sorting. Synthetic workspace removed. No Next.js render, dependency-based tests or real user catalog access; git ls-remote failed DNS. Prevention: verify generic CLI save -> actual same-file read -> API -> dashboard/explorer/detail, exact new/status counts, source host grouping, explicit local refresh without external collection or losing filters, archive access, mode/path agreement, and visible missing/error states using synthetic data before declaring frontend functional. Remove legacy collection UI under #41. Review only, no runtime changes.
+TC-CLI-PARALLEL verified independent local Windows processes, tag/date filtering and grouped counts. Remaining #41 work is separately authorized old-record maintenance. No deletion command or automatic cleanup of records.

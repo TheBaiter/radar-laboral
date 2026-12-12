@@ -1,6 +1,6 @@
 # Collection And Catalog Ingestion
 
-Historical implementation reference only. The permanent mission in root AGENTS.md prohibits internal provider calls, scraping, collection and live Apify. Do not use this document as a job-search procedure or permission to extend the old runtime.
+Historical implementation reference only. The collect and scrape entry scripts were removed and the old HTTP route returns 410. Examples below describe retired behavior. The permanent mission in root AGENTS.md prohibits internal provider calls, scraping, collection and live Apify. Do not use this document as a job-search procedure or permission to extend the old runtime.
 
 ## Purpose
 

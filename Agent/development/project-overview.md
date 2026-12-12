@@ -30,23 +30,32 @@ Radar Laboral is a private local CLI-first toolkit and catalog of job offers acr
 - `src/lib/jobs/`: contract, normalization, demo validation, query, repository, versioned search criteria, source catalog, and shared collection service.
 - `src/lib/connectors/`: legacy provider contracts retained for migration safety; they are not the normal Radar ingestion path. Apify stays disabled.
 - `supabase/migrations/`: versioned database schema.
-- `scripts/collect.ts`: legacy internal collector retained only for migration safety; do not extend it without an explicit scope change.
 - `scripts/agent-ingest.ts`: compatibility import for catalog batch files.
-- `scripts/radar.ts`: canonical offline CLI for schema/help, validate, save, refresh, list, get, stats and close. `src/lib/jobs/radar-client.ts` uses the existing locked JSON store; `catalog-lifecycle.ts` owns date/status rules. The operator contract is `.agents/skills/radar-laboral/SKILL.md`. Full runtime validation pending.
+- `scripts/radar.ts`: canonical offline CLI for schema/help, validate, save, refresh, list, get, stats and close. `src/lib/jobs/radar-client.ts` uses the existing locked JSON store; `catalog-lifecycle.ts` owns date/status rules. The operator contract is `.agents/skills/radar-laboral/SKILL.md`. See test_case.md for verification.
 - `scripts/import-reviewed-offers.ts`: compatibility adapter; bounded link-and-metadata import from an explicitly reviewed local staging file, never a portal scraper. See `Agent/job-search/human-reviewed-offer-import.md`.
 - `Agent/data/job-source-catalog.json`: Agent-owned memory of public search URLs, source status, location profiles, and access rules; it is not a Radar search trigger.
 
 ## Main routes
 
 - `/`: primary dashboard.
-- `/jobs`: searchable job explorer.
+- `/jobs`: searchable job explorer. Use ?view=archive for retained inactive offers.
 - `/jobs/[id]`: job detail.
-- `/providers`: compatibility source metadata; no live search from the UI.
+- `/providers`: active catalog counts by source.
 - `/runs`: imported-batch and persistence history.
-- `/settings`: currently contains the obsolete manual collection UI; target is catalog/import guidance only. `/api/collections/run` still exists and must be retired under #41. Do not use either acquisition path.
+- `/settings`: offline import guidance only. POST `/api/collections/run` returns 410.
 
 ## Data flow
 
 `specialized agent -> delegated ingestion tool/script -> versioned catalog batch -> Radar import -> storage-integrity validation -> deduplication -> ignored local JSON -> repository/API -> catalog UI`
 
 Keep data provenance and demo origin visible. Do not describe a demo snapshot as live data. Do not add a CV, personal scoring, application, ChatGPT bridge, cron, or Apify execution to this path.
+
+## Open issue routing (2026-12-12, 17 open issues)
+
+- #41 is the implementation owner. Follow its Dec 12 scope and latest acceptance comments. #16 and #17 retain the ownership split only. Their earlier acquisition and application assumptions are superseded.
+- #39 remains relevant for safe offline import QA. Use radar save and refresh as the primary path. Remote storage checks are separate compatibility work.
+- #21, #27, #35, #36, #37 and #40 need reframing. Keep public source references, access constraints and external coverage research. Remove internal provider integration, acquisition metrics and network tests from catalog requirements.
+- #22, #24, #25, #26 and #38 are obsolete as implementation requests. Do not restore collection controls, shared runners, Actor configuration or scraping. Keep offline parsing and provenance only where required.
+- #20 and #29 remain deferred external operator work. They do not authorize applicant features in Radar.
+
+This is a local assessment. No issue was changed or closed.

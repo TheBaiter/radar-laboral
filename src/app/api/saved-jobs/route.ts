@@ -5,6 +5,7 @@ import { logError } from "@/lib/logging";
 const savedJobSchema = z.object({ jobId: z.string().trim().min(1).max(200), saved: z.boolean() });
 
 export async function GET() {
+  if (process.env.RADAR_DATA_MODE === "demo") return Response.json({ configured: false, origin: "demo", ids: [] });
   try {
     return Response.json({ configured: true, origin: "local", ids: await listSavedJobIds() });
   } catch (error) {
@@ -14,6 +15,7 @@ export async function GET() {
 }
 
 export async function PUT(request: Request) {
+  if (process.env.RADAR_DATA_MODE === "demo") return Response.json({ error: "Modo de ejemplo" }, { status: 403 });
   let body: unknown;
   try {
     body = await request.json();

@@ -9,7 +9,7 @@ const navigation: Array<{ id: Exclude<Section, "settings">; label: string; href:
   { id: "jobs", label: "Explorar", href: "/jobs", icon: "search" },
   { id: "saved", label: "Guardados", href: "/jobs?view=saved", icon: "bookmark" },
   { id: "providers", label: "Fuentes", href: "/providers", icon: "database" },
-  { id: "runs", label: "Historial", href: "/runs", icon: "refresh" },
+  { id: "runs", label: "Importaciones", href: "/runs", icon: "refresh" },
 ];
 
 function RadarMark() {

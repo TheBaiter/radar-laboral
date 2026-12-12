@@ -15,7 +15,8 @@ export default function JobsPage(props: JobsPageProps) {
 async function JobsContent({ searchParams }: JobsPageProps) {
   await connection();
   const params = searchParams ? await searchParams : {};
-  const view = params.view === "technical" ? "technical" : params.view === "saved" ? "saved" : params.view === "selected" ? "selected" : "all";
-  const result = await getJobsWithOrigin({ includeArchived: view === "saved" || view === "selected" });
+  const view = params.view === "archive" ? "archive" : params.view === "saved" ? "saved" : params.view === "selected" ? "selected" : "all";
+  const result = await getJobsWithOrigin({ archiveOnly: view === "archive", includeArchived: view === "saved" || view === "selected" });
+  if (result.origin === "fallback") return <AppShell current="jobs"><PageFrame><DataOriginNotice origin={result.origin} /></PageFrame></AppShell>;
   return <AppShell current={view === "saved" ? "saved" : "jobs"}><JobExplorer key={view} jobs={toListJobs(result.jobs)} initialView={view} originNotice={<DataOriginNotice origin={result.origin} />} /></AppShell>;
 }

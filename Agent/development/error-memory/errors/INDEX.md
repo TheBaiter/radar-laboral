@@ -43,6 +43,8 @@ Scope notes: Windows command execution and path handling.
 
 File: `documentation-errors.md`
 
+- DOC003 covers stale CLI examples, staging hints and zero-write checks.
+
 Read when:
 
 - an Agent or project Markdown document has a malformed structure, stale contract, or misleading command example;
@@ -62,6 +64,8 @@ Scope notes: Agent-facing and project-facing documentation structure and truthfu
 
 File: `frontend-errors.md`
 
+- #41 CLI visibility: see the catalog round-trip case for config, date, source, refresh, clipping and Windows QA checks.
+
 Read when:
 
 - a Next.js build, prerender, Suspense, hydration, route, or visible React behavior fails.
@@ -79,6 +83,8 @@ Scope notes: Next.js 16 App Router and rendered UI failures.
 ## Node and npm errors
 
 File: `node-npm-errors.md`
+
+- NPM009 covers Windows lock publication and PowerShell CLI filter forwarding.
 
 Read when:
 

@@ -130,8 +130,8 @@ function localSelectedItems(state: LocalCatalogState): SelectedOfferRow[] {
 }
 
 /** Returns persisted selection states and versions; cleared rows preserve re-selection versions. */
-export async function listSelectedMarkers(): Promise<SelectionMarker[]> {
-  if (!usesSupabasePersistence()) return listLocalSelectedMarkers();
+export async function listSelectedMarkers(localOnly = false): Promise<SelectionMarker[]> {
+  if (localOnly || !usesSupabasePersistence()) return listLocalSelectedMarkers();
   const client = requireRealCatalog();
   const results: SelectionMarker[] = [];
   for (let from = 0; ; from += 500) {
@@ -152,10 +152,10 @@ export async function listSelectedMarkers(): Promise<SelectionMarker[]> {
   return results;
 }
 
-export async function writeSelection(input: unknown) {
+export async function writeSelection(input: unknown, localOnly = false) {
   const parsed = selectionWriteSchema.safeParse(input);
   if (!parsed.success) throw new CatalogError("INVALID_INPUT", "Solicitud de seleccion invalida");
-  if (!usesSupabasePersistence()) return writeLocalSelection(parsed.data);
+  if (localOnly || !usesSupabasePersistence()) return writeLocalSelection(parsed.data);
   const client = requireRealCatalog();
   const { data, error } = await client.rpc("catalog_set_selection", {
     p_job_id: parsed.data.jobId,
