@@ -15,12 +15,12 @@ Keep the project as small as possible: reusable job-search knowledge, determinis
 
 **Never add:** an internal job-search engine, provider API clients or scrapers, frontend search triggers, automatic collection/import, AI SDKs, embedded agents, orchestration engines, schedulers, applicant profiles, CV storage, Gmail/Drive integrations or application sending. Apify is a reference for external research only; no Actor execution or spending is authorized by this project. Local filtering of saved offers is allowed.
 
-Read the complete README and [AGENTS.md](AGENTS.md) first, then the complete [Agent/README.md](Agent/README.md) and [Agent/INDEX.md](Agent/INDEX.md); AGENTS.md is the canonical scope and takes precedence over historical issues and examples. Before adding a feature, check whether it directly supports knowledge, explicit local import/read or catalog presentation. If not, leave it outside Radar.
+Read the complete README and [AGENTS.md](AGENTS.md) first, then the complete [Agent/README.md](Agent/README.md) and [Agent/INDEX.md](Agent/INDEX.md), which routes to separate [development](Agent/development/INDEX.md) and [job-search](Agent/job-search/INDEX.md) memory; AGENTS.md is the canonical scope and takes precedence over historical issues and examples. Before adding a feature, check whether it directly supports knowledge, explicit local import/read or catalog presentation. If not, leave it outside Radar.
 
 ## How to use it with an external agent
 
 1. Ask the agent in natural language for the jobs you want.
-2. The agent reads the mandatory entry documents, [interview guidance](Agent/core/search-profile-questionnaire.md), [search guide](Agent/core/source-discovery-rules.md), [source registry](Agent/data/job-source-catalog.json) and [tool index](Agent/tools/README.md).
+2. The agent reads the mandatory entry documents, [interview guidance](Agent/job-search/search-profile-questionnaire.md), [search guide](Agent/job-search/source-discovery-rules.md), [source registry](Agent/data/job-source-catalog.json) and [tool index](Agent/job-search/tools.md).
 3. Recover the authorized prior interview Markdown and CV/confirmed context. Conduct a broad adaptive interview for new or incomplete criteria; a compact interview is allowed if the user prefers. Save and read back the private `Entrevista-laboral.md` outside the repository; reuse it on future searches without repeating unchanged questions. Keep incomplete drafts separate.
 4. Define roles, country/province/city or remote eligibility, work conditions and flexible versus hard criteria. Choose actual relevant source/search URLs and discover additional sources on the internet. The agent researches independently, verifies fresh offers and decides which to save. Unknown dates, salaries and eligibility stay unknown.
 5. Actually execute the supported local offline processing and import tools when running on the workstation. Verify the stored identities by reading the real catalog back.
@@ -38,8 +38,8 @@ External agent + its own research tools
 
 - [Source registry](Agent/data/job-source-catalog.json): public source URLs, purpose, tags, profiles, access status and candidate leads.
 - [Local employers](Agent/data/local-employer-catalog.json): official employer references.
-- [Source discovery rules](Agent/core/source-discovery-rules.md): fresh research, permitted access, verification and coverage.
-- [Agent tools](Agent/tools/README.md): actual commands and limitations.
+- [Source discovery rules](Agent/job-search/source-discovery-rules.md): fresh research, permitted access, verification and coverage.
+- [Agent tools](Agent/job-search/tools.md): actual commands and limitations.
 
 The agent may use relevant official APIs or its own external tools if permitted. Reference examples: [Remotive API](https://remotive.com/remote-jobs/api), [Jobicy API](https://github.com/Jobicy/remote-jobs-api), [Remote OK FAQ](https://remoteok.com/faq), [Himalayas API](https://himalayas.app/docs/remote-jobs-api), [Get on Board API](https://www.getonbrd.com/user-manual/get-on-board-s-api), [Apify Store](https://apify.com/store). These are references, not authorization to automate a site or incur costs. Verify current access terms before use.
 
@@ -52,7 +52,7 @@ npm run dev
 
 The current application uses Next.js, TypeScript, React, Tailwind and Zod. Local JSON is the default; no Supabase or Docker service is required. The initial demo projection is labeled and is not real search evidence.
 
-For the existing minimal reviewed-reference format, place a JSON file in the ignored `data/agent-staging/` directory. It must contain `version: 1`, `kind: "human-reviewed-offers"`, `reviewedAt` and an `offers` array with title, company and public HTTPS URL (optional location, work mode, publication date and tags). See the [actual contract](Agent/core/human-reviewed-offer-import.md) for its limits.
+For the existing minimal reviewed-reference format, place a JSON file in the ignored `data/agent-staging/` directory. It must contain `version: 1`, `kind: "human-reviewed-offers"`, `reviewedAt` and an `offers` array with title, company and public HTTPS URL (optional location, work mode, publication date and tags). See the [actual contract](Agent/job-search/human-reviewed-offer-import.md) for its limits.
 
 ```bash
 npx tsx scripts/import-reviewed-offers.ts --file data/agent-staging/reviewed-offers.json
@@ -79,4 +79,4 @@ npm run build
 npm run demo:validate
 ```
 
-See [test_case.md](test_case.md) for actual verification evidence and [Agent/error-memory/PENDING.md](Agent/error-memory/PENDING.md) for unresolved failures. Never claim a runtime fix from documentation alone.
+See [test_case.md](test_case.md) for actual verification evidence and the separate [development pending memory](Agent/development/error-memory/PENDING.md) and [job-search pending memory](Agent/job-search/error-memory/PENDING.md) for unresolved failures. Never claim a runtime fix from documentation alone.

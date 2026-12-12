@@ -11,7 +11,7 @@ Radar Laboral is a passive, private, local, CLI-first toolkit for external agent
 - Existing collectors, routes, provider SDKs and optional remote database code are scope drift to retire safely under #41, not permission to use or extend them. Preserve catalog data, source provenance and existing metadata. Historical issues or docs do not override this mission.
 - Before proposing or implementing any feature, ask whether it directly helps an external agent find source knowledge, store explicitly approved offers, or display them. If not, do not build it. Changes to this boundary require explicit user direction.
 
-This is the canonical product scope. README.md and Agent/README.md summarize it; the details in Agent/ are subordinate. Record recurrence of internal collection or automatic persistence in Agent/error-memory/PENDING.md and add a verified regression guard when implementation changes.
+This is the canonical product scope. README.md and Agent/README.md summarize it; the details in Agent/ are subordinate. Record recurrence of internal collection or automatic persistence in Agent/development/error-memory/PENDING.md and add a verified regression guard when implementation changes.
 
 ## Read first - non-optional operating rules
 
@@ -19,21 +19,21 @@ These are mandatory instructions, not suggestions. Apply every rule relevant to 
 
 For a user request to find job offers, the following order is mandatory:
 
-1. Read the complete root `README.md`, `AGENTS.md`, `Agent/README.md` and `Agent/INDEX.md`, then the complete applicable interview, search and tool instructions. Inspect authorized prior interview Markdown, CV and confirmed context before asking questions. Follow `Agent/core/search-profile-questionnaire.md`: a new user receives a broad adaptive interview (a compact minimum if the user prefers); reuse a ready unchanged interview without repetition. Resolve material gaps, save/verify the private Markdown, and define the search scope before discovery. Do not ask the user to explain the procedure.
-2. Inspect `Agent/tools/README.md` and the relevant offline import contract before researching. Identify the available capture, processing, import and read-back paths and whether the private local staging/catalog is writable. A search request authorizes the ordinary in-scope local catalog import when the host permits it, unless the user explicitly asks not to save. It does not authorize applications, paid access or new external integrations.
+1. Read the complete root `README.md`, `AGENTS.md`, `Agent/README.md` and `Agent/INDEX.md`, then the complete applicable interview, search and tool instructions. Inspect authorized prior interview Markdown, CV and confirmed context before asking questions. Follow `Agent/job-search/search-profile-questionnaire.md`: a new user receives a broad adaptive interview (a compact minimum if the user prefers); reuse a ready unchanged interview without repetition. Resolve material gaps, save/verify the private Markdown, and define the search scope before discovery. Do not ask the user to explain the procedure.
+2. Inspect `Agent/job-search/tools.md` and the relevant offline import contract before researching. Identify the available capture, processing, import and read-back paths and whether the private local staging/catalog is writable. A search request authorizes the ordinary in-scope local catalog import when the host permits it, unless the user explicitly asks not to save. It does not authorize applications, paid access or new external integrations.
 3. Plan roles, geography (city, province/state, country, remote hiring eligibility), languages, constraints and relevant source families. Read the source registry, select actual source/search URLs and discover additional relevant sources online. Execute fresh, broad discovery using the agent's own authorized internet tools. Prefer permitted search result lists, job-board filters, public APIs/feeds and company ATS list endpoints over one-page-per-offer navigation. Use independent web research and registered sources together. Extract the relevant permitted result set once per list/page/batch, then selectively verify details that are missing or ambiguous. Do not crawl entire portals or evade access limits.
 4. Capture and checkpoint each productive source pass as it happens, using the existing delegated tools and ignored private staging. Do not leave the only copy of discoveries in a model context, browser tab or final chat message. Reuse a suitable existing tool; if none fits, implement and test the smallest reusable external helper within the allowed scope, or explicitly record the tool gap and preserve permitted evidence in a recoverable artifact.
 5. Verify freshness and relevance externally, explicitly select the offers to save, actually execute local offline processing scripts and import commands when the host permits, and read the actual local catalog back after import. A script proposed but not executed is not processing. Reconcile captured, excluded, duplicate, pending, processed and stored records. No silently discarded offers, fabricated dates, direct catalog JSON edits, demo substitution or historical replay.
 6. Finish with evidence, not intent. Report search coverage, current verified/new/reverified offers, actual staging artifacts, import and read-back results, and any pending records or blockers. A search is not end-to-end COMPLETE if agent-approved offers remain unsaved without an explicit user opt-out. Unselected leads stay out of the catalog; record material exclusions when useful. Never report a write as successful merely because a file was prepared, a command was planned or the importer returned a count.
 
-The detailed search, capture, coverage and completion procedure lives in `Agent/core/source-discovery-rules.md`; the processing/import boundary lives in `Agent/core/agent-tool-boundary.md`. Historical catalog reads and application requests are distinct operations. Radar remains a local catalog, not the external search agent.
+The detailed search, capture, coverage and completion procedure lives in `Agent/job-search/source-discovery-rules.md`; the processing/import boundary lives in `Agent/job-search/agent-tool-boundary.md`. Historical catalog reads and application requests are distinct operations. Radar remains a local catalog, not the external search agent.
 
 ## Agent Context Foundation - standing bridge
 
 For every repository coding, review, test, documentation, delegation, resumed, or handoff task:
 
 1. Read the complete root `README.md` and this `AGENTS.md`, then the complete `Agent/README.md` and `Agent/INDEX.md`. Read all applicable routed documents in full; do not substitute a previous chat summary.
-2. Skim `Agent/error-memory/errors/INDEX.md` and `Agent/error-memory/PENDING.md` when present; open only matching details.
+2. Select `Agent/development/INDEX.md` for engineering or `Agent/job-search/INDEX.md` for job-search operations. Read that domain's error index and PENDING; open only matching details. Do not load or write the other domain's memory unless the actual task switches. Cross-reference distinct failures instead of duplicating them.
 3. Use the installed `agent-context-foundation` skill at `.agents/skills/agent-context-foundation/SKILL.md`, even when the user does not name it. The older `Agent/skills/agent-context-foundation/` copy is retained only as a vendored compatibility mirror.
 4. Route detailed context through `Agent/`; do not create a competing project instruction tree.
 5. Record meaningful agent mistakes and user corrections in project error memory, validate the actual change, and re-read the affected instructions before closeout.
@@ -85,7 +85,7 @@ Before writing code or accepting an implementation request, explicitly name the 
 
 ## Mandatory personalized search intake (2026-12-01)
 
-Before a personalized job search, the external ChatGPT/Codex operator MUST read `Agent/core/search-profile-questionnaire.md` and reuse accessible confirmed criteria first. A short explicit search request confirms unchanged ready criteria; do not repeat the interview or regenerate its file. Resolve only material gaps and contradictions with the targeted adaptive interview and authorized question-design helper when supported. Always persist and read back the private interview Markdown after a new or materially updated interview (or when sufficient confirmed criteria exist but the file is missing). Recover its authorized location first on later sessions. Do not repeat unchanged ready interviews. Keep incomplete drafts distinct. Do not invent preferences or proceed with unresolved material scope conflicts. This is an external-agent procedure only; Radar runtime, catalog and Git never store private interview data.
+Before a personalized job search, the external ChatGPT/Codex operator MUST read `Agent/job-search/search-profile-questionnaire.md` and reuse accessible confirmed criteria first. A short explicit search request confirms unchanged ready criteria; do not repeat the interview or regenerate its file. Resolve only material gaps and contradictions with the targeted adaptive interview and authorized question-design helper when supported. Always persist and read back the private interview Markdown after a new or materially updated interview (or when sufficient confirmed criteria exist but the file is missing). Recover its authorized location first on later sessions. Do not repeat unchanged ready interviews. Keep incomplete drafts distinct. Do not invent preferences or proceed with unresolved material scope conflicts. This is an external-agent procedure only; Radar runtime, catalog and Git never store private interview data.
 
 ## Current delivery priority — delegated ingestion phase (2026-11-30)
 
@@ -93,7 +93,7 @@ Before a personalized job search, the external ChatGPT/Codex operator MUST read 
 
 **Default delivery channel:** after a fresh search is imported and read back, present the filtered result in Radar Laboral (`/` or the relevant `/jobs` view). The chat is an execution receipt only; do not paste the offer list there unless the user explicitly asks for chat output. Create a PDF only on an explicit PDF request.
 
-**Mandatory search-run gate:** for every new job-search request, follow the installed `agent-context-foundation` skill and `Agent/core/agent-tool-boundary.md`: use the authorized applications, skills, and repository scripts; read the profile/search contract; consult relevant registered sources and discover additional permitted sources with the agent's own tools; isolate external access failures; explicitly select offers and use offline versioned batches; import and read back `data/local/catalog.json`; compare fresh versus existing records; and verify the app view before reporting completion. A local filter alone is never evidence of a new search.
+**Mandatory search-run gate:** for every new job-search request, follow the installed `agent-context-foundation` skill and `Agent/job-search/agent-tool-boundary.md`: use the authorized applications, skills, and repository scripts; read the profile/search contract; consult relevant registered sources and discover additional permitted sources with the agent's own tools; isolate external access failures; explicitly select offers and use offline versioned batches; import and read back `data/local/catalog.json`; compare fresh versus existing records; and verify the app view before reporting completion. A local filter alone is never evidence of a new search.
 
 - Prior data-first collection issues (#35-#38) are historical planning context unless the user explicitly reopens Radar-side collection. Coverage work belongs to the specialized agent and delegated tool. Issue #41 is the current priority for fresh autonomous searches, coverage and verification; its automated safeguards and fresh-session validation remain open until proven.
 - Use one explicit, versioned batch contract and one tested Radar import boundary. Keep counts for received, valid, discarded, duplicate, persisted, and failed records.
@@ -107,10 +107,10 @@ Before a personalized job search, the external ChatGPT/Codex operator MUST read 
 - Treat this file as the canonical repository contract.
 - Use `Agent/INDEX.md` to route task-specific context; do not bulk-load `Agent/`.
 - Read `Agent/ui-plan.md` for UI, UX, accessibility, responsive, copy, or visual QA work.
-- Read `Agent/core/local-agent-workflow.md` for the local catalog boundary, manual collection, and retention rules.
-- Read `Agent/error-memory/errors/INDEX.md` first when known errors or command failures are relevant.
+- Read `Agent/job-search/local-agent-workflow.md` for the local catalog boundary, manual collection, and retention rules.
+- Read the active domain's error index first when known errors or command failures are relevant.
 - For every local-employer or nearby job search, read `Agent/data/local-employer-catalog.json` before external discovery and update it after the search with verified official-domain evidence.
-- Before every live job search or source expansion, read `Agent/core/source-discovery-rules.md` and `Agent/data/job-source-catalog.json`; preserve the registry and its manual-review/lead-only statuses.
+- Before every live job search or source expansion, read `Agent/job-search/source-discovery-rules.md` and `Agent/data/job-source-catalog.json`; preserve the registry and its manual-review/lead-only statuses.
 - Record only reusable errors at the end of meaningful work. Store root cause and fix, never raw logs or secrets.
 
 ## Agent context foundation
@@ -190,7 +190,7 @@ Before a personalized job search, the external ChatGPT/Codex operator MUST read 
 - Do not claim that real offers are stored unless the local catalog file was actually written and read back successfully.
 - Keep data provenance visible in the UI and in runtime validation.
 - Radar runtime does not implement `Revisa postulaciones para mi`, CV reading, personal scoring, Gmail/Drive access, application sending, or a bridge to ChatGPT. A request to find available job offers is handled by the external specialized agent under the mandatory fresh-search operation; do not reject or redirect this request merely because Radar does not search. Explicit selections and externally reported statuses remain compatibility-only.
-- Never submit an application, contact an employer, or send an external message automatically. `saved`, `selected`, and `sent` remain distinct compatibility fields only; external operator procedures remain routed through `Agent/core/external-operator-boundary.md` and are not Radar runtime features.
+- Never submit an application, contact an employer, or send an external message automatically. `saved`, `selected`, and `sent` remain distinct compatibility fields only; external operator procedures remain routed through `Agent/job-search/external-operator-boundary.md` and are not Radar runtime features.
 
 ## Debugging contract
 
@@ -226,11 +226,11 @@ When UI is changed, run the local server, smoke the relevant interaction, and pe
 - `src/components`: shell and interactive UI components.
 - `src/lib/jobs`: job contract, demo snapshot, storage-integrity checks, repository, legacy search criteria, source catalog, and compatibility collection service.
 - `src/lib/connectors`: legacy Zod contracts and provider adapters retained for migration safety; not the normal Radar ingestion path.
-- `src/lib/jobs/local-employer-sources.ts` and `src/lib/connectors/local-employers.ts`: curated official local pages and explicit, bounded `JobPosting` extraction for Cruz del Eje; see `Agent/core/local-employer-discovery.md`.
+- `src/lib/jobs/local-employer-sources.ts` and `src/lib/connectors/local-employers.ts`: curated official local pages and explicit, bounded `JobPosting` extraction for Cruz del Eje; see `Agent/job-search/local-employer-discovery.md`.
 - `Agent/data/local-employer-catalog.json`: canonical memory of verified local employer websites and employment channels; the executable local-web allowlist is derived from its `runtime` fields.
 - `supabase/migrations`: versioned database schema.
 - `scripts/collect.ts`: legacy internal collector retained for migration safety; explicit batch import is the current write path.
-- `Agent/core/local-agent-workflow.md`: canonical local agent orchestration and retention contract.
+- `Agent/job-search/local-agent-workflow.md`: canonical local agent orchestration and retention contract.
 
 ## Honest status
 

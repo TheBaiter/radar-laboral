@@ -1,5 +1,9 @@
 # Test Case Inventory
 
+## 2026-12-12 - Context domain separation and interview workflow
+
+Documentation-only change. Development and job-search have independent indexes, pending queues and error cases; legacy paths are compatibility pointers. Existing source JSON and executable paths remain unchanged. Prior interview recovery, private Markdown persistence/read-back, geographic scope, actual visited URLs and local offline script execution are mandatory. Verify both routes in a fresh local agent session with synthetic answers, and run existing local convention/lint/typecheck/test/coverage/build checks. Local checkout unavailable (GitHub DNS resolution failed); independent reviewer and Husky unavailable. No runtime behavior or actual interview verified. Keep #41 open.
+
 ## 2026-12-12 - Permanent passive-toolkit scope (documentation checkpoint)
 
 Owner: Radar Laboral (knowledge, offline CLI and local catalog). Reason: prevent repeated internal collector scope drift. Out of scope: external acquisition inside Radar, AI runtime, CV, personal scoring, applications, scheduler and live Apify.

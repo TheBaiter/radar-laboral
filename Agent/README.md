@@ -5,13 +5,13 @@
 
 Before routing any work, read the permanent product mission in root AGENTS.md and README.md. Radar is a passive CLI and knowledge toolkit, not an agent or search engine. The external agent owns discovery, verification, relevance decisions and explicit selection for import; local tools only process approved data. Never use or expand legacy acquisition paths. Radar Laboral only receives the resulting catalog batch, validates storage integrity, deduplicates, stores and displays job advertisements. Technical criteria may appear as batch provenance, but Radar must not initiate the external search. Explicit selections and minimal externally reported statuses are compatibility-only under the current catalog-only boundary. The user's CV, personal AI evaluation, Gmail/Drive connectors, and actual applications are handled outside this project. Reject out-of-scope implementation requests until the user explicitly changes the scope; do not infer new features from legacy schema/docs. Read the canonical owner gate in `AGENTS.md` and preserve the historical decisions in issues #1 and #15.
 
-This folder contains task-routed operational memory for agents working in Radar Laboral. All applicable rules are mandatory. For a job-search request, follow the read-first workflow in root `AGENTS.md`, the search manual in `core/source-discovery-rules.md` and the tool index in `tools/README.md`. Finding links is not the end of the task: decide which verified offers to save, process only those through offline tools, import and verify read-back, or preserve permitted evidence and report the actual blocker.
+This folder contains task-routed operational memory for agents working in Radar Laboral. All applicable rules are mandatory. For a job-search request, follow the read-first workflow in root `AGENTS.md`, the search manual in `job-search/source-discovery-rules.md` and the tool index in `job-search/tools.md`. Finding links is not the end of the task: decide which verified offers to save, process only those through offline tools, import and verify read-back, or preserve permitted evidence and report the actual blocker.
 
 ## Minimal reading rule
 
 1. Read the complete repository root README.md and AGENTS.md.
 2. Read this entire file.
-3. Read the complete INDEX.md.
+3. Read the complete INDEX.md and choose development/INDEX.md or job-search/INDEX.md. Read only the active domain's memory.
 4. Read the complete documents routed for the concrete task. For personalized search, the interview, source discovery, tool and import boundary documents are mandatory. Inspect authorized prior interview Markdown before questioning.
 5. Read source code before editing.
 6. Update only the document whose meaning changed.
@@ -60,16 +60,16 @@ Husky runs convention validation, lint, typecheck, unit tests, coverage, build, 
 
 ## Error memory
 
-Start at error-memory/errors/INDEX.md when a known command or runtime failure is relevant. Record root cause and prevention, not raw logs.
+Development and job-search errors have separate canonical folders. Use the selected domain's error index and PENDING; do not mix memories. Record root cause and prevention, not raw logs.
 
 ## Instruction and memory lifecycle
 
-- The root `AGENTS.md` is the canonical standing instruction for this repository. Do not create a competing `CODEX.md`; route detailed guidance through `Agent/README.md`, `Agent/INDEX.md`, and the owning `Agent/core/` document.
-- `Agent/error-memory/PENDING.md` is a short-lived work queue for unresolved mistakes found during the current task. It must contain only active items with a next check, not a historical list of resolved errors.
-- After verification, promote reusable prevention to the relevant `Agent/error-memory/errors/<category>.md` case and keep one routing pointer in `Agent/error-memory/errors/INDEX.md`. Put durable product or workflow rules in `AGENTS.md` or the owning `Agent/core/` document.
+- The root `AGENTS.md` is the canonical standing instruction for this repository. Do not create a competing `CODEX.md`; route detailed guidance through `Agent/README.md`, `Agent/INDEX.md`, and the owning domain document.
+- Each domain's `error-memory/PENDING.md` is a short-lived work queue for unresolved mistakes found during the current task. It must contain only active items with a next check, not a historical list of resolved errors.
+- After verification, promote reusable prevention to the relevant domain `error-memory/errors/<category>.md` case and keep one routing pointer in that domain's error index. Put durable product or workflow rules in `AGENTS.md` or the owning `Agent/core/` document.
 - Use `test_case.md` for evidence, commands, reviewer disposition, and remaining gaps; do not use it as a substitute for the canonical rule owner.
 
 ## External operator procedures
 
-For issues #28-#31, read `core/external-operator-boundary.md` after the selection/status contract. It contains the real CLI commands, capability separation between Codex-local and ChatGPT connectors, synthetic no-side-effect simulations, and recovery rules. It does not authorize CV, Gmail, Drive, sending, reply scanning, or a Radar runtime integration.
+For issues #28-#31, read `job-search/external-operator-boundary.md` after the selection/status contract. It contains the real CLI commands, capability separation between Codex-local and ChatGPT connectors, synthetic no-side-effect simulations, and recovery rules. It does not authorize CV, Gmail, Drive, sending, reply scanning, or a Radar runtime integration.
 

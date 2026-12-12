@@ -15,3 +15,7 @@ Also observed by code review: same-source replacement in `persistJobs` can repla
 ## Pending verification - mixed memory domains (2026-12-12)
 
 User identified that development errors and operational job-search errors were mixed. Root cause: one broad Agent index and a shared agent-errors/PENDING queue routed both concerns. Prevention: select the task domain first, load only its index and memory, keep distinct canonical records, and link rather than copy cross-domain failures. Static migration verification is recorded in test_case.md; confirm fresh local agent routing and run local checks before closing. Historical consolidated development references: AG023, AG022, TEST011, PS022, AG020, AG021, AG018, AG019.
+
+## Pending verification - connector migration batch limits and shadowed tool binding
+
+This documentation migration initially exceeded the per-call connector action budget, then a local JavaScript declaration named tools shadowed the connector binding before initialization. No branch update occurred during either failed call. Prevention: split large remote migrations into bounded batches, use distinct local names, build descendant commits off the expected head, verify before a non-force update of main, and never claim an unpublished commit is on main. Verify final read-back and consolidate when checked.
