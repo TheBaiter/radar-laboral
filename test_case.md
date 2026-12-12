@@ -1,5 +1,9 @@
 # Test Case Inventory
 
+## 2026-12-12 - Source directory regression review
+
+Reproduced TS7006 in an isolated strict TypeScript check of the untyped query pattern. Added explicit JSDoc types to the projection and dynamic full-record preservation assertions (rather than hard-coded counts). Canonical sources and generated views are unchanged. Full dependency-based project tests remain pending; GitHub DNS blocks local checkout. No private data, frontend or catalog mutations. Review evidence recorded in Agent/development/error-memory/PENDING.md.
+
 ## 2026-12-12 - Source directory context budget
 
 Retain all canonical records (19 sources, 727 candidates, 48 employers, 14 ATS); derive 42 bounded Markdown pages plus INDEX. Pure projection executed in V8 against existing registry data and parsed ATS literals: 10 assertions passed (counts, distinct keys, tags, bounded output, details, empty results and page size). Added synchronization and CLI subprocess regression tests. No new dependency, no network, no private catalog write. Full local lint/typecheck/Vitest/coverage/build/Husky not run; Git checkout blocked by DNS. Status PARTIAL; see #37/#41.

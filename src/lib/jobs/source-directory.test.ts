@@ -2,16 +2,23 @@ import { readFileSync, readdirSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { readSourceDirectory } from "./source-directory-data";
+import { jobSourceCatalog } from "./source-registry";
+import { localEmployerWebsiteCatalog } from "./local-employer-sources";
+import { listVerifiedAtsBoards } from "./verified-ats-boards";
 import { directoryTags, queryDirectory, renderDirectory } from "./source-directory.mjs";
 
 describe("offline source directory", () => {
   const rows = readSourceDirectory();
   it("preserves all records and distinct namespaced IDs", () => {
-    expect(rows).toHaveLength(808);
+    const expected = [
+      ...jobSourceCatalog.sources.map(entry => ["source:" + entry.id, entry] as const),
+      ...jobSourceCatalog.candidateSources.map(entry => ["candidate:" + entry.id, entry] as const),
+      ...localEmployerWebsiteCatalog.employers.map(entry => ["employer:" + entry.id, entry] as const),
+      ...listVerifiedAtsBoards().map(entry => ["ats:" + entry.id, entry] as const),
+    ];
+    expect(rows).toHaveLength(expected.length);
     expect(new Set(rows.map(row => row.key)).size).toBe(rows.length);
-    expect(rows.filter(row => row.kind === "candidate")).toHaveLength(727);
-    expect(rows.filter(row => row.kind === "employer")).toHaveLength(48);
-    expect(rows.filter(row => row.kind === "ats")).toHaveLength(14);
+    expect(new Map(rows.map(row => [row.key, row.entry]))).toEqual(new Map<string, unknown>(expected));
   });
   it("filters exact AND tags, country and category and paginates without losing results", () => {
     const args = { tags: ["argentina", "job-board"], country: "Argentina", category: "portal", kind: "candidate" };
@@ -23,7 +30,7 @@ describe("offline source directory", () => {
     expect(second.items.some(row => first.items.some(other => other.key === row.key))).toBe(false);
     expect(queryDirectory(rows, {}).count).toBe(25);
     expect(queryDirectory(rows, { tags: ["nonexistent-tag"] }).count).toBe(0);
-    expect(directoryTags(rows)).toContainEqual({ tag: "local-employer", count: 48 });
+    expect(directoryTags(rows)).toContainEqual({ tag: "local-employer", count: localEmployerWebsiteCatalog.employers.length });
   });
   it("returns detailed metadata only for an exact ID, retaining access status", () => {
     expect(queryDirectory(rows, { id: "source:remotive" }).items[0]).toMatchObject({ entry: { machineUrl: expect.any(String) } });

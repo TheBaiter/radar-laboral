@@ -47,3 +47,7 @@ The open issue list still contained retired collection/application epics after t
 ## Pending verification - source context budget (2026-12-12)
 
 Mandatory full registry reading forced agents to load hundreds of irrelevant entries and read legacy ATS code. Prevention: generated bounded pages and one Markdown index; source CLI exact tag/category/country queries, pagination and namespaced detail. Canonical registries unchanged. Regenerate/check after public knowledge updates. V8 pure projection assertions passed against all existing records; full CLI/Zod and local hooks remain pending. Metadata is not availability or eligibility. #37 owns knowledge; #41 owns runtime validation.
+
+## Pending verification - source directory type and integrity review (2026-12-12)
+
+The new untyped JS query returned any for items; strict TS consumers could fail with TS7006 (reproduced in isolated tsc). Add JSDoc contracts to the existing projection, no duplicate types of canonical entries. Regression test previously froze exact record counts, preventing legitimate additions; compare every namespaced key and full canonical entry dynamically instead. Canonical source data and generated pages remain unchanged. Verify strict typecheck and full CLI/test suite on actual checkout; no personal data or catalog changes. #37/#41.
