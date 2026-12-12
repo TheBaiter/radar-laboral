@@ -1,5 +1,11 @@
 # Test Case Inventory
 
+## 2026-12-12 - Permanent passive-toolkit scope (documentation checkpoint)
+
+Owner: Radar Laboral (knowledge, offline CLI and local catalog). Reason: prevent repeated internal collector scope drift. Out of scope: external acquisition inside Radar, AI runtime, CV, personal scoring, applications, scheduler and live Apify.
+
+Remote main read-back checks passed for the six updated mission/routing documents: README.md, AGENTS.md, Agent/README.md, Agent/tools/README.md, Agent/core/agent-tool-boundary.md and Agent/core/source-discovery-rules.md. Existing code, dependencies and catalog files were not changed. No runtime success is claimed. Local checkout unavailable (git ls-remote returned Could not resolve host: github.com); remote documentation commits do not execute Husky. Independent subagent unavailable. Status: PARTIAL. Follow-up #41: audit and remove obsolete acquisition entry points, prove offline import/read-back and no network on startup/import, run required convention/lint/typecheck/unit/coverage/build/demo checks and fresh-agent validation.
+
 ## Purpose
 
 This file is the maintained inventory of automated checks for Radar Laboral. Update it when behavior, test scope, hooks, or coverage targets change.
