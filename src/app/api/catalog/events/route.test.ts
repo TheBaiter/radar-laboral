@@ -5,6 +5,7 @@ import { GET } from "./route";
 import { assertSharedCatalogEnv, getLocalCatalogPath } from "@/lib/jobs/local-store";
 import * as bookmarks from "../../saved-jobs/route";
 import * as selections from "../../offer-selections/route";
+import { saveRadarBatch } from "@/lib/jobs/radar-client";
 
 const dir = "data/local/events-" + randomUUID();
 afterEach(async () => {
@@ -43,3 +44,25 @@ it("closes local event subscriptions on abort and cancellation", async () => {
     expect((await reader.read()).done).toBe(true);
   }
 });
+
+it("emits an update at a known expiry without a further file write", async () => {
+  vi.stubEnv("RADAR_DATA_MODE", "local");
+  vi.stubEnv("RADAR_LOCAL_DATA_FILE", dir + "/test.json");
+  const now = new Date();
+  const expiry = new Date(now.valueOf() + 2000);
+  await saveRadarBatch({ version: 1, kind: "radar-offers", reviewedAt: now.toISOString(), offers: [
+    { url: "https://example.com/jobs/timed", title: "Example position", company: "Example Company", expiresAt: expiry.toISOString() },
+  ] }, "save", now);
+  const controller = new AbortController();
+  const response = await GET(new Request("http://localhost/api/catalog/events", { signal: controller.signal }));
+  const reader = response.body!.getReader();
+  try {
+    expect((await reader.read()).done).toBe(false);
+    const event = await reader.read();
+    expect(event.done).toBe(false);
+    expect(Date.now()).toBeGreaterThanOrEqual(expiry.valueOf());
+  } finally {
+    await reader.cancel();
+    controller.abort();
+  }
+}, 10000);

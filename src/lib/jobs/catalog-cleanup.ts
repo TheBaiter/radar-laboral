@@ -19,6 +19,23 @@ function plan(state: LocalCatalogState | null, before: string, now: Date) {
     ...(state?.savedJobIds ?? []), ...(state?.selections ?? []).map(item => item.jobId),
     ...(state?.externalStatuses ?? []).map(item => item.jobId),
   ]);
+  // A legacy ambiguous identity must never be removed or suppress another live row.
+  const idsByIdentity = new Map<string, Set<string>>();
+  const idCounts = new Map<string, number>();
+  const register = (id: string, url: string, source: string, externalId: string) => {
+    for (const key of ["url:" + canonicalizeUrl(url), "source:" + JSON.stringify([source, externalId])]) {
+      const owners = idsByIdentity.get(key) ?? new Set<string>();
+      owners.add(id);
+      idsByIdentity.set(key, owners);
+    }
+  };
+  for (const job of state?.jobs ?? []) {
+    idCounts.set(job.id, (idCounts.get(job.id) ?? 0) + 1);
+    register(job.id, job.url, job.source, job.externalId);
+  }
+  for (const link of state?.sourceLinks ?? []) register(link.jobId, link.sourceUrl, link.source, link.externalId);
+  for (const owners of idsByIdentity.values()) if (owners.size > 1) owners.forEach(id => protectedIds.add(id));
+  for (const [id, count] of idCounts) if (count > 1) protectedIds.add(id);
   const old = (state?.jobs ?? []).filter(job => {
     const saved = Date.parse(job.lifecycle?.firstSavedAt ?? "");
     return Number.isFinite(saved) && saved < limit && catalogStatus(job, now) !== "active";

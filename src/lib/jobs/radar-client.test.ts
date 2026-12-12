@@ -52,6 +52,15 @@ describe("offline Radar client", () => {
     await expect(applyCleanup(cutoff, updated.token, tomorrow)).rejects.toThrow("CLEANUP_CHANGED");
   });
 
+  it("keeps ambiguous legacy identities out of cleanup", async () => {
+    const result = await saveRadarBatch(batch([offer, { ...offer, url: url + "/other" }]), "save", now);
+    const id = result.rows[0].id!;
+    await closeRadarJob(id, tomorrow);
+    await updateLocalCatalog(state => ({ ...state, sourceLinks: [...state.sourceLinks,
+      { jobId: result.rows[1].id!, source: "legacy", externalId: "alias", sourceUrl: url, lastSeenAt: now.toISOString() }] }));
+    expect(await previewCleanup("2026-12-13", tomorrow)).toMatchObject({ count: 0, protectedCount: 1 });
+  });
+
   it("provides a machine-readable schema and validates strict public fields without writing", async () => {
     expect(z.toJSONSchema(radarBatchSchema, { unrepresentable: "any" })).toHaveProperty("properties.offers");
     expect(parseRadarBatch(batch([offer]), now).offers).toHaveLength(1);

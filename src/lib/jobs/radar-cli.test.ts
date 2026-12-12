@@ -119,6 +119,21 @@ describe("Radar CLI subprocess", () => {
     await expect(stat(lock)).rejects.toMatchObject({ code: "ENOENT" });
   }, 60000);
 
+  it("requires an unchanged explicit cleanup preview and retains duplicate suppression", async () => {
+    expect(run("save", input).code).toBe(0);
+    await updateLocalCatalog(state => ({ ...state, jobs: state.jobs.map(job => ({ ...job,
+      lifecycle: { ...job.lifecycle!, firstSavedAt: "2000-01-01T00:00:00.000Z" } })) }), catalog);
+    expect(run("close", url).code).toBe(0);
+    const day = new Date().toISOString().slice(0, 10);
+    const preview = run("cleanup", "preview", day);
+    expect(preview).toMatchObject({ code: 0, data: { count: 1, removed: 0 } });
+    expect(run("cleanup", "apply", day, "0".repeat(64))).toMatchObject({ code: 2, data: { error: { code: "CLEANUP_CHANGED" } } });
+    expect(run("cleanup", "apply", day, String(preview.data.token))).toMatchObject({ code: 0, data: { removed: 1, readbackVerified: 1 } });
+    expect(run("list", "all")).toMatchObject({ code: 0, data: { count: 0 } });
+    expect(run("stats")).toMatchObject({ code: 0, data: { removedTotal: 1 } });
+    expect(run("save", input)).toMatchObject({ code: 3, data: { rows: [{ outcome: "removed" }] } });
+  }, 60000);
+
   it("teaches the offline flow with a valid example and command-specific help", async () => {
     const help = runWithMode("demo");
     expect(help).toMatchObject({ code: 0, data: { file: expect.stringContaining("data/agent-staging/") } });
