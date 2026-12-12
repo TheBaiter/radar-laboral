@@ -10,7 +10,7 @@ Agent/error-memory/
   PENDING.md     # optional, created on first unreviewed meaningful mistake
 ```
 
-Reuse established equivalent routes. No empty categories or duplicated error systems.
+Reuse established equivalent routes. In Radar Laboral, the root error-memory files are compatibility routers; use the active domain's PENDING and routed errors index. Follow Agent/README.md for inherited triage, scope reconciliation and removal after preserving evidence. No empty categories or duplicated error systems.
 
 ## Task-Start Gate
 
