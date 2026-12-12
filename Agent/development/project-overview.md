@@ -19,7 +19,7 @@ Radar Laboral is a private local CLI-first toolkit and catalog of job offers acr
 - Tailwind CSS 4
 - Zod contracts for external and demo data
 - Ignored local JSON repository in `data/local/`; optional legacy Supabase repository
-- No public deployment, account, login, CV, personal scoring, application submission, cron, or GitHub Actions
+- No public deployment, account, login, CV, personal scoring, application submission, cron, or GitHub Actions-based acquisition. User-authorized synthetic technical QA is separate from the product; see AGENTS.md.
 
 ## Source of truth
 
