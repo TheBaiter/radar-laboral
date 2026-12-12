@@ -11,8 +11,8 @@ This folder contains task-routed operational memory for agents working in Radar 
 
 1. Read the complete repository root README.md and AGENTS.md.
 2. Read this entire file.
-3. Read the complete INDEX.md and choose development/INDEX.md or job-search/INDEX.md. Read only the active domain's memory.
-4. Read the complete documents routed for the concrete task. For personalized search, the interview, source discovery, tool and import boundary documents are mandatory. Inspect authorized prior interview Markdown before questioning.
+3. Read the complete INDEX.md and choose exactly one of development/INDEX.md or job-search/INDEX.md for the current action. Read only that domain's error index and pending queue once; open only relevant cases. Do not recursively scan either tree.
+4. Read the complete documents routed for the concrete task. For a live personalized search, interview, source discovery, coverage, tools and import boundary are mandatory; recover authorized prior interview Markdown before questioning. A catalog-only read or public source audit does not trigger a personal interview. Engineering tasks do not load the search history or private context.
 5. Read source code before editing.
 6. Update only the document whose meaning changed.
 
@@ -21,13 +21,13 @@ The Agent entry documents are mandatory on every task, not optional excerpts. Hi
 ## Task checklist
 
 - Classify the task and route matching documents from INDEX.md. For a search, recover the private interview first, interview only when needed, save/read back the Markdown, define geography and scope, choose source URLs, research externally and execute the available offline tools.
-- State the owner and user/system intent before adding code or UI.
+- The following engineering checklist items apply only when changing client code, UI, contracts, tests or development documentation; using an existing tool or updating verified public source knowledge does not trigger them. State the owner and user/system intent before adding code or UI.
 - Confirm the mandatory agent -> delegated tool -> batch -> Radar import boundary before changing ingestion behavior.
 - Check whether the capability already exists; reject repetitive or out-of-scope additions.
 - Assign read-only reviewers for code, data-flow, architecture, and UI work.
 - Create a review record using review-template.md.
 - Run checks that match the change and update test_case.md.
-- Add error memory only for reusable root causes.
+- In either domain, add error memory only for reusable root causes, to the active domain. Keep ordinary search evidence in ignored run/staging files, not the development test inventory.
 
 ## Documentation rules
 
@@ -56,7 +56,7 @@ Demo data is clearly labeled and is never evidence of real persistence. A saved 
 
 ## Test contract
 
-Husky runs convention validation, lint, typecheck, unit tests, coverage, build, and demo validation at the configured hooks. Read test_case.md for current evidence and gaps.
+For development changes, Husky runs convention validation, lint, typecheck, unit tests, coverage, build, and demo validation at the configured hooks. Read test_case.md for current engineering evidence and gaps. Operational search uses actual command output, source evidence and catalog read-back instead of engineering checks.
 
 ## Error memory
 

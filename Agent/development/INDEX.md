@@ -1,6 +1,6 @@
 # Development Context Index
 
-Use when improving or fixing the Radar client, CLI, storage, tests, architecture or repository. Read this index and development error index/PENDING once. Do not load the user's interview or search error history for ordinary coding.
+Use only when improving or fixing the Radar client, CLI, storage, tests, architecture or development documentation. Mandatory: this complete index, error-memory/errors/INDEX.md, error-memory/PENDING.md, and the relevant documents in the table below. Read actual affected code and apply engineering verification. Do not read Agent/job-search/INDEX.md, its history, the user's interview, or source registries for ordinary coding. Consult a named public contract/fixture only when needed by the change. Updating public URLs alone is not development.
 
 | Task | Canonical document |
 | --- | --- |

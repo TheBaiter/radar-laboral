@@ -12,7 +12,7 @@ Route broad orientation for changes to Radar Laboral structure, data flow, or pr
 
 ## Product and stack
 
-Radar Laboral is a private local catalog of normalized software job offers. The current product boundary is import, storage-integrity validation, deduplication, ignored local JSON persistence, and Next.js presentation with source provenance and original URLs. A specialized agent discovers offers and delegates raw-result processing and batch creation to a dedicated tool/script. Radar does not search external sources in its normal flow. Optional Supabase compatibility remains available only as legacy storage compatibility. Explicit selection/status storage is compatibility-only under the current catalog-only boundary.
+Radar Laboral is a private local CLI-first toolkit and catalog of job offers across occupations. The current product boundary is import, storage-integrity validation, deduplication, ignored local JSON persistence, and Next.js presentation with source provenance and original URLs. A specialized agent discovers offers and delegates raw-result processing and batch creation to a dedicated tool/script. Radar does not search external sources in its normal flow. Optional Supabase compatibility remains available only as legacy storage compatibility. Explicit selection/status storage is compatibility-only under the current catalog-only boundary.
 
 - Next.js 16 App Router
 - React and strict TypeScript
@@ -42,7 +42,7 @@ Radar Laboral is a private local catalog of normalized software job offers. The 
 - `/jobs/[id]`: job detail.
 - `/providers`: compatibility source metadata; no live search from the UI.
 - `/runs`: imported-batch and persistence history.
-- `/settings`: catalog/import configuration only; no external search trigger.
+- `/settings`: currently contains the obsolete manual collection UI; target is catalog/import guidance only. `/api/collections/run` still exists and must be retired under #41. Do not use either acquisition path.
 
 ## Data flow
 

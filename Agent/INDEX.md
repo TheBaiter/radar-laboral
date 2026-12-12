@@ -5,9 +5,9 @@ Read this whole file after root README.md, AGENTS.md and Agent/README.md. Choose
 | Current task | Required context |
 | --- | --- |
 | Develop, fix, test, document or maintain Radar Laboral | [development/INDEX.md](development/INDEX.md) |
-| Interview a user, find/verify jobs, research sources or deliver search results | [job-search/INDEX.md](job-search/INDEX.md) |
+| Interview a user, find/verify jobs, read historical catalog, research/update public source URLs or deliver search results | [job-search/INDEX.md](job-search/INDEX.md) |
 | Mixed task | Start in the domain of the current action; switch explicitly when needed. Load only the contract or case relevant to that action. |
 
-Read the selected domain index and its error index/PENDING, then the complete applicable documents. Do not load both memories or all historical documents. The two domains have independent pending queues and error history. A code defect and its effect on a search may cross-reference each other, but must not duplicate a canonical case. Keep private interview answers outside Git.
+Read exactly one selected domain index and its error index/PENDING, then the complete documents listed for the actual operation. Do not load both memories or recursively read either folder. Editing only public source knowledge is job-search work, not engineering; adding an executable capability or changing a schema is development. Ordinary search operations do not require test_case.md, engineering skills or Husky/build/test execution. Consult a specific cross-domain contract only when necessary; do not load the other history. See the mandatory decision table in root AGENTS.md. The two domains have independent pending queues and error history. A code defect and its effect on a search may cross-reference each other, but must not duplicate a canonical case. Keep private interview answers outside Git.
 
 The root AGENTS.md mission and the [Agent Context Foundation skill](../.agents/skills/agent-context-foundation/SKILL.md) remain shared. Old core/ and error-memory/ paths are compatibility pointers; write new guidance and cases only in their owning domain. Public JSON registries and executable scripts retain their established paths to avoid breaking consumers. No new agent runtime or network collector is authorized.

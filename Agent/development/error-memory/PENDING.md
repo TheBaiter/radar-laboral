@@ -19,3 +19,7 @@ User identified that development errors and operational job-search errors were m
 ## Pending verification - connector migration batch limits and shadowed tool binding
 
 This documentation migration initially exceeded the per-call connector action budget, then a local JavaScript declaration named tools shadowed the connector binding before initialization. No branch update occurred during either failed call. Prevention: split large remote migrations into bounded batches, use distinct local names, build descendant commits off the expected head, verify before a non-force update of main, and never claim an unpublished commit is on main. Verify final read-back and consolidate when checked.
+
+## Pending verification - ambiguous task reading scope (2026-12-12)
+
+User requested an explicit mandatory/excluded folder matrix in the root entry, not merely two folder names. Previous shared engineering checklist and verification wording could be misread as applying to operational search. Prevention: choose a single domain per action, read complete shared entry and only its applicable documents/error index, separate interview/source/catalog-read operations from live search, and apply engineering checks only to actual development changes. Explicitly switch for code defects; cross-reference only the needed contract. Verify fresh-agent routing in local Codex; remote documentation inspection is not host activation evidence.

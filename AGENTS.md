@@ -13,13 +13,32 @@ Radar Laboral is a passive, private, local, CLI-first toolkit for external agent
 
 This is the canonical product scope. README.md and Agent/README.md summarize it; the details in Agent/ are subordinate. Record recurrence of internal collection or automatic persistence in Agent/development/error-memory/PENDING.md and add a verified regression guard when implementation changes.
 
+## Mandatory context selection - read before acting
+
+Choose the domain from the user's requested action, not from the agent's name or the fact that a repository is open. Do not recursively read Agent/ or both domain trees.
+
+Always read these four complete shared entry files, in order: root README.md, AGENTS.md, Agent/README.md, Agent/INDEX.md. Then use this exclusive routing table:
+
+| Requested task | Mandatory domain | Do not load for this task |
+| --- | --- | --- |
+| Add/fix/remove a feature, edit code, CLI, UI, storage, tests, dependencies, or project instructions | Agent/development/INDEX.md and its error index/PENDING; relevant development documents and actual affected code | Agent/job-search/ history, interview files, broad source registries unless a specific contract or fixture is necessary |
+| Find new jobs or reverify previous offers for a user | Agent/job-search/INDEX.md and its error index/PENDING; interview, source-discovery, coverage, tool and import instructions; relevant source registry | Agent/development/ history, UI/design rules, engineering review or build/test inventory |
+| Interview or update search preferences only | Agent/job-search/INDEX.md and its error index/PENDING; interview guide and authorized private Markdown/CV context | Development tree, source research and imports unless requested |
+| Discover or update public source URLs/knowledge (no code changes) | Agent/job-search/INDEX.md and its error index/PENDING; source-discovery guide and relevant JSON registry | Development history, private interview, unrelated local-employer registry |
+| List/read already stored catalog or filter historical offers without rechecking availability | Agent/job-search/INDEX.md and its error index/PENDING; tools and applicable read/import contract | New interview, live source research, development history |
+| Mixed work or an actual defect found during a search | Finish or checkpoint the current action; explicitly switch domain for the required action | Unrelated history from either domain |
+
+The active domain's error index is `error-memory/errors/INDEX.md`; its pending queue is `error-memory/PENDING.md`. Read them once and retrieve only relevant cases. Read the applicable routed documents in full, not every file in the selected folder. A direct cross-domain contract reference is allowed only if required by the current action; it does not authorize reading the other domain's entire index/history or accessing private user data. Ordinary search, interview, catalog reads and public source knowledge maintenance are operational work, not client development. They do not trigger engineering subagent review, Husky, lint, typecheck, unit/coverage/build tests, visual-design skills, or changes to test_case.md merely because they use an existing CLI or update public source knowledge. If actual code/contract changes are required, switch to development and apply its checks. Record operational errors only in job-search memory and engineering errors only in development memory.
+
+Use Agent/data/ only for relevant public source knowledge; Agent/tools/ contains existing scripts and compatibility routing, not a second instruction tree. Agent/core/ and Agent/error-memory/ are legacy pointers, not a third context. The .agents/skills/ directory contains host-discoverable skills, not user interview or project error history. Load only the skills applicable to the action. Do not create a competing CODEX.md or AGENT.md; AGENTS.md is the canonical entry.
+
 ## Read first - non-optional operating rules
 
 These are mandatory instructions, not suggestions. Apply every rule relevant to the task, including routed documents and delegated work. A rule that is not applicable must not become an unnecessary step. Never silently skip a required step because a tool is inconvenient, because results were found, or because time/context is limited. Respect higher-priority instructions, explicit user scope, permissions, privacy and source access restrictions. If a required step is genuinely blocked, state the exact blocker, preserve all permitted work already completed, continue with safe independent steps, and mark the affected outcome PARTIAL or BLOCKED. Do not claim compliance without evidence.
 
 For a user request to find job offers, the following order is mandatory:
 
-1. Read the complete root `README.md`, `AGENTS.md`, `Agent/README.md` and `Agent/INDEX.md`, then the complete applicable interview, search and tool instructions. Inspect authorized prior interview Markdown, CV and confirmed context before asking questions. Follow `Agent/job-search/search-profile-questionnaire.md`: a new user receives a broad adaptive interview (a compact minimum if the user prefers); reuse a ready unchanged interview without repetition. Resolve material gaps, save/verify the private Markdown, and define the search scope before discovery. Do not ask the user to explain the procedure.
+1. Follow the mandatory context selection above and enter the job-search domain only. Read the complete applicable interview, search and tool instructions. Inspect authorized prior interview Markdown, CV and confirmed context before asking questions. Follow `Agent/job-search/search-profile-questionnaire.md`: a new user receives a broad adaptive interview (a compact minimum if the user prefers); reuse a ready unchanged interview without repetition. Resolve material gaps, save/verify the private Markdown, and define the search scope before discovery. Do not ask the user to explain the procedure.
 2. Inspect `Agent/job-search/tools.md` and the relevant offline import contract before researching. Identify the available capture, processing, import and read-back paths and whether the private local staging/catalog is writable. A search request authorizes the ordinary in-scope local catalog import when the host permits it, unless the user explicitly asks not to save. It does not authorize applications, paid access or new external integrations.
 3. Plan roles, geography (city, province/state, country, remote hiring eligibility), languages, constraints and relevant source families. Read the source registry, select actual source/search URLs and discover additional relevant sources online. Execute fresh, broad discovery using the agent's own authorized internet tools. Prefer permitted search result lists, job-board filters, public APIs/feeds and company ATS list endpoints over one-page-per-offer navigation. Use independent web research and registered sources together. Extract the relevant permitted result set once per list/page/batch, then selectively verify details that are missing or ambiguous. Do not crawl entire portals or evade access limits.
 4. Capture and checkpoint each productive source pass as it happens, using the existing delegated tools and ignored private staging. Do not leave the only copy of discoveries in a model context, browser tab or final chat message. Reuse a suitable existing tool; if none fits, implement and test the smallest reusable external helper within the allowed scope, or explicitly record the tool gap and preserve permitted evidence in a recoverable artifact.
@@ -30,7 +49,7 @@ The detailed search, capture, coverage and completion procedure lives in `Agent/
 
 ## Agent Context Foundation - standing bridge
 
-For every repository coding, review, test, documentation, delegation, resumed, or handoff task:
+For every task, apply the shared entry and domain selection above. For repository engineering, review, testing, documentation maintenance, delegation, resumed work or handoff, also apply this foundation bridge:
 
 1. Read the complete root `README.md` and this `AGENTS.md`, then the complete `Agent/README.md` and `Agent/INDEX.md`. Read all applicable routed documents in full; do not substitute a previous chat summary.
 2. Select `Agent/development/INDEX.md` for engineering or `Agent/job-search/INDEX.md` for job-search operations. Read that domain's error index and PENDING; open only matching details. Do not load or write the other domain's memory unless the actual task switches. Cross-reference distinct failures instead of duplicating them.
@@ -107,9 +126,9 @@ Before a personalized job search, the external ChatGPT/Codex operator MUST read 
 - Treat this file as the canonical repository contract.
 - Use `Agent/INDEX.md` to route task-specific context; do not bulk-load `Agent/`.
 - Read `Agent/ui-plan.md` for UI, UX, accessibility, responsive, copy, or visual QA work.
-- Read `Agent/job-search/local-agent-workflow.md` for the local catalog boundary, manual collection, and retention rules.
+- Read `Agent/job-search/local-agent-workflow.md` only for a job-search workflow or when changing the specific local catalog hand-off/retention contract; do not load search context for unrelated engineering.
 - Read the active domain's error index first when known errors or command failures are relevant.
-- For every local-employer or nearby job search, read `Agent/data/local-employer-catalog.json` before external discovery and update it after the search with verified official-domain evidence.
+- For a local-employer or nearby job search, read `Agent/data/local-employer-catalog.json` before discovery; update only when reusable public source knowledge changes. Do not load it for unrelated searches or engineering.
 - Before every live job search or source expansion, read `Agent/job-search/source-discovery-rules.md` and `Agent/data/job-source-catalog.json`; preserve the registry and its manual-review/lead-only statuses.
 - Record only reusable errors at the end of meaningful work. Store root cause and fix, never raw logs or secrets.
 
@@ -196,11 +215,11 @@ Before a personalized job search, the external ChatGPT/Codex operator MUST read 
 
 Every functional flow must be inspectable by layer: UI input, request, handler/API, imported batch, storage-integrity validation, persistence, response, and render. Prefer reproducible commands and preserve evidence in the routed Agent document.
 
-## Verification gate
+## Verification gate - development changes only
 
-Before delivery, read the relevant Agent documents, inspect the diff, create the review record from `Agent/review-template.md`, and run checks by change type:
+For an actual development change, before delivery, read the relevant Agent documents, inspect the diff, create the review record from `Agent/review-template.md`, and run checks by change type:
 
-- Every repository change: lint, typecheck, and unit tests.
+- Every development repository change: lint, typecheck, and unit tests. Operational updates to the public source registry use its relevant data/schema validation, not the full development workflow unless code or contracts change.
 - Source, API, repository, connector, or script change: coverage.
 - Build, dependency, configuration, or route change: build.
 - Demo data or ingestion change: demo validation.
@@ -234,7 +253,7 @@ When UI is changed, run the local server, smoke the relevant interaction, and pe
 
 ## Honest status
 
-The interface starts with an explicit demo snapshot until a delegated ingestion batch is imported and writes `data/local/catalog.json`. Local persistence is active only after the file is written and read back successfully. Supabase and scheduled collection are optional/out of the normal flow. The demo snapshot is not a set of real offers. There is no public production deployment or account system in scope.
+The interface starts with an explicit demo snapshot until a delegated ingestion batch is imported and writes `data/local/catalog.json`. Local persistence is active only after the file is written and read back successfully. Supabase is legacy compatibility pending safe retirement; scheduled collection is out of scope, not an optional product feature. The demo snapshot is not a set of real offers. There is no public production deployment or account system in scope.
 
 <!-- BEGIN:nextjs-agent-rules -->
 

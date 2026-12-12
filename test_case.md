@@ -1,5 +1,11 @@
 # Test Case Inventory
 
+## 2026-12-12 - Explicit single-domain context gate
+
+Owner: Radar Laboral development documentation. Expected routing: a client/CLI change opens only development context; a fresh search opens only job-search context; an interview or public URL research skips unrelated procedures; a catalog-only read does not start a new search; a code defect found during research triggers an explicit domain switch. Shared root/Agent entry files are always required. Cross-domain contracts are narrow exceptions, not permission to open both histories. Ordinary search does not execute engineering tests or use test_case.md as a run log. Source knowledge updates use relevant registry validation.
+
+Verification: remote documentation read-back and routing checks required; no executable application files changed. Local checkout/hooks, independent subagent and fresh-host activation remain unavailable in this session. Waiver owner: development agent, follow-up #41, expires at the next local development session or 2026-12-19, whichever occurs first. Run existing lint/typecheck/tests and confirm fresh-session routes before treating host behavior as verified. Status PARTIAL.
+
 ## 2026-12-12 - Context domain separation and interview workflow
 
 Documentation-only change. Draft remote read-back verified the two domain routers, mandatory private interview, URL tracking, offline tool rules and separation of the pending queues (10 assertions). The original 31 mixed agent cases were recovered as 24 development and 7 job-search cases, with all headings preserved; other engineering category files were retained as identical Git blobs. Development and job-search have independent indexes, pending queues and error cases; legacy paths are compatibility pointers. Existing source JSON and executable paths remain unchanged. Prior interview recovery, private Markdown persistence/read-back, geographic scope, actual visited URLs and local offline script execution are mandatory. Verify both routes in a fresh local agent session with synthetic answers, and run existing local convention/lint/typecheck/test/coverage/build checks. Local checkout unavailable (GitHub DNS resolution failed); independent reviewer and Husky unavailable. No runtime behavior or actual interview verified. Keep #41 open.

@@ -17,6 +17,28 @@ Keep the project as small as possible: reusable job-search knowledge, determinis
 
 Read the complete README and [AGENTS.md](AGENTS.md) first, then the complete [Agent/README.md](Agent/README.md) and [Agent/INDEX.md](Agent/INDEX.md), which routes to separate [development](Agent/development/INDEX.md) and [job-search](Agent/job-search/INDEX.md) memory; AGENTS.md is the canonical scope and takes precedence over historical issues and examples. Before adding a feature, check whether it directly supports knowledge, explicit local import/read or catalog presentation. If not, leave it outside Radar.
 
+## Required agent reading by task
+
+Always read the complete README.md, AGENTS.md, Agent/README.md and Agent/INDEX.md. Then enter exactly one domain for the current action:
+
+| Action | Read next | Skip |
+| --- | --- | --- |
+| Develop or fix the client, CLI, UI, storage or tests | [Development index](Agent/development/INDEX.md) and its relevant memory/docs | Job-search history, interviews and unrelated source knowledge |
+| Search, verify, interview, list stored offers or research public sources | [Job-search index](Agent/job-search/INDEX.md) and its relevant memory/docs | Development history, implementation/design procedures and engineering checks |
+
+The domain index specifies mandatory and conditional documents. Do not recursively read either tree. If the action changes (for example, a search uncovers a real CLI defect that needs a code fix), explicitly switch domains, reading only what that action needs. A specific shared contract may be consulted without opening the other memory. Do not create a second root instruction file. See the binding context selection rule in [AGENTS.md](AGENTS.md).
+
+| Folder | Purpose |
+| --- | --- |
+| Agent/development/ | Engineering rules, architecture, QA, maintenance and engineering mistakes |
+| Agent/job-search/ | Interview procedure, source discovery, search coverage, offline tools and operational mistakes |
+| Agent/data/ | Public reusable source registries; read the relevant one for research |
+| Agent/tools/ | Existing support scripts and pointers to the domain tool instructions |
+| Agent/core/, Agent/error-memory/ | Compatibility pointers only; do not load or write as active memory |
+| .agents/skills/ | Installed agent skills; use only applicable skills |
+| scripts/, src/ | Executable tools and application code; read only affected files/contracts |
+| data/local/, data/agent-staging/, data/agent-runs/ | Ignored private local catalog and operational artifacts; never commit |
+
 ## How to use it with an external agent
 
 1. Ask the agent in natural language for the jobs you want.

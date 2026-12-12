@@ -1,6 +1,21 @@
 # Job-Search Context Index
 
-For actual search, intake or source investigation only. Read this entire index and the local error index/PENDING, then the complete applicable documents. Do not load development error history unless switching to an actual engineering task.
+For search operations, intake, public source knowledge and catalog reads only. Mandatory: this complete index, error-memory/errors/INDEX.md and error-memory/PENDING.md. Read only the complete documents required for the operation below. Do not open Agent/development/INDEX.md, development history, engineering skills or test_case.md for ordinary search. No development test suite is needed merely to use an existing offline CLI or update public source knowledge; verify actual source evidence, relevant registry schema, command output and catalog read-back as applicable. If a real code/contract fix is needed, checkpoint the search and explicitly switch to development.
+
+## Mandatory documents by operation
+
+| Operation | Read next (relative to this folder) |
+| --- | --- |
+| Fresh personalized search or revalidation | search-profile-questionnaire.md (reuse ready private Markdown), source-discovery-rules.md, external-job-search-coverage.md, tools.md, agent-tool-boundary.md, local-agent-workflow.md, ../data/job-source-catalog.json |
+| Interview/preferences only | search-profile-questionnaire.md and authorized previous private interview/CV; no discovery or import required |
+| Public source research/update only | source-discovery-rules.md and relevant public JSON registry; no interview required |
+| Nearby/local-employer research | local-employer-discovery.md and ../data/local-employer-catalog.json in addition to the applicable operation |
+| Catalog read/filter only | tools.md and applicable local-agent-workflow.md/agent-tool-boundary.md; no live discovery or interview |
+| Reviewed-reference import | human-reviewed-offer-import.md and tools.md, plus actual command contract |
+
+Do not repeat a completed ready interview. Read deferred external operator procedures only on an expressly requested relevant task. A file not required by the current operation is not mandatory merely because it is listed below.
+
+## Document map
 
 | Task | Canonical document |
 | --- | --- |
