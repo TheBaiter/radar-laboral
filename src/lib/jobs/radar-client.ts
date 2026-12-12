@@ -5,6 +5,7 @@ import { canonicalizeUrl } from "./normalize";
 import { normalizeReviewedOffer, reviewedOfferSchema } from "./reviewed-import";
 import { updateLocalCatalog, type LocalCatalogState } from "./local-store";
 import { jobSchema, type Job } from "./types";
+import { matchesRemovedOffer } from "./removed-offers";
 
 export const radarMaxItems = 500;
 export const radarMaxBytes = 4_000_000;
@@ -25,7 +26,7 @@ export const radarBatchSchema = z.object({
 
 type RadarOffer = z.infer<typeof radarOfferSchema>;
 type RadarBatch = z.infer<typeof radarBatchSchema>;
-type Outcome = "inserted" | "refreshed" | "duplicate" | "not-found" | "conflict" | "outdated" | "expired";
+type Outcome = "inserted" | "refreshed" | "duplicate" | "not-found" | "conflict" | "outdated" | "expired" | "removed";
 type Receipt = {
   index: number; url: string; outcome: Outcome; id: string | null;
   firstSavedAt: string | null; firstObservedAt: string | null; lastVerifiedAt: string | null;
@@ -92,6 +93,12 @@ export async function saveRadarBatch(input: unknown, operation: "save" | "refres
       const reviewedAt = new Date(offer.reviewedAt ?? batchReviewedAt).toISOString();
       const incoming = makeJob(offer, reviewedAt, timestamp);
       const url = incoming.url;
+      const removed = matchesRemovedOffer(state.removedOffers, incoming);
+      if (removed) {
+        rows.push({ index, url, outcome: "removed", id: removed.id, firstSavedAt: removed.firstSavedAt,
+          firstObservedAt: null, lastVerifiedAt: null });
+        return;
+      }
       const matches = urls.index.get(url) ?? new Set<string>();
       const positions = [...matches].map((id) => byId.get(id));
       const position = positions.length === 1 ? positions[0] : undefined;

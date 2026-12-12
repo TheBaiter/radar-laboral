@@ -41,3 +41,25 @@ export function catalogEntry(job: Job, now: Date) {
   const age = now.valueOf() - Date.parse(job.lifecycle?.firstSavedAt ?? "");
   return { ...job, catalogStatus: status, isNew: status === "active" && age >= 0 && age < newOfferDays * 86_400_000 };
 }
+
+/** Next observable local status/badge transition; no source requests or periodic polling. */
+export function nextCatalogTransition(jobs: readonly Job[], now: Date): number | null {
+  const time = now.valueOf();
+  let next = Infinity;
+  for (const job of jobs) {
+    if (job.lifecycle?.closedAt) continue;
+    const expiry = Date.parse(job.lifecycle?.expiresAt ?? "");
+    if (Number.isFinite(expiry) && expiry <= time) continue;
+    const observed = Date.parse(job.lifecycle ? job.lifecycle.lastVerifiedAt ?? "" : job.discoveredAt);
+    const saved = Date.parse(job.lifecycle?.firstSavedAt ?? "");
+    const boundaries = [expiry];
+    if (Number.isFinite(observed) && observed > 0) {
+      boundaries.push(observed - 300_000, observed + reviewMaxAgeDays * 86_400_000);
+    }
+    if (Number.isFinite(saved)) boundaries.push(saved, saved + newOfferDays * 86_400_000);
+    for (const boundary of boundaries) {
+      if (boundary > time && boundary < next) next = boundary;
+    }
+  }
+  return Number.isFinite(next) ? next : null;
+}

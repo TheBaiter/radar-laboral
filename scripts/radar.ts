@@ -6,12 +6,14 @@ import { catalogEntry, reviewMaxAgeDays } from "../src/lib/jobs/catalog-lifecycl
 import { readLocalCatalog } from "../src/lib/jobs/local-store";
 import { closeRadarJob, findRadarJob, parseRadarBatch, radarBatchSchema, radarMaxBytes, radarMaxItems, saveRadarBatch } from "../src/lib/jobs/radar-client";
 import { readReviewedImportFile, StagingError } from "./import-reviewed-offers";
+import { applyCleanup, previewCleanup } from "../src/lib/jobs/catalog-cleanup";
 
 const filters = "[--tag TAG] [--date saved|verified] [--from YYYY-MM-DD] [--to YYYY-MM-DD]";
 const commands = {
   help: "help [COMMAND]", schema: "schema", validate: "validate FILE", save: "save FILE",
   refresh: "refresh FILE", list: "list [active|all|needs-review|expired|closed] " + filters,
   get: "get ID_OR_URL", stats: "stats " + filters, close: "close ID_OR_URL",
+  cleanup: "cleanup preview YYYY-MM-DD | cleanup apply YYYY-MM-DD TOKEN",
 };
 
 const guidance: Record<keyof typeof commands, string> = {
@@ -24,6 +26,7 @@ const guidance: Record<keyof typeof commands, string> = {
   get: "Read back a saved or archived offer by ID or URL.",
   stats: "Count matching offers by status and active offers by source, tag and location. Inclusive UTC days, first saved by default.",
   close: "Mark closed only with confirmed evidence. Age alone is insufficient.",
+  cleanup: "Preview non-active records first saved before the UTC cutoff. Apply only after explicit user approval of that preview. Protected records are excluded; removal is permanent, so back up the catalog first.",
 };
 const fileHint = "Use a .json file inside data/agent-staging/ (max " + radarMaxBytes + " bytes).";
 const stagingHints: Record<StagingError["reason"], string> = {
@@ -107,7 +110,7 @@ async function main(args: string[]) {
   const [command = "help", argument, ...rest] = args;
   if (!isCommand(command)) throw new Error("USAGE");
   const filter = command === "list" || command === "stats" ? catalogFilter(args.slice(1), command === "list") : undefined;
-  if (!filter && rest.length) throw new Error("USAGE");
+  if (!filter && command !== "cleanup" && rest.length) throw new Error("USAGE");
   if (command === "help") return showHelp(argument);
   if (command === "schema" && argument !== undefined) throw new Error("USAGE");
   if (["get", "close", "validate", "save", "refresh"].includes(command) && !argument) throw new Error("USAGE");
@@ -124,6 +127,12 @@ async function main(args: string[]) {
       if (receipt.rejected) process.exitCode = 3;
     }
     return;
+  }
+  if (command === "cleanup") {
+    if (process.env.RADAR_DATA_MODE === "supabase") throw new Error("LEGACY_MODE");
+    if (argument === "preview" && rest.length === 1) { print(await previewCleanup(rest[0])); return; }
+    if (argument === "apply" && rest.length === 2) { print(await applyCleanup(rest[0], rest[1])); return; }
+    throw new Error("USAGE");
   }
   if (command === "close") {
     const receipt = await closeRadarJob(argument);
@@ -146,7 +155,7 @@ async function main(args: string[]) {
       jobs.forEach((job) => counts[job.catalogStatus]++);
       const active = jobs.filter(job => job.catalogStatus === "active");
       print({ version: 1, operation: "stats", total: jobs.length, counts,
-        newActive: active.filter(job => job.isNew).length, activeBySource: countJobsBySource(active),
+        removedTotal: state?.removedOffers?.length ?? 0, newActive: active.filter(job => job.isNew).length, activeBySource: countJobsBySource(active),
         activeByTag: countLabels(active.map(job => job.tags)), activeByLocation: countLabels(active.map(job => [job.location])) });
     } else {
       print({ version: 1, operation: "list", count: jobs.length, jobs: sortJobs(jobs, "recent") });
@@ -158,7 +167,7 @@ async function main(args: string[]) {
 
 main(process.argv.slice(2)).catch((error: unknown) => {
   const code = error instanceof z.ZodError ? "INVALID_BATCH" :
-    error instanceof Error && ["INVALID_CATALOG_LOCK", "CATALOG_BUSY", "INVALID_CATALOG_PATH", "CATALOG_ENV_CONFLICT", "DEMO_MODE", "USAGE", "FUTURE_REVIEW", "STALE_REVIEW", "FUTURE_PUBLICATION", "READBACK_MISMATCH", "IDENTITY_CONFLICT"].includes(error.message)
+    error instanceof Error && ["CLEANUP_CHANGED", "LEGACY_MODE", "INVALID_CATALOG_LOCK", "CATALOG_BUSY", "INVALID_CATALOG_PATH", "CATALOG_ENV_CONFLICT", "DEMO_MODE", "USAGE", "FUTURE_REVIEW", "STALE_REVIEW", "FUTURE_PUBLICATION", "READBACK_MISMATCH", "IDENTITY_CONFLICT"].includes(error.message)
       ? error.message : "RADAR_FAILED";
   const issues = error instanceof z.ZodError ? error.issues.map((issue) => ({ path: issue.path, code: issue.code })) : undefined;
   const command = process.argv[2];
@@ -167,6 +176,7 @@ main(process.argv.slice(2)).catch((error: unknown) => {
   const hint = reason ? stagingHints[reason] : code === "INVALID_BATCH" ? "Check help and schema for the expected fields." :
     code === "INVALID_CATALOG_LOCK" ? "Check for a legacy lock file or link. Stop other writers before manual recovery." :
     code === "CATALOG_BUSY" ? "Wait for the local writer and check the catalog before retrying." :
+    code === "CLEANUP_CHANGED" ? "The preview changed. Run cleanup preview again and obtain approval for the new rows." :
     code === "STALE_REVIEW" ? "Verify the offer again before updating reviewedAt." :
     code === "USAGE" ? guidance.help : undefined;
   process.stderr.write(JSON.stringify({ version: 1, error: { code, issues, usage, reason, hint } }) + "\n");

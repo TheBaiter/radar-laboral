@@ -5,6 +5,7 @@ import { catalogStatus } from "./catalog-lifecycle";
 import { readLocalCatalog, persistJobs, writeSavedJob, updateLocalCatalog } from "./local-store";
 import { closeRadarJob, findRadarJob, parseRadarBatch, radarBatchSchema, saveRadarBatch } from "./radar-client";
 import { z } from "zod";
+import { applyCleanup, previewCleanup } from "./catalog-cleanup";
 
 const testFile = resolve(process.cwd(), "data/local/radar-client.test.json");
 const now = new Date("2026-12-12T12:00:00Z");
@@ -26,6 +27,31 @@ afterEach(async () => {
 });
 
 describe("offline Radar client", () => {
+  it("previews old archived records, protects bookmarks, rejects stale confirmation and suppresses deleted URLs", async () => {
+    const second = { ...offer, url: url + "/saved" };
+    const third = { ...offer, url: url + "/active" };
+    const first = await saveRadarBatch(batch([offer, second, third]), "save", now);
+    const id = first.rows[0].id!;
+    await closeRadarJob(id, tomorrow);
+    await closeRadarJob(second.url, tomorrow);
+    await writeSavedJob(first.rows[1].id!, true);
+    const cutoff = "2026-12-13";
+    const preview = await previewCleanup(cutoff, tomorrow);
+    expect(preview).toMatchObject({ count: 1, protectedCount: 1, removed: 0, rows: [{ id }] });
+    await writeSavedJob(id, true);
+    await expect(applyCleanup(cutoff, preview.token, tomorrow)).rejects.toThrow("CLEANUP_CHANGED");
+    await writeSavedJob(id, false);
+    const updated = await previewCleanup(cutoff, tomorrow);
+    expect(await applyCleanup(cutoff, updated.token, tomorrow)).toMatchObject({ removed: 1, readbackVerified: 1 });
+    const state = await readLocalCatalog();
+    expect(state?.jobs).toHaveLength(2);
+    expect(state?.savedJobIds).toEqual([first.rows[1].id]);
+    expect(state?.sourceLinks.some(link => link.jobId === id)).toBe(false);
+    expect((await saveRadarBatch(batch([offer], tomorrow), "save", tomorrow)).rows[0]).toMatchObject({ outcome: "removed", id });
+    expect(await writeSavedJob(id, true)).toBe(false);
+    await expect(applyCleanup(cutoff, updated.token, tomorrow)).rejects.toThrow("CLEANUP_CHANGED");
+  });
+
   it("provides a machine-readable schema and validates strict public fields without writing", async () => {
     expect(z.toJSONSchema(radarBatchSchema, { unrepresentable: "any" })).toHaveProperty("properties.offers");
     expect(parseRadarBatch(batch([offer]), now).offers).toHaveLength(1);

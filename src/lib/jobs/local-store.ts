@@ -8,6 +8,7 @@ import type { JobConnector } from "@/lib/connectors/contracts";
 import type { CollectionResult } from "./collection";
 import { canonicalizeUrl } from "./normalize";
 import { mergeKnownFacts } from "./catalog-lifecycle";
+import { matchesRemovedOffer } from "./removed-offers";
 import type { SearchCriteria } from "./search-contract";
 import { jobSchema, type Job } from "./types";
 
@@ -24,6 +25,11 @@ const localStateSchema = z.object({
     insertedCount: z.number().int().nonnegative(), updatedCount: z.number().int().nonnegative(),
     errorCount: z.number().int().nonnegative(), errorMessage: z.string().nullable(), criteria: z.record(z.string(), z.unknown()),
   })),
+  removedOffers: z.array(z.object({
+    id: z.string(), urls: z.array(z.string().url()).min(1),
+    identities: z.array(z.object({ source: z.string(), externalId: z.string() })).min(1),
+    firstSavedAt: z.string().datetime(), removedAt: z.string().datetime(),
+  })).optional(),
   savedJobIds: z.array(z.string()),
   selections: z.array(z.object({
     jobId: z.string(), selectionState: z.enum(["selected", "cleared"]), selectedAt: z.string().nullable(),
@@ -238,6 +244,7 @@ export async function persistJobs(jobs: Job[]): Promise<PersistenceSummary> {
     const nextJobs = [...state.jobs];
     const nextLinks = [...state.sourceLinks];
     for (const incoming of jobs) {
+      if (matchesRemovedOffer(state.removedOffers, incoming)) throw new Error("OFFER_REMOVED");
       const url = canonicalizeUrl(incoming.url);
       const sameSource = nextJobs.find((job) => job.source === incoming.source && job.externalId === incoming.externalId);
       const sameUrl = nextJobs.find((job) => canonicalizeUrl(job.url) === url);
@@ -319,12 +326,13 @@ export async function listSavedJobIds(): Promise<string[]> {
 }
 
 export async function writeSavedJob(jobId: string, saved: boolean): Promise<boolean> {
-  const current = await readLocalCatalog();
-  if (!current?.jobs.some((job) => job.id === jobId)) return false;
+  let found = false;
   await updateLocalCatalog((state) => {
+    if (!state.jobs.some((job) => job.id === jobId)) return state;
+    found = true;
     const ids = new Set(state.savedJobIds);
     if (saved) ids.add(jobId); else ids.delete(jobId);
     return { ...state, savedJobIds: [...ids] };
   });
-  return true;
+  return found;
 }
