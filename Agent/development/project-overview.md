@@ -50,6 +50,13 @@ Radar Laboral is a private local CLI-first toolkit and catalog of job offers acr
 
 Keep data provenance and demo origin visible. Do not describe a demo snapshot as live data. Do not add a CV, personal scoring, application, ChatGPT bridge, cron, or Apify execution to this path.
 
+## Residual dependency audit (2026-12-12)
+
+- Apify: src/lib/apify/client.ts imports apify-client; src/lib/connectors/apify.ts calls it. Existing apify usage script, provider adapters and coverage-gated tests remain. Do not run them or restore collection triggers. Remove obsolete modules, references, coverage targets and the dependency/lockfile together after verifying actual callers and local tests.
+- Supabase: src/lib/jobs/offer-repository.ts still exposes legacy selection/status RPC paths through src/lib/supabase/admin.ts; verification scripts and migrations retain real remote compatibility. The normal catalog repository is local. Removing the SDK alone breaks these paths; retire after checking whether any legacy remote data requires preservation/export. Do not contact or migrate remote data without authorization. No remote audit was executed.
+- Local cleanup uses catalog-cleanup.ts and removed-offers.ts with the existing lock/schema; catalog events now include lifecycle boundaries. Local browser/server refresh never fetches an external job source. Access need not be loopback-only, but this does not authorize exposing private user files or changing mutation safeguards.
+- The full local dependency audit/build and new cleanup integration suite are pending. Do not delete compatibility code merely to reduce file count.
+
 ## Open issue routing (2026-12-12, 17 open issues)
 
 - #41 is the implementation owner. Follow its Dec 12 scope and latest acceptance comments. #16 and #17 retain the ownership split only. Their earlier acquisition and application assumptions are superseded.

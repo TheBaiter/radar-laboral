@@ -103,7 +103,7 @@ The current application uses Next.js, TypeScript, React, Tailwind and Zod. Local
 
 Use the same checkout and environment for the CLI and Next. Keep RADAR_DATA_MODE and RADAR_LOCAL_DATA_FILE in .env.local or .env across both processes, never in mode-specific files. Restart Next after changes. The optional path must be inside data/local/. The default is data/local/catalog.json.
 
-The dashboard and /jobs show active offers by first save (first observation for older imports without a save date). New means active and first saved less than seven days ago. Verification never resets that date. /jobs?view=archive contains closed, expired and overdue offers. Bookmarks retain access. Manual imports are grouped by hostname. Open pages refresh from local file events and provide a manual refresh that preserves filters.
+The dashboard and /jobs show active offers by first save (first observation for older imports without a save date). New means active and first saved less than seven days ago. Verification never resets that date. /jobs?view=archive contains closed, expired and overdue offers. Bookmarks retain access. Manual imports are grouped by hostname. Open pages refresh from local file events, known lifecycle time boundaries and manual refresh without losing filters. No web lookup is involved.
 
 The canonical local agent CLI accepts up to 500 selected offers and 4 MB of JSON per staged file:
 
@@ -119,6 +119,19 @@ npm run --silent radar "--" stats --from 2026-01-01 --to 2026-01-31
 ```
 
 Use the [operator skill](.agents/skills/radar-laboral/SKILL.md) for the exact schema, receipt, refresh, close and archive commands. Save rejects existing canonical URLs; a newer explicit refresh preserves IDs and known omitted fields. Actual first-save and supplied observation times remain distinct from publication time. Known expired/closed offers and offers needing revalidation after 30 days are omitted from ordinary active views, but retained locally. No automatic deletion or external verification. See test_case.md for local verification. Legacy importers are compatibility paths, not the normal workflow.
+
+## Explicit old-offer cleanup
+
+Preview before any deletion, with a strict UTC first-save cutoff (older than the supplied day):
+
+```bash
+npm run --silent radar -- cleanup preview 2026-12-01
+npm run --silent radar -- cleanup apply 2026-12-01 TOKEN_FROM_PREVIEW
+```
+
+The date is illustrative. Preview never writes. Only non-active offers with a known first-save date qualify. Bookmarks, selection/status metadata and ambiguous identities are protected. Apply requires explicit user approval of the exact preview and its token, with a local backup made beforehand. It rechecks under lock, removes the offer and its source links, and keeps only local identity/date suppression records so the same URL or known alias cannot be accidentally imported again. No automatic purge, no subagent deletion. Recovery of full deleted content requires a pre-cleanup backup. Use only the same current CLI version on the same local catalog. The new cleanup and timed refresh require the local integration suite before operational use; see test_case.md.
+
+Frontend access does not have to be restricted to loopback. The host/network choice is left to the user; this does not authorize publication of private files, remote catalog editing, deployment, or removal of existing mutation safeguards. The UI presents job advertisements; ignored interview/CV files remain outside the application.
 
 ## Scope cleanup status
 

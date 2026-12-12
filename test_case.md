@@ -1,5 +1,14 @@
 # Test Case Inventory
 
+## 2026-12-12 - Explicit catalog cleanup and timed local refresh
+
+- Owner: Radar Laboral; reuse the existing local store, lock, lifecycle, CLI and event stream. No external requests, model SDK, dependency changes, automatic deletion, remote migration or real catalog operations. Frontend loopback-only restriction not required by user.
+- Cleanup preview/apply: strict exclusive UTC first-save cutoff, non-active records only, protected bookmarks/selections/statuses and ambiguous IDs/aliases, explicit matching token, recheck under lock, remove catalog rows/source links, retain local suppression identities, verify persisted snapshot. Bookmark write rechecks existence under lock. Full-content recovery requires a pre-cleanup backup. No mixed-version writers.
+- Timed lifecycle: nearest known expiry/revalidation/new-badge boundary triggers the existing local event stream; no external lookup or fixed interval polling. Cancel pending timer on disconnect; file events reschedule.
+- PASS eight isolated Node 22 tests: six for cleanup, suppression, date and lifecycle logic; two for real fs.watch/ReadableStream timed notification and abort/cancel with a synthetic store. Exact Git blob hashes matched catalog-cleanup.ts, removed-offers.ts, catalog-lifecycle.ts, normalize.ts and route.ts. These are not full real-store or Next browser integration tests. Synthetic workspace removed.
+- Added regression cases to radar-client.test.ts, radar-cli.test.ts, catalog-lifecycle.test.ts, and catalog/events/route.test.ts. Full lint/typecheck/Vitest/coverage/build/browser QA, Husky and independent review unrun: git ls-remote fails DNS on this host; dependencies unavailable. Do not enable operational cleanup apply before local checks pass. Legacy Apify/Supabase import audit documented; retirement remains pending to preserve compatibility and possible remote data. No real search or real deletion. Status PARTIAL.
+
+
 ## 2026-12-12 - TC-CLI-PARALLEL (main, base 682c0c8, working tree)
 
 - Owner: Radar Laboral. Reason: filter saved offers and preserve local receipts across writers. Out-of-scope check: no CV, Gmail/Drive, scoring, applications, scheduling, Apify or credits. No database migration, private cleanup or change to compatibility status fields.

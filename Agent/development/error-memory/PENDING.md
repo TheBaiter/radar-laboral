@@ -34,4 +34,8 @@ During isolated helper validation, the manually reconstructed lifecycle file did
 
 ## Pending verification - parallel operator writes and catalog maintenance (2026-12-12)
 
-TC-CLI-PARALLEL verified independent local Windows processes, tag/date filtering and grouped counts. Remaining #41 work is separately authorized old-record maintenance. No deletion command or automatic cleanup of records.
+TC-CLI-PARALLEL verified independent local Windows processes, tag/date filtering and grouped counts. Explicit old-record cleanup implemented with preview/token, protected markers and aliases, under-lock recheck, identity suppression and verified receipt. New local integration tests pending; no automatic or actual user cleanup performed.
+
+## Pending verification - timed lifecycle and explicit cleanup (2026-12-12)
+
+A stale open view did not reflect time boundaries without a file event; use the nearest local expiry/review/new-badge transition in the existing event stream and cancel timers on disconnect. A pre-lock bookmark existence check could race deletion; recheck inside the existing mutation lock. Cleanup must not remove ambiguous legacy identities, active records, unknown first-save dates or protected markers. Preview and apply are separately explicit, rechecked under lock, with retained alias/identity suppression. Exact isolated Node tests passed using a synthetic store; actual Zod/file-store/CLI and browser integration suite still pending. No real records touched. Do not run apply before local validation and a user-approved preview/backup. Supabase/Apify still have live compatibility imports; audit consumers and preserve remote data before removing. User explicitly removed loopback-only frontend access from the acceptance criteria; do not introduce host restrictions or expose private files. #41 remains open.
