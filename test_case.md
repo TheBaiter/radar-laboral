@@ -2,7 +2,7 @@
 
 ## 2026-12-12 - Source directory regression review
 
-Reproduced TS7006 in an isolated strict TypeScript check of the untyped query pattern. Added explicit JSDoc types to the projection and dynamic full-record preservation assertions (rather than hard-coded counts). Canonical sources and generated views are unchanged. Full dependency-based project tests remain pending; GitHub DNS blocks local checkout. No private data, frontend or catalog mutations. Review evidence recorded in Agent/development/error-memory/PENDING.md.
+Reproduced TS7006 in an isolated strict TypeScript check of the untyped query pattern. Added explicit JSDoc types to the projection and dynamic full-record preservation assertions (rather than hard-coded counts). Canonical sources and generated views are unchanged. Exact corrected projection blob 34a0270412aeff39034b57cdb85d1dedb31d07d9 was verified locally with git hash-object. Isolated strict TypeScript 5.8.3 consumer check passed (canonical type shapes represented by declarations, not actual Zod dependencies); ten Node 22 assertions passed on synthetic inputs. Independent byte-level reconstruction of all 42 category Markdown files matched their remote Git blobs; all 808 namespaced references are unique. Twelve protected file hashes matched the pre-directory baseline (canonical registries, ATS records, local store, client, repository, main pages, lockfile, privacy guard, hook and ignore file); no original files deleted. Existing full dependency-based project tests remain pending; GitHub DNS blocks local checkout. No private data, frontend or catalog mutations. Synthetic workspace removed. Review evidence recorded in Agent/development/error-memory/PENDING.md.
 
 ## 2026-12-12 - Source directory context budget
 
