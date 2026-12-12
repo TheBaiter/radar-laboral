@@ -9,18 +9,18 @@ This folder contains task-routed operational memory for agents working in Radar 
 
 ## Minimal reading rule
 
-1. Read the repository root AGENTS.md.
-2. Read this file.
-3. Read INDEX.md.
-4. Select only the documents that match the concrete task.
+1. Read the complete repository root README.md and AGENTS.md.
+2. Read this entire file.
+3. Read the complete INDEX.md.
+4. Read the complete documents routed for the concrete task. For personalized search, the interview, source discovery, tool and import boundary documents are mandatory. Inspect authorized prior interview Markdown before questioning.
 5. Read source code before editing.
 6. Update only the document whose meaning changed.
 
-Do not read the whole Agent folder by default. AGENTS.md is the canonical contract.
+The Agent entry documents are mandatory on every task, not optional excerpts. Historical and unrelated modules remain task-routed; AGENTS.md is the canonical contract.
 
 ## Task checklist
 
-- Classify the task and route only the matching documents from INDEX.md.
+- Classify the task and route matching documents from INDEX.md. For a search, recover the private interview first, interview only when needed, save/read back the Markdown, define geography and scope, choose source URLs, research externally and execute the available offline tools.
 - State the owner and user/system intent before adding code or UI.
 - Confirm the mandatory agent -> delegated tool -> batch -> Radar import boundary before changing ingestion behavior.
 - Check whether the capability already exists; reject repetitive or out-of-scope additions.
