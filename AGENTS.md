@@ -13,6 +13,12 @@ Radar Laboral is a passive, private, local, CLI-first toolkit for external agent
 
 This is the canonical product scope. README.md and Agent/README.md summarize it; the details in Agent/ are subordinate. Record recurrence of internal collection or automatic persistence in Agent/development/error-memory/PENDING.md and add a verified regression guard when implementation changes.
 
+## External agent execution and catalog maintenance (standing rule)
+
+The operator skill owns the detailed solo/parallel search and maintenance contract. Before each new search run, ask once for individual vs external subagent execution unless explicitly selected for that run; use suitable lightweight workers where available and authorized. The lead owns intake, scope, source allocation, relevance and final receipts. The CLI owns deterministic local data handling: validation, dedupe, storage, dates, status, lookup, counting, filtering and explicit authorized maintenance. Do not make the agent manually manipulate catalog JSON or add internal agent orchestration to Radar.
+
+External workers can use the shared CLI only within their assigned scope and existing permissions. Parallel discovery is allowed; concurrent catalog writes require actual cross-process safety validation (see operator skill). Until validated, use separate ignored staging files and serialized CLI writes. No worker deletion; age is not closure. Tag/date query and safe explicit cleanup are pending #41; no automatic or unapproved purge.
+
 ## Private local user workspace
 
 `usuario/` at the checkout root is a local, Git-ignored directory for the external agent, not part of the Radar runtime or shared Agent instructions. It is absent from a fresh clone and must not be committed, even as an empty placeholder. The agent may create it when an authorized personalized task needs it. One checkout and its local catalog belong to one user's working context; different people must use isolated checkouts/workspaces and catalogs. Never reuse another person's interview or search results.

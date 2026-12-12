@@ -75,6 +75,12 @@ External agent + its own research tools
   -> Next.js catalog UI
 ```
 
+## Two ways to search
+
+Before a new search, the lead asks once: individual or external subagents (unless already selected in the request). It reads the operator skill, authorized CV/interview, local stats and relevant offers, then public source knowledge. It starts with the confirmed local market and expands within authorized scope. In parallel mode, external workers get distinct source/region/role packages and may use the same CLI with isolated staging and receipts; simultaneous writes are gated on cross-process concurrency tests. Until then, search in parallel and serialize imports. No agent runtime is embedded in Radar.
+
+Radar manages local data; the agent manages search and relevance. Current commands support counts by status, saving, refresh, archive views, lookup and closure. Tag grouping, date filters and explicit safe old-record cleanup are pending #41, not available commands. No automatic deletion; archived offers are not routinely rechecked. The [operator skill](.agents/skills/radar-laboral/SKILL.md) is the canonical workflow and command manual.
+
 ## Source knowledge, not integrations
 
 - [Source registry](Agent/data/job-source-catalog.json): public source URLs, purpose, tags, profiles, access status and candidate leads.

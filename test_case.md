@@ -1,5 +1,9 @@
 # Test Case Inventory
 
+## 2026-12-12 - Individual/parallel external operator and maintenance contract
+
+Documentation-only checkpoint: mandatory once-per-run execution-mode question, authorized scope expansion, minimized worker inputs, isolated staging/receipts, CLI-only catalog mutations, and a cross-process concurrency gate before simultaneous writers. Pending offline tag/date filters, grouped statistics and explicit safe cleanup. No cleanup or real job search performed. Local dependency-based tests and fresh-agent validation remain unrun; #41 remains open. Verify actual multi-process behavior and fix read-back/lock races before enabling concurrent writes. Remote read-back required; do not claim functional validation from this checkpoint.
+
 ## 2026-12-12 - Canonical offline Radar operator CLI and offer lifecycle
 
 Owner: local catalog client. User intent: use the client from a small skill/manual and pass one JSON file without reading application code or editing storage. Reuse existing reviewed URL normalization, Zod contracts, local store/lock, repository and UI; no new dependencies, external requests, ranking, account or scheduler. New command interface: help/schema/validate/save/refresh/list/get/stats/close. New lifecycle metadata optional for old catalogs. Save rejects duplicate canonical URL and stored aliases, refresh is explicit and newer, known facts/IDs/bookmarks preserved, closed/expired/needs-review not deleted. Default revalidation threshold 30 days; actual source verification remains external. Receipt records URL, dates, counts, per-row disposition and actual read-back. Legacy reviewed import uses guarded save. Default local views exclude archive; details/bookmarks remain accessible.

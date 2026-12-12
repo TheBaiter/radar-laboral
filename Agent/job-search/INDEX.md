@@ -12,6 +12,8 @@ Always read the complete [Radar operator skill](../../.agents/skills/radar-labor
 | Interview/preferences only | search-profile-questionnaire.md and authorized previous private interview/CV; no discovery or import required |
 | Public source research/update only | source-discovery-rules.md and relevant public JSON registry; no interview required |
 | Nearby/local-employer research | local-employer-discovery.md and ../data/local-employer-catalog.json in addition to the applicable operation |
+| Parallel search | Operator skill execution modes and concurrency gate, same search instructions for assigned scopes; no engineering history |
+| Catalog maintenance | Operator skill maintenance contract and tools.md; use only implemented commands, no direct deletion |
 | Catalog read/filter only | tools.md and applicable local-agent-workflow.md/agent-tool-boundary.md; no live discovery or interview |
 | Save/refresh/close selected offers | Operator skill, tools.md and agent-tool-boundary.md; use CLI help/schema, no source scan |
 

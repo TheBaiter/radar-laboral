@@ -24,6 +24,10 @@ specialized agent
   -> catalog UI
 ```
 
+## Individual and delegated operation
+
+Follow the operator skill's mandatory per-run execution-mode question and concurrency gate. The external lead may distribute source research, verification and explicit in-scope selection to lightweight external workers. Workers use separate ignored staging/receipt paths and existing authorized tools; after verified cross-process safety they may write through the same CLI, never directly to the catalog. Until then the lead serializes imports. This is external delegation, not Radar-side orchestration. Workers never delete records. The lead reconciles actual receipts, coverage and final catalog status. See the operator skill for maintenance boundaries and pending commands.
+
 ## App-first delivery contract
 
 - A job-search request is delivered in Radar Laboral by default. The operator must run the registered source search, import and read back the catalog, then leave the filtered result available in the relevant Radar view before closing the task.
