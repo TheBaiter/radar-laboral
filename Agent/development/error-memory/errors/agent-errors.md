@@ -2,6 +2,14 @@
 
 Only engineering, tool execution, review, schema, implementation and scope failures. Search-operation failures are in job-search memory. Historical identifiers are preserved, including two distinct legacy AG008 headings; identify cases by full heading.
 
+## AG030 - Memory audit expanded beyond the intended repository
+
+Symptoms and cause: a repository-specific error-memory request was initially interpreted as cross-repository maintenance before the target was established. This caused unrelated investigation and changes outside the clarified scope.
+
+Fix/prevention: establish the named target repository and its current canonical mission before any write. Restrict read/write tools and comparison to that repository; do not propagate changes to an upstream skill or other projects without separate authorization. Reconcile superseded goals before classifying a note as an active failure. The Radar-only follow-up was checked against its own main history.
+
+Evidence: [Radar reconciliation](https://github.com/TheBaiter/radar-laboral/compare/7d4cf88f4e9e7a5d5062ca036b166ee4661506aa...ded9ae7b1b4b6d8efd076ec54a8866e267bf6e47), #41. Last reviewed: 2026-12-12.
+
 ## AG023 - Directory evidence was allowed on sources but not image candidates
 
 Category:
