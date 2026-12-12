@@ -56,7 +56,7 @@ test("blocks forced additions and already tracked private paths, permits removal
 }));
 
 test("blocks generated catalog and case variants even without ignore rules", () => fixture(({ git, write, check }) => {
-  for (const path of ["UsUaRiO/note.md", "data/local/catalog.json", "data/agent-runs/run.json", "data/agent-staging/offers.json", "notes/CV-example.pdf", "notes/CV.pdf", "notes/memoria.md", "notes/Pre-entrevista.md", ".env.local"]) {
+  for (const path of ["UsUaRiO/note.md", "data/local/catalog.json", "data/agent-runs/run.json", "data/agent-staging/offers.json", "notes/CV-example.pdf", "notes/CV.pdf", "notes/example_CV_2026.pdf", "notes/Currículum-vitae.docx", "notes/memoria.md", "notes/Pre-entrevista.md", ".env.local"]) {
     write(path, "synthetic");
     git("add", "-f", "--", path);
     assert.equal(check().status, 1, path);
@@ -94,7 +94,7 @@ test("blocks shared personal run metadata and labeled personal data", () => fixt
 }));
 
 test("private locations and common interview/CV files are ignored", () => fixture(({ git }) => {
-  for (const path of ["usuario/memoria.md", "USUARIO/notes.md", "data/local/catalog.json", "data/agent-runs/run.json", "data/agent-staging/offers.json", "notes/Entrevista-laboral.md", "notes/Pre-entrevista.md", "notes/CV-example.pdf", "notes/CV.pdf", "notes/memoria.md", "notes/Curriculum-vitae.docx", ".env.local"]) {
+  for (const path of ["usuario/memoria.md", "USUARIO/notes.md", "data/local/catalog.json", "data/agent-runs/run.json", "data/agent-staging/offers.json", "notes/Entrevista-laboral.md", "notes/Pre-entrevista.md", "notes/CV-example.pdf", "notes/CV.pdf", "notes/example_CV_2026.pdf", "notes/Currículum-vitae.docx", "notes/memoria.md", "notes/Curriculum-vitae.docx", ".env.local"]) {
     assert.ok(git("check-ignore", "--no-index", "--", path).length, path);
   }
   assert.throws(() => git("check-ignore", "--no-index", "--", ".env.example"));

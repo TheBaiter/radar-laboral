@@ -15,7 +15,7 @@ function forbiddenPath(path) {
     /\.(?:pem|key|p12|pfx)$/.test(base) ||
     base === "memoria.md" ||
     /^(?:pre[-_ ]?entrevista|entrevista[-_ ]?laboral|memoria[-_ ]?personal)(?:[._ -]|$)/.test(base) ||
-    /^(?:cv|curriculum(?:[-_ ]?vitae)?|resume)(?:[._ -].*)?\.(?:pdf|docx?|odt|rtf|md|txt|json)$/.test(base);
+    /(?:^|[._ -])(?:cv|curriculum(?:[-_ ]?vitae)?|resume)(?:[._ -].*)?\.(?:pdf|docx?|odt|rtf|md|txt|json)$/.test(base);
 }
 
 function placeholder(value) {

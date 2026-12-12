@@ -1,5 +1,10 @@
 # Test Case Inventory
 
+## 2026-12-12 - Staged privacy guard and Husky pre-commit
+
+Owner: development / Git-index privacy gate. User intent: distributable repository must not accept private workspace, generated personal run/catalog artifacts, or recognizable personal data. Reuse existing Husky; CUSTOM small Node/Git-only script because existing convention checks cover source style, not staged private paths/blobs. No new dependency, frontend or network behavior. Input is Git index paths and staged blobs; output is exit status and bounded diagnostic counts, never private values. Existing checks retained after privacy. Tests: eight synthetic Node integration tests, including actual rejected git commit with a forced ignored file, confirmed no commit created, known private names and accents, allowed public metadata, tracked-path removal, staged-versus-unstaged content, credentials/run metadata and fail-closed behavior. `node --check scripts/validate-privacy.mjs` and `node --test scripts/validate-privacy.test.mjs` passed locally in an isolated synthetic checkout on Node 22/Git 2.47. Final source, test, hook and ignore blobs must match tested hashes before publication. No actual user files accessed. Full repository checkout blocked by GitHub DNS; local dependencies, full lint/typecheck/Vitest/coverage/build, normal Husky installation and independent subagent review unavailable. Remote API commits cannot execute local hooks. Waiver: development owner, next local session or 2026-12-19, whichever occurs first; rerun npm ci, npm run prepare and required checks. Heuristic content checks do not guarantee detection of arbitrary prose or renamed binary documents. Status PARTIAL.
+
+
 ## 2026-12-12 - Shared repository and local user privacy boundary
 
 Owner: Radar Laboral engineering and agent context. The tracked instructions must be reusable for any user and occupation. The external agent's private interview, preferences, corrections and search history belong in ignored usuario/ or existing ignored data paths. No personal search criteria are committed. Public source coverage remains reusable.

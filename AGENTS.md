@@ -23,6 +23,8 @@ This is the canonical product scope. README.md and Agent/README.md summarize it;
 - Before any private write, confirm the destination is inside the ignored private directory (or an authorized external private directory), is not a symlink escape, and is not tracked. On a local Git checkout use `git check-ignore --no-index -- usuario/Entrevista-laboral.md` and `git ls-files -- usuario/`; the latter must return no paths. Before every commit inspect staged paths and diff, including new files and sensitive content; never force-add ignored data. If the check fails, stop the private write/commit and report the blocker. Git ignore is not encryption, access control, or a retroactive purge of Git history.
 - Regional registries and role tags describe objective coverage and examples, never the active user's preferences. Do not infer a person's goals from public source metadata, previous example searches, or the checkout owner's identity. Personal search evidence stays local; only generalized prevention and verified public source facts may be shared.
 
+The first Husky pre-commit gate is `npm run validate:privacy` (Node/Git only), followed by `npm run test:privacy`. The guard inspects all indexed paths and staged contents, rejects forced private files, recognized personal fields, selected credential assignments and private run metadata in Agent/data/, and fails closed if Git inspection fails. Do not disable hooks, use HUSKY=0 or --no-verify, or force-add personal files. No private values are printed. Content detection is heuristic, not a complete DLP system: review staged diffs for free-form personal details and renamed binary documents. Local hooks do not run on direct GitHub API/web commits or retroactively purge history. Remote writers must enforce the same privacy policy independently.
+
 ## Mandatory context selection - read before acting
 
 Choose the domain from the user's requested action, not from the agent's name or the fact that a repository is open. Do not recursively read Agent/ or both domain trees.
@@ -199,7 +201,7 @@ Before a personalized job search, the external ChatGPT/Codex operator MUST read 
 ## Test and Git hook contract
 
 - Husky is required for repository changes. Do not bypass hooks with `--no-verify` unless the user explicitly authorizes it and the reason is recorded.
-- `pre-commit` runs `npm run validate:conventions`, `npm run lint`, `npm run typecheck`, and `npm test`.
+- `pre-commit` runs `npm run validate:privacy`, `npm run test:privacy`, `npm run validate:conventions`, `npm run lint`, `npm run typecheck`, and `npm test`, in that order. A failing privacy guard aborts immediately.
 - `pre-push` runs `npm run validate:conventions`, `npm run test:coverage`, `npm run build`, and `npm run demo:validate`.
 - `npm run validate:conventions` is a mandatory executable check for Radix-only Tooltip imports, the toast policy, and structured logging ownership.
 - Every new behavior must have a unit test or a documented reason why it requires an integration, browser, or external-system test.
@@ -238,6 +240,8 @@ For an actual development change, before delivery, read the relevant Agent docum
 Record the command, result, date, commit, and intentionally skipped checks in `test_case.md`. Previous evidence cannot be reused after source changes.
 
 ```text
+npm run validate:privacy
+npm run test:privacy
 npm run lint
 npm run typecheck
 npm test
