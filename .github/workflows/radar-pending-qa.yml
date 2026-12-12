@@ -1,0 +1,46 @@
+name: Radar pending verification (synthetic only)
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/radar-pending-qa.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  technical-qa:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      CI: 'true'
+      NEXT_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install locked dependencies
+        run: npm ci
+      - name: Privacy gate and synthetic privacy tests
+        run: |
+          npm run validate:privacy
+          npm run test:privacy
+      - name: Conventions and source directory
+        run: |
+          npm run validate:conventions
+          npm run sources:index -- --check
+      - name: Lint
+        run: npm run lint
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Unit tests
+        run: npm test
+      - name: Coverage
+        run: npm run test:coverage
+      - name: Build
+        run: npm run build
+      - name: Demo validation
+        run: npm run demo:validate
