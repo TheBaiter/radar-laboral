@@ -6,7 +6,7 @@ Read this document and `Agent/data/job-source-catalog.json` before every live jo
 
 ## Ownership
 
-The specialized agent owns source discovery. A delegated ingestion tool owns parsing, field mapping, formatting, and versioned batch creation. Radar Laboral only imports, validates storage integrity, deduplicates, stores, and displays the resulting catalog batch.
+The external agent owns discovery using its own authorized tools, verification, relevance and selection of offers to save. An offline ingestion tool owns technical parsing, field mapping, formatting and versioned batch creation for selected input. No Radar acquisition path is allowed. Radar Laboral only imports, validates storage integrity, deduplicates, stores, and displays the resulting catalog batch.
 
 ## Canonical source memory
 
@@ -18,7 +18,7 @@ The detailed verified company-board allowlist remains in `src/lib/jobs/verified-
 
 ## Status meanings
 
-- `existing-runtime-source`: an existing compatibility feed; it does not change the current agent-to-tool boundary.
+- `existing-runtime-source`: a historical registry label for a known feed; reference knowledge only. It never authorizes a Radar runtime connector.
 - `verified-company-ats`: a bounded public company board with a verified API path and explicit location review still required.
 - `candidate-manual-review`: an official page that may be reviewed for original links but is not an automated Radar source.
 - `lead-only`: a directory or aggregator used only to discover the original employer or offer URL.
@@ -30,7 +30,7 @@ The detailed verified company-board allowlist remains in `src/lib/jobs/verified-
 1. Read the registry and preserve existing entries. Use it as reusable knowledge, not an exclusive allowlist of search destinations or a ceiling on coverage. Source-specific access restrictions still apply.
 2. Prefer official APIs, feeds, and company ATS boards. Preserve the original offer URL and source URL.
 3. Confirm location, work mode, publication date when available, and hiring eligibility from the published offer. Mark missing evidence unknown. Never infer eligibility from the source brand or the word `remote`.
-4. Send raw results through the delegated ingestion tool. The agent must not hand-edit normalized rows or fabricate missing fields.
+4. The agent selects offers; send selected input through the offline ingestion tool. Never edit the persisted catalog directly or fabricate missing fields.
 5. Treat manual-review and lead-only sources as discovery leads. Verify the original offer before classifying it as current; importing a link alone does not verify availability.
 6. Do not bypass login, CAPTCHA, bot controls, rate limits, robots, or terms. Do not run application endpoints.
 7. Keep CVs, messages, applications, and private identity outside Radar and outside Git.
@@ -51,7 +51,7 @@ If accessible, take a read-only baseline of prior catalog identities before sear
 
 ### Preflight: make the result recoverable before searching
 
-Read `../tools/README.md`, the relevant entries in `package.json` and `agent-tool-boundary.md`. Identify the existing capture/processing helper, compatible import command, actual ignored staging directory, and read-back method. Prefer an existing suitable tool over creating another. A user request to find offers includes the authorized local catalog write unless the user opts out. Do not wait for a second instruction to save. Do not assume another host's filesystem is accessible or silently substitute demo data. If a required tool or permission is unavailable, record the exact gap and continue with a permitted, recoverable artifact; do not claim that artifact is a catalog write.
+Read `../tools/README.md`, the relevant entries in `package.json` and `agent-tool-boundary.md`. Identify the existing capture/processing helper, compatible import command, actual ignored staging directory, and read-back method. Prefer an existing suitable tool over creating another. A user request to find offers includes the authorized local catalog write for agent-selected offers unless the user opts out; it does not authorize automatic import of all discoveries. Do not wait for a second instruction to save. Do not assume another host's filesystem is accessible or silently substitute demo data. If a required tool or permission is unavailable, record the exact gap and continue with a permitted, recoverable artifact; do not claim that artifact is a catalog write.
 
 ### Search lists first; open details selectively
 
@@ -73,7 +73,7 @@ Follow permitted pagination and cursors until exhausted, a documented source lim
 
 Start an identified run in the existing ignored `data/agent-runs/` and/or `data/agent-staging/` when the local host permits it. Use a reusable delegated capture/checkpoint tool to append or atomically save each productive pass before proceeding to another unrelated source. Keep the source/query identifier, permitted offer references or raw structured input, actual observation time, page/cursor, and processing status. Record empty, blocked and failed attempts as technical diagnostics too. Do not wait until the last response to save everything. Do not persist full restricted page bodies, credentials, CVs or unrelated personal data. The existing catalog is not a temporary scratchpad.
 
-Each captured observation must receive a disposition: pending verification/processing, eligible for import, duplicate, excluded with reason, unverified lead, or failed with reason. Keep distinct counts so a failed conversion, interruption or duplicate-heavy pass cannot silently discard observations. Reuse the existing batch and import contracts; do not invent unsupported fields inside the catalog. Save pending/unverified evidence separately in the ignored run/staging artifact, never label it a verified vacancy.
+Each captured observation must receive a disposition: pending verification/processing, selected for import, duplicate, excluded with reason, unverified lead, or failed with reason. Keep distinct counts so a failed conversion, interruption or duplicate-heavy pass cannot silently discard observations. Reuse the existing batch and import contracts; do not invent unsupported fields inside the catalog. Save pending/unverified evidence separately in the ignored run/staging artifact, never label it a verified vacancy.
 
 If work is interrupted, the next authorized run can inspect the saved checkpoint, process pending observations, and revalidate stale offers before claiming current availability. Resume only with actual saved evidence, not reconstructed memory. Where local staging is inaccessible, provide a real permitted export or a recoverable set of links and diagnostics in the available host; distinguish that from local catalog persistence. If nothing can be saved, disclose the exact limitation and keep the task PARTIAL. The external-tool checkpoint and run manifest implementation is tracked in #41; these instructions do not assert a new command already exists.
 
@@ -96,9 +96,9 @@ If no reliable historical baseline is accessible, report novelty unknown rather 
 
 ### Complete the task and report evidence
 
-Send each captured batch to the designated versioned ingestion tool and let it map fields, deduplicate where appropriate and produce the batch. Radar validates storage integrity, deduplicates the catalog and persists via the explicit import boundary. See `agent-tool-boundary.md` for available tools and verification. Never hand-normalize or merge catalog records or directly edit the catalog. Use the compatible authorized import path and read the actual catalog back by expected canonical URL/source identity, not just its total size. Check provenance and ensure existing records were not accidentally overwritten or lost. Keep staged input until read-back confirms the import and pending records are accounted for. An importer exit code, count or output file alone does not prove persistence. If the canonical import or local runtime is unavailable, use a suitable existing supported path only when its contract fits; otherwise preserve the permitted staged artifact and verified links, label persistence separately PARTIAL or BLOCKED, and report the exact missing step. Never disguise unverified leads as verified offers to fit an importer.
+Send the agent-selected offers from each captured batch to the designated offline versioned ingestion tool and let it map fields, deduplicate where appropriate and produce the batch. Radar validates storage integrity, deduplicates the catalog and persists via the explicit import boundary. See `agent-tool-boundary.md` for available tools and verification. Never hand-normalize or merge catalog records or directly edit the catalog. Use the compatible authorized import path and read the actual catalog back by expected canonical URL/source identity, not just its total size. Check provenance and ensure existing records were not accidentally overwritten or lost. Keep staged input until read-back confirms the import and pending records are accounted for. An importer exit code, count or output file alone does not prove persistence. If the canonical import or local runtime is unavailable, use a suitable existing supported path only when its contract fits; otherwise preserve the permitted staged artifact and verified links, label persistence separately PARTIAL or BLOCKED, and report the exact missing step. Never disguise unverified leads as verified offers to fit an importer.
 
-The search coverage gate and storage gate are independent. End-to-end COMPLETE requires both, or a clearly stated user opt-out from saving. A fully researched but unsaved search is PARTIAL, not COMPLETE. Reconcile eligible unique offers with identities confirmed by read-back, including existing duplicates that legitimately resolve to the same stored identity. Account for every unresolved candidate, rejected record and failed batch; a successful partial import must not hide remaining work.
+The search coverage gate and storage gate are independent. End-to-end COMPLETE requires both, or a clearly stated user opt-out from saving. A fully researched but unsaved search is PARTIAL, not COMPLETE. Reconcile agent-selected unique offers with identities confirmed by read-back, including existing duplicates that legitimately resolve to the same stored identity. Account for every unresolved candidate, rejected record and failed batch; a successful partial import must not hide remaining work.
 
 A fixed offer count, the first page, a per-query limit, or a single provider's zero results cannot independently terminate a search. There is no fabricated minimum number of jobs. Before declaring the search COMPLETE, establish that relevant source families and query variants were attempted or explicitly excluded with reason, remaining high-value pages were exhausted or appropriately bounded, and no material unexplored high-yield gap remains. Repeated distinct low-yield passes (normally at least two where relevant) may support stopping; document why. If a user-specified limit, inaccessible sources or host constraints leave material gaps, mark PARTIAL. If live discovery cannot be performed, mark BLOCKED. Do not claim exhaustive internet coverage.
 
