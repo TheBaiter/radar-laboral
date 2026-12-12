@@ -6,8 +6,8 @@ Read this document when changing agent orchestration, external ingestion, batch 
 
 ## Mandatory ownership
 
-- The specialized agent owns the request, source discovery, permitted external access, and the decision to run an ingestion tool.
-- The specialized agent MUST delegate raw-result processing to a dedicated, versioned tool or script. It must not manually normalize rows, merge records, infer missing fields, deduplicate, or fabricate catalog entries in model output.
+- The specialized agent owns the request, source discovery using its own authorized tools, verification, relevance and explicit selection of offers for storage. No Radar provider client or scraper is permitted.
+- The specialized agent may prepare the selected JSON input and must use the offline versioned tool for technical normalization, deduplication and import. It must never invent missing facts or edit the catalog directly.
 - The ingestion tool owns parsing, formatting, field mapping, batch creation, and technical diagnostics. Its output is a versioned catalog batch with provenance.
 - Radar Laboral owns only the import boundary, storage-integrity validation, catalog deduplication, local persistence, and catalog presentation.
 
@@ -15,8 +15,8 @@ Read this document when changing agent orchestration, external ingestion, batch 
 
 ```text
 specialized agent
-  -> permitted source access and raw results
-  -> delegated ingestion tool/script
+  -> permitted external source access, verification and agent selection
+  -> offline processing tool/script
   -> versioned catalog batch
   -> explicit Radar import
   -> validation and deduplication
@@ -30,7 +30,7 @@ specialized agent
 - The chat response is an execution receipt only: it may state that the run completed, give bounded counts, identify coverage gaps, and link to the app or project evidence. It must not reproduce the offer list unless the user explicitly asks to see the results in chat.
 - A PDF is an optional export and must be created only after the user explicitly requests a PDF. Never treat a PDF or a chat list as a substitute for the catalog UI.
 - When import, readback, or rendered UI verification fails, report `PARTIAL` or `BLOCKED` and keep the result out of the completion claim; do not paste an unpersisted shortlist into chat.
-- Every broad run must start with the registered enabled sources, then record any additional source as verified, manual-review, or lead-only before using it. Compare raw, unique, new, discarded, duplicate, and technical-match counts before presenting the app view.
+- Every broad run consults relevant registered sources and additional permitted sources; distinguish verified sources, manual-review candidates and leads. Compare raw, unique, new, discarded, duplicate, and technical-match counts before presenting the app view.
 
 ## Tool-first and format fallback
 
@@ -40,7 +40,7 @@ specialized agent
 - When no format is specified, keep delivery in the application. Do not invent a PDF, spreadsheet, attachment, or chat list.
 - If the application or requested exporter is genuinely unavailable, report the exact blocker and offer a clearly labeled fallback only after explicit user direction. Never silently downgrade an app delivery into chat output.
 
-Radar must not fetch source pages, call job APIs, scrape, enrich, rank, interpret, or start a search from the UI or a normal HTTP route. A local filter over already stored offers is presentation behavior, not external search.
+Radar must not fetch source pages, call job APIs, scrape, enrich, rank, interpret, or start a search from any UI, HTTP route, runtime or CLI. A local filter over already stored offers is presentation behavior, not external search.
 
 Before external discovery, the specialized agent reads `Agent/core/source-discovery-rules.md` and `Agent/data/job-source-catalog.json`. That Agent-owned registry stores public search URLs, API/feed templates, location profiles, source status, and access rules only. It does not authorize Radar to fetch sources, and it never stores CVs, identity, credentials, messages, or application state.
 
@@ -52,11 +52,11 @@ The batch must contain only catalog data and technical provenance. It must not c
 
 The import path must be explicit, reproducible, idempotent, and testable. Keep source URLs, external identifiers, observation times, origin, and bounded diagnostics. Report collection, batch creation, import and persistence separately. Live collection requires current source evidence; persistence requires a successful import and local read-back. A batch generation or import timestamp is not a source observation. Follow the freshness and coverage evidence rules in `source-discovery-rules.md`; do not present historical reimports as new discoveries. The automated observation/coverage manifest is pending #41.
 
-The repository still contains legacy importers and internal collectors. A single canonical catalog-import command is a follow-up implementation item; do not document a command as available until it exists and has executable tests. Before every search, inspect `../tools/README.md` and the actual command contracts. The existing minimal reviewed-reference import may be used for suitable permitted inputs only; it does not verify availability. A search request authorizes the ordinary in-scope local import unless the user opts out, subject to host permissions. Capture and checkpoint permitted observations as the search progresses in ignored staging/run files, and preserve them until each has a recorded disposition. No direct catalog edits or demo fallback. Confirm persistence by actual read-back of expected URL/source identities and account for pending, excluded, failed and duplicate records. End-to-end completion requires both discovery coverage and successful eligible-result persistence (or explicit no-save request). If the existing tool cannot safely handle the input, preserve the permitted artifact, report PARTIAL, and track the reusable helper or import gap in #41.
+The repository still contains legacy importers and internal collectors. A single canonical catalog-import command is a follow-up implementation item; do not document a command as available until it exists and has executable tests. Before every search, inspect `../tools/README.md` and the actual command contracts. The existing minimal reviewed-reference import may be used for suitable permitted inputs only; it does not verify availability. A search request authorizes the ordinary in-scope local import unless the user opts out, subject to host permissions. Capture and checkpoint permitted observations as the search progresses in ignored staging/run files, and preserve them until each has a recorded disposition. No direct catalog edits or demo fallback. Confirm persistence by actual read-back of expected URL/source identities and account for pending, excluded, failed and duplicate records. End-to-end completion requires both discovery coverage and successful agent-approved-result persistence (or explicit no-save request). If the existing tool cannot safely handle the input, preserve the permitted artifact, report PARTIAL, and track the reusable helper or import gap in #41.
 
 ## Compatibility rule
 
-Existing internal collectors, connectors, scraping helpers, manual collection routes, and legacy agent modes may remain for migration safety. They are not the current product boundary. Do not add new provider behavior or UI search triggers to them without an explicit scope change and a reviewed migration plan.
+Existing internal collectors, connectors, scraping helpers, manual collection routes and provider SDKs are confirmed scope drift and pending safe retirement in #41. Do not invoke or extend them. Preserve existing data and offline readers only as needed. The permanent product mission in AGENTS.md overrides historical examples. Do not build an orchestration engine or new provider integration.
 
 ## Foundation rule
 
