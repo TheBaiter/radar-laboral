@@ -1,5 +1,13 @@
 # Pending Error Memory
 
+## Pending verification - passive-toolkit scope drift (#41, 2026-12-12)
+
+User correction: Radar must be a tool used by external agents, not an internal collector, even on manual execution. The agent decides what to save. Confirmed code conflicts: settings-form POST /api/collections/run -> manual-runner -> collection-service -> persistence; scripts/collect.ts fetches and persists by default; scripts/scrape-jobposting.ts fetches externally. Legacy provider integrations are not a new feature requirement.
+
+Root cause: product intent was documented but legacy acquisition remained reachable, and old documentation treated it as a compatibility workflow. Permanent prevention: read the root AGENTS.md mission and README before work; allow only source knowledge, offline explicit import/read and catalog presentation. Never revive collectors, add provider clients or auto-save discovery. Check actual runtime entry points, not just docs. Preserve data and reuse offline contracts.
+
+Documentation correction read back on main: README.md, AGENTS.md, Agent/README.md, Agent/tools/README.md, Agent/core/agent-tool-boundary.md and Agent/core/source-discovery-rules.md. Runtime cleanup, dependency audit, offline import roundtrip, no-network regression and independent review remain pending #41. Local checkout unavailable; Git DNS failed. Do not consolidate as a resolved runtime error yet.
+
 ## Pending verification - premature completion and historical recycling (#41)
 
 User-reported on 2026-12-03: a search returned 27 offers after consulting only a subset of sites; a later CV-based LATAM request reused prior listings without checking whether they were still open. Original run logs were not available. Repository instructions lacked an explicit fresh-investigation/coverage gate, and the existing import timestamp is not source-observation evidence. The operating manual and root routing now require live discovery, query/source expansion, historical comparison, real availability evidence and separate reporting. Verify in a fresh agent session and add the executable regression guard before consolidating this entry into agent-errors.md. Do not treat import time or historical rows as new evidence. See issue #41.
