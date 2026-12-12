@@ -1,13 +1,8 @@
-# Error Memory Foundation
+# Moved: error memory
 
-This folder contains compact, task-aware error memory.
+This compatibility folder is not an active memory owner. Choose the domain from [Agent/INDEX.md](../INDEX.md):
 
-## Core rules
+- [Development pending](../development/error-memory/pending/INDEX.md)
+- [Job-search pending](../job-search/error-memory/pending/INDEX.md)
 
-- Start with `errors/INDEX.md`.
-- Do not read all error files by default.
-- Search the routed category before reading a full file.
-- Store root causes and final fixes, not raw logs or repeated attempts.
-- Avoid duplicate entries with the same root cause.
-- Update memory only at the end of meaningful work.
-- Keep entries English and ASCII-only.
+Read only relevant files; record verified reusable lessons in the selected domain's error index. Do not write new records here.

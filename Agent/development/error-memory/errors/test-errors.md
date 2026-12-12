@@ -1,5 +1,15 @@
 # Test Error Patterns
 
+## TEST014 - Native path fixture assumed Windows on Linux
+
+Symptoms: TC-030 failed in Linux run 49035673546 while other 235 tests passed.
+Cause: The test passed a hardcoded Windows drive path to a helper using the host's native node:path semantics.
+Fix: Use resolve("synthetic-project") for portable inside/outside fixtures; retain actual cross-drive rejection on Windows. Production code unchanged (3d908431).
+Avoid: Match fixtures to the host path implementation. Exercise platform-specific branches on their actual platform; do not relax coverage or production guards to fix a test fixture.
+Evidence: [Linux/Windows run 49035991735](https://github.com/TheBaiter/radar-laboral/actions/runs/49035991735) passed both and strict Windows configured coverage.
+Owner: [#41](https://github.com/TheBaiter/radar-laboral/issues/41). Last verified: 2026-12-12.
+
+
 ## TEST013 - New fixture omitted from the immutability expectation
 
 Category:

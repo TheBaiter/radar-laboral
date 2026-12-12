@@ -169,4 +169,4 @@ npm run demo:validate
 npm run qa:visual # after build, requires Chrome, uses an isolated synthetic catalog
 ```
 
-See [test_case.md](test_case.md) for actual verification evidence and the separate [development pending memory](Agent/development/error-memory/PENDING.md) and [job-search pending memory](Agent/job-search/error-memory/PENDING.md) for unresolved failures. Never claim a runtime fix from documentation alone.
+See [test_case.md](test_case.md) for actual verification evidence and the separate [development pending memory](Agent/development/error-memory/pending/INDEX.md) and [job-search pending memory](Agent/job-search/error-memory/pending/INDEX.md) for unresolved failures. Never claim a runtime fix from documentation alone.

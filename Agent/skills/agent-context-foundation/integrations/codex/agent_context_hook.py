@@ -60,15 +60,19 @@ def context(root: Path) -> str:
     base = (
         "Agent Context Foundation (Codex lifecycle hook): Read the project's "
         "AGENTS.md and Agent/README.md + Agent/INDEX.md before repository work. "
-        "Check the short Agent/error-memory/INDEX.md and PENDING.md for relevant "
-        "mistakes. On meaningful agent errors, including user corrections, append "
-        "a brief project-owned PENDING entry immediately; keep working safely. "
+        "Follow the project route to Agent/error-memory/ or its selected domain "
+        "equivalent and pending/INDEX.md; open relevant files only. On meaningful errors, including "
+        "user corrections, update one pending file linked to a real owning issue; "
+        "keep working safely. "
         "At closeout review, verify and consolidate lessons. Do not pretend the "
         "SKILL.md was selected unless it was actually loaded."
     )
-    pending = root / "Agent" / "error-memory" / "PENDING.md"
+    pending = root / "Agent" / "error-memory" / "pending" / "INDEX.md"
+    legacy = root / "Agent" / "error-memory" / "PENDING.md"
     if pending.is_file():
-        base += " Unresolved project memory exists at Agent/error-memory/PENDING.md."
+        base += " Default pending index: Agent/error-memory/pending/INDEX.md; follow project routing."
+    elif legacy.is_file():
+        base += " Legacy pending ledger/pointer exists; follow project routing and migration guidance."
     return base[:MAX_CONTEXT_CHARS]
 
 
@@ -108,8 +112,8 @@ def run(data: dict) -> dict:
                 "Agent Context Foundation closeout gate: repository Git state changed "
                 "during this turn. Before finalizing, re-read the diff and task "
                 "requirements, run feasible regression checks, and review errors "
-                "recorded in project Agent/error-memory/PENDING.md. Persist meaningful "
-                "user/agent corrections and consolidate only verified preventive "
+                "in the active domain pending index and relevant issue-linked files. Persist "
+                "meaningful user/agent corrections and consolidate only verified preventive "
                 "lessons. Report exact tests and remaining blockers. If already "
                 "done, briefly confirm the real evidence and finish."
             ),

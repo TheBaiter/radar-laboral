@@ -1,31 +1,37 @@
 # Project-Owned Error Memory
 
-Read for a meaningful mistake, a user correction or relevant recurring failure. **Memory is stored in files in the project**, not a model's chat history. The repository decides whether files are Git-tracked/shared or gitignored/local-only. Never silently alter `.gitignore` or publish private content.
+Read for a meaningful mistake, user correction or memory maintenance. Memory belongs to the project, not model chat. Respect its Git-tracked/local-only choice and privacy; never change ignore rules automatically.
 
-## Minimum On-Disk Structure
+## Layout
 
 ```text
 Agent/error-memory/
-  INDEX.md       # short, verifiable lessons and pointers
-  PENDING.md     # optional, created on first unreviewed meaningful mistake
+  INDEX.md                  # verified lessons
+  pending/
+    INDEX.md                # one short row per active pending
+    issue-<number>-<slug>.md # one actionable cause/check
 ```
 
-Reuse established equivalent routes. No empty categories or duplicated error systems.
+Use the active domain's equivalent paths. Create pending/ only when needed. The index contains only file link, issue link and status; open matching files, never load the whole folder by default. No empty categories or duplicate ledgers.
 
-## Task-Start Gate
+## Capture and traceability
 
-Skim the small `INDEX.md` and `PENDING.md` entries once; retrieve only relevant detailed issues/cases. If the index grows, route by area without preloading all histories. A task started by a different agent/model must be able to find the same guidance.
+- Before creating a pending, confirm its owning issue exists in the correct repository; reuse it or create a focused issue when authorized. Each pending file and its index row must link the real issue URL. Multiple independent checks may share one issue; use distinct short slugs. Do not invent an issue number or create a ticket for each harmless retry.
+- If issue access or privacy-safe issue creation is blocked, capture the minimum in an authorized private task note outside the formal pending queue; disclose the blocker and link a real issue before promoting it. Never publish private material merely to satisfy traceability. A private tracker is acceptable if authorized.
+- Update existing files for recurring causes; check why the prior prevention failed. Use one concise Markdown file per cause, with a title, issue link, status (open / unverified / blocked), owner, last review date, evidence, known cause or unknown, and concrete next check/blocker. Aim for a short page, not a full history. Keep detailed chronology and test outputs in the authorized issue or existing evidence owner. Split only genuinely distinct checks.
+- Capture during work; keep working safely. Add or update the corresponding index row. Do not log harmless transient retries or secrets.
 
-## During Task (Fast Capture)
+## Review and closeout
 
-For each meaningful agent mistake, including a user-discovered ignored instruction or missed requirement, append one concise note to `PENDING.md`: area/task, observed symptom, detection/evidence, immediate risk, next check. Identify unknown causes as unknown. Do not wait for the final response or assume chat memory will persist. Continue safe work; do not interrupt with issue creation for every incident. Skip harmless transient retries. Redact secrets.
+At startup skim the verified index and pending index. At closeout review all current-task files and up to five relevant or oldest actionable inherited files. For an explicit audit reconcile the entire active queue in bounded batches. Roughly 20 active entries is a maintenance trigger, not a cap.
 
-## Mandatory Closeout (Learning)
+1. Verify the actual repair and adjacent regressions. Preserve verified prevention in the routed error index/case and link issue/test evidence; update the issue and remove the resolved pending file and its index row.
+2. Merge duplicates without losing unresolved evidence. If the authorized product scope changed, preserve the superseding decision/evidence and retire obsolete files and rows without calling them verified fixes.
+3. Keep open or blocked checks concise, with updated evidence, next check, owner and date. Update their index status. Do not repeatedly append the same blocker. Do not fail unrelated work for a historical blocker or close an issue while required checks remain.
+4. Read back affected files and index rows: links resolve to existing files and real issues, no orphan/duplicate rows, no resolved files remain active. Report observed checks, consolidated files and outstanding blockers.
 
-1. Review the task's pending notes even without a reminder; group duplicates by cause and distinguish errors from changed preferences.
-2. Repair and run actual behavior/regression checks where possible. If unavailable, label the fix and verification pending.
-3. Promote a **verified reusable** lesson as one short `INDEX.md` line with area, cause/symptom, preventive check and issue/task/test anchor. Maintain detailed evidence in the task/issue. Reuse/create a focused issue when independently actionable or required by project policy; not for every minor error.
-4. Mark consolidated entries resolved/remove them only after transfer; retain unresolved notes and next action. Supersede obsolete or phase-expired rules based on current evidence.
-5. Report what was persisted, the tests actually observed and what remains open.
+## Legacy migration
 
-Gitignored local memory survives sessions in the same workspace but not a fresh clone; Git-tracked memory becomes cross-project-copy/shared only after appropriate commit/push. If filesystem write is blocked, say so; do not claim a model will remember on its own.
+When an authorized memory task touches a monolithic PENDING.md, migrate its meaningful records in batches into the active domain's pending/ directory. Verify/reuse owning issues, preserve evidence and current statuses, consolidate duplicates and route unresolved unlinked notes through the privacy-safe blocker rule above. Check file/index parity and historical anchors before replacing the old ledger with a short compatibility pointer. Do not write new records to a pointer, erase unresolved evidence, silently migrate unrelated repositories/domains, or claim migration fixed an unverified error. If blocked, retain original evidence and report which records could not be migrated.
+
+Gitignored local memory survives sessions in that workspace, not a fresh clone. If filesystem access is blocked, report it; do not promise model memory.

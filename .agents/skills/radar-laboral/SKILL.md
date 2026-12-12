@@ -9,7 +9,7 @@ Read this full skill for operation. Do not inspect the application's source code
 
 ## Route by operation
 
-- Fresh search or revalidation: Agent/job-search/INDEX.md, its error index/PENDING, search-profile-questionnaire.md, source-discovery-rules.md, external-job-search-coverage.md, agent-tool-boundary.md, local-agent-workflow.md and Agent/data/sources/INDEX.md with selected pages or CLI results, not the full registry.
+- Fresh search or revalidation: Agent/job-search/INDEX.md, its error index and pending/INDEX.md, search-profile-questionnaire.md, source-discovery-rules.md, external-job-search-coverage.md, agent-tool-boundary.md, local-agent-workflow.md and Agent/data/sources/INDEX.md with selected pages or CLI results, not the full registry.
 - Interview only: job-search index and interview guide, authorized ignored usuario/Entrevista-laboral.md or Pre-entrevista.md and relevant memoria.md. Recover existing confirmed scope first; do not re-interview an unchanged ready profile.
 - Local employer research: add Agent/job-search/local-employer-discovery.md and relevant employer pages or `sources --kind employer` queries.
 - Public source expansion: source-discovery guide and relevant public registry; no private interview needed.
@@ -97,7 +97,7 @@ In actual work use the real source observation timestamp with offset or UTC, not
 
 ## Error-memory closeout
 
-Follow the canonical lifecycle in Agent/README.md. Reconcile only the active job-search queue with the current passive-client mission; do not carry retired collector tasks forward. Consolidate verified reusable operational lessons, remove resolved entries after preserving evidence, and keep blocked checks with their actual owner (#36 live search, #37 public source knowledge). Link technical defects to #41 and switch to development when needed. No private run data in shared memory. A passing synthetic client test does not prove a real search or interview.
+Follow the canonical lifecycle in Agent/README.md. Reconcile only the active job-search queue with the current passive-client mission; do not carry retired collector tasks forward. Open only relevant pending files; every pending and its index row must link its real owning issue. Consolidate verified reusable operational lessons, remove resolved files and index rows after preserving evidence, and keep blocked checks with their actual owner (#36 live search, #37 public source knowledge). Link technical defects to #41 and switch to development when needed. No private run data in shared memory. A passing synthetic client test does not prove a real search or interview.
 
 ## Boundaries and validation status
 

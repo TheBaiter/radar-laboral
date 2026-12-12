@@ -35,6 +35,21 @@ class HookTests(unittest.TestCase):
         self.assertIn('Agent/error-memory/', value['hookSpecificOutput']['additionalContext'])
         self.assertFalse((self.root / '.agent-temp').exists())
 
+    def test_pending_folder_reminder_and_legacy_pointer(self):
+        memory = self.root / 'Agent' / 'error-memory'
+        memory.mkdir()
+        (memory / 'PENDING.md').write_text('# Legacy pointer\n', encoding='utf-8')
+        legacy = self.invoke('SessionStart')['hookSpecificOutput']['additionalContext']
+        self.assertIn('Legacy pending ledger/pointer exists', legacy)
+        self.assertNotIn('append', legacy)
+        (memory / 'pending').mkdir()
+        (memory / 'pending' / 'INDEX.md').write_text('# Pending\n', encoding='utf-8')
+        current = self.invoke('SessionStart')['hookSpecificOutput']['additionalContext']
+        self.assertIn('Agent/error-memory/pending/INDEX.md', current)
+        self.assertIn('real owning issue', current)
+        self.assertNotIn('Legacy pending ledger', current)
+        self.assertFalse((self.root / '.agent-temp').exists())
+
     def test_correction_prompt_is_not_stored(self):
         secret = 'do-not-store-private-prompt'
         self.invoke('UserPromptSubmit', prompt=secret)

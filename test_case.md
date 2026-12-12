@@ -1,11 +1,18 @@
 # Test Case Inventory
 
+## 2026-12-12 - Foundation sync and domain pending migration (#41 / #36)
+
+- Scope: documentation, vendored skill package and memory routing only; no product source, private data, dependencies, root hook installation, workflow or provider changes. Upstream `7d6b0db2e75b7862f1f933f0e0a4184f9f4457fa`. Existing domain issue owners and immutable old ledger anchors retained. Independent subagent review unavailable in this connector host; manual read-back and tree comparison used instead.
+- Prior technical evidence: [run 49035991735](https://github.com/TheBaiter/radar-laboral/actions/runs/49035991735) completed on Linux and Windows for workflow commit c36d34c725089198bba4880344398d3178094156. Both jobs passed privacy (8), conventions (132 files), source index check, lint, typecheck, 47 test files / 236 tests, build and demo validation. Windows strict configured coverage 100% statements/branches/functions/lines. TC-030 verified on both. This is prior synthetic runtime evidence, not a fresh test of this documentation revision or local UI/host proof.
+- Current acceptance: two domain indexes and five pending files, real open issues #41/#36, prior evidence retained, and 40 upstream files in each of two matching copies. Fresh lint/typecheck/unit tests, configured local Husky and desktop/agent acceptance remain unobserved on this revision. Status: PARTIAL (local tests and real-host acceptance not observed).
+
+
 ## 2026-12-12 - Radar-only memory reconciliation and technical QA
 
 - Reconciled the development and job-search queues against the current passive CLI/catalog mission and the existing owners #41/#36/#37. Preserved original notes via immutable commit 7d4cf88f; documented current status and next check instead of treating archived work as fixed. Static read-back verified the project-local skills, domain routing, and changed paths.
 - GitHub Actions synthetic Linux run [49035673546](https://github.com/TheBaiter/radar-laboral/actions/runs/49035673546), main at a518caca: npm ci, privacy gate, all 8 privacy tests, conventions, source index synchronization (43 files, zero stale), lint, and typecheck passed. Vitest: 46 of 47 files and 235 of 236 tests passed. The source-directory regression suite passed all 4 tests; CLI subprocess suite passed all 9. DEV-04 technical synchronization acceptance is satisfied; public source research under #37 is independent.
 - TC-030 failed only because its test fixture hard-coded Windows absolute paths while the helper deliberately uses native node:path. Commit 3d908431 uses synthetic native paths, keeps relative and absolute outside-project rejection, and retains the Windows-only cross-drive check. No production or retired-collector behavior changed. Coverage, build, and demo checks were skipped by the failed first run.
-- Follow-up [49035991735](https://github.com/TheBaiter/radar-laboral/actions/runs/49035991735), main at c36d34c7, started Linux and Windows jobs; coverage gate stays strict on Windows because it contains a cross-drive branch. Results are not yet asserted. Local actual-agent routing, private workspace/Husky on the real host, browser integration and real external search remain unverified. No private catalog access, provider execution, external job search, or application.
+- Follow-up [49035991735](https://github.com/TheBaiter/radar-laboral/actions/runs/49035991735), main at c36d34c7, started Linux and Windows jobs; coverage gate stays strict on Windows because it contains a cross-drive branch. Results were later verified; see the newer Foundation sync entry above. Local actual-agent routing, private workspace/Husky on the real host, browser integration and real external search remain unverified. No private catalog access, provider execution, external job search, or application.
 
 
 ## 2026-12-12 - Source directory regression review

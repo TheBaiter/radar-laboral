@@ -100,9 +100,13 @@ Priority: Medium for tooling changes.
 
 Scope notes: Node package and script failures.
 
+For unresolved engineering checks, see [pending index](../pending/INDEX.md).
+
 ## Test assertion errors
 
 File: `test-errors.md`
+
+- TEST014 covers native path fixtures and cross-platform verification.
 
 Read when:
 

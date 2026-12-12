@@ -11,7 +11,7 @@ This folder contains task-routed operational memory for agents working in Radar 
 
 1. Read the complete repository root README.md and AGENTS.md.
 2. Read this entire file.
-3. Read the complete INDEX.md and choose exactly one of development/INDEX.md or job-search/INDEX.md for the current action. Read only that domain's error index and pending queue once; open only relevant cases. Do not recursively scan either tree.
+3. Read the complete INDEX.md and choose exactly one of development/INDEX.md or job-search/INDEX.md for the current action. Read only that domain's error index and pending/INDEX.md once; open only relevant cases. Do not recursively scan either tree.
 4. Read the complete documents routed for the concrete task. For a live personalized search, interview, source discovery, coverage, tools and import boundary are mandatory; recover authorized prior interview Markdown before questioning. A catalog-only read or public source audit does not trigger a personal interview. Engineering tasks do not load the search history or private context.
 5. For job-search operations read `.agents/skills/radar-laboral/SKILL.md` and use its actual CLI help/schema. Read source code only when editing or diagnosing a concrete defect.
 6. Update only the document whose meaning changed.
@@ -66,13 +66,13 @@ For development changes, Husky runs convention validation, lint, typecheck, unit
 
 ## Error memory
 
-Development and job-search errors have separate canonical folders. Use the selected domain's error index and PENDING; do not mix memories. Record root cause and prevention, not raw logs.
+Development and job-search errors have separate canonical folders. Use the selected domain's error index and pending/INDEX.md; do not mix memories. Record root cause and prevention, not raw logs.
 
 ## Instruction and memory lifecycle
 
 - The root `AGENTS.md` is the canonical standing instruction for this repository. Do not create a competing `CODEX.md`; route detailed guidance through `Agent/README.md`, `Agent/INDEX.md`, and the owning domain document.
-- Each domain's `error-memory/PENDING.md` is a short-lived queue of unresolved failures or necessary verification. Before work, compare relevant inherited entries against the current product mission, issue owner and evidence. At closeout review new entries and up to five relevant/oldest inherited entries if backlog exists; an explicit memory audit may reconcile both queues separately. Keep one concise entry per actionable check, with issue/task owner, evidence, status, review date and next executable check. Do not append repeated blockers or harmless retries.
-- After verification, promote reusable prevention to the relevant domain `error-memory/errors/<category>.md` case and keep a routing pointer in that domain's error index. Remove resolved entries from PENDING after preserving useful evidence. Superseded product work is not pending: record the reason and historical anchor, without claiming a runtime fix. Move long-running implementation/acceptance work to its existing issue (#41 client, #36 external search, #37 public sources); retain only a compact unresolved check if needed. Keep genuine blocked verification pending with the exact blocker and owner. Put durable rules in `AGENTS.md` or the owning domain document.
+- Each domain's `error-memory/pending/` contains one concise Markdown file per unresolved cause/check and a short `INDEX.md` with file link, real owning issue URL and status. Open only relevant files. Legacy PENDING.md files are compatibility pointers, never write targets. Before work, compare relevant inherited entries against the current product mission, issue owner and evidence. At closeout review new entries and up to five relevant/oldest inherited entries if backlog exists; an explicit memory audit may reconcile both queues separately. Keep one concise entry per actionable check, with a verified issue link, owner, evidence, status, review date and next executable check. Reuse the owning issue; never invent one. If issue access or privacy-safe publication is blocked, preserve an authorized private note outside the formal queue and disclose the blocker. Do not append repeated blockers or harmless retries.
+- After verification, promote reusable prevention to the relevant domain `error-memory/errors/<category>.md` case and keep a routing pointer in that domain's error index. Remove resolved files and matching index rows after preserving useful evidence; check file/index parity before delivery. Superseded product work is not pending: record the reason and historical anchor, without claiming a runtime fix. Move long-running implementation/acceptance work to its existing issue (#41 client, #36 external search, #37 public sources); retain only a compact unresolved check if needed. Keep genuine blocked verification pending with the exact blocker and owner. Put durable rules in `AGENTS.md` or the owning domain document.
 - Use `test_case.md` for evidence, commands, reviewer disposition, and remaining gaps; do not use it as a substitute for the canonical rule owner.
 
 ## External operator procedures

@@ -1,6 +1,6 @@
 # Development Context Index
 
-Use only when improving or fixing the Radar client, CLI, storage, tests, architecture or development documentation. Mandatory: this complete index, error-memory/errors/INDEX.md, error-memory/PENDING.md, and the relevant documents in the table below. Read actual affected code and apply engineering verification. Do not read Agent/job-search/INDEX.md, its history, the user's interview, or source registries for ordinary coding. Consult a named public contract/fixture only when needed by the change. Updating public URLs alone is not development.
+Use only when improving or fixing the Radar client, CLI, storage, tests, architecture or development documentation. Mandatory: this complete index, error-memory/errors/INDEX.md, error-memory/pending/INDEX.md, and the relevant documents in the table below. Read actual affected code and apply engineering verification. Do not read Agent/job-search/INDEX.md, its history, the user's interview, or source registries for ordinary coding. Consult a named public contract/fixture only when needed by the change. Updating public URLs alone is not development.
 
 | Task | Canonical document |
 | --- | --- |
@@ -15,4 +15,4 @@ Use only when improving or fixing the Radar client, CLI, storage, tests, archite
 | Reusable engineering procedures | [tools.md](tools.md) |
 | Review and agent foundation | [review template](../review-template.md), [skill checklist](../skill-coverage-checklist.md), [Codex setup](../recommended-codex-customization.md) |
 
-Error memory: [index](error-memory/errors/INDEX.md), [pending](error-memory/PENDING.md). Keep implementation, Git, schemas, tests, UI and runtime errors here. If a task changes the public import contract, consult only the relevant job-search contract and update its reference; do not import the search history.
+Read only relevant pending files; each must link a verified real owning issue. Error memory: [index](error-memory/errors/INDEX.md), [pending](error-memory/pending/INDEX.md). Keep implementation, Git, schemas, tests, UI and runtime errors here. If a task changes the public import contract, consult only the relevant job-search contract and update its reference; do not import the search history.
