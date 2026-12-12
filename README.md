@@ -156,7 +156,7 @@ The target above is the approved direction, not a claim that all legacy code has
 
 ## Quality and privacy
 
-Work on `main`, following [AGENTS.md](AGENTS.md) and the [Agent Context Foundation](.agents/skills/agent-context-foundation/SKILL.md). No branches, pull requests or GitHub Actions. Never commit credentials, private CVs, personal profile data or generated staging/catalog files. The existing local data paths remain ignored. No applications are submitted by Radar.
+Work on `main`, following [AGENTS.md](AGENTS.md) and the [Agent Context Foundation](.agents/skills/agent-context-foundation/SKILL.md). No secondary branches or pull requests. GitHub Actions is not part of Radar or its normal test policy; a user-authorized bounded synthetic QA run on main is permitted, not scheduled collection or a replacement for local/real-host checks. Never commit credentials, private CVs, personal profile data or generated staging/catalog files. The existing local data paths remain ignored. No applications are submitted by Radar.
 
 ```bash
 npm run validate:conventions
