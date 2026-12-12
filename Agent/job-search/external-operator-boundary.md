@@ -176,7 +176,7 @@ Keep three records separate:
 
 1. The transient operator work record: one offer/attempt, current external state, evidence references, and timestamps.
 2. Radar's append-only selection/status events: only accepted catalog facts, protected by expected versions and idempotency keys.
-3. `Agent/error-memory`: reusable root causes and prevention rules, never a personal audit trail or a mailbox archive.
+3. `Agent/job-search/error-memory`: reusable operational root causes and prevention rules, never a personal audit trail or a mailbox archive.
 
 Recovery rules:
 

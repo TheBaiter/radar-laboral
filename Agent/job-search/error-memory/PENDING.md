@@ -10,7 +10,7 @@ User-reported recurring failures on 2026-12-03: the agent searched for many offe
 
 ## Pending verification - regional coverage
 
-2026-12-03: broad Latin American coverage remains partial. Continue country-by-country source matrix, official ATS attempts and pagination review before claiming complete coverage. See AG027 and Agent/core/external-job-search-coverage.md.
+2026-12-03: broad Latin American coverage remains partial. Continue country-by-country source matrix, official ATS attempts and pagination review before claiming complete coverage. See AG027 and Agent/job-search/external-job-search-coverage.md.
 
 ## Pending verification - interview recovery and actual execution (2026-12-12)
 

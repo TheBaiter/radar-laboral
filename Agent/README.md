@@ -66,7 +66,7 @@ Development and job-search errors have separate canonical folders. Use the selec
 
 - The root `AGENTS.md` is the canonical standing instruction for this repository. Do not create a competing `CODEX.md`; route detailed guidance through `Agent/README.md`, `Agent/INDEX.md`, and the owning domain document.
 - Each domain's `error-memory/PENDING.md` is a short-lived work queue for unresolved mistakes found during the current task. It must contain only active items with a next check, not a historical list of resolved errors.
-- After verification, promote reusable prevention to the relevant domain `error-memory/errors/<category>.md` case and keep one routing pointer in that domain's error index. Put durable product or workflow rules in `AGENTS.md` or the owning `Agent/core/` document.
+- After verification, promote reusable prevention to the relevant domain `error-memory/errors/<category>.md` case and keep one routing pointer in that domain's error index. Put durable product or workflow rules in `AGENTS.md` or the owning domain document.
 - Use `test_case.md` for evidence, commands, reviewer disposition, and remaining gaps; do not use it as a substitute for the canonical rule owner.
 
 ## External operator procedures
