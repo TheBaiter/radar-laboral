@@ -1,5 +1,18 @@
 # AGENTS.md - Radar Laboral
 
+## Permanent product mission (2026-12-12)
+
+Radar Laboral is a passive, private, local, CLI-first toolkit for external agents. It is not an agent, job-search engine, or provider integration platform.
+
+- The external agent interprets the request, asks necessary questions, uses its own authorized web/API tools, verifies evidence, and decides which offers to save. Radar never decides relevance or fetches offers.
+- Radar supplies concise operational knowledge (source URLs, purpose, location, filters, access restrictions and interview guidance), deterministic offline validation/import/read tools, local JSON persistence and a frontend that displays the stored catalog.
+- No network acquisition from Radar runtime, HTTP routes or CLI; no provider clients, scrapers, internal search runners, model SDKs, embedded agents, scheduler, workflow engine or automatic import of discovered offers. Local catalog filtering is allowed.
+- Keep the smallest functional implementation. Reuse the existing batch, validation, deduplication and local-store owners; do not add a second store or unnecessary abstractions.
+- Existing collectors, routes, provider SDKs and optional remote database code are scope drift to retire safely under #41, not permission to use or extend them. Preserve catalog data, source provenance and existing metadata. Historical issues or docs do not override this mission.
+- Before proposing or implementing any feature, ask whether it directly helps an external agent find source knowledge, store explicitly approved offers, or display them. If not, do not build it. Changes to this boundary require explicit user direction.
+
+This is the canonical product scope. README.md and Agent/README.md summarize it; the details in Agent/ are subordinate. Record recurrence of internal collection or automatic persistence in Agent/error-memory/PENDING.md and add a verified regression guard when implementation changes.
+
 ## Read first - non-optional operating rules
 
 These are mandatory instructions, not suggestions. Apply every rule relevant to the task, including routed documents and delegated work. A rule that is not applicable must not become an unnecessary step. Never silently skip a required step because a tool is inconvenient, because results were found, or because time/context is limited. Respect higher-priority instructions, explicit user scope, permissions, privacy and source access restrictions. If a required step is genuinely blocked, state the exact blocker, preserve all permitted work already completed, continue with safe independent steps, and mark the affected outcome PARTIAL or BLOCKED. Do not claim compliance without evidence.
@@ -7,11 +20,11 @@ These are mandatory instructions, not suggestions. Apply every rule relevant to 
 For a user request to find job offers, the following order is mandatory:
 
 1. Understand the requested criteria and reuse authorized confirmed context. Read the foundation entry points below and the operating manual in `Agent/core/source-discovery-rules.md`. Do not ask the user to explain the procedure.
-2. Inspect `Agent/tools/README.md`, `package.json` and the relevant ingestion contract before researching. Identify the available capture, processing, import and read-back paths and whether the private local staging/catalog is writable. A search request authorizes the ordinary in-scope local catalog import when the host permits it, unless the user explicitly asks not to save. It does not authorize applications, paid access or new external integrations.
+2. Inspect `Agent/tools/README.md` and the relevant offline import contract before researching. Identify the available capture, processing, import and read-back paths and whether the private local staging/catalog is writable. A search request authorizes the ordinary in-scope local catalog import when the host permits it, unless the user explicitly asks not to save. It does not authorize applications, paid access or new external integrations.
 3. Execute fresh, broad discovery. Prefer permitted search result lists, job-board filters, public APIs/feeds and company ATS list endpoints over one-page-per-offer navigation. Use independent web research and registered sources together. Extract the relevant permitted result set once per list/page/batch, then selectively verify details that are missing or ambiguous. Do not crawl entire portals or evade access limits.
 4. Capture and checkpoint each productive source pass as it happens, using the existing delegated tools and ignored private staging. Do not leave the only copy of discoveries in a model context, browser tab or final chat message. Reuse a suitable existing tool; if none fits, implement and test the smallest reusable external helper within the allowed scope, or explicitly record the tool gap and preserve permitted evidence in a recoverable artifact.
-5. Process raw permitted observations through the designated versioned tool, verify freshness, deduplicate, explicitly import eligible catalog results and read the actual local catalog back. Reconcile captured, excluded, duplicate, pending, processed and stored records. No silently discarded offers, fabricated dates, direct catalog JSON edits, demo substitution or historical replay.
-6. Finish with evidence, not intent. Report search coverage, current verified/new/reverified offers, actual staging artifacts, import and read-back results, and any pending records or blockers. A search is not end-to-end COMPLETE if eligible discovered offers remain unsaved without an explicit user opt-out. Never report a write as successful merely because a file was prepared, a command was planned or the importer returned a count.
+5. Verify freshness and relevance externally, explicitly select the offers to save, process them through the offline versioned tool, and read the actual local catalog back after import. Reconcile captured, excluded, duplicate, pending, processed and stored records. No silently discarded offers, fabricated dates, direct catalog JSON edits, demo substitution or historical replay.
+6. Finish with evidence, not intent. Report search coverage, current verified/new/reverified offers, actual staging artifacts, import and read-back results, and any pending records or blockers. A search is not end-to-end COMPLETE if agent-approved offers remain unsaved without an explicit user opt-out. Unselected leads stay out of the catalog; record material exclusions when useful. Never report a write as successful merely because a file was prepared, a command was planned or the importer returned a count.
 
 The detailed search, capture, coverage and completion procedure lives in `Agent/core/source-discovery-rules.md`; the processing/import boundary lives in `Agent/core/agent-tool-boundary.md`. Historical catalog reads and application requests are distinct operations. Radar remains a local catalog, not the external search agent.
 
@@ -27,12 +40,12 @@ For every repository coding, review, test, documentation, delegation, resumed, o
 
 This bridge is mandatory for this repository. If the skill cannot be loaded, follow this bridge as the minimum baseline and report the limitation; do not claim the skill was loaded.
 
-## Canonical product boundary (2026-11-10)
+## Responsibility details (subordinate to permanent product mission)
 
 **Radar Laboral ONLY validates, deduplicates, stores in an ignored local catalog file, and displays job advertisements on demand in Next.js.** A specialized agent owns source discovery and ingestion coordination. The agent MUST delegate data processing to a dedicated tool or script instead of manually transforming records. Radar is a private local job listing catalog, NOT a job application manager or AI career assistant.
 
 - App responsibilities: accept a versioned batch produced by the delegated ingestion tool, validate catalog fields, preserve job/source provenance, deduplicate, persist ignored local JSON in `data/local/`, and display the catalog.
-- Specialized agent/tool responsibilities: discover public offers through permitted sources, execute source-specific scripts, transform raw results into the versioned catalog batch, and report technical ingestion diagnostics. The agent coordinates this work; it does not manually process the records.
+- Specialized agent/tool responsibilities: discover public offers through permitted external tools, select offers, transform the approved input into the versioned catalog batch, and report technical ingestion diagnostics. The agent coordinates this work; it does not manually process the records.
 - Outside the app, ChatGPT handles the user's CV, private career history, personal job-fit assessment, interview/application messaging, and submitting applications when explicitly requested and tools allow. These are NOT requirements for this repository.
 - Never build CV upload/selection, Google Drive/Gmail connectors, application sending or autonomous application workflows, personal scoring, agent-to-localhost bridges, or autonomous application tracking. Never store private resumes/contact data or job application credentials in the app or Git. A verified external status is catalog metadata, not a submitted application.
 - Do not embed an OpenAI SDK, another model-provider SDK, an LLM prompt pipeline, or an autonomous agent runtime in Radar. ChatGPT/Codex is an external operator that may use the project and its authorized tools; Radar only stores and displays the resulting catalog data.
@@ -46,7 +59,7 @@ This bridge is mandatory for this repository. If the skill cannot be loaded, fol
 - The specialized agent MUST route raw source results through a dedicated, versioned tool/script for parsing, formatting, validation preparation, and batch creation. It MUST NOT hand-edit normalized rows or perform ad hoc record processing in model output.
 - Radar MUST receive only the resulting catalog batch through an explicit import boundary. It may perform storage-integrity validation and deduplication before persistence, but it must not fetch, scrape, enrich, rank, or interpret external offers.
 - The canonical flow is `specialized agent -> delegated ingestion tool -> versioned batch -> Radar import -> local catalog -> catalog UI`.
-- Existing connectors, collectors, and collection routes are compatibility code until safely retired. Do not add new internal collection behavior without explicit scope change.
+- Existing connectors, collectors, and collection routes are removal candidates under #41. Do not invoke them for research or extend them; preserve offline compatibility only when needed to read existing data.
 
 
 ### Mandatory responsibility gate — every task, issue and subagent
@@ -80,11 +93,11 @@ Before a personalized job search, the external ChatGPT/Codex operator MUST read 
 
 **Default delivery channel:** after a fresh search is imported and read back, present the filtered result in Radar Laboral (`/` or the relevant `/jobs` view). The chat is an execution receipt only; do not paste the offer list there unless the user explicitly asks for chat output. Create a PDF only on an explicit PDF request.
 
-**Mandatory search-run gate:** for every new job-search request, follow the installed `agent-context-foundation` skill and `Agent/core/agent-tool-boundary.md`: use the authorized applications, skills, and repository scripts; read the profile/search contract; start with all registered enabled sources; fan out independent source/query work in the delegated tool while isolating rate limits and failures; expand only through permitted and registered source paths; use delegated versioned batches; import and read back `data/local/catalog.json`; compare fresh versus existing records; and verify the app view before reporting completion. A local filter alone is never evidence of a new search.
+**Mandatory search-run gate:** for every new job-search request, follow the installed `agent-context-foundation` skill and `Agent/core/agent-tool-boundary.md`: use the authorized applications, skills, and repository scripts; read the profile/search contract; consult relevant registered sources and discover additional permitted sources with the agent's own tools; isolate external access failures; explicitly select offers and use offline versioned batches; import and read back `data/local/catalog.json`; compare fresh versus existing records; and verify the app view before reporting completion. A local filter alone is never evidence of a new search.
 
 - Prior data-first collection issues (#35-#38) are historical planning context unless the user explicitly reopens Radar-side collection. Coverage work belongs to the specialized agent and delegated tool. Issue #41 is the current priority for fresh autonomous searches, coverage and verification; its automated safeguards and fresh-session validation remain open until proven.
 - Use one explicit, versioned batch contract and one tested Radar import boundary. Keep counts for received, valid, discarded, duplicate, persisted, and failed records.
-- Keep existing connectors, internal collectors, and collection routes as compatibility code only until a reviewed migration removes them. Do not add new provider behavior to Radar.
+- Retire internal acquisition entry points and their dependencies after dependency/data audit and regression testing. Until removed they are prohibited in normal operation.
 - Operator/application issue #29 and CV/Gmail/Drive work are **P3 deferred**, not canceled; do not work on them until the user explicitly resumes that phase. ChatGPT and Codex do not automatically inherit each other's app/localhost access.
 - No cron, background monitoring, paid Actors, embedded AI/SDK integration, outbound emails, application submissions, or UI-triggered external searches under this phase.
 
@@ -171,7 +184,7 @@ Before a personalized job search, the external ChatGPT/Codex operator MUST read 
 - The local file catalog is the default; `RADAR_DATA_MODE=demo` explicitly forces the labeled demo snapshot.
 - The canonical demo snapshot is `data/demo/jobs.json`.
 - Use `npm run demo:validate` to validate the snapshot.
-- Treat `npm run collect` and its `--output` mode as legacy compatibility paths only; they must not be presented as the current Radar ingestion flow.
+- Do not run `npm run collect` or its `--output` mode for job searches; they are obsolete acquisition paths pending removal.
 - Use the future canonical import tool for agent-produced batches once its contract is implemented; until then, existing importers are compatibility code and perform catalog validation only.
 - Use `npm run demo:ingest -- path/to/batch.json` only for demo-only import; it does not claim database persistence.
 - Do not claim that real offers are stored unless the local catalog file was actually written and read back successfully.
