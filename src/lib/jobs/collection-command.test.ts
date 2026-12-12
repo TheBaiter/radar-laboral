@@ -1,3 +1,4 @@
+import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { collectOptionsToSearchCriteria, parseCollectArgs, resolveProjectPath } from "./collection-command";
 
@@ -52,9 +53,13 @@ describe("contrato del comando collect", () => {
   });
 
   it("TC-030 keeps staging paths inside the project", () => {
-    expect(resolveProjectPath("data/agent-staging/run.json", "D:\\Programas\\radar-laboral")).toBe("D:\\Programas\\radar-laboral\\data\\agent-staging\\run.json");
-    expect(() => resolveProjectPath("..\\outside.json", "D:\\Programas\\radar-laboral")).toThrow("dentro del proyecto");
-    expect(() => resolveProjectPath("D:\\other\\outside.json", "C:\\project")).toThrow("dentro del proyecto");
+    const root = resolve("synthetic-project");
+    expect(resolveProjectPath("data/agent-staging/run.json", root)).toBe(resolve(root, "data", "agent-staging", "run.json"));
+    expect(() => resolveProjectPath("../outside.json", root)).toThrow("dentro del proyecto");
+    expect(() => resolveProjectPath(resolve(root, "..", "outside.json"), root)).toThrow("dentro del proyecto");
+    if (process.platform === "win32") {
+      expect(() => resolveProjectPath("D:\\other\\outside.json", "C:\\project")).toThrow("dentro del proyecto");
+    }
   });
 
   it("TC-102 parses source and mechanism lists into the shared search contract", () => {
