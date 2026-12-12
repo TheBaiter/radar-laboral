@@ -3,9 +3,9 @@
 
 ## Non-negotiable product ownership check
 
-Before routing any work, confirm that a specialized agent owns offer discovery and delegates raw-data processing to a dedicated tool/script. Radar Laboral only receives the resulting catalog batch, validates storage integrity, deduplicates, stores and displays job advertisements. Technical criteria may appear as batch provenance, but Radar must not initiate the external search. Explicit selections and minimal externally reported statuses are compatibility-only under the current catalog-only boundary. The user's CV, personal AI evaluation, Gmail/Drive connectors, and actual applications are handled outside this project. Reject out-of-scope implementation requests until the user explicitly changes the scope; do not infer new features from legacy schema/docs. Read the canonical owner gate in `AGENTS.md` and preserve the historical decisions in issues #1 and #15.
+Before routing any work, read the permanent product mission in root AGENTS.md and README.md. Radar is a passive CLI and knowledge toolkit, not an agent or search engine. The external agent owns discovery, verification, relevance decisions and explicit selection for import; local tools only process approved data. Never use or expand legacy acquisition paths. Radar Laboral only receives the resulting catalog batch, validates storage integrity, deduplicates, stores and displays job advertisements. Technical criteria may appear as batch provenance, but Radar must not initiate the external search. Explicit selections and minimal externally reported statuses are compatibility-only under the current catalog-only boundary. The user's CV, personal AI evaluation, Gmail/Drive connectors, and actual applications are handled outside this project. Reject out-of-scope implementation requests until the user explicitly changes the scope; do not infer new features from legacy schema/docs. Read the canonical owner gate in `AGENTS.md` and preserve the historical decisions in issues #1 and #15.
 
-This folder contains task-routed operational memory for agents working in Radar Laboral. All applicable rules are mandatory. For a job-search request, follow the read-first workflow in root `AGENTS.md`, the search manual in `core/source-discovery-rules.md` and the tool index in `tools/README.md`. Finding links is not the end of the task: capture, process, import and verify read-back, or preserve permitted evidence and report the actual blocker.
+This folder contains task-routed operational memory for agents working in Radar Laboral. All applicable rules are mandatory. For a job-search request, follow the read-first workflow in root `AGENTS.md`, the search manual in `core/source-discovery-rules.md` and the tool index in `tools/README.md`. Finding links is not the end of the task: decide which verified offers to save, process only those through offline tools, import and verify read-back, or preserve permitted evidence and report the actual blocker.
 
 ## Minimal reading rule
 
@@ -37,7 +37,7 @@ Do not read the whole Agent folder by default. AGENTS.md is the canonical contra
 
 ## Project snapshot
 
-Radar Laboral is a private local Next.js 16 catalog for importing, validating, deduplicating, storing, and showing job offers. A specialized agent discovers offers and MUST delegate raw-data processing and batch creation to a versioned tool/script. Radar never searches external sources in its normal flow. There is no account or public deployment scope. The legacy collector and selection/status paths are compatibility-only and never evaluate a person.
+Radar Laboral is a private local CLI-first toolkit and Next.js catalog for explicitly agent-selected job offers. Its knowledge documents describe sources, URLs and workflows. Its offline tools validate, deduplicate and store JSON; the UI displays it. No internal search, provider APIs, scrapers, AI runtime or remote service is part of the target. Legacy acquisition code still exists and is pending safe removal in #41; it must not be used.
 
 ## Main routes
 
@@ -46,11 +46,11 @@ Radar Laboral is a private local Next.js 16 catalog for importing, validating, d
 - /jobs/[id]: offer detail with source and original URL.
 - /providers: compatibility source metadata; no live search from the UI.
 - /runs: imported-batch and persistence history.
-- /settings: only catalog/import configuration when needed; it must not start an external search.
+- /settings: target is catalog/import guidance only. The current legacy external-search control must be removed under #41; do not use it.
 
 ## Data flow
 
-specialized agent -> permitted source list observations -> ignored run/staging checkpoint -> delegated ingestion tool/script -> versioned catalog batch -> Radar import boundary -> storage-integrity validation -> deduplication -> ignored local JSON catalog -> read-back -> repository/API -> local catalog UI
+external agent using its own authorized tools -> verify and select offers -> offline processing tool / approved versioned batch -> Radar import boundary -> storage-integrity validation -> deduplication -> ignored local JSON catalog -> read-back -> repository/API -> local catalog UI
 
 Demo data is clearly labeled and is never evidence of real persistence. A saved review marker is not a selected offer, and a selected offer is not a sent application.
 
