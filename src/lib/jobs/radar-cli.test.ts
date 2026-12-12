@@ -44,6 +44,17 @@ afterEach(async () => {
 });
 
 describe("Radar CLI subprocess", () => {
+  it("queries source knowledge independently of the job catalog and demo mode", async () => {
+    expect(run("help", "sources")).toMatchObject({ code: 0, data: { usage: expect.stringContaining("--tag") } });
+    expect(runWithMode("demo", "sources", "--tag", "argentina", "--tag", "job-board", "--limit", "2"))
+      .toMatchObject({ code: 0, data: { operation: "sources", count: 2, nextOffset: 2 } });
+    expect(run("sources", "--id", "source:remotive")).toMatchObject({ code: 0, data: { items: [{ key: "source:remotive", entry: { machineUrl: expect.any(String) } }] } });
+    expect(run("sources", "--limit", "101")).toMatchObject({ code: 2, data: { error: { code: "USAGE" } } });
+    expect(run("sources", "--kind", "candidate", "--kind", "source")).toMatchObject({ code: 2, data: { error: { code: "USAGE" } } });
+    expect(run("sources", "--id", "source:unknown").code).toBe(3);
+    await expect(stat(catalog)).rejects.toMatchObject({ code: "ENOENT" });
+  }, 60000);
+
   it("combines exact tags and inclusive UTC dates, distinguishes legacy dates and groups active offers", async () => {
     const reviewedAt = new Date(Date.now() - 3 * 86400000).toISOString();
     const day = reviewedAt.slice(0, 10);

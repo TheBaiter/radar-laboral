@@ -14,6 +14,7 @@ const commands = {
   refresh: "refresh FILE", list: "list [active|all|needs-review|expired|closed] " + filters,
   get: "get ID_OR_URL", stats: "stats " + filters, close: "close ID_OR_URL",
   cleanup: "cleanup preview YYYY-MM-DD | cleanup apply YYYY-MM-DD TOKEN",
+  sources: "sources [tags | --tag TAG (repeatable) --kind source|candidate|employer|ats --category CATEGORY --country COUNTRY --id KIND:ID --limit N --offset N]",
 };
 
 const guidance: Record<keyof typeof commands, string> = {
@@ -26,6 +27,7 @@ const guidance: Record<keyof typeof commands, string> = {
   get: "Read back a saved or archived offer by ID or URL.",
   stats: "Count matching offers by status and active offers by source, tag and location. Inclusive UTC days, first saved by default.",
   close: "Mark closed only with confirmed evidence. Age alone is insufficient.",
+  sources: "Read public source knowledge only. Repeat --tag for AND; use tags to discover labels; default 25, max 100. --id returns full record. Country is directory coverage, not hiring eligibility. See Agent/data/sources/INDEX.md.",
   cleanup: "Preview non-active records first saved before the UTC cutoff. Apply only after explicit user approval of that preview. Protected records are excluded; removal is permanent, so back up the catalog first.",
 };
 const fileHint = "Use a .json file inside data/agent-staging/ (max " + radarMaxBytes + " bytes).";
@@ -55,7 +57,8 @@ function showHelp(topic?: string) {
     exitCodes: { success: 0, invalidOrFailed: 2, rejectedRowsOrNotFound: 3 },
     operator: ".agents/skills/radar-laboral/SKILL.md",
     file: fileHint,
-    workflow: "stats -> validate FILE -> save FILE (new) or refresh FILE (newer review) -> get ID_OR_URL",
+    sourceDirectory: "Agent/data/sources/INDEX.md",
+    workflow: "sources -> stats -> validate FILE -> save FILE (new) or refresh FILE (newer review) -> get ID_OR_URL",
     receipt: "Exit 3 can include saved rows. Inspect rows before retrying.",
     exampleOnly: "Validate this synthetic example only. Use actual observation times for real offers.",
     example: { version: 1, kind: "radar-offers", reviewedAt: new Date().toISOString(),
@@ -105,10 +108,44 @@ function countLabels(groups: string[][]) {
     .sort((a, b) => b.count - a.count || a.label.localeCompare(b.label));
 }
 
+/** Query public references without loading the private catalog or making web requests. */
+async function sources(args: string[]) {
+  const { readSourceDirectory } = await import("../src/lib/jobs/source-directory-data");
+  const { queryDirectory, directoryTags } = await import("../src/lib/jobs/source-directory.mjs");
+  if (args.length === 1 && args[0] === "tags") {
+    print({ version: 1, operation: "source-tags", tags: directoryTags(readSourceDirectory()) });
+    return;
+  }
+  let parsed;
+  try {
+    parsed = parseArgs({ args, options: {
+      tag: { type: "string", multiple: true }, kind: { type: "string" }, category: { type: "string" },
+      country: { type: "string" }, id: { type: "string" }, limit: { type: "string" }, offset: { type: "string" },
+    }, tokens: true });
+  } catch { throw new Error("USAGE"); }
+  const { values, tokens } = parsed;
+  const once = tokens.filter(token => token.kind === "option" && token.name !== "tag");
+  if (new Set(once.map(token => token.name)).size !== once.length) throw new Error("USAGE");
+  const { tag: tags, kind, category, country, id, limit, offset } = values;
+  if ([...(tags ?? []), kind, category, country, id].some(value => value !== undefined && !value.trim())) throw new Error("USAGE");
+  if (kind && !["source", "candidate", "employer", "ats"].includes(kind)) throw new Error("USAGE");
+  if (id && (!/^(source|candidate|employer|ats):[a-z0-9-]+$/.test(id) || tags || kind || category || country || limit || offset)) throw new Error("USAGE");
+  const bounded = (value: string | undefined, fallback: number, min: number, max: number) => {
+    if (value === undefined) return fallback;
+    if (!/^\d+$/.test(value) || !Number.isSafeInteger(Number(value)) || Number(value) < min || Number(value) > max) throw new Error("USAGE");
+    return Number(value);
+  };
+  const result = queryDirectory(readSourceDirectory(), { tags, kind, category, country, id,
+    limit: bounded(limit, 25, 1, 100), offset: bounded(offset, 0, 0, Number.MAX_SAFE_INTEGER) });
+  print(result);
+  if (id && result.count === 0) process.exitCode = 3;
+}
+
 async function main(args: string[]) {
   nextEnv.loadEnvConfig(process.cwd(), process.env.NODE_ENV !== "production", { info() {}, error() {} });
   const [command = "help", argument, ...rest] = args;
   if (!isCommand(command)) throw new Error("USAGE");
+  if (command === "sources") return sources(args.slice(1));
   const filter = command === "list" || command === "stats" ? catalogFilter(args.slice(1), command === "list") : undefined;
   if (!filter && command !== "cleanup" && rest.length) throw new Error("USAGE");
   if (command === "help") return showHelp(argument);

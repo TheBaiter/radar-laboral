@@ -14,7 +14,7 @@ function queryDirectory(rows,options){
  const tags=options.tags??[];
  const matches=rows.filter(r=>(!options.kind||r.kind===options.kind)&&(!options.category||r.category===options.category)&&(!options.country||slug(r.country??"")===slug(options.country)||r.tags.includes(slug(options.country)))&&tags.every(t=>r.tags.includes(t))&&(!options.id||r.key===options.id));
  const offset=options.offset??0,limit=options.limit??25;
- const items=matches.slice(offset,offset+limit).map(r=>{const {entry,...summary}=r;return options.id?{...summary,entry}:summary});
+ const items=matches.slice(offset,offset+limit).map(r=>{const summary={...r};if(!options.id)delete summary.entry;return summary});
  return {version:1,operation:"sources",total:matches.length,count:items.length,offset,limit,nextOffset:offset+items.length<matches.length?offset+items.length:null,items};
 }
 
@@ -25,7 +25,7 @@ function directoryTags(rows){
 
 function renderDirectory(rows){
  const esc=s=>String(s??"Unknown").replace(/\\/g,"\\\\").replace(/\|/g,"\\|").replace(/[\r\n]+/g," ").replace(/</g,"&lt;").replace(/>/g,"&gt;");
- const groups=new Map();for(const r of rows){const key=r.kind+"/"+r.category;const list=groups.get(key)??[];list.push(r);groups.set(key,list)}
+ const groups=new Map();for(const r of rows){const key=r.kind+"/"+r.category;if(!/^[a-z-]+\/[a-z0-9_-]+$/.test(key))throw Error("INVALID_SOURCE_CATEGORY");const list=groups.get(key)??[];list.push(r);groups.set(key,list)}
  const files={};const lines=["# Source directory index","","Generated navigation views. Source records are references, not verified vacancies or permission to automate a website. Do not read every page. Choose a relevant category and page, or query the offline CLI by tags/country. Original registry JSON and legacy ATS records remain canonical. Never edit generated pages directly.","","`npm run --silent radar -- sources --tag argentina --tag job-board`","","`npm run --silent radar -- sources tags`","","`npm run --silent radar -- sources --id KIND:ID`","","Default 25 results; use --limit (max 100) and --offset. Country is directory coverage metadata, not hiring eligibility. Candidate records require verification.","","| Group | Records | Pages |","| --- | ---: | --- |"];
  for(const [group,list] of groups){
    const pages=[];
