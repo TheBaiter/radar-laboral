@@ -104,6 +104,16 @@ describe("offline Radar client", () => {
     expect(findRadarJob(await readLocalCatalog(), alias)?.url).toBe(legacy.url);
   });
 
+  it("supports actual per-offer observations and rejects repeated identities inside a refresh batch", async () => {
+    const earlier = "2026-12-12T11:00:00.000Z";
+    const result = await saveRadarBatch(batch([{ ...offer, reviewedAt: earlier }, { ...offer, url: url + "/second" }]), "save", now);
+    expect(result.rows[0].lastVerifiedAt).toBe(earlier);
+    expect(result.rows[1].lastVerifiedAt).toBe(now.toISOString());
+    const refresh = await saveRadarBatch(batch([offer, { ...offer, reviewedAt: tomorrow.toISOString() }], tomorrow), "refresh", tomorrow);
+    expect(refresh.rows.map((row) => row.outcome)).toEqual(["refreshed", "duplicate"]);
+    expect(refresh.readbackVerified).toBe(1);
+  });
+
   it("serializes concurrent writes so only one insertion can win", async () => {
     const results = await Promise.all([saveRadarBatch(batch([offer]), "save", now), saveRadarBatch(batch([offer]), "save", now)]);
     expect(results.flatMap((result) => result.rows.map((row) => row.outcome)).sort()).toEqual(["duplicate", "inserted"]);

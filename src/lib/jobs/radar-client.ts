@@ -13,6 +13,7 @@ const radarOfferSchema = reviewedOfferSchema.extend({
   salary: z.string().trim().min(1).max(200).optional(),
   summary: z.string().trim().min(1).max(2000).optional(),
   expiresAt: observationSchema.nullable().optional(),
+  reviewedAt: observationSchema.optional(),
 }).strict();
 
 export const radarBatchSchema = z.object({
@@ -33,10 +34,15 @@ type Receipt = {
 /** Validate the entire batch before any write; the supplied review time is external evidence. */
 export function parseRadarBatch(input: unknown, now = new Date()): RadarBatch {
   const batch = radarBatchSchema.parse(input);
-  const reviewed = Date.parse(batch.reviewedAt);
-  if (reviewed > now.valueOf() + 300_000) throw new Error("FUTURE_REVIEW");
-  if (now.valueOf() - reviewed >= reviewMaxAgeDays * 86_400_000) throw new Error("STALE_REVIEW");
+  const checkReview = (value: string) => {
+    const reviewed = Date.parse(value);
+    if (reviewed > now.valueOf() + 300_000) throw new Error("FUTURE_REVIEW");
+    if (now.valueOf() - reviewed >= reviewMaxAgeDays * 86_400_000) throw new Error("STALE_REVIEW");
+    return reviewed;
+  };
+  checkReview(batch.reviewedAt);
   for (const offer of batch.offers) {
+    const reviewed = checkReview(offer.reviewedAt ?? batch.reviewedAt);
     if (offer.postedAt && Date.parse(offer.postedAt) > reviewed + 300_000) throw new Error("FUTURE_PUBLICATION");
   }
   return batch;
@@ -71,7 +77,7 @@ function makeJob(offer: RadarOffer, reviewedAt: string, now: string): Job {
 /** Explicit save rejects an existing URL; refresh is a separate, newer observation of that same identity. */
 export async function saveRadarBatch(input: unknown, operation: "save" | "refresh", now = new Date()) {
   const batch = parseRadarBatch(input, now);
-  const reviewedAt = new Date(batch.reviewedAt).toISOString();
+  const batchReviewedAt = new Date(batch.reviewedAt).toISOString();
   const timestamp = now.toISOString();
   const rows: Receipt[] = [];
   const expected = new Map<string, { job: Job; link: LocalCatalogState["sourceLinks"][number] }>();
@@ -83,6 +89,7 @@ export async function saveRadarBatch(input: unknown, operation: "save" | "refres
     const byId = new Map(jobs.map((job, index) => [job.id, index]));
     const urls = urlIndex(state);
     batch.offers.forEach((offer, index) => {
+      const reviewedAt = new Date(offer.reviewedAt ?? batchReviewedAt).toISOString();
       const incoming = makeJob(offer, reviewedAt, timestamp);
       const url = incoming.url;
       const matches = urls.index.get(url) ?? new Set<string>();
@@ -97,7 +104,7 @@ export async function saveRadarBatch(input: unknown, operation: "save" | "refres
       });
       if (matches.size > 1 || (matches.size > 0 && !existing) ||
           (!existing && byId.has(incoming.id))) { receipt("conflict"); return; }
-      if (operation === "save" && existing) { receipt("duplicate", existing); return; }
+      if (existing && (operation === "save" || expected.has(existing.id))) { receipt("duplicate", existing); return; }
       if (operation === "refresh" && (!existing || position === undefined)) { receipt("not-found"); return; }
 
       const existingLink = sourceLinks.find((item) => item.source === incoming.source && item.externalId === incoming.externalId);
@@ -136,7 +143,7 @@ export async function saveRadarBatch(input: unknown, operation: "save" | "refres
       insertedCount: rows.filter((row) => row.outcome === "inserted").length,
       updatedCount: rows.filter((row) => row.outcome === "refreshed").length,
       errorCount: rows.filter((row) => !["inserted", "refreshed", "duplicate"].includes(row.outcome)).length,
-      errorMessage: null, criteria: { operation, reviewedAt, rejected: rows.filter((row) => !["inserted", "refreshed"].includes(row.outcome)).length },
+      errorMessage: null, criteria: { operation, reviewedAt: batchReviewedAt, rejected: rows.filter((row) => !["inserted", "refreshed"].includes(row.outcome)).length },
     };
     return { ...state, jobs, sourceLinks, sourceRuns: [...state.sourceRuns, sourceRun].slice(-500) };
   });
@@ -149,7 +156,7 @@ export async function saveRadarBatch(input: unknown, operation: "save" | "refres
       throw new Error("READBACK_MISMATCH");
     }
     const link = persisted?.sourceLinks.some((item) => item.jobId === id && item.source === expectedLink.source &&
-      item.externalId === expectedLink.externalId && item.sourceUrl === expectedLink.sourceUrl && item.lastSeenAt === reviewedAt);
+      item.externalId === expectedLink.externalId && item.sourceUrl === expectedLink.sourceUrl && item.lastSeenAt === expectedLink.lastSeenAt);
     if (!link) throw new Error("READBACK_MISMATCH");
   }
   if (expected.size && !persisted?.sourceRuns.some((run) => run.id === runId)) throw new Error("READBACK_MISMATCH");

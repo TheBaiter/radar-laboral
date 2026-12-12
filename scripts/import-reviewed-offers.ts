@@ -2,7 +2,6 @@ import { readFile, realpath, stat } from "node:fs/promises";
 import { isAbsolute, relative, resolve } from "node:path";
 import { prepareReviewedOffers, reviewedOfferInputSchema } from "../src/lib/jobs/reviewed-import";
 import { saveRadarBatch } from "../src/lib/jobs/radar-client";
-import { resolveProjectPath } from "../src/lib/jobs/collection-command";
 
 const MAX_INPUT_BYTES = 256_000;
 
@@ -25,7 +24,7 @@ function insideDirectory(root: string, target: string): boolean {
 /** Strictly reads one ignored staging file; symlinks may not escape the project. */
 export async function readReviewedImportFile(inputPath: string, projectRoot: string, maxBytes = MAX_INPUT_BYTES): Promise<unknown> {
   const staging = resolve(projectRoot, "data/agent-staging");
-  const target = resolveProjectPath(inputPath, projectRoot);
+  const target = resolve(projectRoot, inputPath);
   if (!insideDirectory(staging, target) || !target.endsWith(".json")) {
     throw new Error("El archivo debe ser JSON y estar dentro de data/agent-staging");
   }

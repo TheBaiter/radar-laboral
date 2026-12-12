@@ -27,7 +27,7 @@ Do not repeat a completed ready interview. Read deferred external operator proce
 | Local employers and official careers pages | [local-employer-discovery.md](local-employer-discovery.md) |
 | External agent selects; offline tool imports | [agent-tool-boundary.md](agent-tool-boundary.md) |
 | Local JSON workflow and retention | [local-agent-workflow.md](local-agent-workflow.md) |
-| Reviewed reference import | [operator skill](../../.agents/skills/radar-laboral/SKILL.md); historical [reviewed import](human-reviewed-offer-import.md) |
+| Selected-offer import | [operator skill](../../.agents/skills/radar-laboral/SKILL.md); historical [reviewed import](human-reviewed-offer-import.md) |
 | Existing executable offline commands and limitations | [tools.md](tools.md) |
 | Deferred external operator procedures, only if expressly requested | [external-operator-boundary.md](external-operator-boundary.md) |
 
