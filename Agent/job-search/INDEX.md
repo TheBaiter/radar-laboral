@@ -1,6 +1,6 @@
 # Job-Search Context Index
 
-For search operations, intake, public source knowledge and catalog reads only. Mandatory: this complete index, error-memory/errors/INDEX.md and error-memory/PENDING.md. Read only the complete documents required for the operation below. Do not open Agent/development/INDEX.md, development history, engineering skills or test_case.md for ordinary search. No development test suite is needed merely to use an existing offline CLI or update public source knowledge; verify actual source evidence, relevant registry schema, command output and catalog read-back as applicable. If a real code/contract fix is needed, checkpoint the search and explicitly switch to development.
+For search operations, intake, public source knowledge and catalog reads only. Mandatory: this complete index, error-memory/errors/INDEX.md and error-memory/PENDING.md. Read only the complete documents required for the operation below. Do not open Agent/development/INDEX.md, development history, engineering skills or test_case.md for ordinary search. No development test suite is needed merely to use an existing offline CLI or update public source knowledge; verify actual source evidence, relevant registry schema, command output and catalog read-back as applicable. If a real code/contract fix is needed, checkpoint the search and explicitly switch to development. If committing a tracked public registry update, honor existing Git hooks without loading unrelated development history.
 
 ## Mandatory documents by operation
 

@@ -21,7 +21,7 @@ The Agent entry documents are mandatory on every task, not optional excerpts. Hi
 ## Task checklist
 
 - Classify the task and route matching documents from INDEX.md. For a search, recover the private interview first, interview only when needed, save/read back the Markdown, define geography and scope, choose source URLs, research externally and execute the available offline tools.
-- The following engineering checklist items apply only when changing client code, UI, contracts, tests or development documentation; using an existing tool or updating verified public source knowledge does not trigger them. State the owner and user/system intent before adding code or UI.
+- The following engineering checklist items apply only when changing client code, UI, contracts, tests or development documentation; using an existing tool or updating verified public source knowledge does not trigger the engineering checklist (existing Git hooks still apply to any tracked commit). State the owner and user/system intent before adding code or UI.
 - Confirm the mandatory agent -> delegated tool -> batch -> Radar import boundary before changing ingestion behavior.
 - Check whether the capability already exists; reject repetitive or out-of-scope additions.
 - Assign read-only reviewers for code, data-flow, architecture, and UI work.
