@@ -4,6 +4,8 @@ For search operations, intake, public source knowledge and catalog reads only. M
 
 ## Mandatory documents by operation
 
+Always read the complete [Radar operator skill](../../.agents/skills/radar-laboral/SKILL.md) for this domain. It owns command usage and JSON format; routine CLI operation does not require code reading.
+
 | Operation | Read next (relative to this folder) |
 | --- | --- |
 | Fresh personalized search or revalidation | search-profile-questionnaire.md (reuse ready private Markdown), source-discovery-rules.md, external-job-search-coverage.md, tools.md, agent-tool-boundary.md, local-agent-workflow.md, ../data/job-source-catalog.json |
@@ -11,7 +13,7 @@ For search operations, intake, public source knowledge and catalog reads only. M
 | Public source research/update only | source-discovery-rules.md and relevant public JSON registry; no interview required |
 | Nearby/local-employer research | local-employer-discovery.md and ../data/local-employer-catalog.json in addition to the applicable operation |
 | Catalog read/filter only | tools.md and applicable local-agent-workflow.md/agent-tool-boundary.md; no live discovery or interview |
-| Reviewed-reference import | human-reviewed-offer-import.md and tools.md, plus actual command contract |
+| Save/refresh/close selected offers | Operator skill, tools.md and agent-tool-boundary.md; use CLI help/schema, no source scan |
 
 Do not repeat a completed ready interview. Read deferred external operator procedures only on an expressly requested relevant task. A file not required by the current operation is not mandatory merely because it is listed below.
 
@@ -25,7 +27,7 @@ Do not repeat a completed ready interview. Read deferred external operator proce
 | Local employers and official careers pages | [local-employer-discovery.md](local-employer-discovery.md) |
 | External agent selects; offline tool imports | [agent-tool-boundary.md](agent-tool-boundary.md) |
 | Local JSON workflow and retention | [local-agent-workflow.md](local-agent-workflow.md) |
-| Reviewed reference import | [human-reviewed-offer-import.md](human-reviewed-offer-import.md) |
+| Reviewed reference import | [operator skill](../../.agents/skills/radar-laboral/SKILL.md); historical [reviewed import](human-reviewed-offer-import.md) |
 | Existing executable offline commands and limitations | [tools.md](tools.md) |
 | Deferred external operator procedures, only if expressly requested | [external-operator-boundary.md](external-operator-boundary.md) |
 

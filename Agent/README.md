@@ -13,7 +13,7 @@ This folder contains task-routed operational memory for agents working in Radar 
 2. Read this entire file.
 3. Read the complete INDEX.md and choose exactly one of development/INDEX.md or job-search/INDEX.md for the current action. Read only that domain's error index and pending queue once; open only relevant cases. Do not recursively scan either tree.
 4. Read the complete documents routed for the concrete task. For a live personalized search, interview, source discovery, coverage, tools and import boundary are mandatory; recover authorized prior interview Markdown before questioning. A catalog-only read or public source audit does not trigger a personal interview. Engineering tasks do not load the search history or private context.
-5. Read source code before editing.
+5. For job-search operations read `.agents/skills/radar-laboral/SKILL.md` and use its actual CLI help/schema. Read source code only when editing or diagnosing a concrete defect.
 6. Update only the document whose meaning changed.
 
 The Agent entry documents are mandatory on every task, not optional excerpts. Historical and unrelated modules remain task-routed; AGENTS.md is the canonical contract.

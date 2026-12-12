@@ -1,5 +1,9 @@
 # Human-reviewed offer import (no portal scraper)
 
+## Compatibility only
+
+For current operations read the [Radar operator skill](../../.agents/skills/radar-laboral/SKILL.md). The v1 minimal importer below is retained for compatibility, not the normal live workflow. Its persist path now adapts to the canonical save command, rejects duplicates and returns its per-row JSON receipt; use explicit refresh in the canonical CLI. The legacy 50-item/256 KB envelope remains accepted. The known-fact merge is implemented, but full local verification is pending.
+
 ## When to read
 Read when building or running the operator/browser-assisted job **import** boundary. The current external-agent discovery and persistence priority is [#41](https://github.com/TheBaiter/radar-laboral/issues/41); this narrow importer does not replace public API collection, the company-board registry, or the permitted JSON-LD parser.
 
@@ -45,7 +49,7 @@ npx tsx scripts/import-reviewed-offers.ts --file data/agent-staging/reviewed-off
 npx tsx scripts/import-reviewed-offers.ts --file data/agent-staging/reviewed-offers.json --persist
 ```
 
-The default command is read-only preview with one JSON summary line and `persisted=0`. A persist request writes the ignored local catalog file. No Supabase setup is required. Stored records keep their URLs and are deduplicated by the local store's canonical URL rules. The caller must independently read back expected URL/source identities and account for any missing records; an insertedOrUpdated count is not a read-back receipt. The batch importer does **not** promise independently verified vacancy status or an automatic original-site validation. The write is not a scheduled process. CLI errors emit safe, bounded JSON to stderr and do not print file contents or secrets.
+The default command is read-only preview with one JSON summary line and `persisted=0`. A persist request writes the ignored local catalog file. No Supabase setup is required. Stored records keep their URLs and are deduplicated by the local store's canonical URL rules. The compatibility persist path returns the canonical per-row receipt with verified read-back and rejects duplicates; inspect it before retrying. The batch importer does **not** promise independently verified vacancy status or an automatic original-site validation. The write is not a scheduled process. CLI errors emit safe, bounded JSON to stderr and do not print file contents or secrets.
 
 ## QA for local agents
 1. Read `AGENTS.md`, `Agent/README.md`, `Agent/INDEX.md`, this file, the collection/ingestion document, and relevant error memory.

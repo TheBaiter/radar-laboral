@@ -32,7 +32,8 @@ Radar Laboral is a private local CLI-first toolkit and catalog of job offers acr
 - `supabase/migrations/`: versioned database schema.
 - `scripts/collect.ts`: legacy internal collector retained only for migration safety; do not extend it without an explicit scope change.
 - `scripts/agent-ingest.ts`: compatibility import for catalog batch files.
-- `scripts/import-reviewed-offers.ts`: bounded link-and-metadata import from an explicitly reviewed local staging file, never a portal scraper. See `Agent/job-search/human-reviewed-offer-import.md`.
+- `scripts/radar.ts`: canonical offline CLI for schema/help, validate, save, refresh, list, get, stats and close. `src/lib/jobs/radar-client.ts` uses the existing locked JSON store; `catalog-lifecycle.ts` owns date/status rules. The operator contract is `.agents/skills/radar-laboral/SKILL.md`. Full runtime validation pending.
+- `scripts/import-reviewed-offers.ts`: compatibility adapter; bounded link-and-metadata import from an explicitly reviewed local staging file, never a portal scraper. See `Agent/job-search/human-reviewed-offer-import.md`.
 - `Agent/data/job-source-catalog.json`: Agent-owned memory of public search URLs, source status, location profiles, and access rules; it is not a Radar search trigger.
 
 ## Main routes

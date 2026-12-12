@@ -19,6 +19,8 @@ Read the complete README and [AGENTS.md](AGENTS.md) first, then the complete [Ag
 
 ## Required agent reading by task
 
+The operational manual is the [Radar Laboral skill](.agents/skills/radar-laboral/SKILL.md). An agent operating the client reads that skill and the routed job-search documents, not the entire codebase. A development request instead uses the foundation skill and the development index.
+
 Always read the complete README.md, AGENTS.md, Agent/README.md and Agent/INDEX.md. Then enter exactly one domain for the current action:
 
 | Action | Read next | Skip |
@@ -59,10 +61,10 @@ Run manually with `npm run validate:privacy` after staging and `npm run test:pri
 ## How to use it with an external agent
 
 1. Ask the agent in natural language for the jobs you want.
-2. The agent reads the mandatory entry documents, [interview guidance](Agent/job-search/search-profile-questionnaire.md), [search guide](Agent/job-search/source-discovery-rules.md), [source registry](Agent/data/job-source-catalog.json) and [tool index](Agent/job-search/tools.md).
+2. The agent reads the mandatory entry documents and [operator skill](.agents/skills/radar-laboral/SKILL.md), [interview guidance](Agent/job-search/search-profile-questionnaire.md), [search guide](Agent/job-search/source-discovery-rules.md), [source registry](Agent/data/job-source-catalog.json) and [tool index](Agent/job-search/tools.md).
 3. Recover the authorized prior interview Markdown and CV/confirmed context. Conduct a broad adaptive interview for new or incomplete criteria; a compact interview is allowed if the user prefers. Save and read back the private `usuario/Entrevista-laboral.md` in the ignored local workspace; reuse it on future searches without repeating unchanged questions. Keep incomplete drafts separate.
 4. Define roles, country/province/city or remote eligibility, work conditions and flexible versus hard criteria. Choose actual relevant source/search URLs and discover additional sources on the internet. The agent researches independently, verifies fresh offers and decides which to save. Unknown dates, salaries and eligibility stay unknown.
-5. Actually execute the supported local offline processing and import tools when running on the workstation. Verify the stored identities by reading the real catalog back.
+5. Stage the selected JSON and execute `npm run --silent radar -- validate FILE` then `npm run --silent radar -- save FILE`. Read the per-row receipt; use `refresh` only for genuinely newer observations, and `get`/`list`/`stats` to inspect stored results.
 6. Open Radar's frontend to see the results. Report actual blockers; a prepared JSON file is not proof of persistence. Retain verified reusable public source knowledge, not personal interview answers, in Agent/.
 
 ```text
@@ -91,14 +93,18 @@ npm run dev
 
 The current application uses Next.js, TypeScript, React, Tailwind and Zod. Local JSON is the default; no Supabase or Docker service is required. The initial demo projection is labeled and is not real search evidence.
 
-For the existing minimal reviewed-reference format, place a JSON file in the ignored `data/agent-staging/` directory. It must contain `version: 1`, `kind: "human-reviewed-offers"`, `reviewedAt` and an `offers` array with title, company and public HTTPS URL (optional location, work mode, publication date and tags). See the [actual contract](Agent/job-search/human-reviewed-offer-import.md) for its limits.
+The canonical local agent CLI accepts up to 500 selected offers and 4 MB of JSON per staged file:
 
 ```bash
-npx tsx scripts/import-reviewed-offers.ts --file data/agent-staging/reviewed-offers.json
-npx tsx scripts/import-reviewed-offers.ts --file data/agent-staging/reviewed-offers.json --persist
+npm run --silent radar -- help
+npm run --silent radar -- schema
+npm run --silent radar -- validate data/agent-staging/offers.json
+npm run --silent radar -- save data/agent-staging/offers.json
+npm run --silent radar -- list
+npm run --silent radar -- stats
 ```
 
-The first command previews; the second explicitly imports. The existing tool is offline, bounded to 50 references and 256 KB per file, does not independently verify availability and does not retain richer fields such as salary or description. Do not discard known information merely to fit it. Read `data/local/catalog.json` back after import. The canonical richer offline CLI and verified read-back remain pending #41. Do not invent commands or use demo writes as a fallback.
+Use the [operator skill](.agents/skills/radar-laboral/SKILL.md) for the exact schema, receipt, refresh, close and archive commands. Save rejects existing canonical URLs; a newer explicit refresh preserves IDs and known omitted fields. Actual first-save and supplied observation times remain distinct from publication time. Known expired/closed offers and offers needing revalidation after 30 days are omitted from ordinary active views, but retained locally. No automatic deletion or external verification. This implementation is pending full local runtime/visual validation. Legacy importers are compatibility paths, not the normal workflow.
 
 ## Scope cleanup status
 
