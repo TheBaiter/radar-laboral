@@ -10,6 +10,8 @@ The user confirmed JSON-only storage; provider runtime, SQL SDKs and migrations 
 
 CI [49044590025](https://github.com/TheBaiter/radar-laboral/actions/runs/49044590025): Linux install, dependency audit, privacy, conventions, lint, typecheck, 118 tests and build/demo passed. Chrome failed before opening a page with `Socket path too long` because TMPDIR included the staging path and UUID. Keep the browser temp directory in the existing ignored project tmp/ with a short mkdtemp prefix and remove the exact directory at cleanup. Re-run desktop QA on the corrected revision before claiming success.
 
+Windows [49044590025](https://github.com/TheBaiter/radar-laboral/actions/runs/49044590025) passed installation, privacy, conventions, lint, typecheck and 118 tests; strict coverage failed solely in local-employer-sources.ts. The retired connector test file also owned live registry validation cases. Restore TC-239 in the offline registry's own test file and remove the unused scan projection/resolver (no provider runner remains). Keep source JSON and URL validation, and require unchanged 100% coverage thresholds on the final revision.
+
 ## Next check
 
 - On the final local-only checkout run `npm ci` and required privacy/Husky, conventions, lint, typecheck, unit/coverage, build and demo gates. Use synthetic catalog integration and desktop `npm run qa:visual` (1366x768); verify cleanup safeguards, concurrency, timed refresh, existing JSON metadata, and the new no-remote-selection regression. Confirm no provider/SQL SDK remains in the installed dependency tree. No real cleanup without approved preview and backup.

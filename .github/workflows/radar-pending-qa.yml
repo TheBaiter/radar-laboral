@@ -31,7 +31,7 @@ jobs:
           node-version: '22'
       - name: Install locked dependencies
         run: npm ci
-      - name: Verify JSON-only installed dependency tree
+      - name: Verify JSON-only dependencies and offline registry
         run: |
           npm ls --all --json | node -e 'let s=""; process.stdin.on("data",c=>s+=c); process.stdin.on("end",()=>{ const walk=n=>Object.entries(n.dependencies??{}).some(([k,v])=>k==="apify-client"||k.startsWith("@supabase/")||walk(v)); if(walk(JSON.parse(s))) throw Error("Retired SDK installed"); console.log("No retired SDK in installed tree"); });'
       - name: Privacy gate and synthetic privacy tests

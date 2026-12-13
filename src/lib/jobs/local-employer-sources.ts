@@ -44,30 +44,6 @@ const localEmployerCategorySchema = z.enum([
   "wholesale",
 ]);
 
-export const localEmployerSourceSchema = z.object({
-  id: localEmployerIdSchema,
-  name: z.string().trim().min(2).max(160),
-  category: localEmployerCategorySchema,
-  locality: z.string().trim().min(2).max(120),
-  officialUrl: z.string().url(),
-  scanUrls: z.array(z.string().url()).min(1).max(8),
-  verificationUrl: z.string().url(),
-}).strict().superRefine((value, context) => {
-  const official = new URL(value.officialUrl);
-  const verification = new URL(value.verificationUrl);
-  if (!isSafeOfficialUrl(value.officialUrl) || !isSafeOfficialUrl(value.verificationUrl) || official.hostname !== verification.hostname) {
-    context.addIssue({ code: z.ZodIssueCode.custom, path: ["verificationUrl"], message: "La evidencia debe pertenecer al mismo dominio HTTPS oficial" });
-  }
-  value.scanUrls.forEach((scanUrl, index) => {
-    const scan = new URL(scanUrl);
-    if (!isSafeOfficialUrl(scanUrl) || scan.hostname !== official.hostname) {
-      context.addIssue({ code: z.ZodIssueCode.custom, path: ["scanUrls", index], message: "Cada pagina de escaneo debe pertenecer al dominio HTTPS oficial" });
-    }
-  });
-});
-
-export type LocalEmployerSource = z.infer<typeof localEmployerSourceSchema>;
-
 export const localEmployerMemoryEntrySchema = z.object({
   id: localEmployerIdSchema,
   name: z.string().trim().min(2).max(160),
@@ -194,26 +170,3 @@ export const localEmployerCatalogSchema = z.object({
 
 export type LocalEmployerMemoryEntry = z.infer<typeof localEmployerMemoryEntrySchema>;
 export const localEmployerWebsiteCatalog = localEmployerCatalogSchema.parse(localEmployerCatalog);
-
-/** Curated official pages derived from the persistent local-employer memory. */
-export const localEmployerSources: readonly LocalEmployerSource[] = localEmployerWebsiteCatalog.employers
-  .filter((employer) => employer.runtime.scanEnabled)
-  .map((employer) => localEmployerSourceSchema.parse({
-    id: employer.id,
-    name: employer.name,
-    category: employer.runtime.category,
-    locality: employer.localities[0],
-    officialUrl: employer.officialUrl,
-    scanUrls: employer.runtime.scanUrls,
-    verificationUrl: employer.runtime.verificationUrl,
-  }));
-
-/** Resolves an explicit allowlist; an empty list means all currently curated sources. */
-export function resolveLocalEmployerSources(ids?: readonly string[]): LocalEmployerSource[] {
-  if (ids === undefined || ids.length === 0) return [...localEmployerSources];
-  const requested = new Set(ids);
-  const resolved = localEmployerSources.filter((source) => requested.has(source.id));
-  const unknown = ids.filter((id) => !resolved.some((source) => source.id === id));
-  if (unknown.length > 0) throw new Error(`Empleador local no verificado: ${unknown.join(", ")}`);
-  return resolved;
-}
