@@ -131,6 +131,7 @@ Scope notes: Test expectations and type-aware assertions.
 
 File: `runtime-qa-errors.md`
 
+- RUNTIME020 covers stacked post layout, select clipping, modal clearance, scrollbar gutters and Tooltip imports.
 - RUNTIME019 covers Linux Chrome socket path length and short ignored project temp paths.
 
 Read when:

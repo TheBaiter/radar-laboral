@@ -35,8 +35,8 @@ Radar Laboral is a private local CLI-first toolkit and catalog of job offers acr
 
 ## Main routes
 
-- `/`: primary dashboard.
-- `/jobs`: searchable job explorer. Use ?view=archive for retained inactive offers.
+- `/`: read-only job explorer.
+- `/jobs`: same active-only list. Inactive data remains available through the offline client.
 - `/jobs/[id]`: job detail.
 - `/providers`: active catalog counts by source.
 - `/runs`: imported-batch and persistence history.
@@ -64,7 +64,7 @@ Actual local runtime and fresh-agent checks remain pending; the passing syntheti
 
 ## Current architecture
 
-- `src/app`: App Router routes, dashboard, explorer, detail, providers, runs, and settings.
+- `src/app`: App Router routes, shared explorer, detail, providers, runs, and settings.
 - `src/components`: shell and interactive UI components.
 - `src/lib/jobs`: local job contract, demo, normalization, locked JSON store, lifecycle, queries, explicit import and local marker metadata.
 - `src/lib/jobs/source-directory-data.ts`, `source-registry.ts`, `local-employer-sources.ts`, `verified-ats-boards.ts`: offline source knowledge; no provider execution.

@@ -6,7 +6,9 @@ import { OriginWarning } from "./origin-warning";
 
 export type IconName =
   | "arrow-up-right"
-  | "bookmark"
+  | "pin"
+  | "chevron"
+  | "down"
   | "check"
   | "close"
   | "database"
@@ -23,7 +25,9 @@ export type IconName =
 export function Icon({ name, size = 18, className = "" }: { name: IconName; size?: number; className?: string }) {
   const paths: Record<IconName, ReactNode> = {
     "arrow-up-right": <><path d="M5 19 19 5" /><path d="M9 5h10v10" /></>,
-    bookmark: <path d="M6 4.75A1.75 1.75 0 0 1 7.75 3h8.5A1.75 1.75 0 0 1 18 4.75v15.1l-6-3.7-6 3.7V4.75Z" />,
+    pin: <><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.6"/></>,
+    chevron: <path d="m9 6 6 6-6 6"/>,
+    down: <path d="m6 9 6 6 6-6"/>,
     check: <path d="m5 12 4.2 4.2L19 6.5" />,
     close: <><path d="m6 6 12 12" /><path d="m18 6-12 12" /></>,
     database: <><ellipse cx="12" cy="5.5" rx="7" ry="3" /><path d="M5 5.5v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6" /><path d="M5 11.5v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6" /></>,
@@ -41,49 +45,53 @@ export function Icon({ name, size = 18, className = "" }: { name: IconName; size
   return <svg aria-hidden="true" className={className} width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">{paths[name]}</svg>;
 }
 
-export function CompanyMark({ company, size = "md" }: { company: string; size?: "sm" | "md" | "lg" }) {
-  const sizes = { sm: "h-9 w-9 rounded-xl text-[11px]", md: "h-11 w-11 rounded-xl text-[12px]", lg: "h-14 w-14 rounded-2xl text-[15px]" };
-  return <span className={`company-mark grid shrink-0 place-items-center bg-[var(--surface-soft)] font-bold text-[var(--signal-dark)] ${sizes[size]}`}>{company.slice(0, 2).toUpperCase()}</span>;
+export function PageFrame({ children, className = "" }: { children: ReactNode; className?: string }) {
+  return <div className={`frame page-frame ${className}`}>{children}</div>;
 }
 
-export function PageFrame({ children, wide = false, className = "" }: { children: ReactNode; wide?: boolean; className?: string }) {
-  return <div className={`page-frame ${wide ? "page-frame-wide" : ""} ${className}`}>{children}</div>;
-}
-
-/** Keeps route loading geometry aligned with the shared shell and page frame. */
-export function PageSkeleton({ label = "Cargando contenido" }: { label?: string }) {
-  return <div className="space-y-3" role="status" aria-busy="true" aria-label={label}>
-    <div className="surface-card h-24 animate-pulse bg-white/70" />
-    <div className="surface-card h-48 animate-pulse bg-white/70" />
+/** Mirror the post hierarchy without announcing placeholder bars. */
+export function PostSkeleton({ count, label = "Cargando ofertas" }: { count: number; label?: string }) {
+  return <div className="posts skeleton" role="status" aria-busy="true" aria-label={label}>
+    {Array.from({ length: count }, (_, index) => <div key={index} className="offer-post" aria-hidden="true">
+      <div className="bar w-1/4" /><div className="bar w-1/6" />
+      <div className="bar w-2/3" /><div className="bar w-1/3" />
+    </div>)}
   </div>;
 }
 
-export function PageHeader({ eyebrow, title, description, action }: { eyebrow: string; title: string; description?: string; action?: ReactNode }) {
+/** Reserve heading, controls and initial posts while Next streams the first page. */
+export function PageSkeleton({ label = "Cargando ofertas" }: { label?: string }) {
+  return <>
+    <div className="bar h-7 w-44" aria-hidden="true" />
+    <div className="bar my-4 h-11" aria-hidden="true" />
+    <PostSkeleton count={3} label={label} />
+  </>;
+}
+
+export function PageHeader({ title, description, action }: { title: string; description?: string; action?: ReactNode }) {
   return <div className="page-header">
     <div className="min-w-0">
-      <p className="eyebrow">{eyebrow}</p>
-      <h1 className="mt-2 text-[clamp(28px,4vw,42px)] font-semibold leading-[1.06] tracking-[-.055em]">{title}</h1>
+      <h1 className="page-title">{title}</h1>
       {description && <p className="mt-3 max-w-[680px] text-[13px] leading-6 text-[var(--ink-muted)]">{description}</p>}
     </div>
     {action && <div className="shrink-0">{action}</div>}
   </div>;
 }
 
-export function DataOriginNotice({ origin, showArchive = false }: { origin: DataOrigin; showArchive?: boolean }) {
+export function DataOriginNotice({ origin }: { origin: DataOrigin }) {
   const isFallback = origin === "fallback";
   const isDemo = origin === "demo";
-  return <aside className={origin === "local" ? "mb-4 flex items-center gap-3 text-[12px] text-[var(--ink-muted)]" : "mode-notice"} role="status">
+  return <div className={origin === "local" ? "origin" : "mode-notice"} role="status">
     <OriginWarning origin={origin} />
     <Icon name="database" size={16} />
     <p className="flex-1">{isFallback ? "No se pudo leer el catálogo local. Revisá el archivo y volvé a intentar." : isDemo ? "Modo de ejemplo. Las ofertas son ficticias y el catálogo local está desactivado." : "Catálogo local"}</p>
-    {showArchive && <Link href="/jobs?view=archive" className="font-semibold underline underline-offset-4">Históricas</Link>}
-    {!isDemo && <CatalogRefresh />}
-  </aside>;
+    {!isDemo && <CatalogRefresh><Icon name="refresh" size={17} /></CatalogRefresh>}
+  </div>;
 }
 
 export function EmptyState({ title, description, action, role }: { title: string; description: string; action?: ReactNode; role?: "status" | "alert" }) {
   return <div className="empty-state" role={role} aria-live={role === "alert" ? "assertive" : role === "status" ? "polite" : undefined}>
-    <span className="empty-state-icon"><Icon name="spark" size={18} /></span>
+    <span className="empty-state-icon"><Icon name="search" size={20} /></span>
     <h2 className="mt-4 text-[15px] font-semibold tracking-[-.02em]">{title}</h2>
     <p className="mt-2 max-w-[420px] text-[12px] leading-5 text-[var(--ink-muted)]">{description}</p>
     {action && <div className="mt-5">{action}</div>}

@@ -95,7 +95,7 @@ The current application uses Next.js, TypeScript, React, Tailwind and Zod. JSON 
 
 Use the same checkout and environment for the CLI and Next. Keep RADAR_DATA_MODE and RADAR_LOCAL_DATA_FILE in .env.local or .env across both processes, never in mode-specific files. Restart Next after changes. The optional path must be inside data/local/. The default is data/local/catalog.json.
 
-The dashboard and /jobs show active offers by first save (first observation for older imports without a save date). New means active and first saved less than seven days ago. Verification never resets that date. /jobs?view=archive contains closed, expired and overdue offers. Bookmarks retain access. Manual imports are grouped by hostname. Open pages refresh from local file events, known lifecycle time boundaries and manual refresh without losing filters. No web lookup is involved.
+Home and /jobs show active offers by first save (first observation for older imports without a save date). New means active and first saved less than seven days ago. Verification never resets that date. Open a post for its full details. Close with Escape to resume scrolling. Closed, expired and overdue offers stay in the offline archive. Manual imports are grouped by hostname. Open pages refresh from local file events, known lifecycle time boundaries and manual refresh without losing filters. No web lookup is involved.
 
 The canonical local agent CLI accepts up to 500 selected offers and 4 MB of JSON per staged file:
 

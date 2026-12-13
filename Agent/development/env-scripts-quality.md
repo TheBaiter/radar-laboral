@@ -24,7 +24,7 @@ The existing Husky pre-commit runs the dependency-free Node script `scripts/vali
 
 ## Local verification
 
-Use npm run build then npm run qa:visual with Chrome. The QA command launches an isolated loopback server with a random local catalog, checks save, refresh, close, markers and source counts, and captures evidence in evidence/qa41/. Production and development must share .env.local or .env catalog settings. See README.md. Removed collect and scrape commands are not compatibility tools.
+Use npm run build then npm run qa:visual with Chrome. The QA command launches an isolated loopback server with a random local catalog, checks save, refresh, close, read-only browsing, modal scroll and source counts, and captures evidence in evidence/qa41/. Production and development must share .env.local or .env catalog settings. See README.md. Removed collect and scrape commands are not compatibility tools.
 
 ## Debugging path
 

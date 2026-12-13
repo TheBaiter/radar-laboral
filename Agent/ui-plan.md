@@ -14,28 +14,14 @@ This is the routed visual QA and interaction ownership document for the almost-s
 - backend-only, data-only, or documentation-only work with no rendered impact;
 - a trivial known-file edit that cannot affect the UI.
 
-## Product shape
+## Direction contract
 
-The home is the primary desktop product surface: one page with a restrained editorial signal, compact metrics, search, quick filters, tags, and floating job cards. The UI presents collected catalog data and its provenance; it does not evaluate a person or manage applications. Mobile/responsive work is blocked for the current delivery.
-
-## Visual decisions
-
-- Ink blue provides structure.
-- Petrol green marks actions and positive states.
-- Sand highlights new items and lightweight rules.
-- The radar appears as one restrained brand or hero gesture.
-- Avoid gradients, glassmorphism, repeated identical cards, and decorative complexity.
-
-## Layout frame
-
-- Desktop: supported target with shared sidebar, topbar, content gutter, and constrained content width.
-- Mobile/responsive: blocked and out of scope; existing legacy rules are not an acceptance target and must not be extended without explicit scope reopening.
-- Search, source, sort, view, and saved-offer state remain local UI state unless persistence is verified.
-- Each result has one primary detail link; save has its own accessible name.
-
-## Result presentation decision
-
-Keep floating cards as the canonical result view for the current catalog: each offer has one primary detail link and one optional saved-offer marker, and cards keep location, source, tags, salary, and work mode scannable without a dense table. The dashboard shows a bounded result preview, while the explorer uses compact client-side pagination so a large local catalog remains responsive without hiding the full search corpus. A DataTable is deferred until the product needs higher-density comparison or bulk actions. Search and filter state stays local and derives from the same result list.
+- Thesis. Read and compare active jobs in daylight at a desktop. A single centered feed shows one self-contained post after another.
+- Own world. Geist for compact titles and data. White #ffffff feed with mist #f6f8fa accents, ink #162938, slate #536575, petrol #006e61 and mint #dcf5ee.
+- Story. Scan employers, narrow locally, scroll continuously, read floating details or open the source. No marker actions or setup.
+- First viewport. [Radar Laboral | origin] [Active offers + count] [Search | filters] [Company and source / role / location and mode]. Left align each post.
+- Form. Posts share a 1px horizontal divider. Titles use 19px and the count uses 13px. Load 12 posts at a time with skeletons during requests. seed: none (pinned).
+- Finish. "unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance". This file owns design under repository policy. Desktop only.
 
 ## Primitive and control rules
 
@@ -67,7 +53,7 @@ Keep floating cards as the canonical result view for the current catalog: each o
 
 - Run the `$intensive-ui-questioning` preflight and relevant packs.
 - Validate the home at 1366x768 only.
-- Check the demo notice, search, filters, tags, metrics, floating cards, focus states, desktop navigation, overlap, clipping, and browser console.
+- Check the demo notice, search, filters, source links, stacked posts, focus states, desktop navigation, overlap, clipping, and browser console.
 - Smoke search `React` and the `Nuevas` filter.
 - Check for overlap, clipping, hidden text, stale images, irrelevant copy, duplicate actions, and browser console errors.
 - Check runtime `/api/health` and `/api/jobs?q=React` when data flow is part of the change.
@@ -82,7 +68,7 @@ Keep floating cards as the canonical result view for the current catalog: each o
 | No search results | `JobExplorer` | PASS | Query/filter unit coverage and no-result state owner |
 | Combined filters and reset | `JobExplorer` | PASS | `React` returned 2 offers; reset restored 5 and retained accessible focus path |
 | Source failure and fallback | repository origin result | PASS | Mocked Supabase failure and visible provenance tests |
-| Saved and unsaved | `SaveJobButton` and local preferences | PASS | Saved view, browser preference tests, and accessible save names |
+| Read-only catalog | JobExplorer | See TC-READ | No marker controls or requests |
 | Demo loaded | repository and dashboard | PASS | Runtime API and visual smoke |
 
 ## Historical evidence - superseded

@@ -1,68 +1,27 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { Icon, type IconName } from "./ui";
+import type { DataOrigin } from "@/lib/jobs/types";
+import { DataOriginNotice } from "./ui";
 
-export type Section = "dashboard" | "jobs" | "saved" | "providers" | "runs" | "settings";
-
-const navigation: Array<{ id: Exclude<Section, "settings">; label: string; href: string; icon: IconName }> = [
-  { id: "dashboard", label: "Resumen", href: "/", icon: "grid" },
-  { id: "jobs", label: "Explorar", href: "/jobs", icon: "search" },
-  { id: "saved", label: "Guardados", href: "/jobs?view=saved", icon: "bookmark" },
-  { id: "providers", label: "Fuentes", href: "/providers", icon: "database" },
-  { id: "runs", label: "Importaciones", href: "/runs", icon: "refresh" },
-];
-
-function RadarMark() {
-  return <span className="radar-mark" aria-hidden="true">
-    <span className="radar-mark-ring radar-mark-ring-large" />
-    <span className="radar-mark-ring radar-mark-ring-small" />
-    <span className="radar-mark-dot" />
-    <span className="radar-sweep" />
-  </span>;
-}
-
-function Brand({ compact = false }: { compact?: boolean }) {
-  return <Link href="/" className={`brand ${compact ? "brand-compact" : ""}`} aria-label="Ir al resumen de Radar Laboral">
-    <RadarMark />
-    <span className="brand-copy"><span className="block text-[13px] font-semibold tracking-[-.02em]">Radar</span><span className="block text-[11px] text-[var(--ink-muted)]">Laboral</span></span>
-  </Link>;
-}
-
-const settingsNavigation = { id: "settings" as const, label: "Configuración", href: "/settings", icon: "settings" as const };
-
-function Navigation({ current, includeSettings = false }: { current: Section; includeSettings?: boolean }) {
-  const items = includeSettings ? [...navigation, settingsNavigation] : navigation;
-  return <nav aria-label="Navegación principal" className="flex flex-col gap-1">
-    {items.map((item) => {
-      const active = current === item.id;
-      return <Link key={item.id} href={item.href} aria-current={active ? "page" : undefined} className={`nav-link ${active ? "nav-link-active" : ""}`}>
-        <span className="nav-link-icon"><Icon name={item.icon} size={17} /></span>
-        <span className="sidebar-label">{item.label}</span>
-      </Link>;
-    })}
-  </nav>;
-}
-
-export function AppShell({ children, current }: { children: ReactNode; current: Section }) {
-  return <div className="app-shell flex text-[var(--foreground)]">
-    <aside className="sidebar flex shrink-0 flex-col px-3 py-5">
-      <Brand />
-      <p className="sidebar-label sidebar-section-label">Navegación</p>
-      <Navigation current={current} includeSettings />
-    </aside>
-    <main className="min-w-0 flex-1">
-      <div className="mobile-nav-wrap"><div className="mobile-nav-head"><Brand compact /></div><Navigation current={current} includeSettings /></div>
-      <a href="#contenido-principal" className="skip-link">Saltar al contenido</a>
-      <div id="contenido-principal">{children}</div>
+/** Shared masthead. Only a successful read can show catalog content. */
+export function AppShell({ children, origin }: { children?: ReactNode; origin?: DataOrigin }) {
+  return <>
+    <a href="#contenido-principal" className="skip-link">Saltar al contenido</a>
+    <header className="masthead">
+      <div className="frame flex items-center justify-between gap-6">
+        <Link href="/" className="brand">
+          <svg aria-hidden="true" width="34" height="34" viewBox="0 0 36 36" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round">
+            <path d="M32.8 15.5A15 15 0 1 1 20.5 3.2M26.4 17a8.5 8.5 0 1 1-7.4-7.4M18 18 29 7"/>
+            <circle cx="18" cy="18" r="3" fill="currentColor" stroke="none"/>
+          </svg>
+          Radar Laboral
+        </Link>
+        {origin === "local" && <DataOriginNotice origin={origin} />}
+      </div>
+    </header>
+    <main id="contenido-principal">
+      {origin && origin !== "local" && <div className="frame pt-6"><DataOriginNotice origin={origin} /></div>}
+      {origin !== "fallback" && children}
     </main>
-  </div>;
-}
-
-export function PageTopbar({ eyebrow, action }: { eyebrow: string; action?: ReactNode }) {
-  return <header className="page-topbar">
-    <div className="page-topbar-inner">
-      <p className="page-breadcrumb"><span className="page-breadcrumb-product">Radar</span><span className="page-breadcrumb-separator">/</span>{eyebrow}</p>
-      {action && <div className="flex items-center gap-3">{action}</div>}
-    </div>
-  </header>;
+  </>;
 }

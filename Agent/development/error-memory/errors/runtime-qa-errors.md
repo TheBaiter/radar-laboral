@@ -151,3 +151,14 @@
 - Root cause: qa-visual.mjs used a long staging path plus UUID for TMPDIR, leaving insufficient space for Chrome's Unix-domain SingletonSocket.
 - Fix: use the existing ignored project tmp/ directory and a short unique mkdtemp prefix, with exact cleanup in finally; keep production-server QA isolated. [Final run](https://github.com/TheBaiter/radar-laboral/actions/runs/49044992225) completed the desktop round trip and produced eight reviewed captures.
 - Prevention: keep browser temp/socket paths short within the authorized project workspace; do not move private data outside it or weaken browser/coverage checks. Validate an actual browser launch on the target OS.
+
+## RUNTIME020 - Read-only catalog geometry (#41, TC-READ)
+
+- 2026-12-13. A first-of-type rule targeted the search label and clipped the mode text. A later article padding rule crowded the modal close button. Group optional fields and reserve a separate close area outside scrolling content.
+- A stable scrollbar gutter reduced content width by 15px. Check innerWidth and innerHeight separately from scrollWidth versus clientWidth. Verify select text fit and action bounding boxes in qa:visual.
+- Import Tooltip via @/components/tooltip. The relative wrapper import failed validate:conventions. Check its reported event.
+- Initial QA checked continuous scrolling but missed the requested post layout. TC-READ now rejects tables and verifies separate vertically stacked articles, source links, whole-post activation and modal scroll retention.
+- Short locations missed oversized posts. Test a long comma-separated list, a single-line preview, matching by an omitted location and full text in the dialog. Keep company names without generated initials.
+- The first three entries can hide a highlighted country. Check an out-of-order long list, no remainder count and unchanged detail. Vitest skips .test.tsx here. Use .test.ts for the formatter and verify the selected test count.
+- Slicing visible posts still sent the whole catalog. Verify the initial markup, bounded projection, delayed page skeleton, canceled search and retry after failure. Check the smaller location text with fractional line heights rounded up and a separate width assertion. Integer clientHeight alone produced a false failure.
+- Verified on Windows Chrome 1366x768. See test_case.md.

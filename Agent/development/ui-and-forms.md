@@ -16,13 +16,10 @@ This document routes frontend behavior, visible state, and interaction ownership
 
 ## UI contract
 
-- The home is the primary almost-static surface: one hero, compact metrics, search, filters, tags, and floating cards.
-- Desktop is the supported presentation target and uses a shared sidebar, topbar, content gutter, and constrained content width.
-- Mobile and responsive layout are blocked/out of scope for the current delivery; do not add new mobile behavior or use mobile QA as an acceptance gate.
-- Each job has one primary detail link. Saved markers and existing selections are separate local compatibility actions.
+- Home and explorer share one read-only desktop feed of stacked posts with temporary filters, continuous scroll and a floating detail reader. No sidebar, setup or marker controls.
 - Demo or fallback provenance must remain explicit and derived from the repository result.
-- Search, source, sort, view, and saved state are component state unless a persistence layer is verified.
-- `/settings` explains offline imports. Active and historical views share the explorer. Local file events refresh server projections without resetting filters. No collector controls.
+- Search and filter state are component state unless a persistence layer is verified.
+- `/settings` explains offline imports. Only active offers appear on list and detail routes. Local file events refresh server projections without resetting filters. No collector controls.
 - Do not add workflow complexity to the frontend for agent processing that happens upstream.
 - Every visible addition must have a stated user intent and must be checked for existing, repetitive, redundant, or ambiguous patterns before implementation.
 - Prefer natural language, compact hierarchy, comfortable interaction, and restrained modern patterns. Do not introduce unusual UI or UX patterns without a documented reason.
