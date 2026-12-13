@@ -8,15 +8,13 @@ import { jobDetailPath } from "@/lib/jobs/routes";
 import { JobDialog } from "./job-dialog";
 import { EmptyState, Icon, PageFrame, PostSkeleton } from "./ui";
 
-/** The title link covers the post, except for the independent source link. */
+/** The title link covers the entire post. The original URL lives in the dialog. */
 function OfferPost({ job, open }: { job: FeedPost; open: (id: string) => void }) {
   return <article className="offer-post" aria-label={job.title}>
     <header>
       <div className="min-w-0">
         <p className="company">{job.company}</p>
-        <a href={job.url} target="_blank" rel="noreferrer" className="source">
-          {job.source}<Icon name="arrow-up-right" size={14} />
-        </a>
+        <span className="post-source">{job.source}</span>
       </div>
       {job.isNew && <span className="new-label">Nueva</span>}
     </header>
@@ -29,7 +27,6 @@ function OfferPost({ job, open }: { job: FeedPost; open: (id: string) => void })
     <footer>
       <span className="place"><Icon name="pin" size={16} /><span>{job.location}</span></span>
       <span className="mode" data-mode={job.workMode}>{job.workMode}</span>
-      <span className="post-detail" aria-hidden="true">Ver detalles<Icon name="chevron" size={16} /></span>
     </footer>
   </article>;
 }

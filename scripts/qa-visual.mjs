@@ -100,6 +100,7 @@ try {
   const posts = page.locator(".posts > article");
   assert.equal(await page.getByRole("table").count(), 0);
   assert.equal(await posts.count(), offers.length);
+  assert.equal(await posts.getByText("Ver detalles").count(), 0);
   const postTitle = await posts.locator("h2").allTextContents();
   const boxes = await posts.evaluateAll(items => items.map(item => item.getBoundingClientRect().toJSON()));
   for (const [index, box] of boxes.entries()) {
@@ -113,7 +114,8 @@ try {
     for (const field of [offer.company, preview, offer.workMode]) {
       assert.equal(await post.getByText(field, { exact: true }).count(), 1);
     }
-    assert.equal(await post.locator(".source").getAttribute("href"), offer.url);
+    assert.equal(await post.locator(".post-source").innerText(), new URL(offer.url).hostname.replace(/^www\./, ""));
+    assert.equal(await post.getByRole("link").count(), 1);
   }
   await capture("explorador");
   await filters.click();
@@ -126,7 +128,7 @@ try {
   await page.getByLabel("Filtrar por modalidad").selectOption("Remoto");
   await link(1).waitFor();
   assert.equal(await posts.count(), 1);
-  assert.equal(await posts.locator(".source").getAttribute("href"), offers[1].url);
+  assert.equal(await posts.locator(".post-source").innerText(), "empleo.example");
   await page.getByRole("button", { name: "Limpiar filtros" }).click();
   assert.ok(await page.getByLabel("Buscar empleos").evaluate(el => el === document.activeElement));
   await page.getByLabel("Filtrar por fuente").selectOption("empleo.example");
@@ -144,13 +146,23 @@ try {
   await dialog.getByText(/lunes a viernes/).waitFor();
   await dialog.getByText(offers[1].location, { exact: true }).waitFor();
   await page.keyboard.press("Escape");
-  await dialog.waitFor({ state: "hidden" });
+  await page.locator("dialog").waitFor({ state: "detached" });
   assert.ok(await link(1).evaluate(el => document.activeElement === el));
   assert.equal(await page.getByLabel("Buscar empleos").inputValue(), "ventas");
-  await posts.first().click({ position: { x: 30, y: 36 } });
+  for (const field of [".company", ".post-source", ".place", ".mode"]) {
+    const box = await posts.locator(field).boundingBox();
+    assert.ok(await page.evaluate(({ x, y, width, height }) =>
+      !!document.elementFromPoint(x + width / 2, y + height / 2)?.closest("a"), box), field);
+    await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+    await dialog.getByRole("heading", { name: offers[1].title }).waitFor();
+    await page.keyboard.press("Escape");
+    await page.locator("dialog").waitFor({ state: "detached" });
+  }
+  const postBox = await posts.first().boundingBox();
+  await posts.first().click({ position: { x: postBox.width - 18, y: postBox.height - 22 } });
   await dialog.waitFor();
   await page.mouse.click(20, 100);
-  await dialog.waitFor({ state: "hidden" });
+  await page.locator("dialog").waitFor({ state: "detached" });
   await open(path);
   await page.getByText(/lunes a viernes/).waitFor();
   await open("/");
@@ -250,7 +262,7 @@ try {
   await dialog.locator("article").evaluate(el => el.scrollTop = el.scrollHeight);
   assert.ok(await dialog.locator("article").evaluate(el => el.scrollTop > 0));
   await page.getByRole("button", { name: "Cerrar detalle" }).click();
-  await dialog.waitFor({ state: "hidden" });
+  await page.locator("dialog").waitFor({ state: "detached" });
   assert.equal(await page.evaluate(() => scrollY), offset);
   await page.getByLabel("Buscar empleos").fill("no-existe");
   await page.getByText("No hay coincidencias").waitFor();
