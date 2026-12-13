@@ -143,3 +143,11 @@
 - Root cause: the visual harness navigated to a numeric loopback host while the default Next dev server origin was `localhost`.
 - Fix: treat the HMR warning as harness noise for this smoke, keep the successful route evidence, and do not add `allowedDevOrigins` solely for a private local check.
 - Prevention: use the same host in the dev command and browser URL for future HMR captures, or explicitly document the origin setting before changing Next configuration.
+
+## RUNTIME019 - Chrome socket path exceeded Linux limit
+
+- Date: 2026-12-12
+- Symptom: [CI run 49044590025](https://github.com/TheBaiter/radar-laboral/actions/runs/49044590025) passed Linux build and unit tests but Chrome aborted before a page opened: Socket path too long.
+- Root cause: qa-visual.mjs used a long staging path plus UUID for TMPDIR, leaving insufficient space for Chrome's Unix-domain SingletonSocket.
+- Fix: use the existing ignored project tmp/ directory and a short unique mkdtemp prefix, with exact cleanup in finally; keep production-server QA isolated. [Final run](https://github.com/TheBaiter/radar-laboral/actions/runs/49044992225) completed the desktop round trip and produced eight reviewed captures.
+- Prevention: keep browser temp/socket paths short within the authorized project workspace; do not move private data outside it or weaken browser/coverage checks. Validate an actual browser launch on the target OS.

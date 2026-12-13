@@ -109,6 +109,7 @@ For unresolved engineering checks, see [pending index](../pending/INDEX.md).
 File: `test-errors.md`
 
 - TEST014 covers native path fixtures and cross-platform verification.
+- TEST009 covers retained registry tests lost during retirement; relocate them before deleting old test files.
 
 Read when:
 
@@ -128,6 +129,8 @@ Scope notes: Test expectations and type-aware assertions.
 ## Runtime and visual QA errors
 
 File: `runtime-qa-errors.md`
+
+- RUNTIME019 covers Linux Chrome socket path length and short ignored project temp paths.
 
 Read when:
 

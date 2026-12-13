@@ -138,7 +138,7 @@ Avoid:
 When tightening a scope schema, inspect all existing representations before enforcing exact-string equality; add a negative test for an actually out-of-scope city.
 
 Affected modules or artifacts:
-`src/lib/jobs/local-employer-sources.ts`, `src/lib/connectors/local-employers.test.ts`
+`src/lib/jobs/local-employer-sources.ts`, `src/lib/jobs/local-employer-sources.test.ts`
 
 Related files:
 `Agent/data/local-employer-catalog.json`
@@ -161,10 +161,10 @@ Root cause:
 The implementation added defensive validation for HTTPS, same-host employment URLs, scan policy and duplicate identities without adding the corresponding negative cases in the same change.
 
 Fix:
-Add focused `safeParse` tests for every rejection branch and rerun the coverage command serially. The local-employer connector test now covers the JSON bridge and its invalid memory cases.
+Add focused `safeParse` tests for every rejection branch and rerun the coverage command serially. The original local-employer connector test covered the JSON bridge and its invalid memory cases. On 2026-12-12 this failure recurred when that mixed test file was removed with retired collectors. [First CI run](https://github.com/TheBaiter/radar-laboral/actions/runs/49044590025) passed 118 tests but failed coverage in the retained registry. Restored TC-239 in src/lib/jobs/local-employer-sources.test.ts and removed the unused scan projection/resolver. [Final run](https://github.com/TheBaiter/radar-laboral/actions/runs/49044992225) passed 120 tests on each OS and the unchanged 100% Windows coverage gate.
 
 Avoid:
-Do not treat a passing happy-path suite as sufficient when adding schema refinements. Inspect the coverage report immediately and add focused rejection tests before delivery.
+Do not treat a passing happy-path suite as sufficient when adding schema refinements. Inspect the coverage report immediately and add focused rejection tests before delivery. Before deleting a legacy test file, identify and relocate every test that covers a retained module or contract; never lower thresholds to mask lost coverage.
 
 Affected modules or artifacts:
 `src/lib/jobs/local-employer-sources.ts`, `src/lib/connectors/local-employers.test.ts`
