@@ -56,7 +56,7 @@ jobs:
         run: npm run build
       - name: Demo validation
         run: npm run demo:validate
-      - name: Synthetic desktop round trip (Linux)
+      - name: Synthetic desktop round trip (Linux, short project temp)
         if: runner.os == 'Linux'
         run: npm run qa:visual
       - name: Synthetic desktop evidence

@@ -14,7 +14,9 @@ const input = "data/agent-staging/" + key + ".json";
 const evidence = "evidence/qa41";
 await mkdir("data/agent-staging", { recursive: true });
 await mkdir(evidence, { recursive: true });
-const temp = await mkdtemp(resolve("data/agent-staging", key));
+// Chrome uses a Unix-domain socket under TMPDIR on Linux; keep the ignored project path short.
+await mkdir("tmp", { recursive: true });
+const temp = await mkdtemp(resolve("tmp", "q"));
 process.env.TEMP = process.env.TMP = process.env.TMPDIR = temp;
 const env = { ...process.env, RADAR_LOCAL_DATA_FILE: catalog, RADAR_DATA_MODE: "local", NEXT_TELEMETRY_DISABLED: "1" };
 const run = (...args) => JSON.parse(execFileSync(process.execPath, ["--import", "tsx", "scripts/radar.ts", ...args], { env, encoding: "utf8" }));
