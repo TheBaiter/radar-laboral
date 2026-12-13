@@ -124,3 +124,9 @@ The final report should name the intent, changed owner, tests, validation comman
 - The lead agent must first state the intended outcome and the reason the addition is needed, then ask reviewers to check that the solution is not already present, repetitive, redundant, or ambiguous.
 - Use disjoint scopes when two reviewers are used: one for architecture, tests, and code quality; one for product intent, language, hierarchy, and UI/UX clarity.
 - A missing subagent report is reduced coverage, not approval. Record `PARTIAL` when the review could not be completed.
+
+## Stack and edit conventions
+
+- Keep Next.js App Router, strict TypeScript, React, and Tailwind.
+- This project uses Next.js 16. Read the relevant guide in `node_modules/next/dist/docs/` before changing Next.js behavior.
+- Use `apply_patch` for source and documentation edits. Keep changes small and traceable.

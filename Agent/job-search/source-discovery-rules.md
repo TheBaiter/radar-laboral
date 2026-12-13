@@ -155,3 +155,8 @@ For a user request to find job offers, the following order is mandatory:
 6. Finish with evidence, not intent. Report search coverage, current verified/new/reverified offers, actual staging artifacts, import and read-back results, and any pending records or blockers. A search is not end-to-end COMPLETE if agent-approved offers remain unsaved without an explicit user opt-out. Unselected leads stay out of the catalog; record material exclusions when useful. Never report a write as successful merely because a file was prepared, a command was planned or the importer returned a count.
 
 The detailed search, capture, coverage and completion procedure lives in `Agent/job-search/source-discovery-rules.md`; the processing/import boundary lives in `Agent/job-search/agent-tool-boundary.md`. Historical catalog reads and application requests are distinct operations. Radar remains a local catalog, not the external search agent.
+
+## Bounded source reads and registry updates
+
+- For a local-employer or nearby job search, consult `Agent/data/sources/INDEX.md` and `radar sources --kind employer` with relevant locality tags before discovery; update only when reusable public source knowledge changes. Do not load it for unrelated searches or engineering.
+- Before every live job search or source expansion, read `Agent/job-search/source-discovery-rules.md` and `Agent/data/sources/INDEX.md`; choose relevant pages or use the bounded `radar sources` CLI. Do not load complete registry JSON or implementation code for routine search. Canonical JSON and legacy ATS data remain unchanged; edit their owning records only for verified public knowledge, regenerate views with `npm run sources:index`, and check with `npm run sources:index -- --check`. Preserve access statuses.

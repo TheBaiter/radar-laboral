@@ -11,7 +11,7 @@ Synthetic technical QA passed in [run 49044992225](https://github.com/TheBaiter/
 ## Next check
 
 - In the authorized final local checkout, run the required local gates and verify the shared JSON catalog configuration, CLI/readback and desktop behavior with isolated synthetic data. No actual cleanup without approved preview and backup.
-- In a fresh target-agent session verify both installed skill names and explicit/implicit/negative activation, standing instructions under host budget, required stage reads, scope switches, growth review and correct domain routing, issue-linked memory capture/closeout and ignored/untracked private workspace using synthetic fixtures. Complete independent review when available.
+- In a fresh target-agent session verify both installed skill names and explicit/implicit/negative activation, standing instructions under host budget, required P0/P1/P2 reading order and stage reads (including safety before side effects, no unrelated domain, catalog-only/public-source distinction), scope switches, growth review and correct domain routing, issue-linked memory capture/closeout and ignored/untracked private workspace using synthetic fixtures. Complete independent review when available.
 - Record observed evidence in #41 and remove this file/index row only after remaining acceptance. Operational search belongs to #36.
 
 History: [previous acceptance record](https://github.com/TheBaiter/radar-laboral/blob/c9553710e7450ff942836dc82fb6759ff808152f/Agent/development/error-memory/pending/issue-41-dev-01.md).

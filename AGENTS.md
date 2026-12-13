@@ -1,6 +1,8 @@
 # AGENTS.md - Radar Laboral
 
-## Permanent product mission (2026-12-12)
+P0 = non-negotiable safety, scope and permission gates. P1 = mandatory startup and memory. P2 = mandatory rules when the relevant task/stage applies. Priority is read order and risk, not optional compliance. Higher-priority instructions and explicit user scope still govern.
+
+## P0 - Product mission and scope
 
 Radar Laboral is a passive, private, local, CLI-first toolkit for external agents. It is not an agent, job-search engine, or provider integration platform.
 
@@ -13,13 +15,9 @@ Radar Laboral is a passive, private, local, CLI-first toolkit for external agent
 
 This is the canonical product scope. README.md and Agent/README.md summarize it; the details in Agent/ are subordinate. Record recurrence of internal collection or automatic persistence in Agent/development/error-memory/pending/ and add a verified regression guard when implementation changes.
 
-## External agent execution and catalog maintenance (standing rule)
+- No public deployment, marketing, analytics, billing, hosted-service assumptions, accounts, login/sign-up, password recovery, user sessions, role management or authentication UI. No CV storage, identity profiles, personal career profiles or AI reviewer; technical criteria contain only catalog filters and source/method choices. No periodic acquisition/polling, scheduled tasks or GitHub Actions-based collection. Apify is reference-only; no Actors or spending. Local catalog filtering and explicit verified metadata are allowed only within the existing compatibility contract.
 
-The operator skill owns the detailed solo/parallel search and maintenance contract. Before each new search run, ask once for individual vs external subagent execution unless explicitly selected for that run; use suitable lightweight workers where available and authorized. The lead owns intake, scope, source allocation, relevance and final receipts. The CLI owns deterministic local data handling: validation, dedupe, storage, dates, status, lookup, counting, filtering and explicit authorized maintenance. Do not make the agent manually manipulate catalog JSON or add internal agent orchestration to Radar.
-
-External workers can use the shared CLI only within their assigned scope and existing permissions. Use distinct ignored staging files. Same-version local Windows writers passed TC-CLI-PARALLEL. Follow the operator skill's concurrency gate elsewhere. Use list/stats for tag and date queries. No worker deletion, automatic or unapproved purge. Age is not closure. The lead may use cleanup preview and cleanup apply only after explicit approval of the exact preview, local backup, and verified local runtime tests. Keep identity suppression and protect bookmarks, selections, statuses and ambiguous rows. Do not use old writers that drop the suppression metadata. Frontend access is not required to be loopback-only; do not impose a network restriction merely because the storage is local. Keep private files outside UI and preserve existing write safeguards.
-
-## Private local user workspace
+## P0 - Privacy and private data
 
 `usuario/` at the checkout root is a local, Git-ignored directory for the external agent, not part of the Radar runtime or shared Agent instructions. It is absent from a fresh clone and must not be committed, even as an empty placeholder. The agent may create it when an authorized personalized task needs it. One checkout and its local catalog belong to one user's working context; different people must use isolated checkouts/workspaces and catalogs. Never reuse another person's interview or search results.
 
@@ -31,13 +29,27 @@ External workers can use the shared CLI only within their assigned scope and exi
 
 The first Husky pre-commit gate is `npm run validate:privacy` (Node/Git only), followed by `npm run test:privacy`. The guard inspects all indexed paths and staged contents, rejects forced private files, recognized personal fields, selected credential assignments and private run metadata in Agent/data/, and fails closed if Git inspection fails. Do not disable hooks, use HUSKY=0 or --no-verify, or force-add personal files. No private values are printed. Content detection is heuristic, not a complete DLP system: review staged diffs for free-form personal details and renamed binary documents. Local hooks do not run on direct GitHub API/web commits or retroactively purge history. Remote writers must enforce the same privacy policy independently.
 
-## Mandatory context selection - read before acting
+Never commit .env.local, secrets, API/service-role keys or credentials.
+
+## P0 - Git, authorization and verification gates
+
+Work directly on main only; no secondary branches, PRs or force pushes. GitHub Actions is not normal testing policy; only explicit user authorization permits a bounded synthetic QA run on main, never collection or a substitute for local checks. Husky is required; never bypass hooks without explicit user authorization and a recorded reason. Privacy gates first. Read `Agent/development/env-scripts-quality.md` before engineering changes and verification. Preserve 100% configured coverage, test new behavior, and record actual evidence and unrun checks. Ordinary operational work does not require unrelated engineering tests; tracked changes still require existing hooks.
+
+### Destructive-action gate
+
+No worker deletion, automatic or unapproved purge. Age is not closure. The lead may use cleanup preview and cleanup apply only after explicit approval of the exact preview, local backup, and verified local runtime tests. Keep identity suppression and protect bookmarks, selections, statuses and ambiguous rows. Do not use old writers that drop the suppression metadata.
+
+### Ownership and scope check
+
+Before any implementation or issue, name the owner, purpose and out-of-scope check. Radar must not acquire, enrich, rank or interpret external offers; a dedicated tool prepares versioned batches. No CV/application/email/Drive integration, personal scoring, remote persistence, agent-to-localhost bridge, paid Actors, or autonomous tracking. Explicit selections/statuses remain compatibility-only. Work stays in #41/#36/#37; historical issues cannot authorize scope. Read the full responsibility table and preflight/closeout contract in `Agent/development/security-and-agent-roles.md` before implementation, or consult that specific cross-domain contract when an operational scope decision requires it. No destructive migration or user-data loss. Before closeout check affected diff, routes, JSON schema, UI text and tests for scope drift; legacy evaluation/application fields remain inert compatibility only. Do not claim a listing is a submitted application.
+
+## P1 - Required startup and domain routing
 
 For any job-search, interview, catalog read/write or public source operation, read `.agents/skills/job-search-operator/SKILL.md` as the operator manual after the shared entry files. Its commands, schema and routing are authoritative for routine use. Do not read application source or package internals merely to run the CLI; consult `help` and `schema`. For development, use the existing foundation skill and `Agent/development/INDEX.md`; consult the operator skill only when changing its contract. No recursive project scan.
 
 Choose the domain from the user's requested action, not from the agent's name or the fact that a repository is open. Do not recursively read Agent/ or both domain trees.
 
-Always read these four complete shared entry files, in order: root README.md, AGENTS.md, Agent/README.md, Agent/INDEX.md. Then use this exclusive routing table:
+Read these four complete shared entry files before acting: AGENTS.md first, then root README.md, Agent/README.md and Agent/INDEX.md. Then use this exclusive routing table:
 
 | Requested task | Mandatory domain | Do not load for this task |
 | --- | --- | --- |
@@ -52,107 +64,39 @@ The active domain's error index is `error-memory/errors/INDEX.md`; its pending i
 
 Use Agent/data/ only for relevant public source knowledge; Agent/tools/ contains existing scripts and compatibility routing, not a second instruction tree. Agent/core/ and Agent/error-memory/ are legacy pointers, not a third context. The .agents/skills/ directory contains host-discoverable skills, not user interview or project error history. Load only the skills applicable to the action. Do not create a competing CODEX.md or AGENT.md; AGENTS.md is the canonical entry.
 
-## Read first - non-optional operating rules
-
 These are mandatory instructions, not suggestions. Apply every rule relevant to the task, including routed documents and delegated work. A rule that is not applicable must not become an unnecessary step. Never silently skip a required step because a tool is inconvenient, because results were found, or because time/context is limited. Respect higher-priority instructions, explicit user scope, permissions, privacy and source access restrictions. If a required step is genuinely blocked, state the exact blocker, preserve all permitted work already completed, continue with safe independent steps, and mark the affected outcome PARTIAL or BLOCKED. Do not claim compliance without evidence.
 
-For every live search or revalidation, follow the mandatory ordered search procedure in `Agent/job-search/source-discovery-rules.md` and the operator skill before discovery. Historical reads are distinct. Save/read back explicitly selected offers unless the user opts out; do not claim completion without evidence.
+## P1 - Skill and memory obligations
 
-## Agent Context Foundation - standing bridge
+Use the installed `agent-context-foundation` skill for engineering, review, testing, agent-documentation maintenance, delegated, resumed and handoff work, even when not named. For operations use `job-search-operator` and the shared standing rules. Both live only in root .agents/skills/; use the repository-installed current version. Do not change other repositories, global instructions, ignore rules or hook trust without authorization. Keep disposable artifacts in the existing ignored project workspace and remove them at closeout. Foundation source: TheBaiter/agent-context-foundation; if missing or stale, reinstall when authorized before affected work or disclose the blocker. If a required skill cannot load, follow the standing baseline, stop affected actions that need missing guidance, and never claim activation.
 
-For every task, apply the shared entry and domain selection above. For repository engineering, review, testing, documentation maintenance, delegation, resumed work or handoff, also apply this foundation bridge:
+Classify first: planned implementation stays only in its owning issue. Record meaningful agent mistakes, user corrections and concrete missing required verification in the active domain's pending/ folder; reuse matching files and group related checks without losing criteria, with a verified real issue URL and one index row per file; reconcile current and relevant inherited entries against the permanent product mission before closeout, following `Agent/README.md` (Instruction and memory lifecycle). Verify the actual change; remove resolved/superseded notes with evidence, and retain genuine blockers only. Explicit memory audits may reconcile both domain queues separately. Re-read affected instructions before closeout.
 
-1. Read the complete root `README.md` and this `AGENTS.md`, then the complete `Agent/README.md` and `Agent/INDEX.md`. Read all applicable routed documents in full before the relevant stage or side effect; re-route if scope changes. Missing mandatory guidance blocks the affected action; do not substitute a previous chat summary.
-2. Select `Agent/development/INDEX.md` for engineering or `Agent/job-search/INDEX.md` for job-search operations. Read that domain's error index and pending/INDEX.md; open only matching details. Do not load or write the other domain's memory unless the actual task switches. Cross-reference distinct failures instead of duplicating them.
-3. Use the installed `agent-context-foundation` skill at `.agents/skills/agent-context-foundation/SKILL.md`, even when the user does not name it. The sole installed package is the root .agents/skills copy.
-4. Route detailed context through `Agent/`; do not create a competing project instruction tree.
-5. Classify first: planned implementation stays only in its owning issue. Record meaningful agent mistakes, user corrections and concrete missing required verification in the active domain's pending/ folder; reuse matching files and group related checks without losing criteria, with a verified real issue URL and one index row per file; reconcile current and relevant inherited entries against the permanent product mission before closeout, following `Agent/README.md` (Instruction and memory lifecycle). Verify the actual change; remove resolved/superseded notes with evidence, and retain genuine blockers only. Explicit memory audits may reconcile both domain queues separately. Re-read affected instructions before closeout.
+Keep agent docs English and ASCII-only, short and task-routed; update only the owner whose meaning changed. Apply Foundation's bounded growth review: reuse owners, replace duplicates, compare affected default-read bytes and file count, justify necessary growth and review the host budget. Never drop mandatory rules for size. No raw logs or secrets.
 
-This bridge is mandatory for this repository. If the skill cannot be loaded, follow this bridge as the minimum baseline and report the limitation; do not claim the skill was loaded.
+## P2 - Stage-required operation and engineering rules
 
-## Responsibility gate
+The operator skill owns the detailed solo/parallel search and maintenance contract. Before each new search run, ask once for individual vs external subagent execution unless explicitly selected for that run; use suitable lightweight workers where available and authorized. The lead owns intake, scope, source allocation, relevance and final receipts. The CLI owns deterministic local data handling: validation, dedupe, storage, dates, status, lookup, counting, filtering and explicit authorized maintenance. Do not make the agent manually manipulate catalog JSON or add internal agent orchestration to Radar.
 
-Before any implementation or issue, name the owner, purpose and out-of-scope check. Radar must not acquire, enrich, rank or interpret external offers; a dedicated tool prepares versioned batches. No CV/application/email/Drive integration, personal scoring, remote persistence, agent-to-localhost bridge, paid Actors, or autonomous tracking. Explicit selections/statuses remain compatibility-only. Work stays in #41/#36/#37; historical issues cannot authorize scope. Read the full responsibility table and preflight/closeout contract in `Agent/development/security-and-agent-roles.md` before implementation, or consult that specific cross-domain contract when an operational scope decision requires it. No destructive migration or user-data loss. Before closeout check affected diff, routes, JSON schema, UI text and tests for scope drift; legacy evaluation/application fields remain inert compatibility only. Do not claim a listing is a submitted application.
+External workers can use the shared CLI only within their assigned scope and existing permissions. Use distinct ignored staging files. Same-version local Windows writers passed TC-CLI-PARALLEL. Follow the operator skill's concurrency gate elsewhere. Use list/stats for tag and date queries. Frontend access is not required to be loopback-only; do not impose a network restriction merely because the storage is local. Keep private files outside UI and preserve existing write safeguards.
 
-## Mandatory personalized search intake (2026-12-01)
+### Search and catalog
+- Before a fresh search/revalidation read the operator skill, interview guide, source-discovery rules, coverage, tools, import boundary and local workflow as routed by Agent/job-search/INDEX.md. Recover ready criteria first; do not repeat unchanged questions. Persist/read back new or changed criteria; no invented preferences or material scope conflicts. A search request authorizes in-scope selected-offer import unless the user opts out; do not wait for redundant permission. No external applications, paid access or new integrations.
+- Before discovery read the source index and selected pages or bounded CLI results; for nearby/local employers also follow the local-employer route. Respect source access limits and preserve verified public knowledge. Read the local workflow for catalog maintenance, including demo/retention rules; no direct JSON edits. Do not read private interviews for catalog-only or public-source tasks. Do not perform fresh offer discovery for a catalog-only read; public-source research uses permitted source verification without personal criteria.
+- Follow the ordered search procedure and agent-tool boundary through capture, explicit selection, versioned batch, import, actual read-back and app view. Chat receipt by default; list offers or PDF only on request. Never infer shared host access or claim a prepared file was persisted.
+- Empty or read-error catalog must remain honest; demo is explicit and labeled, never evidence of real offers. Preserve provenance, IDs, dates, metadata, archive, bookmarks and suppression. Never automatically contact employers, submit applications or send messages.
 
-Before a personalized job search, the external ChatGPT/Codex operator MUST read `Agent/job-search/search-profile-questionnaire.md` and reuse accessible confirmed criteria first. A short explicit search request confirms unchanged ready criteria; do not repeat the interview or regenerate its file. Resolve only material gaps and contradictions with the targeted adaptive interview and authorized question-design helper when supported. Always persist and read back the private interview Markdown after a new or materially updated interview (or when sufficient confirmed criteria exist but the file is missing). Recover its authorized location first on later sessions. Do not repeat unchanged ready interviews. Keep incomplete drafts distinct. Do not invent preferences or proceed with unresolved material scope conflicts. This is an external-agent procedure only; Radar runtime, catalog and Git never store private interview data.
+### Engineering
+- Before design, implementation, diagnosis or review, read the applicable owners in Agent/development/INDEX.md. Use required task-specific skills in architecture-and-intent.md before the relevant action; missing skills mean PARTIAL/BLOCKED. Read Agent/ui-plan.md for UI, UX, accessibility, responsive, copy or visual QA. Keep existing Tooltip, toast and structured logging contracts, no redundant abstractions, AI slop or regressions. Subagents use existing permissions.
+- Keep Next.js App Router, strict TypeScript, React and Tailwind. Apply the generated Next.js instruction below. Use apply_patch where available; small traceable changes. For import contract changes consult the specific job-search owner without loading its memory.
 
-## Delivery and operational scope
-
-Before a fresh search, follow the operator skill and `Agent/job-search/agent-tool-boundary.md` (including its mandatory delivery/search-run gate). The default result is the verified app view with a concise chat receipt; list offers or generate PDF only on explicit request. Never infer shared host access. No new acquisition, scheduler or application workflow.
-
-## First-read contract
-
-- Read this file and `Agent/README.md` before any important task.
-- Treat this file as the canonical repository contract.
-- Use `Agent/INDEX.md` to route task-specific context; do not bulk-load `Agent/`.
-- Read `Agent/ui-plan.md` for UI, UX, accessibility, responsive, copy, or visual QA work.
-- Read `Agent/job-search/local-agent-workflow.md` only for a job-search workflow or when changing the specific local catalog hand-off/retention contract; do not load search context for unrelated engineering.
-- Read the active domain's error index first when known errors or command failures are relevant.
-- For a local-employer or nearby job search, consult `Agent/data/sources/INDEX.md` and `radar sources --kind employer` with relevant locality tags before discovery; update only when reusable public source knowledge changes. Do not load it for unrelated searches or engineering.
-- Before every live job search or source expansion, read `Agent/job-search/source-discovery-rules.md` and `Agent/data/sources/INDEX.md`; choose relevant pages or use the bounded `radar sources` CLI. Do not load complete registry JSON or implementation code for routine search. Canonical JSON and legacy ATS data remain unchanged; edit their owning records only for verified public knowledge, regenerate views with `npm run sources:index`, and check with `npm run sources:index -- --check`. Preserve access statuses.
-- Record only reusable errors at the end of meaningful work. Store root cause and fix, never raw logs or secrets.
-
-## Agent context foundation
-
-- The repository uses `$agent-context-foundation`, maintained by TheBaiter.
-- The canonical install source is `TheBaiter/agent-context-foundation`.
-- The repo-discoverable skill is `.agents/skills/agent-context-foundation/SKILL.md`; read it for repository maintenance and agent-context tasks.
-- If the repo-discoverable copy is missing or stale, reinstall it from `TheBaiter/agent-context-foundation` before continuing and report the limitation if installation is blocked. Do not install redundant copies.
-- Keep agent docs short, task-routed, English, and ASCII-only. Before editing instructions, apply Foundation's bounded growth review: reuse the owner, replace duplicates, compare affected default-read bytes and file count, justify necessary growth and safely review the host budget. Never drop mandatory rules for size.
-
-## Required skills
-
-Use Foundation for engineering, the operator skill for job-search operations, and the task-specific skills named in `Agent/development/architecture-and-intent.md` before relevant engineering actions. Required skills are not optional; if unavailable, report PARTIAL/BLOCKED and do not reconstruct their instructions. Subagents use existing session permissions and return concrete evidence.
-
-## Project rules
-
-- Keep Next.js App Router, strict TypeScript, React, and Tailwind.
-- This project uses Next.js 16. Read the relevant guide in `node_modules/next/dist/docs/` before changing Next.js behavior.
-- This is a private local tool, not a public production service. Do not add public deployment, marketing, analytics, billing, or hosted-service assumptions.
-- Do not add accounts, login, sign-up, password recovery, user sessions, role management, authentication UI, CV storage, or identity/personal career profiles. Technical search criteria are allowed when they contain only catalog filters and source/method choices.
-- Apify is reference-only. Never execute Actors or consume credits through Radar. Keep all credentials out of Git.
-- Never commit `.env.local`, secrets, private resumes, personal data, API keys, service-role keys, or credentials.
-- An explicit job-search request is the demand to execute the full authorized search, delegated ingestion and local persistence workflow, unless the user explicitly excludes saving. The agent must not wait for a redundant request to store the results. Radar Laboral imports the resulting batch, validates storage integrity, deduplicates, stores, and shows offers; it does not embed an external collector, a UI search trigger, an AI reviewer, CV workflow, application flow, cron, periodic polling, scheduled tasks, or GitHub Actions-based acquisition.
-- Validate the delegated batch with Zod and deduplicate it before persistence. Field mapping, formatting, enrichment, and semantic normalization belong to the delegated tool.
-- The delegated ingestion tool must isolate provider failures and respect rate limits and 429 responses; Radar records only bounded diagnostics from its imported batch.
-- Use `apply_patch` for source and documentation edits. Keep changes small and traceable.
-
-## Engineering design
-
-Before designing or editing, read the applicable architecture and UI contracts. Reuse existing owners; no redundant abstractions, AI slop or regression. Preserve the established Tooltip, toast and structured logging contracts.
-
-## Review gate
+### Review
 
 One or two read-only reviewers are required for code, behavior, architecture, data-flow and UI development; missing reviewer evidence is PARTIAL. Follow the review procedure in `Agent/development/architecture-and-intent.md`.
 
-## Git and test gate
-
-Work directly on main only; no secondary branches, PRs or force pushes. GitHub Actions is not normal testing policy; only explicit user authorization permits a bounded synthetic QA run on main, never collection or a substitute for local checks. Husky is required; never bypass hooks without explicit user authorization and a recorded reason. Privacy gates first. Read `Agent/development/env-scripts-quality.md` before engineering changes and verification. Preserve 100% configured coverage, test new behavior, and record actual evidence and unrun checks. Ordinary operational work does not require unrelated engineering tests; tracked changes still require existing hooks.
-
-## Demo and data contract
-
-- The local file catalog is the default; `RADAR_DATA_MODE=demo` explicitly forces the labeled demo snapshot.
-- The canonical demo snapshot is `data/demo/jobs.json`.
-- Use `npm run demo:validate` to validate the snapshot.
-- Collection and scraping commands were retired. POST /api/collections/run returns 410.
-- Use the canonical offline `npm run --silent radar -- save FILE` and `refresh FILE` for agent-selected batches. `validate`, `list`, `get`, `stats` and `close` are documented in the operator skill. The client rejects existing canonical URLs on save; refresh requires a newer observation and preserves known facts and identity. Keep original URL, first observation, actual first-save date, verification date and known expiry separate; do not re-date old records. Local active views exclude closed, expired and needs-review (30 days without new verification); retain archive and bookmarks. Full local validation remains required under #41.
-- Use `npm run demo:ingest -- path/to/batch.json` only for demo-only import; it does not claim database persistence.
-- Do not claim that real offers are stored unless the local catalog file was actually written and read back successfully.
-- Keep data provenance visible in the UI and in runtime validation.
-- Radar runtime does not implement `Revisa postulaciones para mi`, CV reading, personal scoring, Gmail/Drive access, application sending, or a bridge to ChatGPT. A request to find available job offers is handled by the external specialized agent under the mandatory fresh-search operation; do not reject or redirect this request merely because Radar does not search. Explicit selections and externally reported statuses remain compatibility-only.
-- Never submit an application, contact an employer, or send an external message automatically. `saved`, `selected`, and `sent` remain distinct compatibility fields only; external application procedures are retired from active Radar documentation and belong outside this project.
-
-
-## Verification
+### Verification
 
 Run required tests by change type and record evidence in `test_case.md`; review actual diff and use `Agent/review-template.md`. No false PASS. Desktop QA is mandatory for visible changes at 1366x768; mobile remains blocked unless explicitly reopened. Read `Agent/development/env-scripts-quality.md` for exact gates before verification. The generated Next.js block below remains mandatory; detailed instructions are stage-required, not optional.
-
-
-## Honest status
-
-The interface starts empty without `data/local/catalog.json`. Demo requires explicit opt-in. Read failures must remain visible. Local persistence is active only after the file is written and read back successfully. Remote SQL storage and scheduled collection are retired, not optional product features. The demo snapshot is not a set of real offers. There is no public production deployment or account system in scope.
 
 <!-- BEGIN:nextjs-agent-rules -->
 

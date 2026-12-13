@@ -6,16 +6,16 @@ For search operations, intake, public source knowledge and catalog reads only. M
 
 Always read the complete [Radar operator skill](../../.agents/skills/job-search-operator/SKILL.md) for this domain. It owns command usage and JSON format; routine CLI operation does not require code reading.
 
-| Operation | Read next (relative to this folder) |
+| Operation / required stage | Required documents (relative to this folder) |
 | --- | --- |
-| Fresh personalized search or revalidation | search-profile-questionnaire.md (reuse ready private Markdown), source-discovery-rules.md, external-job-search-coverage.md, tools.md, agent-tool-boundary.md, local-agent-workflow.md, ../data/sources/INDEX.md and only selected pages or CLI results |
-| Interview/preferences only | search-profile-questionnaire.md and authorized previous private interview/CV; no discovery or import required |
-| Public source research/update only | source-discovery-rules.md, source index and relevant canonical records only; no interview required |
+| Before discovery, capture and import: fresh personalized search or revalidation | search-profile-questionnaire.md (reuse ready private Markdown), source-discovery-rules.md, external-job-search-coverage.md, tools.md, agent-tool-boundary.md, local-agent-workflow.md, ../data/sources/INDEX.md and only selected pages or CLI results |
+| Before questioning or private writes: interview/preferences only | search-profile-questionnaire.md and authorized previous private interview/CV; no discovery or import required |
+| Before public source research/update only | source-discovery-rules.md, source index and relevant canonical records only; no interview required |
 | Nearby/local-employer research | local-employer-discovery.md and bounded employer results or employer pages from ../data/sources/INDEX.md in addition to the applicable operation |
 | Parallel search | Operator skill execution modes and concurrency gate, same search instructions for assigned scopes; no engineering history |
-| Catalog maintenance | Operator skill maintenance contract and tools.md; use only implemented commands, no direct deletion |
+| Before catalog maintenance | Operator skill maintenance contract, local-agent-workflow.md and tools.md; use only implemented commands, no direct deletion |
 | Catalog read/filter only | tools.md and applicable local-agent-workflow.md/agent-tool-boundary.md; no live discovery or interview |
-| Save/refresh/close selected offers | Operator skill, tools.md and agent-tool-boundary.md; use CLI help/schema, no source scan |
+| Before save/refresh/close selected offers | Operator skill, tools.md, local-agent-workflow.md and agent-tool-boundary.md; use CLI help/schema, no source scan |
 
 Do not repeat a completed ready interview. Former external application procedures are historical and outside Radar. A file not required by the current operation is not mandatory merely because it is listed below.
 

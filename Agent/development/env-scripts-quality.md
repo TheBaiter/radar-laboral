@@ -71,3 +71,9 @@ npm run demo:validate
 ```
 
 When UI is changed, run the local server, smoke the relevant interaction, and perform visual QA at the supported desktop viewport `1366x768`. Do not add or validate mobile/responsive behavior unless the user explicitly reopens that scope. Check desktop overlap, clipping, stale images, hidden text, console errors, and false data claims.
+
+## Demo-specific verification
+
+- The canonical demo snapshot is `data/demo/jobs.json`.
+- Use `npm run demo:validate` to validate the snapshot.
+- Use `npm run demo:ingest -- path/to/batch.json` only for demo-only import; it does not claim database persistence.

@@ -7,7 +7,7 @@ Route broad orientation for changes to Radar Laboral structure, data flow, or pr
 ## When to read
 
 - changing source-of-truth files or product scope;
-- changing the relationship between collection, Supabase, and the UI;
+- changing the relationship between explicit offline import, local JSON persistence, and the UI;
 - starting a task that does not fit a narrower document.
 
 ## Product and stack
@@ -50,7 +50,7 @@ Keep data provenance and demo origin visible. Do not describe a demo snapshot as
 
 ## Local-only retirement (2026-12-12)
 
-The user confirmed JSON-only storage. Provider runners, Apify/Supabase SDKs, remote verification scripts and SQL migrations were removed from the tracked source. Existing local catalog schema and metadata are retained. The former collection endpoint remains a side-effect-free 410. Public registries and ATS references are unchanged. No remote or private data operation was performed. [Previous architecture](https://github.com/TheBaiter/radar-laboral/blob/eb71e988798a6f62f6f819a517c196cdcaa1d972/Agent/development/project-overview.md) is historical evidence only. Final dependency installation, tests and real-host QA remain under #41.
+The user confirmed JSON-only storage. Provider runners, Apify/Supabase SDKs, remote verification scripts and SQL migrations were removed from the tracked source. Existing local catalog schema and metadata are retained. The former collection endpoint remains a side-effect-free 410. Public registries and ATS references are unchanged. No remote or private data operation was performed. [Previous architecture](https://github.com/TheBaiter/radar-laboral/blob/eb71e988798a6f62f6f819a517c196cdcaa1d972/Agent/development/project-overview.md) is historical evidence only. Synthetic dependency installation, tests and desktop QA passed in run 49044992225; actual local and fresh-agent acceptance remain under #41. See test_case.md.
 
 ## Open issue routing (2026-12-12, 3 open issues)
 
@@ -60,7 +60,7 @@ The user confirmed JSON-only storage. Provider runners, Apify/Supabase SDKs, rem
 
 Closed as obsolete or outside scope: #16, #20, #22, #24, #25, #26, #29, #38, #40. Consolidated: #21, #27, #35, #39. Completed scope reconciliation: #17. Historical issue text remains available; no issue deletion. The current mission in AGENTS.md supersedes old plans.
 
-Client runtime checks remain pending on the final local-only revision; earlier test evidence is historical.
+Actual local runtime and fresh-agent checks remain pending; the passing synthetic CI is evidence for its tested revision, not later host behavior.
 
 ## Current architecture
 

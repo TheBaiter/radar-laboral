@@ -56,3 +56,18 @@ Keep source URL, provider identity, timestamps, and normalized offer fields. Do 
 ## When not to read
 
 Purely presentational changes unrelated to collection or product scope may use the UI-specific routed documents instead.
+
+## Catalog operation and truthfulness contract
+
+- The local file catalog is the default; `RADAR_DATA_MODE=demo` explicitly forces the labeled demo snapshot.
+- Collection and scraping commands were retired. POST /api/collections/run returns 410.
+- Use the canonical offline `npm run --silent radar -- save FILE` and `refresh FILE` for agent-selected batches. `validate`, `list`, `get`, `stats` and `close` are documented in the operator skill. The client rejects existing canonical URLs on save; refresh requires a newer observation and preserves known facts and identity. Keep original URL, first observation, actual first-save date, verification date and known expiry separate; do not re-date old records. Local active views exclude closed, expired and needs-review (30 days without new verification); retain archive and bookmarks. Full local validation remains required under #41.
+- Do not claim that real offers are stored unless the local catalog file was actually written and read back successfully.
+- Keep data provenance visible in the UI and in runtime validation.
+- Radar runtime does not implement `Revisa postulaciones para mi`, CV reading, personal scoring, Gmail/Drive access, application sending, or a bridge to ChatGPT. A request to find available job offers is handled by the external specialized agent under the mandatory fresh-search operation; do not reject or redirect this request merely because Radar does not search. Explicit selections and externally reported statuses remain compatibility-only.
+- Never submit an application, contact an employer, or send an external message automatically. `saved`, `selected`, and `sent` remain distinct compatibility fields only; external application procedures are retired from active Radar documentation and belong outside this project.
+
+## Delegated processing safeguards
+
+- Validate the delegated batch with Zod and deduplicate it before persistence. Field mapping, formatting, enrichment, and semantic normalization belong to the delegated tool.
+- The delegated ingestion tool must isolate provider failures and respect rate limits and 429 responses; Radar records only bounded diagnostics from its imported batch.

@@ -243,3 +243,7 @@ On reuse, check schema/version, status, completeness, changed priorities and dat
 
 - Owner: external ChatGPT/Codex operator; documentation only. Reuse the existing bank and root routing; no application or catalog behavior changes.
 - Review: lead static review only; independent subagent and local execution unavailable. Status PARTIAL. Fresh-host verification must cover consent/decline, helper unavailable, different occupational branches, no repeated known questions, custom ID reuse, and complete private file delivery. Do not claim an executed interview from these examples.
+
+## Standing intake requirement (before personalized discovery)
+
+Before a personalized job search, the external ChatGPT/Codex operator MUST read `Agent/job-search/search-profile-questionnaire.md` and reuse accessible confirmed criteria first. A short explicit search request confirms unchanged ready criteria; do not repeat the interview or regenerate its file. Resolve only material gaps and contradictions with the targeted adaptive interview and authorized question-design helper when supported. Always persist and read back the private interview Markdown after a new or materially updated interview (or when sufficient confirmed criteria exist but the file is missing). Recover its authorized location first on later sessions. Do not repeat unchanged ready interviews. Keep incomplete drafts distinct. Do not invent preferences or proceed with unresolved material scope conflicts. This is an external-agent procedure only; Radar runtime, catalog and Git never store private interview data.
