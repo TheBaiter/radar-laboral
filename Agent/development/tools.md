@@ -18,8 +18,6 @@ For encoding repairs, bulk mechanical edits, repeated formatting, or fragile tra
 - `npm run test:coverage` runs the Vitest coverage gate used by pre-push.
 - `npm run prepare` regenerates Husky's local hook runner after dependency setup.
 - `git check-ignore -v --no-index path` verifies an ignore rule without creating a file.
-- `pwsh -NoProfile -File Agent/tools/external-operator-simulation.ps1 -Scenario all` runs the synthetic #28-#31 operator procedure gate. It is in-memory, emits versioned JSON, and performs no network, catalog, mailbox, CV, or send operation.
-- `npm run external-operator:simulate` runs the same all-scenario gate through the repository script contract.
 
 ## Structured logging
 

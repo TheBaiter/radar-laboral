@@ -45,6 +45,7 @@ File: `documentation-errors.md`
 
 - DOC003 covers stale CLI examples, staging hints and zero-write checks.
 - DOC004 covers duplicate issue backlog and fragmented pending acceptance.
+- DOC005 covers retired architecture and stale active instructions after scope changes.
 
 Read when:
 
@@ -162,40 +163,6 @@ Priority: Medium for mandatory review workflows.
 
 Scope notes: Engineering agent orchestration and honest review status. For search workflow or delivery, use the job-search index.
 
-## External provider API errors
+## Retired architecture evidence
 
-File: `api-errors.md`
-
-Read when:
-
-- a live connector returns HTTP success but payload validation or normalization drops records;
-- provider schemas, timestamps, nested relations, attribution, or rate-limit behavior change.
-
-Do not read when:
-
-- the failure is only a local query, persistence, or UI problem.
-
-Keywords: provider API, connector, payload, schema, JSON, normalization, attribution
-
-Priority: High for live collection changes.
-
-Scope notes: Reusable public-provider contract drift and safe adapter handling.
-
-## Supabase persistence and database errors
-
-File: `supabase-errors.md`
-
-Read when:
-
-- a Supabase migration, PostgreSQL constraint, persistence, deduplication, provenance, or concurrent manual write fails;
-- `verify:supabase` reports a database error or a read/write mismatch.
-
-Do not read when:
-
-- the issue is only a public provider payload or HTTP contract failure.
-
-Keywords: Supabase, PostgreSQL, persistence, deduplication, unique violation, concurrency, job_sources
-
-Priority: High for database persistence and end-to-end validation.
-
-Scope notes: Local Supabase schema, service-role persistence, idempotency, and database verification.
+The previous provider API and SQL-specific cases are historical, not active development instructions. Retain reusable principles (verify actual response counts, do not invent dates, check concurrency and idempotency) under current local contracts. [Prior provider cases](https://github.com/TheBaiter/radar-laboral/blob/eb71e988798a6f62f6f819a517c196cdcaa1d972/Agent/development/error-memory/errors/api-errors.md); [prior SQL cases](https://github.com/TheBaiter/radar-laboral/blob/eb71e988798a6f62f6f819a517c196cdcaa1d972/Agent/development/error-memory/errors/supabase-errors.md).

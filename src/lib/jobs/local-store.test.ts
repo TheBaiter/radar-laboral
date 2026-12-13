@@ -2,8 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { rm } from "node:fs/promises";
 import { resolve } from "node:path";
 import { fixtureJobs } from "./fixtures";
-import { listSavedJobIds, persistJobs, readLocalCatalog, recordSourceRuns, writeSavedJob } from "./local-store";
-import { parseSearchCriteria } from "./search-contract";
+import { listSavedJobIds, persistJobs, readLocalCatalog, writeSavedJob } from "./local-store";
 
 const testFile = resolve(process.cwd(), "data", "local", "local-store.test.json");
 
@@ -31,32 +30,14 @@ describe("local catalog store", () => {
     expect(state?.sourceLinks).toHaveLength(2);
   });
 
-  it("TC-212 records technical runs and local saved markers without provider payloads", async () => {
-    const job = { ...fixtureJobs[0], id: "remotive:one", externalId: "one", source: "remotive" };
+  it("TC-212 preserves local saved markers", async () => {
+    const job = fixtureJobs[0];
     await persistJobs([job]);
-    await writeSavedJob(job.id, true);
-    const diagnostics = Object.assign({
-      state: "ready" as const,
-      skippedSources: [],
-      unavailableMethods: [],
-      unsupportedFilters: [],
-    }, { result: { jobs: [job] }, connectors: ["secret-provider-payload"] });
-    const recorded = await recordSourceRuns([{
-      id: "remotive", sourceId: "remotive", transport: "api", provider: "native",
-      label: "Remotive", endpoint: "https://example.com",
-    }], {
-      jobs: [job], received: 1, valid: 1, invalid: 0, duplicates: 0, failures: [],
-      connectorStats: [{ connectorId: "remotive", received: 1, valid: 1, invalid: 0 }],
-    }, "2026-11-20T00:00:00.000Z", parseSearchCriteria({ version: 1 }), diagnostics);
-
-    expect(recorded).toBe(1);
+    expect(await writeSavedJob(job.id, true)).toBe(true);
     expect(await listSavedJobIds()).toEqual([job.id]);
-    const run = (await readLocalCatalog())?.sourceRuns[0];
-    expect(run).toMatchObject({ source: "remotive", fetchedCount: 1, criteria: { diagnostics: { state: "ready" } } });
-    expect(run?.criteria).not.toHaveProperty("result");
-    expect(run?.criteria).not.toHaveProperty("connectors");
-    expect(run?.criteria.diagnostics).not.toHaveProperty("result");
-    expect(run?.criteria.diagnostics).not.toHaveProperty("connectors");
+    expect(await writeSavedJob(job.id, false)).toBe(true);
+    expect(await listSavedJobIds()).toEqual([]);
+    expect(await writeSavedJob("missing", true)).toBe(false);
   });
 
   it("preserves known publication and salary on a minimal legacy repeat", async () => {

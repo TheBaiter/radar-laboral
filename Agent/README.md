@@ -43,7 +43,7 @@ The first Husky pre-commit checks are validate:privacy and test:privacy. Every t
 
 ## Project snapshot
 
-Radar Laboral is a private local CLI-first toolkit and Next.js catalog for explicitly agent-selected job offers. Its knowledge documents describe sources, URLs and workflows. Its offline tools validate, deduplicate and store JSON; the UI displays it. No internal search, provider APIs, scrapers, AI runtime or remote service is part of the target. Legacy acquisition code still exists and is pending safe removal in #41; it must not be used.
+Radar Laboral is a private local CLI-first toolkit and Next.js catalog for explicitly agent-selected job offers. Its knowledge documents describe sources, URLs and workflows. Its offline tools validate, deduplicate and store JSON; the UI displays it. No internal search, provider APIs, scrapers, AI runtime or remote service is part of the target. Legacy acquisition and remote database code are retired; #41 tracks final local acceptance.
 
 ## Main routes
 
@@ -75,7 +75,7 @@ Development and job-search errors have separate canonical folders. Use the selec
 - After verification, promote reusable prevention to the relevant domain `error-memory/errors/<category>.md` case and keep a routing pointer in that domain's error index. Remove resolved files and matching index rows after preserving useful evidence; check file/index parity before delivery. Superseded product work is not pending: record the reason and historical anchor, without claiming a runtime fix. Planned implementation and ordinary backlog belong only in their existing issue (#41 client, #36 external search, #37 public sources), not in pending/. Keep only a concrete unresolved error or evidence gap. Merge related acceptance checks when they share one owner and execution context; retain distinct checklist items so none is silently marked verified. Keep genuine blocked verification pending with the exact blocker and owner. Put durable rules in `AGENTS.md` or the owning domain document.
 - Use `test_case.md` for evidence, commands, reviewer disposition, and remaining gaps; do not use it as a substitute for the canonical rule owner.
 
-## External operator procedures
+## External operator boundary
 
-For issues #28-#31, read `job-search/external-operator-boundary.md` after the selection/status contract. It contains the real CLI commands, capability separation between Codex-local and ChatGPT connectors, synthetic no-side-effect simulations, and recovery rules. It does not authorize CV, Gmail, Drive, sending, reply scanning, or a Radar runtime integration.
+Application workflows #28-#31 are historical and not active Radar instructions. Use the local catalog contract only; external actions require separate user authorization and tools. Never infer access to another host's local catalog.
 

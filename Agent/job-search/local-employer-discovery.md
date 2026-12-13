@@ -52,7 +52,7 @@ The following organizations are kept in `Agent/data/local-employer-catalog.json`
 - `municipalidad-capilla-del-monte`: official municipal domain discovered, but direct fetch timed out; do not scan until verified.
 - `municipalidad-villa-de-soto`: official municipal site reviewed with no structured vacancy observed.
 
-The 2026-11-30 expansion adds official employment or careers pages for organizations such as Coca-Cola Andina, Grupo Arcor, Stellantis, Renault, Bancor, Naranja X, Fudo, BYMA, Chevron Argentina, Atento, Kevingston, and Grupo Dass, plus other verified Cordoba and Buenos Aires employers. They are all memory-only (`runtime.scanEnabled=false`) in this pass. The catalog stores URLs and public verification notes, not CVs, applicant identity, credentials, or applications. Naranja X was retained with a public careers URL even though the bounded local probe returned HTTP 403; it must remain memory-only until a permitted delegated tool verifies access.
+The 2026-11-30 expansion adds official employment or careers pages for organizations such as Coca-Cola Andina, Grupo Arcor, Stellantis, Renault, Bancor, Naranja X, Fudo, BYMA, Chevron Argentina, Atento, Kevingston, and Grupo Dass, plus other verified Cordoba and Buenos Aires employers. They are all memory-only (`runtime.scanEnabled=false`) in this pass. The catalog stores URLs and public verification notes, not CVs, applicant identity, credentials, or applications. Historical runtime flags are preserved as knowledge metadata; there is no executable local-web connector. Naranja X was retained with a public careers URL even though the bounded local probe returned HTTP 403; it must remain memory-only until a permitted delegated tool verifies access.
 
 For freshness, `lastVerifiedAt` means the organization/site evidence was checked. `lastOfferObservedAt` and `offerFreshness` apply only when a public role was observed; they do not assert that a vacancy is still open.
 
@@ -66,7 +66,7 @@ A public directory expansion added official employment channels in Cordoba and B
 
 - Official pages were verified for a broad mix of food and beverage, automotive, manufacturing, finance, technology, energy, retail, logistics, security, professional services, telecommunications, and wholesale organizations.
 - The catalog was not treated as an offer feed. No delegated ingestion run occurred, so this pass claims zero new job offers and persisted zero new offers.
-- All 39 additions have `runtime.scanEnabled=false` and empty `runtime.scanUrls`; the executable local-web allowlist remains the original five verified Cruz del Eje sources.
+- All 39 additions have `runtime.scanEnabled=false` and empty `runtime.scanUrls`; the original five verified Cruz del Eje sources remain in the catalog as historical source knowledge, not an executable allowlist.
 - Direct bounded probes returned HTTP 200 for the accessible official pages. Naranja X returned HTTP 403 and was retained as a memory-only URL with that limitation recorded; it was not promoted to an executable source.
 - External job portals, aggregators, social profiles, and pages without an official-domain relationship were not promoted into this employer memory.
 

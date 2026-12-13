@@ -1,18 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { fileURLToPath } from "node:url";
 import {
   CatalogError, catalogErrorResponse, decodeSelectionCursor, encodeSelectionCursor,
-  externalStatusWriteSchema, mapCatalogError, selectionWriteSchema,
+  externalStatusWriteSchema, selectionWriteSchema,
 } from "./offer-contract";
 
 const jobId = "00000000-0000-4000-8000-000000000001";
 const key = "operator_20261119_0001";
-const selectionMigration = readFileSync(fileURLToPath(new URL("../../../supabase/migrations/0006_offer_selection_external_status.sql", import.meta.url)), "utf8");
-const statusConstraintsMigration = readFileSync(fileURLToPath(new URL("../../../supabase/migrations/0007_offer_external_status_defense_in_depth.sql", import.meta.url)), "utf8");
-const digestSearchPathMigration = readFileSync(fileURLToPath(new URL("../../../supabase/migrations/0008_offer_selection_digest_search_path.sql", import.meta.url)), "utf8");
-const secureSearchPathMigration = readFileSync(fileURLToPath(new URL("../../../supabase/migrations/0009_offer_selection_secure_search_path.sql", import.meta.url)), "utf8");
-const projectionConsistencyMigration = readFileSync(fileURLToPath(new URL("../../../supabase/migrations/0010_offer_external_status_projection_consistency.sql", import.meta.url)), "utf8");
 
 describe("offer selection/external evidence boundaries", () => {
   it("TC-190 validates explicit selection and rejects ambiguous versions/identities", () => {
@@ -56,39 +49,10 @@ describe("offer selection/external evidence boundaries", () => {
     expect(() => decodeSelectionCursor(Buffer.from(JSON.stringify({ ...input, state: "cleared" })).toString("base64url"))).toThrow("Cursor invalido");
   });
 
-  it("TC-194 maps DB conflict conditions into stable non-sensitive errors", () => {
-    expect(mapCatalogError({ message: "CONFLICT" }).code).toBe("CONFLICT");
-    expect(mapCatalogError({ code: "23505", message: "duplicate key value violates unique constraint" }).code).toBe("CONFLICT");
-    expect(mapCatalogError({ message: "OFFER_NOT_FOUND" }).code).toBe("OFFER_NOT_FOUND");
+  it("TC-194 returns stable non-sensitive catalog errors", () => {
+    expect(catalogErrorResponse(new CatalogError("CONFLICT", "private detail")).error.code).toBe("CONFLICT");
     expect(catalogErrorResponse(new CatalogError("PERSISTENCE_UNAVAILABLE", "secret"))).toEqual({
       version: 1, error: { code: "PERSISTENCE_UNAVAILABLE", message: "No hay persistencia de catalogo disponible" },
     });
-  });
-
-  it("TC-200 rejects a null selection state at the SQL input boundary", () => {
-    expect(selectionMigration).toContain("p_state is null or p_state not in ('selected','cleared')");
-  });
-
-  it("TC-201 keeps direct status-table writes within the evidence contract", () => {
-    expect(statusConstraintsMigration).toContain("external_event_evidence_ref_format");
-    expect(statusConstraintsMigration).toContain("external_status_reason_consistency");
-    expect(statusConstraintsMigration).toContain("external_status_gmail_channel");
-  });
-
-  it("TC-202 exposes pgcrypto to SECURITY DEFINER catalog RPCs", () => {
-    expect(digestSearchPathMigration).toContain("set search_path = public, extensions");
-  });
-
-  it("TC-203 restricts SECURITY DEFINER RPCs to trusted schemas", () => {
-    expect(secureSearchPathMigration).toContain("set search_path = pg_catalog, extensions");
-  });
-
-  it("TC-205 keeps direct external-status projections tied to their event", () => {
-    expect(projectionConsistencyMigration).toContain("external_event_job_id_id_key");
-    expect(projectionConsistencyMigration).toContain("external_status_event_same_job_fkey");
-    expect(projectionConsistencyMigration).toContain("external_event_gmail_channel_required");
-    expect(projectionConsistencyMigration).toContain("external_status_reply_channel");
-    expect(projectionConsistencyMigration).toContain("external_status_reason_required");
-    expect(projectionConsistencyMigration).toContain("EXTERNAL_STATUS_PROJECTION_MISMATCH");
   });
 });

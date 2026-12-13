@@ -41,6 +41,22 @@ describe("local offer repository", () => {
     expect(readStatus).toMatchObject({ origin: "local", statusVersion: 1, externalStatus: "manual_action_required" });
   });
 
+  it("uses local JSON even when obsolete remote settings remain", async () => {
+    vi.stubEnv("RADAR_DATA_MODE", "supabase");
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "https://example.invalid");
+    vi.stubEnv("SUPABASE_SERVICE_ROLE_KEY", "synthetic-placeholder");
+    const network = vi.fn(() => { throw new Error("unexpected network"); });
+    vi.stubGlobal("fetch", network);
+    try {
+      const receipt = await writeSelection({ jobId: job.id, selectionState: "selected", expectedVersion: 0, idempotencyKey: "local_only_selection" });
+      expect(receipt).toMatchObject({ origin: "local", selectionVersion: 1 });
+      expect(await listSelectedMarkers()).toEqual([expect.objectContaining({ jobId: job.id, selectionState: "selected" })]);
+      expect(network).not.toHaveBeenCalled();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
   it("TC-218 rejects stale local selection versions", async () => {
     await writeSelection({ jobId: job.id, selectionState: "selected", expectedVersion: 0, idempotencyKey: "local_selection_2" });
     await expect(writeSelection({ jobId: job.id, selectionState: "cleared", expectedVersion: 0, idempotencyKey: "local_selection_3" })).rejects.toMatchObject({ code: "CONFLICT" });

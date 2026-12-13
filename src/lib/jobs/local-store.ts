@@ -4,12 +4,9 @@ import { existsSync, readFileSync } from "node:fs";
 import { parseEnv } from "node:util";
 import { dirname, resolve } from "node:path";
 import { z } from "zod";
-import type { JobConnector } from "@/lib/connectors/contracts";
-import type { CollectionResult } from "./collection";
 import { canonicalizeUrl } from "./normalize";
 import { mergeKnownFacts } from "./catalog-lifecycle";
 import { matchesRemovedOffer } from "./removed-offers";
-import type { SearchCriteria } from "./search-contract";
 import { jobSchema, type Job } from "./types";
 
 const localStateSchema = z.object({
@@ -44,12 +41,6 @@ const localStateSchema = z.object({
 
 export type LocalCatalogState = z.infer<typeof localStateSchema>;
 export type LocalSourceRun = LocalCatalogState["sourceRuns"][number];
-export type SourceRunDiagnostics = {
-  state: "ready" | "partial" | "blocked";
-  skippedSources: Array<{ source: string; reason: string }>;
-  unavailableMethods: string[];
-  unsupportedFilters: string[];
-};
 export type SourcePersistenceStats = { inserted: number; updated: number };
 export type PersistenceSummary = {
   insertedOrUpdated: number;
@@ -203,37 +194,6 @@ export async function updateLocalCatalog(
   return operation;
 }
 
-function errorMessage(reason: unknown): string {
-  return (reason instanceof Error ? reason.message : String(reason)).slice(0, 500);
-}
-
-function diagnosticsReceipt(diagnostics: SourceRunDiagnostics): SourceRunDiagnostics {
-  return {
-    state: diagnostics.state,
-    skippedSources: diagnostics.skippedSources,
-    unavailableMethods: diagnostics.unavailableMethods,
-    unsupportedFilters: diagnostics.unsupportedFilters,
-  };
-}
-
-/** Adds technical source/method/provider diagnostics without storing provider payloads or private context. */
-export function buildLocalRunCriteria(
-  criteria: SearchCriteria,
-  connector: Pick<JobConnector, "id" | "sourceId" | "transport" | "provider">,
-  diagnostics?: SourceRunDiagnostics,
-): Record<string, unknown> {
-  return {
-    ...criteria,
-    execution: {
-      source: connector.id,
-      sourceFamily: connector.sourceId ?? connector.id,
-      method: connector.transport,
-      provider: connector.provider,
-    },
-    ...(diagnostics ? { diagnostics: diagnosticsReceipt(diagnostics) } : {}),
-  };
-}
-
 /** Persists normalized offers locally, deduplicating by source identity and canonical URL. */
 export async function persistJobs(jobs: Job[]): Promise<PersistenceSummary> {
   if (jobs.length === 0) return { insertedOrUpdated: 0, bySource: {} };
@@ -280,45 +240,6 @@ export async function persistJobs(jobs: Job[]): Promise<PersistenceSummary> {
   });
 
   return { insertedOrUpdated, bySource };
-}
-
-/** Records one technical receipt per connector for the same manual collection that wrote the offers. */
-export async function recordSourceRuns(
-  connectors: readonly Pick<JobConnector, "id" | "label" | "endpoint" | "sourceId" | "transport" | "provider">[],
-  result: CollectionResult,
-  startedAt: string,
-  criteria: SearchCriteria,
-  diagnostics?: SourceRunDiagnostics,
-  persistence?: PersistenceSummary,
-): Promise<number> {
-  const statsByConnector = new Map(result.connectorStats.map((stats) => [stats.connectorId, stats]));
-  const failuresByConnector = new Map(result.failures.map((failure) => [failure.connectorId, failure.reason]));
-  let recorded = 0;
-  await updateLocalCatalog((state) => {
-    const sourceRuns = [...state.sourceRuns];
-    for (const connector of connectors) {
-      const sourceSlug = connector.sourceId && connector.id === connector.sourceId ? connector.sourceId : connector.id;
-      const stats = statsByConnector.get(connector.id) ?? { connectorId: connector.id, received: 0, valid: 0, invalid: 0 };
-      const failure = failuresByConnector.get(connector.id);
-      sourceRuns.push({
-        id: `local-run-${randomUUID()}`,
-        source: sourceSlug,
-        sourceLabel: connector.label,
-        status: failure ? "failed" : "completed",
-        startedAt,
-        finishedAt: new Date().toISOString(),
-        fetchedCount: stats.received,
-        insertedCount: persistence?.bySource[connector.label.toLowerCase()]?.inserted ?? 0,
-        updatedCount: persistence?.bySource[connector.label.toLowerCase()]?.updated ?? 0,
-        errorCount: stats.invalid + (failure ? 1 : 0),
-        errorMessage: failure ? errorMessage(failure) : null,
-        criteria: buildLocalRunCriteria(criteria, connector, diagnostics),
-      });
-      recorded += 1;
-    }
-    return { ...state, sourceRuns: sourceRuns.slice(-500) };
-  });
-  return recorded;
 }
 
 export async function listSavedJobIds(): Promise<string[]> {

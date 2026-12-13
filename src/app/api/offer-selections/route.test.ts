@@ -6,7 +6,7 @@ describe("local-only offer selection route", () => {
     const response = await GET(new Request("https://example.com/api/offer-selections"));
     expect(response.status).toBe(403);
   });
-  it("TC-196 blocks cross-site selection updates before touching Supabase", async () => {
+  it("TC-196 blocks cross-site selection updates before touching the local catalog", async () => {
     const response = await PUT(new Request("http://localhost/api/offer-selections", {
       method: "PUT", headers: { "content-type": "application/json", origin: "https://example.com" },
       body: JSON.stringify({ jobId: "00000000-0000-4000-8000-000000000001" }),

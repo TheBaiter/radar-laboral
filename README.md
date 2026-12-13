@@ -112,7 +112,7 @@ npm ci
 npm run dev
 ```
 
-The current application uses Next.js, TypeScript, React, Tailwind and Zod. Local JSON is the default; no Supabase or Docker service is required. Missing catalogs open empty. A read error is visible and never replaced by examples. Only RADAR_DATA_MODE=demo activates fixtures and disables CLI catalog operations. Legacy Supabase settings cannot redirect the dashboard.
+The current application uses Next.js, TypeScript, React, Tailwind and Zod. JSON is the only catalog storage; no database SDK, SQL migrations or Docker service is required. Missing catalogs open empty. A read error is visible and never replaced by examples. Only RADAR_DATA_MODE=demo activates fixtures and disables CLI catalog operations. Set RADAR_DATA_MODE=local (or omit it); demo is the only alternate mode. Remove obsolete remote configuration from your local environment when convenient; the application never contacts a remote database.
 
 Use the same checkout and environment for the CLI and Next. Keep RADAR_DATA_MODE and RADAR_LOCAL_DATA_FILE in .env.local or .env across both processes, never in mode-specific files. Restart Next after changes. The optional path must be inside data/local/. The default is data/local/catalog.json.
 
@@ -152,7 +152,7 @@ Frontend access does not have to be restricted to loopback. The host/network cho
 
 ## Scope cleanup status
 
-The target above is the approved direction, not a claim that all legacy code has already been removed. [Issue #41](https://github.com/TheBaiter/radar-laboral/issues/41) owns the cleanup of legacy collectors, search API/UI triggers, provider SDKs and optional remote storage compatibility. Do not use these obsolete acquisition paths for new investigations. Preserve existing user data, identifiers, provenance, bookmarks, and historical metadata; remove only after dependency audit and regression tests.
+The old provider runners, Apify/Supabase SDKs, SQL migrations and obsolete execution scripts are retired from the tracked code under [#41](https://github.com/TheBaiter/radar-laboral/issues/41). Public source knowledge is unchanged. Existing local catalog schema, identifiers, provenance, bookmarks, selections, historical statuses and run records remain readable. No remote data was accessed or deleted. Final local runtime acceptance remains required; historical tests are not evidence for the new dependency graph.
 
 ## Quality and privacy
 

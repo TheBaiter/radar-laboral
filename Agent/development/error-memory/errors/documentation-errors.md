@@ -1,5 +1,13 @@
 # Documentation Error Patterns
 
+## DOC005 - Retired architecture remained in active code and instructions
+
+Symptoms: The user clarified that Radar uses only local JSON, while old SDKs, SQL migrations, collector code and operational instructions still remained.
+Cause: Scope changes disabled entry points but did not retire their dependency graph and historical instructions.
+Prevention: Verify current consumers before removing retired modules, remove only unreachable dependencies and architecture-specific tests together, preserve the local catalog schema and public source records, and keep superseded instructions in Git history. Do not claim runtime acceptance from static checks.
+Evidence: [#41](https://github.com/TheBaiter/radar-laboral/issues/41), [previous architecture](https://github.com/TheBaiter/radar-laboral/tree/eb71e988798a6f62f6f819a517c196cdcaa1d972); final host verification remains in DEV-01.
+
+
 ## DOC004 - Pending memory duplicated the issue backlog
 
 Symptoms: Five migrated records included planned compatibility removal and fragmented checks for the same local or search acceptance workflow.

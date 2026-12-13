@@ -9,9 +9,8 @@ Use only when improving or fixing the Radar client, CLI, storage, tests, archite
 | UI and forms | [ui-and-forms.md](ui-and-forms.md), [UI plan](../ui-plan.md) |
 | Environment, scripts and quality | [env-scripts-quality.md](env-scripts-quality.md), [test inventory](../../test_case.md) |
 | Security and agent roles | [security-and-agent-roles.md](security-and-agent-roles.md) |
-| Legacy collection/batch implementation (retirement only) | [collection-and-agent-ingestion.md](collection-and-agent-ingestion.md) |
-| Legacy ATS and Apify adapters (retirement only) | [public-ats-boards.md](public-ats-boards.md), [apify-and-usage.md](apify-and-usage.md) |
-| Compatibility selection/status data | [selection-and-external-status-contract.md](selection-and-external-status-contract.md) |
+| Offline catalog import and batch validation | [collection-and-agent-ingestion.md](collection-and-agent-ingestion.md) |
+| Local selection/status data | [selection-and-external-status-contract.md](selection-and-external-status-contract.md) |
 | Reusable engineering procedures | [tools.md](tools.md) |
 | Review and agent foundation | [review template](../review-template.md), [skill checklist](../skill-coverage-checklist.md), [Codex setup](../recommended-codex-customization.md) |
 

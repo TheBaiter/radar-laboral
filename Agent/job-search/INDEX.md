@@ -17,7 +17,7 @@ Always read the complete [Radar operator skill](../../.agents/skills/radar-labor
 | Catalog read/filter only | tools.md and applicable local-agent-workflow.md/agent-tool-boundary.md; no live discovery or interview |
 | Save/refresh/close selected offers | Operator skill, tools.md and agent-tool-boundary.md; use CLI help/schema, no source scan |
 
-Do not repeat a completed ready interview. Read deferred external operator procedures only on an expressly requested relevant task. A file not required by the current operation is not mandatory merely because it is listed below.
+Do not repeat a completed ready interview. Former external application procedures are historical and outside Radar. A file not required by the current operation is not mandatory merely because it is listed below.
 
 ## Document map
 
@@ -31,7 +31,6 @@ Do not repeat a completed ready interview. Read deferred external operator proce
 | Local JSON workflow and retention | [local-agent-workflow.md](local-agent-workflow.md) |
 | Selected-offer import | [operator skill](../../.agents/skills/radar-laboral/SKILL.md); historical [reviewed import](human-reviewed-offer-import.md) |
 | Existing executable offline commands and limitations | [tools.md](tools.md) |
-| Deferred external operator procedures, only if expressly requested | [external-operator-boundary.md](external-operator-boundary.md) |
 
 Start at [source index](../data/sources/INDEX.md) and use `radar sources` or small relevant pages; no full registry reading for routine operations. Public source knowledge remains in [source registry](../data/job-source-catalog.json) and [local employers](../data/local-employer-catalog.json) at their established machine-readable paths. Those data files are owned by this domain; paths are retained for runtime compatibility, not permission for internal acquisition. For personalized searches, the agent must first recover the current user's private `usuario/Entrevista-laboral.md`, and relevant `Pre-entrevista.md`/`memoria.md` if present. This ignored local directory is not tracked or part of Agent/. Follow the root private workspace contract before creating files. For public-source audits, skip it. Public region tags are source coverage, not default user criteria.
 

@@ -23,11 +23,6 @@
     "selections:set": "tsx scripts/offer-cli.ts select",
     "external-status:get": "tsx scripts/offer-cli.ts get",
     "external-status:update": "tsx scripts/offer-cli.ts status",
-    "verify:offer-selections": "node --import tsx scripts/verify-offer-selections-supabase.ts",
-    "external-operator:simulate": "pwsh -NoProfile -File Agent/tools/external-operator-simulation.ps1 -Scenario all",
-    "legacy:ingest": "tsx scripts/agent-ingest.ts",
-    "verify:supabase": "node --import tsx scripts/verify-supabase.ts",
-    "apify:usage": "tsx scripts/apify-usage.ts",
     "demo:validate": "tsx scripts/demo.ts validate",
     "demo:ingest": "tsx scripts/demo.ts ingest",
     "prepare": "husky"
@@ -35,8 +30,6 @@
   "dependencies": {
     "@next/env": "16.4.6",
     "@radix-ui/react-tooltip": "^1.4.1",
-    "@supabase/supabase-js": "^2.119.0",
-    "apify-client": "^2.25.0",
     "next": "16.4.6",
     "nextjs-toast-notify": "^1.62.0",
     "react": "19.3.0",
@@ -57,8 +50,5 @@
     "tsx": "^4.23.15",
     "typescript": "^5",
     "vitest": "^5.1.0"
-  },
-  "overrides": {
-    "basic-ftp": "6.2.6"
   }
 }

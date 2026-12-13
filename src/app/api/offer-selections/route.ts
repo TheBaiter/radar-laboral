@@ -29,7 +29,7 @@ export async function GET(request: Request) {
   if (!localRequest(request)) return Response.json({ error: "Origen no permitido" }, { status: 403 });
   try {
     if (process.env.RADAR_DATA_MODE === "demo") return Response.json({ version: 1, origin: "demo", items: [] });
-    const items = await listSelectedMarkers(true);
+    const items = await listSelectedMarkers();
     return Response.json({ version: 1, origin: "local", items }, { headers: { "cache-control": "no-store" } });
   } catch (error) { return errorResponse(error); }
 }
@@ -45,7 +45,7 @@ export async function PUT(request: Request) {
     let body: unknown;
     try { body = await request.json(); }
     catch { return Response.json(catalogErrorResponse(new CatalogError("INVALID_INPUT", "JSON invalido")), { status: 400 }); }
-    const receipt = await writeSelection(body, true);
+    const receipt = await writeSelection(body);
     return Response.json(receipt, { headers: { "cache-control": "no-store" } });
   } catch (error) { return errorResponse(error); }
 }

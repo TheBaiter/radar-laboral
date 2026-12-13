@@ -8,7 +8,7 @@ Radar Laboral is a passive, private, local, CLI-first toolkit for external agent
 - Radar supplies concise operational knowledge (source URLs, purpose, location, filters, access restrictions and interview guidance), deterministic offline validation/import/read tools, local JSON persistence and a frontend that displays the stored catalog.
 - No network acquisition from Radar runtime, HTTP routes or CLI; no provider clients, scrapers, internal search runners, model SDKs, embedded agents, scheduler, workflow engine or automatic import of discovered offers. Local catalog filtering is allowed.
 - Keep the smallest functional implementation. Reuse the existing batch, validation, deduplication and local-store owners; do not add a second store or unnecessary abstractions.
-- Existing collectors, routes, provider SDKs and optional remote database code are scope drift to retire safely under #41, not permission to use or extend them. Preserve catalog data, source provenance and existing metadata. Historical issues or docs do not override this mission.
+- The retired collectors, provider SDKs and SQL storage are outside the product. The only persisted catalog is local JSON. Preserve catalog data, source provenance and existing metadata. Historical issues or docs do not override this mission.
 - Before proposing or implementing any feature, ask whether it directly helps an external agent find source knowledge, store explicitly approved offers, or display them. If not, do not build it. Changes to this boundary require explicit user direction.
 
 This is the canonical product scope. README.md and Agent/README.md summarize it; the details in Agent/ are subordinate. Record recurrence of internal collection or automatic persistence in Agent/development/error-memory/pending/ and add a verified regression guard when implementation changes.
@@ -89,7 +89,7 @@ This bridge is mandatory for this repository. If the skill cannot be loaded, fol
 - Never build CV upload/selection, Google Drive/Gmail connectors, application sending or autonomous application workflows, personal scoring, agent-to-localhost bridges, or autonomous application tracking. Never store private resumes/contact data or job application credentials in the app or Git. A verified external status is catalog metadata, not a submitted application.
 - Do not embed an OpenAI SDK, another model-provider SDK, an LLM prompt pipeline, or an autonomous agent runtime in Radar. ChatGPT/Codex is an external operator that may use the project and its authorized tools; Radar only stores and displays the resulting catalog data.
 - Existing legacy evaluation/application fields or scripts are NOT new product requirements. Simplify/remove only with safe migrations, tests, and no user-data loss.
-- No periodic collector, cron, scheduled GitHub Actions collection, or Apify charges. GitHub Actions is not part of the product or normal testing policy; an explicit user authorization may allow a bounded synthetic technical QA run on main only. It cannot replace required local/real-host evidence. Apify stays disabled pending separate explicit user authorization.
+- No periodic collector, cron, scheduled GitHub Actions collection, or Apify charges. GitHub Actions is not part of the product or normal testing policy; an explicit user authorization may allow a bounded synthetic technical QA run on main only. It cannot replace required local/real-host evidence. Apify is public reference knowledge only; no SDK or Actor execution in Radar.
 - Source of truth is the permanent mission at the top of this file. Active work is #41 (client and technical QA), #36 (external live-search validation) and #37 (public source knowledge). Historical closed epics and issues are not implementation authority. Scope changes require explicit user direction; never infer them from old issues or docs.
 
 ### Mandatory agent-to-tool ingestion boundary (2026-11-30)
@@ -98,7 +98,7 @@ This bridge is mandatory for this repository. If the skill cannot be loaded, fol
 - The specialized agent MUST route raw source results through a dedicated, versioned tool/script for parsing, formatting, validation preparation, and batch creation. It MUST NOT hand-edit normalized rows or perform ad hoc record processing in model output.
 - Radar MUST receive only the resulting catalog batch through an explicit import boundary. It may perform storage-integrity validation and deduplication before persistence, but it must not fetch, scrape, enrich, rank, or interpret external offers.
 - The canonical flow is `specialized agent -> delegated ingestion tool -> versioned batch -> Radar import -> local catalog -> catalog UI`.
-- Existing connectors, collectors, and collection routes are removal candidates under #41. Do not invoke them for research or extend them; preserve offline compatibility only when needed to read existing data.
+- Provider connectors and internal collection were removed; POST /api/collections/run is a disabled compatibility response (410).
 
 
 ### Mandatory responsibility gate — every task, issue and subagent
@@ -136,7 +136,7 @@ Before a personalized job search, the external ChatGPT/Codex operator MUST read 
 
 - Prior internal data-acquisition plans are superseded. #36 owns fresh external search, coverage and operational verification; #37 owns public source knowledge; #41 owns the offline client and its technical QA. Do not create a new issue for an already covered task. Close obsolete or superseded tasks with a reason and a pointer to the active owner.
 - Use one explicit, versioned batch contract and one tested Radar import boundary. Keep counts for received, valid, discarded, duplicate, persisted, and failed records.
-- Retire internal acquisition entry points and their dependencies after dependency/data audit and regression testing. Until removed they are prohibited in normal operation.
+- Do not restore retired internal acquisition entry points or remote database dependencies. #41 owns acceptance of the local-only revision.
 - Operator/application issues #20 and #29 are closed as outside the active Radar backlog, not completed. Preserve historical guidance; resume only as an external task when explicitly requested. ChatGPT and Codex do not automatically inherit each other's app/localhost access.
 - No cron, background monitoring, paid Actors, embedded AI/SDK integration, outbound emails, application submissions, or UI-triggered external searches under this phase.
 
@@ -176,7 +176,7 @@ Before a personalized job search, the external ChatGPT/Codex operator MUST read 
 - This project uses Next.js 16. Read the relevant guide in `node_modules/next/dist/docs/` before changing Next.js behavior.
 - This is a private local tool, not a public production service. Do not add public deployment, marketing, analytics, billing, or hosted-service assumptions.
 - Do not add accounts, login, sign-up, password recovery, user sessions, role management, authentication UI, CV storage, or identity/personal career profiles. Technical search criteria are allowed when they contain only catalog filters and source/method choices.
-- Apify is frozen for this delivery: never execute Actors or consume credits. Keep the adapter disabled until a separate, explicit user request authorizes live usage. Keep all credentials out of Git.
+- Apify is reference-only. Never execute Actors or consume credits through Radar. Keep all credentials out of Git.
 - Never commit `.env.local`, secrets, private resumes, personal data, API keys, service-role keys, or credentials.
 - An explicit job-search request is the demand to execute the full authorized search, delegated ingestion and local persistence workflow, unless the user explicitly excludes saving. The agent must not wait for a redundant request to store the results. Radar Laboral imports the resulting batch, validates storage integrity, deduplicates, stores, and shows offers; it does not embed an external collector, a UI search trigger, an AI reviewer, CV workflow, application flow, cron, periodic polling, scheduled tasks, or GitHub Actions-based acquisition.
 - Validate the delegated batch with Zod and deduplicate it before persistence. Field mapping, formatting, enrichment, and semantic normalization belong to the delegated tool.
@@ -229,7 +229,7 @@ Before a personalized job search, the external ChatGPT/Codex operator MUST read 
 - Do not claim that real offers are stored unless the local catalog file was actually written and read back successfully.
 - Keep data provenance visible in the UI and in runtime validation.
 - Radar runtime does not implement `Revisa postulaciones para mi`, CV reading, personal scoring, Gmail/Drive access, application sending, or a bridge to ChatGPT. A request to find available job offers is handled by the external specialized agent under the mandatory fresh-search operation; do not reject or redirect this request merely because Radar does not search. Explicit selections and externally reported statuses remain compatibility-only.
-- Never submit an application, contact an employer, or send an external message automatically. `saved`, `selected`, and `sent` remain distinct compatibility fields only; external operator procedures remain routed through `Agent/job-search/external-operator-boundary.md` and are not Radar runtime features.
+- Never submit an application, contact an employer, or send an external message automatically. `saved`, `selected`, and `sent` remain distinct compatibility fields only; external application procedures are retired from active Radar documentation and belong outside this project.
 
 ## Debugging contract
 
@@ -265,17 +265,15 @@ When UI is changed, run the local server, smoke the relevant interaction, and pe
 
 - `src/app`: App Router routes, dashboard, explorer, detail, providers, runs, and settings.
 - `src/components`: shell and interactive UI components.
-- `src/lib/jobs`: job contract, demo snapshot, storage-integrity checks, repository, legacy search criteria, source catalog, and compatibility collection service.
-- `src/lib/connectors`: legacy Zod contracts and provider adapters retained for migration safety; not the normal Radar ingestion path.
-- `src/lib/jobs/local-employer-sources.ts` and `src/lib/connectors/local-employers.ts`: curated official local pages and explicit, bounded `JobPosting` extraction for Cruz del Eje; see `Agent/job-search/local-employer-discovery.md`.
-- `Agent/data/local-employer-catalog.json`: canonical memory of verified local employer websites and employment channels; the executable local-web allowlist is derived from its `runtime` fields.
-- `supabase/migrations`: versioned database schema.
+- `src/lib/jobs`: local job contract, demo, normalization, locked JSON store, lifecycle, queries, explicit import and local marker metadata.
+- `src/lib/jobs/source-directory-data.ts`, `source-registry.ts`, `local-employer-sources.ts`, `verified-ats-boards.ts`: offline source knowledge; no provider execution.
+- `Agent/data/`: canonical public source/employer registries and generated bounded reference pages. Historic runtime fields are metadata, not executable permissions.
 - `scripts/radar.ts`: explicit offline CLI. Use `npm run qa:visual` after a production build for the synthetic desktop round trip.
 - `Agent/job-search/local-agent-workflow.md`: canonical local agent orchestration and retention contract.
 
 ## Honest status
 
-The interface starts empty without `data/local/catalog.json`. Demo requires explicit opt-in. Read failures must remain visible. Local persistence is active only after the file is written and read back successfully. Supabase is legacy compatibility pending safe retirement; scheduled collection is out of scope, not an optional product feature. The demo snapshot is not a set of real offers. There is no public production deployment or account system in scope.
+The interface starts empty without `data/local/catalog.json`. Demo requires explicit opt-in. Read failures must remain visible. Local persistence is active only after the file is written and read back successfully. Remote SQL storage and scheduled collection are retired, not optional product features. The demo snapshot is not a set of real offers. There is no public production deployment or account system in scope.
 
 <!-- BEGIN:nextjs-agent-rules -->
 

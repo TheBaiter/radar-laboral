@@ -1,7 +1,7 @@
 import { readFile, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { demoDatasetSchema, prepareJobBatch } from "../src/lib/jobs/demo";
-import { resolveProjectPath } from "../src/lib/jobs/collection-command";
+import { resolveProjectPath } from "../src/lib/jobs/project-path";
 import { dedupeJobs } from "../src/lib/jobs/normalize";
 import { logError, logEvent } from "../src/lib/logging";
 

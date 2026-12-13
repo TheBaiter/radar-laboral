@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-/** Supabase uses UUIDs; the local file store also accepts provider ids such as `remotive:123`. */
+/** Preserve historical UUIDs and provider IDs in the local catalog. */
 export const offerIdSchema = z.union([
   z.string().uuid(),
   z.string().max(200).regex(/^[A-Za-z0-9][A-Za-z0-9_.-]{0,80}(?::[A-Za-z0-9][A-Za-z0-9_.:/~%+-]{0,160})+$/, "Identificador de oferta invalido"),
@@ -87,17 +87,6 @@ export function catalogErrorResponse(error: unknown) {
     CURSOR_INVALID: "Cursor invalido o expirado",
   };
   return { version: 1 as const, error: { code: statusCode, message: messages[statusCode] } };
-}
-
-export function mapCatalogError(error: unknown): CatalogError {
-  if (error instanceof CatalogError) return error;
-  const message = error && typeof error === "object" && "message" in error ? String(error.message) : "";
-  const code = error && typeof error === "object" && "code" in error ? String(error.code) : "";
-  if (code === "23505") return new CatalogError("CONFLICT", "Conflicto de version o idempotencia");
-  if (message.includes("OFFER_NOT_FOUND")) return new CatalogError("OFFER_NOT_FOUND", "Oferta no encontrada");
-  if (message.includes("CONFLICT") || message.includes("23505")) return new CatalogError("CONFLICT", "Conflicto de version o idempotencia");
-  if (message.includes("INVALID_INPUT")) return new CatalogError("INVALID_INPUT", "Parametros invalidos");
-  return new CatalogError("PERSISTENCE_FAILURE", "La persistencia no pudo completar la operacion");
 }
 
 /** A cursor is bound to one selected-offer sort/filter contract, never to a mutable offset. */

@@ -47,7 +47,7 @@ Check provider terms, API availability, limits, and allowed domains. Do not evad
 
 ## Compatibility
 
-Legacy `agent-input`, `agent-processed`, `search_profiles`, evaluation, `match_score`, `saved_jobs`, and applications schema elements may remain for data safety. `search_profiles` is not a personal profile requirement; future configuration must be technical only. Existing saved markers must not be silently relabeled as selected offers. The legacy importer validates catalog fields only and must not reintroduce personal evaluation. Any cleanup or schema change must preserve existing data and be validated.
+Only the current JSON catalog schema and existing offline batch readers remain. Preserve historical job IDs, source links/runs, saved markers, selections, external status metadata and removed identities. Do not silently relabel a bookmark as a selection or an application. The old SQL schema, provider execution and application procedures are historical; do not recreate them. Any cleanup or schema change must preserve existing data and be validated.
 
 ## Retention and truthfulness
 
