@@ -4,7 +4,7 @@ For search operations, intake, public source knowledge and catalog reads only. M
 
 ## Mandatory documents by operation
 
-Always read the complete [Radar operator skill](../../.agents/skills/radar-laboral/SKILL.md) for this domain. It owns command usage and JSON format; routine CLI operation does not require code reading.
+Always read the complete [Radar operator skill](../../.agents/skills/job-search-operator/SKILL.md) for this domain. It owns command usage and JSON format; routine CLI operation does not require code reading.
 
 | Operation | Read next (relative to this folder) |
 | --- | --- |
@@ -29,7 +29,7 @@ Do not repeat a completed ready interview. Former external application procedure
 | Local employers and official careers pages | [local-employer-discovery.md](local-employer-discovery.md) |
 | External agent selects; offline tool imports | [agent-tool-boundary.md](agent-tool-boundary.md) |
 | Local JSON workflow and retention | [local-agent-workflow.md](local-agent-workflow.md) |
-| Selected-offer import | [operator skill](../../.agents/skills/radar-laboral/SKILL.md); historical [reviewed import](human-reviewed-offer-import.md) |
+| Selected-offer import | [operator skill](../../.agents/skills/job-search-operator/SKILL.md); historical [reviewed import](human-reviewed-offer-import.md) |
 | Existing executable offline commands and limitations | [tools.md](tools.md) |
 
 Start at [source index](../data/sources/INDEX.md) and use `radar sources` or small relevant pages; no full registry reading for routine operations. Public source knowledge remains in [source registry](../data/job-source-catalog.json) and [local employers](../data/local-employer-catalog.json) at their established machine-readable paths. Those data files are owned by this domain; paths are retained for runtime compatibility, not permission for internal acquisition. For personalized searches, the agent must first recover the current user's private `usuario/Entrevista-laboral.md`, and relevant `Pre-entrevista.md`/`memoria.md` if present. This ignored local directory is not tracked or part of Agent/. Follow the root private workspace contract before creating files. For public-source audits, skip it. Public region tags are source coverage, not default user criteria.

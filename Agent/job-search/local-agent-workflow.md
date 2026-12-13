@@ -13,7 +13,7 @@ This document defines the local ownership boundary for collection and catalog pr
 
 ## Canonical flow
 
-The operator uses `.agents/skills/radar-laboral/SKILL.md` and the `radar` npm CLI. It accepts the selected staging JSON and performs normalization, explicit save/refresh, deduplication and read-back through the existing local store. Preserve all historical data; active views omit closed, expired or needs-review offers. The agent never directly edits catalog JSON or reads source code merely to learn the input format.
+The operator uses `.agents/skills/job-search-operator/SKILL.md` and the `radar` npm CLI. It accepts the selected staging JSON and performs normalization, explicit save/refresh, deduplication and read-back through the existing local store. Preserve all historical data; active views omit closed, expired or needs-review offers. The agent never directly edits catalog JSON or reads source code merely to learn the input format.
 
 1. The specialized agent obtains raw results through permitted source access.
 2. The specialized agent invokes the delegated ingestion tool/script; it must not manually process records.

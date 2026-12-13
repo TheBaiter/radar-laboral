@@ -75,3 +75,9 @@ Related files:
 
 Last updated:
 2026-11-18
+
+## DOC006 - Oversized standing instructions and duplicate skill
+
+Symptoms: AGENTS.md reached 44,049 UTF-8 bytes and Foundation had two identical installed/compatibility packages. The operator name repeated the project name.
+Cause: repeated additions without bounded growth review and canonical ownership; a size-only rewrite would risk losing required rules.
+Prevention: apply Foundation's stage-required routing, semantic migration map and bounded growth review before adding rules. Keep the standing baseline, reuse existing owners, avoid duplicate packages, and verify default-read bytes and host limits. Retain unresolved rules and use the existing DEV-01 acceptance check. See [#41](https://github.com/TheBaiter/radar-laboral/issues/41) and [previous instructions](https://github.com/TheBaiter/radar-laboral/blob/e7300e5f1dd4783525de44ac8779384afec47077/AGENTS.md).

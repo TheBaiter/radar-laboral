@@ -13,7 +13,7 @@ Examples:
 - exact local verification requirements,
 - known risky areas.
 
-Rules must be project-specific and evidence-backed.
+Rules must be project-specific and evidence-backed. Keep unconditional authorization/safety restrictions and minimum policy gates in effective AGENTS.md; route detailed rules with a mandatory trigger before the relevant action. Do not make a standing restriction dependent on optional module selection.
 
 Do not use this module to impose universal workflow preferences.
 

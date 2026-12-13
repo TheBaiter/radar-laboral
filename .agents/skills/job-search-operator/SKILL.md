@@ -1,9 +1,9 @@
 ---
-name: radar-laboral
-description: Use Radar Laboral as an offline catalog client for externally researched job offers. Use for job search, interview recovery, source discovery, saving, refreshing, closing, listing or inspecting offers. Not for ordinary client development.
+name: job-search-operator
+description: Search and verify job opportunities, recover or update interview criteria, discover sources, select and save offers through Radar Laboral's local CLI, refresh or close listings, and inspect the catalog. Use for job search (buscar trabajo, empleo, vacantes, ofertas laborales). Not for developing Radar, editing a CV, submitting applications, or building search integrations.
 ---
 
-# Radar Laboral operator skill
+# Job Search Operator
 
 Read this full skill for operation. Do not inspect the application's source code just to use its commands or learn its JSON input. The root README.md, AGENTS.md, Agent/README.md and Agent/INDEX.md remain the shared mandatory entry files. For a code/contract problem, stop or checkpoint the operation and switch to Agent/development/INDEX.md and applicable engineering instructions. Do not load both histories by default.
 

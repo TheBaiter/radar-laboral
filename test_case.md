@@ -25,3 +25,7 @@ The complete previous inventory and historical test IDs are preserved in [the im
 - SEARCH-01 / #36: actual external search and repeat-search acceptance; not exercised by synthetic CI.
 
 Status: synthetic technical QA PASS; overall local/agent acceptance PARTIAL. See [DEV-01](Agent/development/error-memory/pending/issue-41-dev-01.md) and [SEARCH-01](Agent/job-search/error-memory/pending/issue-36-search-01.md). No new pending file or issue.
+
+## 2026-12-13 - Foundation sync and conservative instruction migration (#41)
+
+Foundation pinned to 3d6498b0d86b678bf03a2230d54b305c00131dda; one exact installed package, removed 40 identical mirror files, renamed job-search-operator with selector metadata. Standing root 44049 -> 26544 UTF-8 bytes. Detailed rules moved to their existing owners with required stage routes; root safety, privacy, Git, review, verification and memory gates preserved. Full prior instructions remain in [immutable history](https://github.com/TheBaiter/radar-laboral/blob/e7300e5f1dd4783525de44ac8779384afec47077/AGENTS.md). The root is below the 32 KiB default Codex limit but still near the 75% review trigger; actual effective host limit/global/scoped context unknown. No runtime or public source change. Static tree/readback and rule relocation are not proof of actual activation; no local suite, fresh host or independent reviewer available. Status PARTIAL; existing DEV-01, no new pending. No new Actions run.

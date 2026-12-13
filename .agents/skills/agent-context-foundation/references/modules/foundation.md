@@ -20,9 +20,32 @@ Agent/
 
 Use the templates in `references/templates/base-readme.md` and `references/templates/base-index.md`.
 
+## Standing and stage-required instructions
+
+Keep the effective root AGENTS.md short but sufficient even if skill selection fails. It must retain:
+
+- authorized product/task boundary and global safety, privacy, credential and destructive-action restrictions;
+- applicable repository-wide Git, approval, review and deployment prohibitions or gates (no invented policy);
+- mandatory startup skill/domain routing, when to read the routed rules, and scope-change/handoff behavior;
+- minimum change, meaningful error capture, verification, honest blockers and closeout obligations.
+
+Project-specific details may be routed, but a safety or authorization gate must be known before the affected action. Preserve generated/scoped rules and overrides. Do not move an unconditional restriction behind a discretionary read.
+
+Use existing Agent/ owners, not a prescribed folder tree. README is a concise orientation; INDEX maps task/trigger and stage to required file(s). A route is conditional on the task, not optional once applicable. Read before the stage or side effect, not after. Load additional rules if the task changes; do not reload unrelated context. If a required owner is unavailable, stop the affected action and report the blocker.
+
+| Stage | Required when applicable |
+| --- | --- |
+| Start / scope | Effective AGENTS.md, entry/router, chosen domain, compact error and pending indexes |
+| Diagnose / plan | Relevant contracts, project map, risk and planning rules |
+| Implement / operate | Applicable owner rules, tools, subtree restrictions and permission gates |
+| Verify | Exact test, review, security and visual checklists for the change |
+| Close / handoff | Applicable acceptance, task evidence and error-memory lifecycle |
+
+These are routing stages, not required folders or five new files. Simple tasks may pass several stages together. Use existing modules or scoped AGENTS.md where appropriate; create only justified owners.
+
 ## Rules
 
-- Root guidance contains only truly global behavior.
+- Root guidance contains the standing baseline, not every detailed rule.
 - Local rules live close to the subtree they govern.
 - Routers point to canonical owners instead of repeating them.
 - Do not create empty modules.
@@ -31,6 +54,12 @@ Use the templates in `references/templates/base-readme.md` and `references/templ
 - Follow the repository's own Git, review, approval, credential, and deployment policies.
 - Task execution history belongs in the project task system, not in durable agent docs.
 - Reuse the repository's existing temporary workspace for disposable QA/visual/debug artifacts; if none exists, use `.agent-temp/`.
+
+## Growth control (required when editing instructions)
+
+Default to no new instruction file or rule unless it prevents a concrete failure, preserves an authorized constraint, or reduces repeated expensive discovery. Check the affected owner first. Replace stale or overlapping wording, link instead of copying, and keep issue history outside active instructions. Do not create mirrors of installed skills, speculative categories, empty directories, or a new rule for each occurrence of the same mistake.
+
+For instruction changes, compare before/after UTF-8 bytes of affected standing instructions and the reachable default read (shared entry + selected domain + required startup routes), plus affected instruction file count. Measure only relevant routes; report justified net growth and the owner. Do not count code, tests, public knowledge datasets or private user records as instruction bloat. Use the actual host's effective combined instruction limit, including global/scoped inputs when accessible. At 75% of a known standing limit, review for safe consolidation; at or above the limit, treat the affected startup route as at risk and prioritize a mapped repair before adding nonessential guidance. This is a review trigger, not a universal size cap. If the limit or effective inputs are unknown, say so. Preserve all mandatory obligations, even if a safe repair requires more text. A full audit is only required for an explicit audit or material routing/size issue; ordinary edits review only their affected owners. No new permanent metrics ledger, scheduled task or enforcement service.
 
 ## Add A Module Only With Evidence
 

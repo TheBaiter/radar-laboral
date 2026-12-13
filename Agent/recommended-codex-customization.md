@@ -5,11 +5,11 @@ Before any change in this repo:
 3. Read `Agent/INDEX.md`.
 4. Load only the documents routed for the concrete task.
 
-Do not read the whole `Agent/` folder by default. Do not read all error files by default. For a trivial known-file task, read only the entry, router, and target file unless a real domain, security, data, or error risk appears.
+Do not read the whole `Agent/` folder by default. Do not read all error files by default. For a trivial known-file task, read the shared entry and selected domain's compact indexes and relevant owner; avoid unrelated context.
 
 Use `$agent-context-foundation` for agent documentation, routing, error memory, reusable tools, and Codex customization. Its canonical source is `TheBaiter/agent-context-foundation`; if it is unavailable locally, use `npx skills add TheBaiter/agent-context-foundation` when possible, then `$find-skills` if needed.
 
-The project-pinned copy under `Agent/skills/agent-context-foundation/` does not automatically register a repository skill. Install or update the canonical repository copy at `.agents/skills/agent-context-foundation/` and start a fresh Codex session before expecting it in the available-skill list. If the host does not discover repository skills, install the same source into the active profile's `$CODEX_HOME/skills/agent-context-foundation/` as a fallback.
+The sole installed Foundation package is `.agents/skills/agent-context-foundation/`. Job-search operations use `.agents/skills/job-search-operator/`. Open the repository, check `/skills` in a fresh Codex session, and invoke `$agent-context-foundation` or `$job-search-operator` for the matching task. Do not create a second installed copy.
 
 Agent-facing documentation must be English and ASCII-only. New task-specific documents must state when to read and when not to read. Add new guidance only when it prevents repeated context loading or errors.
 
@@ -17,7 +17,7 @@ For error memory, select the active domain using `Agent/INDEX.md`, skim its erro
 
 For QA credentials, ask before writing any credential value. Store only approved local, demo, or test access information; otherwise document environment variable names and setup instructions.
 
-Read source code before editing. Use `apply_patch`. Before delivery, inspect the diff and run checks appropriate to the change. For UI work, use `$intensive-ui-questioning`, validate at 1366x768 and mobile, and inspect console errors, overlap, clipping, stale content, and data provenance.
+Read source code before editing. Use `apply_patch`. Before delivery, inspect the diff and run checks appropriate to the change. For UI work, use `$intensive-ui-questioning`, validate at 1366x768 (mobile is out of scope), and inspect console errors, overlap, clipping, stale content, and data provenance.
 
 Architecture and intent:
 

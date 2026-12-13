@@ -1,19 +1,20 @@
 # Base Agent INDEX Template
 
+Adapt to actual owners and existing domains; do not create files for examples.
+
 ```md
 # Agent Context Index
 
-Load only the route needed for the current task.
+Read matching required routes before their stage or action. Nonmatching routes are not required; re-evaluate on scope changes or handoff.
 
-| Need | Read |
-| --- | --- |
-| Repository orientation | `project-map.md` if present |
-| Recurring verified failures | `error-memory/errors/INDEX.md` if present |
-| Reusable procedures | `tools/README.md` if present |
-| Cross-cutting summaries | `summaries/README.md` if present |
-| Durable planning conventions | `planning/README.md` if present |
-| Project-wide constraints | `project-rules.md` if present |
-| Specialized closeout | `checklists/INDEX.md` if present |
+| Task / trigger | Before stage | Required owner (actual path) |
+| --- | --- | --- |
+| Repository orientation when needed | Scope | project-map.md if present |
+| Applicable project constraints | Before affected action | project-rules.md if present |
+| Nontrivial change with project planning rules | Plan | planning/README.md if present |
+| Reusable procedure relevant to the task | Execute | tools/README.md if present |
+| Matching verified failures / unresolved checks | Start and closeout | actual error and pending indexes |
+| Specialized verification or closeout | Verify / close | checklists/INDEX.md if present |
 
-Do not create or read missing routes merely because they appear in this table.
+Replace examples with existing canonical paths and precise triggers. Missing required guidance blocks the affected action; report it. Do not create or read unrelated routes merely because they appear in this template.
 ```

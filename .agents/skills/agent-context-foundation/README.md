@@ -10,7 +10,7 @@ Its job is not to impose one universal agent workflow. Its job is to help agents
 
 **Three complementary layers improve startup reliability (the third is opt-in and host-specific):**
 
-- **Standing guidance:** Codex reads effective global/repository `AGENTS.md` instructions. **Each target coding repository needs its own root `AGENTS.md` bridge** (or an already effective equivalent), in addition to the skill repository's own file. This is where the short mandatory baseline belongs.
+- **Standing guidance:** Codex reads effective global/repository `AGENTS.md` instructions. Keep the minimum mandatory scope, safety, privacy, project policy, routing, verification and closeout gates there. **Each target coding repository needs its own root `AGENTS.md` bridge** (or an already effective equivalent), in addition to the skill repository's own file. This is where the short mandatory baseline belongs.
 - **On-demand skill:** Codex initially sees skill name/description and may select the full `SKILL.md` for matching tasks. A positive `allow_implicit_invocation` flag permits selection; it does not itself start or force the skill. `agents/openai.yaml` is launcher metadata, not a startup hook.
 - **Optional host hooks:** [Codex adapter](integrations/codex/README.md) can inject minimal project routing on lifecycle events and request one extra closeout review after repository changes, if installed and trusted. Hooks improve execution reliability but do not prove agent reasoning or test outcomes. Different agent hosts require different integrations.
 
@@ -39,7 +39,7 @@ For other coding agents, use their supported persistent-instruction files and sk
 ### Project instruction layout
 
 - `AGENTS.md`: startup instructions recognized by Codex (root/scoped or global).
-- `Agent/README.md` and `Agent/INDEX.md`: optional project-specific routing and durable context.
+- `Agent/README.md` and `Agent/INDEX.md`: concise project-specific entry and required task/stage routing (or existing equivalents); detailed rules live at their owners.
 - `Agent/error-memory/INDEX.md`: short pointers to verified agent mistakes, with the issue as owner of detail.
 - `agents/openai.yaml` in **this skill repo**: optional skill UI metadata, not your project's instruction folder.
 - `.agents/skills/`: one recognized repository-level skill installation location.
@@ -66,7 +66,7 @@ SKILL.md
   -> decide what the task needs
   -> establish the task boundary from the request and minimum relevant source
   -> read a specific issue only if a trigger exists
-  -> load a relevant module only if needed
+  -> read each required task/stage module before its action
   -> load one specific template only if output must be generated
   -> apply the minimum coherent change
   -> validate
@@ -98,7 +98,9 @@ The skill follows these principles:
 
 When the skill applies, its relevant rules are meant to be executed.
 
-An optional module is optional only until repository evidence makes it relevant. Once activated, its applicable rules are operational defaults.
+A route is conditional, not optional: once the task or stage matches, read its owner before acting and apply its rules. Re-evaluate at task/scope changes and closeout; do not read unrelated modules. Missing mandatory guidance blocks the affected action. Keep global safety and authorization gates in the standing file, even if skill selection fails.
+
+For compaction, [the migration module](references/modules/migration.md) requires an old-to-new obligation map, preserved conditions/exceptions and mandatory read triggers, verified references and effective host/default-read budget. Do not retire unresolved rules or shrink for a numerical target. Use existing owners, not a fixed folder per stage.
 
 The agent should not turn executable rules into "recommendations" or "things to consider" when it has authority to apply them directly. Recommendations are reserved for genuinely optional improvements or real user/project decision boundaries.
 
@@ -112,7 +114,7 @@ This skill tries to prevent that.
 
 A supported capability is not automatically generated. A module exists only when repository evidence shows that it reduces future risk, confusion, or rediscovery.
 
-The correct result may be no documentation change.
+The correct result may be no documentation change. When editing instructions, apply the [growth review](references/modules/foundation.md): update existing owners, avoid duplicate files, measure the affected default read and file count, justify growth, and review at 75% of a known effective standing limit. This is a review trigger, not a hard size cap or a reason to discard obligations.
 
 ## Minimum Foundation
 
@@ -126,7 +128,7 @@ Agent/
   INDEX.md
 ```
 
-Everything else is optional.
+Additional modules exist only when justified by the project; once a task/stage trigger matches an existing required route, its rules are mandatory.
 
 Examples:
 
@@ -213,7 +215,7 @@ references/
 
 `SKILL.md` is the decision engine.
 
-It should be enough to determine which module, if any, applies.
+It should be enough to determine which module, if any, applies. The project's INDEX routes actual task/stage owners; read applicable files before their actions, not all at startup.
 
 Examples:
 

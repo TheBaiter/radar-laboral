@@ -8,7 +8,7 @@ Use only when the repository needs an `Agent/README.md`.
 ## Core Rules
 
 - Use `INDEX.md` to load only context relevant to the current task.
-- Apply relevant agent rules directly when authorized. Do not reduce applicable rules to recommendations or suggestions.
+- Apply required rules for the current task and stage directly when authorized. Read the matching INDEX.md route before its action; re-route when scope changes. Unrelated routes are not read; missing required instructions block the affected action. Do not reduce applicable rules to recommendations.
 - Do not read the entire agent documentation tree by default.
 - Prefer canonical owners and pointers over duplicated guidance.
 - Preserve the repository's language and encoding; use UTF-8 unless a project constraint requires otherwise.

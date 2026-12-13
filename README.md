@@ -21,7 +21,7 @@ Read the complete README and [AGENTS.md](AGENTS.md) first, then the complete [Ag
 
 ## Required agent reading by task
 
-The operational manual is the [Radar Laboral skill](.agents/skills/radar-laboral/SKILL.md). An agent operating the client reads that skill and the routed job-search documents, not the entire codebase. A development request instead uses the foundation skill and the development index.
+In Codex, open this repository and invoke `$job-search-operator` for job-search operations or `$agent-context-foundation` for engineering. Check `/skills` and start a fresh session if necessary. The operational manual is the [Job Search Operator skill](.agents/skills/job-search-operator/SKILL.md). An agent operating the client reads that skill and the routed job-search documents, not the entire codebase. A development request instead uses the foundation skill and the development index.
 
 Always read the complete README.md, AGENTS.md, Agent/README.md and Agent/INDEX.md. Then enter exactly one domain for the current action:
 
@@ -63,7 +63,7 @@ Run manually with `npm run validate:privacy` after staging and `npm run test:pri
 ## How to use it with an external agent
 
 1. Ask the agent in natural language for the jobs you want.
-2. The agent reads the mandatory entry documents and [operator skill](.agents/skills/radar-laboral/SKILL.md), [interview guidance](Agent/job-search/search-profile-questionnaire.md), [search guide](Agent/job-search/source-discovery-rules.md), [source index](Agent/data/sources/INDEX.md) and [tool index](Agent/job-search/tools.md).
+2. The agent reads the mandatory entry documents and [operator skill](.agents/skills/job-search-operator/SKILL.md), [interview guidance](Agent/job-search/search-profile-questionnaire.md), [search guide](Agent/job-search/source-discovery-rules.md), [source index](Agent/data/sources/INDEX.md) and [tool index](Agent/job-search/tools.md).
 3. Recover the authorized prior interview Markdown and CV/confirmed context. Conduct a broad adaptive interview for new or incomplete criteria; a compact interview is allowed if the user prefers. Save and read back the private `usuario/Entrevista-laboral.md` in the ignored local workspace; reuse it on future searches without repeating unchanged questions. Keep incomplete drafts separate.
 4. Define roles, country/province/city or remote eligibility, work conditions and flexible versus hard criteria. Choose actual relevant source/search URLs and discover additional sources on the internet. The agent researches independently, verifies fresh offers and decides which to save. Unknown dates, salaries and eligibility stay unknown.
 5. Stage the selected JSON and execute `npm run --silent radar -- validate FILE` then `npm run --silent radar -- save FILE`. Read the per-row receipt; use `refresh` only for genuinely newer observations, and `get`/`list`/`stats` to inspect stored results.
@@ -81,7 +81,7 @@ External agent + its own research tools
 
 Before a new search, the lead asks once about individual or external subagent execution unless already selected. It reads the operator skill, authorized CV/interview, local stats and relevant offers, then public source knowledge. It starts with the confirmed local market and expands within authorized scope. In parallel mode, assign distinct source/region/role packages and separate staging files. Same-version local Windows writers passed the concurrency gate. See the operator skill for other environments.
 
-Radar manages local data. The agent manages search and relevance. Use list and stats with exact tags and inclusive UTC dates. Date filters use actual first save by default or last verification with --date verified. Archived records are retained. No automatic deletion. See the [operator skill](.agents/skills/radar-laboral/SKILL.md) for examples.
+Radar manages local data. The agent manages search and relevance. Use list and stats with exact tags and inclusive UTC dates. Date filters use actual first save by default or last verification with --date verified. Archived records are retained. No automatic deletion. See the [operator skill](.agents/skills/job-search-operator/SKILL.md) for examples.
 
 ## Source knowledge, not integrations
 
@@ -131,7 +131,7 @@ npm run --silent radar "--" list all --tag "Example" --date verified --from 2026
 npm run --silent radar "--" stats --from 2026-01-01 --to 2026-01-31
 ```
 
-Use the [operator skill](.agents/skills/radar-laboral/SKILL.md) for the exact schema, receipt, refresh, close and archive commands. Save rejects existing canonical URLs; a newer explicit refresh preserves IDs and known omitted fields. Actual first-save and supplied observation times remain distinct from publication time. Known expired/closed offers and offers needing revalidation after 30 days are omitted from ordinary active views, but retained locally. No automatic deletion or external verification. See test_case.md for local verification. Legacy importers are compatibility paths, not the normal workflow.
+Use the [operator skill](.agents/skills/job-search-operator/SKILL.md) for the exact schema, receipt, refresh, close and archive commands. Save rejects existing canonical URLs; a newer explicit refresh preserves IDs and known omitted fields. Actual first-save and supplied observation times remain distinct from publication time. Known expired/closed offers and offers needing revalidation after 30 days are omitted from ordinary active views, but retained locally. No automatic deletion or external verification. See test_case.md for local verification. Legacy importers are compatibility paths, not the normal workflow.
 
 ## Explicit old-offer cleanup
 

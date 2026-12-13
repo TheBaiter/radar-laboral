@@ -28,7 +28,7 @@ Radar Laboral is a private local CLI-first toolkit and catalog of job offers acr
 - `data/demo/jobs.json`: canonical demo snapshot.
 - `data/local/catalog.json`: ignored local catalog written by the explicit import boundary; never commit it.
 - `src/lib/jobs/`: contract, normalization, demo validation, query, local JSON repository, lifecycle, metadata and public source knowledge.
-- `scripts/radar.ts`: canonical offline CLI for schema/help, validate, save, refresh, list, get, stats and close. `src/lib/jobs/radar-client.ts` uses the existing locked JSON store; `catalog-lifecycle.ts` owns date/status rules. The operator contract is `.agents/skills/radar-laboral/SKILL.md`. See test_case.md for verification.
+- `scripts/radar.ts`: canonical offline CLI for schema/help, validate, save, refresh, list, get, stats and close. `src/lib/jobs/radar-client.ts` uses the existing locked JSON store; `catalog-lifecycle.ts` owns date/status rules. The operator contract is `.agents/skills/job-search-operator/SKILL.md`. See test_case.md for verification.
 - `scripts/import-reviewed-offers.ts`: compatibility adapter; bounded link-and-metadata import from an explicitly reviewed local staging file, never a portal scraper. See `Agent/job-search/human-reviewed-offer-import.md`.
 - `Agent/data/sources/INDEX.md`: generated categorized source views, <=25 references per page; `radar sources` reads validated original records via source-directory-data.ts and source-directory.mjs. No network or catalog access. `npm run sources:index -- --check` and synchronization tests guard derived pages.
 - `Agent/data/job-source-catalog.json`: Agent-owned memory of public search URLs, source status, location profiles, and access rules; it is not a Radar search trigger.
@@ -61,3 +61,13 @@ The user confirmed JSON-only storage. Provider runners, Apify/Supabase SDKs, rem
 Closed as obsolete or outside scope: #16, #20, #22, #24, #25, #26, #29, #38, #40. Consolidated: #21, #27, #35, #39. Completed scope reconciliation: #17. Historical issue text remains available; no issue deletion. The current mission in AGENTS.md supersedes old plans.
 
 Client runtime checks remain pending on the final local-only revision; earlier test evidence is historical.
+
+## Current architecture
+
+- `src/app`: App Router routes, dashboard, explorer, detail, providers, runs, and settings.
+- `src/components`: shell and interactive UI components.
+- `src/lib/jobs`: local job contract, demo, normalization, locked JSON store, lifecycle, queries, explicit import and local marker metadata.
+- `src/lib/jobs/source-directory-data.ts`, `source-registry.ts`, `local-employer-sources.ts`, `verified-ats-boards.ts`: offline source knowledge; no provider execution.
+- `Agent/data/`: canonical public source/employer registries and generated bounded reference pages. Historic runtime fields are metadata, not executable permissions.
+- `scripts/radar.ts`: explicit offline CLI. Use `npm run qa:visual` after a production build for the synthetic desktop round trip.
+- `Agent/job-search/local-agent-workflow.md`: canonical local agent orchestration and retention contract.

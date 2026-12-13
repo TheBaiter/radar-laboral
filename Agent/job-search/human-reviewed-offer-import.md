@@ -2,7 +2,7 @@
 
 ## Compatibility only
 
-For current operations read the [Radar operator skill](../../.agents/skills/radar-laboral/SKILL.md). The v1 minimal importer below is retained for compatibility, not the normal live workflow. Its persist path now adapts to the canonical save command, rejects duplicates and returns its per-row JSON receipt; use explicit refresh in the canonical CLI. The legacy 50-item/256 KB envelope remains accepted. The known-fact merge is implemented, but full local verification is pending.
+For current operations read the [Radar operator skill](../../.agents/skills/job-search-operator/SKILL.md). The v1 minimal importer below is retained for compatibility, not the normal live workflow. Its persist path now adapts to the canonical save command, rejects duplicates and returns its per-row JSON receipt; use explicit refresh in the canonical CLI. The legacy 50-item/256 KB envelope remains accepted. The known-fact merge is implemented, but full local verification is pending.
 
 ## When to read
 Read when building or running the operator/browser-assisted job **import** boundary. The current external-agent discovery and persistence priority is [#41](https://github.com/TheBaiter/radar-laboral/issues/41); this narrow importer does not replace public API collection, the company-board registry, or the permitted JSON-LD parser.

@@ -46,6 +46,7 @@ File: `documentation-errors.md`
 - DOC003 covers stale CLI examples, staging hints and zero-write checks.
 - DOC004 covers duplicate issue backlog and fragmented pending acceptance.
 - DOC005 covers retired architecture and stale active instructions after scope changes.
+- DOC006 covers standing instruction growth, duplicate skills and safe stage routing.
 
 Read when:
 

@@ -1,17 +1,14 @@
 # Migration Module
 
-Read when compacting or migrating existing agent documentation or memory.
+Read before compacting, splitting, relocating or retiring existing agent instructions or memory.
 
-## Process
+## Safe migration gate
 
-1. Identify active instruction entrypoints and canonical owners.
-2. Inventory duplicate, stale, contradictory, and low-value content.
-3. Classify each item as durable guidance, current state, task history, observation, or error knowledge.
-4. Keep durable verified guidance with one owner.
-5. Move task chronology to the project task system when it still matters.
-6. Route instead of duplicate.
-7. Retire obsolete paths only after active references are updated.
-8. Do not create modules just to mirror the old structure.
-9. Validate that the new default read is smaller and that important anchors were not lost.
+1. Read effective root/scoped/override instructions, entry/router and affected owners. Identify generated blocks and host loading limits; preserve applicable higher-priority and project-specific restrictions.
+2. Inventory every affected normative obligation (including conditions, exceptions, prohibitions, timing and evidence). Group exact duplicates only. Classify as standing mandatory, stage/task-required, duplicate, superseded with authorized reason, or unresolved. Separately classify current state, task history, observations and reusable error knowledge.
+3. Keep standing safety, scope, privacy, project policy and minimum routing/verification/memory gates in effective AGENTS.md. Move specialized rules to the existing owner under Agent/ or applicable scoped guidance; preserve their mandatory force. Add a precise task/trigger + stage + required path to the reachable router. Do not replace a requirement with a suggestion. Read before the relevant action. Keep unresolved or contradictory obligations in place until resolved.
+4. Maintain a compact migration mapping in the existing task record or temporary project workspace: old file/section -> disposition -> destination file/section -> mandatory read trigger/stage (or authorized retirement reason). A grouped row is acceptable only when all grouped obligations remain covered. No permanent migration bureaucracy or extra mandatory reading layer. Keep history in its task or immutable revision.
+5. Before retiring a path or publishing, read back the actual candidate and check every mapping for semantic equivalence, conditions, exceptions, required timing and reachability from effective startup instructions. Verify paths/links, references and canonical ownership. Preserve generated/scoped blocks and unrelated data. Check the effective standing instruction size against the target host's configured loading limit, and compare the entire default read, not just AGENTS.md. If the limit is unknown, disclose it; do not invent a universal size target. Do not cut rules merely to meet a budget. Apply the growth review in foundation.md; record before/after affected route bytes and instruction file count, explain any necessary growth, and ensure consolidation does not merely shift bulk into another mandatory startup file.
+6. Exercise representative startup, specialized tasks, scope changes and blocked/missing-route cases. Check that required rules are loaded before actions, unrelated routes stay unloaded and restrictions still hold. Static readback and written scenarios are not fresh-host execution. If semantic mapping or critical routing is unresolved, do not publish the destructive simplification. If runtime acceptance is unavailable after static preservation is proven, report PARTIAL and retain the real verification gap with its owner; never claim verified behavior.
 
-Migration is successful when future tasks need less irrelevant context without losing decision-critical information.
+Migration succeeds when future tasks need less irrelevant context without losing decision-critical information or weakening obligations. Reuse existing owners; do not generate a directory per stage.

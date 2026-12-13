@@ -1,6 +1,6 @@
 # Offline Catalog Ingestion
 
-Read only when changing batch validation, staging, import, or local persistence. External discovery and selection belong to the external agent, not Radar. The [operator skill](../../.agents/skills/radar-laboral/SKILL.md) owns the active CLI and schema.
+Read only when changing batch validation, staging, import, or local persistence. External discovery and selection belong to the external agent, not Radar. The [operator skill](../../.agents/skills/job-search-operator/SKILL.md) owns the active CLI and schema.
 
 | Owner | Responsibility |
 | --- | --- |

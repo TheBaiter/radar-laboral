@@ -11,15 +11,16 @@ description: Use for repository coding, debugging, review, testing, refactors, a
 
 - Confirm the intended repository, requested outcome and current authorized project objective before changing anything. Read effective root/scoped `AGENTS.md`, then the project's `Agent/README.md`, `Agent/INDEX.md` or existing equivalents. Follow the selected domain's actual routes, including its error index and `pending/INDEX.md` (or routed equivalent); compatibility pointers are not write targets. Open only relevant pending files, never the entire directory.
 - For the first writable task, establish a missing root `AGENTS.md` bridge using `references/templates/codex-customization.md`. Merge only missing rules, preserve scoped/generated instructions, and create only minimal `Agent/README.md` and `Agent/INDEX.md` if no equivalent exists. This skill repository's own AGENTS.md does not apply to consumers.
+- **Standing vs stage-required rules:** keep task-independent safety, scope, project policy, skill routing, error capture and verification obligations in the effective `AGENTS.md` baseline. Use `Agent/INDEX.md` to resolve required instructions by task and stage before acting. Read each matching owner before its stage or side effect; re-evaluate routes on scope changes, handoffs and closeout. Applicable rules are mandatory, not optional; unrelated routes stay unloaded. Missing required guidance blocks the affected action, not independent safe work. See `references/modules/foundation.md` for the layout.
 - Resolve contradictions against current authorized requirements, not historical issues. If the objective changed, reconcile affected pending work: retain necessary checks, retire superseded work with its decision/evidence anchor, and do not call retirement a verified fix.
 - Read an issue only if named, needed for a real dependency/contradiction, or relevant to a confirmed error. Never preload entire issue lists, histories or unrelated modules. Use `references/task-boundaries.md` for material cross-mode risks; distinguish app login, external authorization, permitted operations and persistence.
 - Respect the repository's language, encoding, privacy, Git, test and deployment policies. Do not change other repositories, global instructions, ignore rules or hook trust without authority. If writing, access or a required skill is unavailable, report the blocker; continue permitted independent work.
 
 ## 2. Execute the smallest complete change
 
-Reuse the existing owner and contract. Inspect affected callers and tests only as needed. Avoid speculative abstractions, dependencies, migrations and documentation. No new code if existing behavior suffices. Apply authorized rules rather than merely recommending them; ask only at a real authority, security or scope boundary.
+Reuse the existing owner and contract. **Control context growth:** before adding agent guidance, find its owner; update or replace instead of appending a duplicate. Keep history in its task and require evidence for a new rule/file. On changes to instructions, compare affected default read size and file count before/after; justify necessary growth and reconcile duplicates or stale rules in scope. If the effective standing budget is exceeded or near its limit, use the foundation/migration gate; never cut mandatory rules for size. Do not audit the whole tree on routine tasks. Inspect affected callers and tests only as needed. Avoid speculative abstractions, dependencies, migrations and documentation. No new code if existing behavior suffices. Apply authorized rules rather than merely recommending them; ask only at a real authority, security or scope boundary.
 
-For agent-context maintenance, correct the actual source of conflicting, stale, excessive or missing guidance. Keep one canonical owner and route by pointers; do not add another mandatory reading layer. See `references/modules/migration.md` when compacting existing context.
+For agent-context maintenance, correct the actual source of conflicting, stale, excessive or missing guidance. Keep one canonical owner and route by pointers; do not add another mandatory reading layer. Before compacting or relocating instructions, follow `references/modules/migration.md`: map each old obligation to its retained owner and required read trigger, or justify authorized retirement. Check semantic coverage and host instruction limits before publishing; keep unresolved rules in place. Do not simplify by size alone.
 
 ## 3. Learn during work
 
@@ -31,7 +32,7 @@ If a documented mistake recurs, check whether the earlier prevention was loaded,
 
 **No success claim without current evidence.**
 
-- Re-read affected instructions and acceptance criteria, inspect the actual diff for scope drift, regressions, security risks and duplicated behavior.
+- Re-read affected instructions and acceptance criteria, load required verification/closeout routes, and inspect the actual diff for scope drift, regressions, security risks and duplicated behavior.
 - Run relevant available checks on the final change and read their real output/exit status. Check desired behavior, prohibited effects and adjacent regressions in proportion to risk. Use exact commands and test anchors. Distinguish written, executed, passed and unrun tests.
 - For a visual demo or UI change, inspect the actual running result and capture genuine screenshots of the tested state where supported. Never substitute mockups, source or generated images for runtime evidence. Share real evidence when possible.
 - If a required check is blocked, report the reason, remaining risk and next action. Do not claim PASS or close an issue whose required verification is outstanding. Do not substitute GitHub Actions for local/manual checks where project policy forbids it.
@@ -52,9 +53,9 @@ Never leave a resolved entry active merely as history. Never discard unverified 
 
 Before delivery, read back memory changes; verify affected pending files and index rows match, each links a real issue, and prevention is persisted. Do not close a shared issue while any of its required checks remain open. Report the actual change, observed tests, memory entries consolidated or still pending, and blockers. A promise to remember is not a persisted lesson.
 
-## Optional references
+## References required when applicable
 
-Read only what the task requires; these are not a mandatory catalog.
+Use this trigger table before the relevant stage. A matching route is mandatory; a nonmatching route is not read. Templates are loaded only when an output is needed.
 
 | Need | Reference |
 | --- | --- |

@@ -3,7 +3,7 @@
 ```md
 # Project Rules
 
-Read when the task touches one of these constraints.
+Read before any task action that touches these constraints. Applicable rules are mandatory. Standing safety and authorization gates remain in effective AGENTS.md.
 
 ## Environments / scopes
 ...
