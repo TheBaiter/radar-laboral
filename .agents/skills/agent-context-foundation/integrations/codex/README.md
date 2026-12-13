@@ -20,9 +20,9 @@ A source-controlled `.codex/hooks.json` points directly to `integrations/codex/a
 ### Behavior and limits
 
 - SessionStart / UserPromptSubmit / SubagentStart inject a short project-context reminder. They never claim the skill was selected.
-- UserPromptSubmit creates an advisory Git snapshot at .agent-temp/agent-context-foundation/<opaque-id>.json. It stores **no prompt, transcript, token or customer data**. Stop removes the snapshot on first closeout.
-- If Git state differs at Stop, the hook asks the agent **once** to recheck the diff, tests and error-memory closeout. A second stop proceeds without looping.
-- No matching repo AGENTS/Agent route, no Git, missing turn ID, or plan mode: no enforcement. Pre-existing changes can cause false positives; edits that leave Git state unchanged can cause false negatives. A hook does not detect every semantic mistake or prove that tests ran.
+- UserPromptSubmit creates an advisory Git snapshot at .agent-temp/agent-context-foundation/<opaque-id>.json. It stores only an opaque digest, no prompt, transcript, path list, token or customer data. Existing symlink/junction escapes and non-regular/shared marker files are rejected; exclusive creation preserves the first baseline. Stop consumes even malformed snapshots on normal closeout. This is ordinary filesystem hardening, not protection against a hostile concurrent filesystem.
+- If Git state differs at Stop, the hook asks the agent **once** to recheck the diff, tests and applicable authorized memory lifecycle. Read-only domains must not read/write excluded shared memory. A second stop proceeds without looping.
+- No matching repo AGENTS/Agent route, no Git, a nested Agent project without its own Git root, missing turn ID, or plan mode: no snapshot enforcement. The bounded snapshot hashes HEAD, NUL-delimited Git status, staged object IDs and dirty-path filesystem metadata; it excludes ignored files and the adapter workspace and never reads file contents itself. Repeated ordinary dirty-file edits are detected, but metadata-preserving edits, concurrent changes, inaccessible paths and exhausted limits can still cause false negatives/positives. It is advisory, not a content or policy enforcement guarantee. A hook does not detect every semantic mistake or prove that tests ran.
 - A disabled/untrusted hook, unsupported host or timeout cannot enforce anything. A session interrupted before Stop can leave one small local snapshot; clean stale adapter-owned snapshots when no session uses them. Project owners decide whether to ignore .agent-temp in Git.
 - Do not enable across all projects until the pilot is evaluated. Claude Code uses a different host-specific hook format.
 
@@ -34,4 +34,4 @@ From this skill repository's root, run:
 PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s integrations/codex/tests -v
 ```
 
-The unit tests use isolated repositories created **inside** the skill project and removed after execution. They do not emulate Codex itself or test Windows PowerShell.
+The unit tests use isolated repositories inside the project's `.agent-temp/` workspace and remove them after execution. The suite covers repeated tracked/untracked/staged edits, same-size edits, ignored private paths, nested-project isolation, conditional read-only reminders, malformed markers, symlink/hardlink markers, snapshot limits and existing lifecycle behavior. They do not emulate Codex itself or test Windows PowerShell.

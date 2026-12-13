@@ -1,6 +1,6 @@
 interface:
   display_name: "Agent Context Foundation"
   short_description: "Standing AGENTS routing, correction memory and verified repo work"
-  default_prompt: "Use $agent-context-foundation throughout this repository task. Read root AGENTS.md and relevant Agent/ routing; in writable projects bootstrap/merge a missing root AGENTS.md bridge without overwriting existing rules. Make the smallest complete change, run actual checks/regressions, capture genuine UI/test screenshots when visual evidence is required and possible, and log agent mistakes including user corrections in a focused issue plus concise Agent error-memory pointer. Report any verification or activation blocker without claiming success."
+  default_prompt: "Use $agent-context-foundation for this engineering task. Read root AGENTS.md and relevant Agent/ routing; on writable engineering tasks bootstrap/merge a missing root AGENTS.md bridge without overwriting existing rules. Make the smallest complete change, run actual checks/regressions, capture genuine UI/test screenshots when visual evidence is required and possible, and log agent mistakes including user corrections in a focused issue plus concise Agent error-memory pointer. Report any verification or activation blocker without claiming success."
 policy:
   allow_implicit_invocation: true

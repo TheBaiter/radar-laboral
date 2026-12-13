@@ -117,14 +117,6 @@ The final report should name the intent, changed owner, tests, validation comman
 - Keep interaction-target size separate from painted chrome. Do not add borders, persistent backgrounds, shadows, or a full rectangular hover surface unless they communicate hierarchy, state, grouping, discoverability, or a real design-system rule.
 - Do not add AI slop: code, copy, components, or UI that exists only because it is easy to generate. Every addition must explain the user or system problem it solves.
 
-## Mandatory subagent review
-
-- Every code, behavior, architecture, data-flow, or UI development must be reviewed by one or two read-only subagents before delivery.
-- The review must explicitly search for: failures, gaps, deficiencies, non-optimal simplification, readability, and the intent being communicated.
-- The lead agent must first state the intended outcome and the reason the addition is needed, then ask reviewers to check that the solution is not already present, repetitive, redundant, or ambiguous.
-- Use disjoint scopes when two reviewers are used: one for architecture, tests, and code quality; one for product intent, language, hierarchy, and UI/UX clarity.
-- A missing subagent report is reduced coverage, not approval. Record `PARTIAL` when the review could not be completed.
-
 ## Stack and edit conventions
 
 - Keep Next.js App Router, strict TypeScript, React, and Tailwind.

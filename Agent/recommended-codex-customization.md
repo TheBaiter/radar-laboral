@@ -1,11 +1,4 @@
-Before any change in this repo:
-
-1. Read root `AGENTS.md` (P0/P1/P2) and `README.md`.
-2. Read `Agent/README.md`.
-3. Read `Agent/INDEX.md` and the selected domain's required startup indexes.
-4. Load only the documents routed for the concrete task.
-
-Do not read the whole `Agent/` folder by default. Do not read all error files by default. For a trivial known-file task, read the shared entry and selected domain's compact indexes and relevant owner; avoid unrelated context.
+Read root AGENTS.md and Agent/INDEX.md. Follow the matching skill, domain and memory routes before acting, including after delegation or resume. Use job-search-operator alone for operations, including catalog writes. The public README is a reference. The following applies only to engineering.
 
 Use `$agent-context-foundation` for agent documentation, routing, error memory, reusable tools, and Codex customization. Its canonical source is `TheBaiter/agent-context-foundation`; if it is unavailable locally, use `npx skills add TheBaiter/agent-context-foundation` when possible, then `$find-skills` if needed.
 

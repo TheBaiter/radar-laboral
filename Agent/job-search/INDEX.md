@@ -1,37 +1,18 @@
-# Job-Search Context Index
+# Job-search routes
 
-For search operations, intake, public source knowledge and catalog reads only. Mandatory: this complete index, error-memory/errors/INDEX.md and error-memory/pending/INDEX.md. Read only the complete documents required for the operation below. Do not open Agent/development/INDEX.md, development history, engineering skills or test_case.md for ordinary search. No development test suite is needed merely to use an existing offline CLI or update public source knowledge; verify actual source evidence, relevant registry schema, command output and catalog read-back as applicable. If a real code/contract fix is needed, checkpoint the search and explicitly switch to development. If committing a tracked public registry update, honor existing Git hooks without loading unrelated development history.
+Read this index and error-memory/errors/INDEX.md and error-memory/pending/INDEX.md. Open only relevant cases. Stay in job-search, including catalog writes, worker handoffs and public registry updates. No engineering skills, code, development history, test_case.md or build/test suite. Honor Git hooks on commits. For a real technical defect checkpoint, record the impact and follow Agent/INDEX.md for any authorized switch.
 
-## Mandatory documents by operation
+Read the [operator skill](../../.agents/skills/job-search-operator/SKILL.md) introduction at startup and Error-memory closeout at delivery. Use this table cumulatively. Read each named file or section in full before its stage. Section ranges include both endpoints and subheadings. Paths below are relative to Agent/job-search/. Skill sections are named in the last column.
 
-Always read the complete [Radar operator skill](../../.agents/skills/job-search-operator/SKILL.md) for this domain. It owns command usage and JSON format; routine CLI operation does not require code reading.
+| Action or stage | Required owners | Operator sections |
+| --- | --- | --- |
+| Personalized search or revalidation, before questions | search-profile-questionnaire.md sections Entry gate, Validation and search plan, Standing intake requirement (before personalized discovery). Recover authorized private criteria first. Reuse a ready unchanged interview without rewriting or repeating it. | External search execution modes |
+| Interview only, missing file, changed, conflicting or incomplete criteria | Full search-profile-questionnaire.md before intake or private writes. Verify private destination first. No discovery or import for interview only. | Introduction |
+| Live search or revalidation, after intake and before discovery | source-discovery-rules.md, external-job-search-coverage.md, tools.md, agent-tool-boundary.md, local-agent-workflow.md, ../data/sources/INDEX.md. Check baseline, capture, select, import unless opted out, read back and verify app. | Before external discovery, Source lookup (before external research), CLI reference, Catalog filters and retention, Input envelope, Save and revalidation protocol |
+| Public source research or update only | source-discovery-rules.md for public sources and tagging. Read ../data/sources/INDEX.md. No private interview, offer discovery or import. | Source lookup (before external research) |
+| Nearby or local employers | Also local-employer-discovery.md and relevant employer pages or bounded employer queries. For public research skip personal and offer steps. | Source lookup (before external research) |
+| Catalog read/filter only | tools.md and local-agent-workflow.md sections Retention and truthfulness, Catalog operation and truthfulness contract. No interview, external search or writes. | CLI reference, Catalog filters and retention |
+| Save, refresh or close | tools.md, local-agent-workflow.md, agent-tool-boundary.md. Use help/schema and verified evidence. | CLI reference, Catalog filters and retention, Input envelope, Save and revalidation protocol |
+| Catalog maintenance | tools.md, local-agent-workflow.md. No automatic purge. | CLI reference, Catalog filters and retention, Cleanup |
 
-| Operation / required stage | Required documents (relative to this folder) |
-| --- | --- |
-| Before discovery, capture and import: fresh personalized search or revalidation | search-profile-questionnaire.md (reuse ready private Markdown), source-discovery-rules.md, external-job-search-coverage.md, tools.md, agent-tool-boundary.md, local-agent-workflow.md, ../data/sources/INDEX.md and only selected pages or CLI results |
-| Before questioning or private writes: interview/preferences only | search-profile-questionnaire.md and authorized previous private interview/CV; no discovery or import required |
-| Before public source research/update only | source-discovery-rules.md, source index and relevant canonical records only; no interview required |
-| Nearby/local-employer research | local-employer-discovery.md and bounded employer results or employer pages from ../data/sources/INDEX.md in addition to the applicable operation |
-| Parallel search | Operator skill execution modes and concurrency gate, same search instructions for assigned scopes; no engineering history |
-| Before catalog maintenance | Operator skill maintenance contract, local-agent-workflow.md and tools.md; use only implemented commands, no direct deletion |
-| Catalog read/filter only | tools.md and applicable local-agent-workflow.md/agent-tool-boundary.md; no live discovery or interview |
-| Before save/refresh/close selected offers | Operator skill, tools.md, local-agent-workflow.md and agent-tool-boundary.md; use CLI help/schema, no source scan |
-
-Do not repeat a completed ready interview. Former external application procedures are historical and outside Radar. A file not required by the current operation is not mandatory merely because it is listed below.
-
-## Document map
-
-| Task | Canonical document |
-| --- | --- |
-| Prior interview, CV facts, adaptive questions, private Markdown | [search-profile-questionnaire.md](search-profile-questionnaire.md) |
-| Search scope, URLs, current availability, permitted access | [source-discovery-rules.md](source-discovery-rules.md) |
-| Coverage, novelty, stop criteria and delivery | [external-job-search-coverage.md](external-job-search-coverage.md) |
-| Local employers and official careers pages | [local-employer-discovery.md](local-employer-discovery.md) |
-| External agent selects; offline tool imports | [agent-tool-boundary.md](agent-tool-boundary.md) |
-| Local JSON workflow and retention | [local-agent-workflow.md](local-agent-workflow.md) |
-| Selected-offer import | [operator skill](../../.agents/skills/job-search-operator/SKILL.md); historical [reviewed import](human-reviewed-offer-import.md) |
-| Existing executable offline commands and limitations | [tools.md](tools.md) |
-
-Start at [source index](../data/sources/INDEX.md) and use `radar sources` or small relevant pages; no full registry reading for routine operations. Public source knowledge remains in [source registry](../data/job-source-catalog.json) and [local employers](../data/local-employer-catalog.json) at their established machine-readable paths. Those data files are owned by this domain; paths are retained for runtime compatibility, not permission for internal acquisition. For personalized searches, the agent must first recover the current user's private `usuario/Entrevista-laboral.md`, and relevant `Pre-entrevista.md`/`memoria.md` if present. This ignored local directory is not tracked or part of Agent/. Follow the root private workspace contract before creating files. For public-source audits, skip it. Public region tags are source coverage, not default user criteria.
-
-Read only relevant pending files; each must link a verified real owning issue. Error memory: [index](error-memory/errors/INDEX.md), [pending](error-memory/pending/INDEX.md). Record operational mistakes here, not implementation bugs. When an implementation defect blocks a search, record the observed operational impact and link the single development case.
+Use only selected source pages or bounded CLI results; consult relevant canonical records for maintenance. Verify public evidence and schema, regenerate and check the index after changes. Do not infer preferences from region tags. Parallel workers follow assigned stages and the execution modes concurrency gate with minimized criteria; only the lead handles private intake, mode choice and final reconciliation. For live searches report coverage and actual receipts in chat; list offers or create a PDF only on request.

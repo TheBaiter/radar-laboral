@@ -1,6 +1,6 @@
 # Project-Owned Error Memory
 
-Read for a meaningful mistake, user correction or memory maintenance. Memory belongs to the project, not model chat. Respect its Git-tracked/local-only choice and privacy; never change ignore rules automatically.
+Read when the authorized memory lifecycle applies: for meaningful mistakes, user corrections, concrete missing verification or memory maintenance. Memory belongs to the project, not model chat. Respect its Git-tracked/local-only choice and privacy; never change ignore rules automatically.
 
 ## Layout
 
@@ -24,7 +24,7 @@ Use the active domain's equivalent paths. Create pending/ only when needed. The 
 
 ## Review and closeout
 
-At startup skim the verified index and pending index. At closeout review all current-task files and up to five relevant or oldest actionable inherited files. For an explicit audit reconcile the entire active queue in bounded batches. Roughly 20 active entries is a maintenance trigger, not a cap.
+When the applicable project engineering memory lifecycle requires it, skim the verified and pending indexes at startup. Re-read the pending index at closeout; review all current-task files and up to five relevant or oldest actionable inherited files. An explicitly excluded read-only operational domain does not load or write this shared memory. For an explicit audit reconcile the entire active queue in bounded batches. Roughly 20 active entries is a maintenance trigger, not a cap.
 
 1. Verify the actual repair and adjacent regressions. Preserve verified prevention in the routed error index/case and link issue/test evidence; update the issue and remove the resolved pending file and its index row.
 2. Merge duplicates and related acceptance checks without losing unresolved evidence. For backlog-only entries, confirm the owning issue retains the action and evidence, then remove the duplicate file and index row without claiming completion. If the authorized product scope changed, preserve the superseding decision/evidence and retire obsolete files and rows without calling them verified fixes.

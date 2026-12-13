@@ -30,7 +30,7 @@ Radar Laboral is a private local CLI-first toolkit and catalog of job offers acr
 - `src/lib/jobs/`: contract, normalization, demo validation, query, local JSON repository, lifecycle, metadata and public source knowledge.
 - `scripts/radar.ts`: canonical offline CLI for schema/help, validate, save, refresh, list, get, stats and close. `src/lib/jobs/radar-client.ts` uses the existing locked JSON store; `catalog-lifecycle.ts` owns date/status rules. The operator contract is `.agents/skills/job-search-operator/SKILL.md`. See test_case.md for verification.
 - `scripts/import-reviewed-offers.ts`: compatibility adapter; bounded link-and-metadata import from an explicitly reviewed local staging file, never a portal scraper. See `Agent/job-search/human-reviewed-offer-import.md`.
-- `Agent/data/sources/INDEX.md`: generated categorized source views, <=25 references per page; `radar sources` reads validated original records via source-directory-data.ts and source-directory.mjs. No network or catalog access. `npm run sources:index -- --check` and synchronization tests guard derived pages.
+- `Agent/data/sources/INDEX.md`: generated categorized source views, <=25 references per page; `radar sources` reads validated original records via source-directory-data.ts and source-directory.mjs. No network or catalog access. `npm run sources:index "--" --check` and synchronization tests guard derived pages.
 - `Agent/data/job-source-catalog.json`: Agent-owned memory of public search URLs, source status, location profiles, and access rules; it is not a Radar search trigger.
 
 ## Main routes

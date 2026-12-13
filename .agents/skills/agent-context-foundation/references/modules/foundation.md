@@ -1,6 +1,6 @@
 # Foundation Module
 
-Read when creating, repairing, or compacting a repository's agent instruction foundation.
+Read before instruction edits, growth review, or foundation creation, repair or compaction.
 
 ## Decision
 
@@ -29,13 +29,15 @@ Keep the effective root AGENTS.md short but sufficient even if skill selection f
 - mandatory startup skill/domain routing, when to read the routed rules, and scope-change/handoff behavior;
 - minimum change, meaningful error capture, verification, honest blockers and closeout obligations.
 
+Use the standing bridge template's ten numbered rule groups as a compact starting point, not a universal word limit or a substitute for project-specific restrictions. Organize P0 as unconditional safety/scope/permission gates, P1 as mandatory startup, and P2 as mandatory matching task/stage requirements. A priority label never makes a matching rule discretionary. The human-facing root README is conditional unless an existing effective rule requires it. Change that rule coherently through the migration gate rather than silently skipping it.
+
 Project-specific details may be routed, but a safety or authorization gate must be known before the affected action. Preserve generated/scoped rules and overrides. Do not move an unconditional restriction behind a discretionary read.
 
-Use existing Agent/ owners, not a prescribed folder tree. README is a concise orientation; INDEX maps task/trigger and stage to required file(s). A route is conditional on the task, not optional once applicable. Read before the stage or side effect, not after. Load additional rules if the task changes; do not reload unrelated context. If a required owner is unavailable, stop the affected action and report the blocker.
+Use existing Agent/ owners, not a prescribed folder tree. README is a concise orientation; INDEX maps task/trigger and stage to required file(s). A route is conditional on the task, not optional once applicable. The router must identify the actual owner path (or project-authorized self-contained section; honor full-file requirements), trigger and required read stage. If it matches, read the entire required owner/section before the action; merely mentioning it or skimming headings is insufficient. If it does not match, do not load it. Record actual read traces when evaluating routing behavior, not a permanent per-task context log. Read before the stage or side effect, not after. Re-route if the task changes; re-read changed governing instructions before affected actions. Do not reload unrelated context. If a required owner is unavailable, stop the affected action and report the blocker.
 
 | Stage | Required when applicable |
 | --- | --- |
-| Start / scope | Effective AGENTS.md, entry/router, chosen domain, compact error and pending indexes |
+| Start / scope | Effective AGENTS.md, entry/router, chosen domain, compact error and pending indexes only when the authorized memory lifecycle applies |
 | Diagnose / plan | Relevant contracts, project map, risk and planning rules |
 | Implement / operate | Applicable owner rules, tools, subtree restrictions and permission gates |
 | Verify | Exact test, review, security and visual checklists for the change |
@@ -59,7 +61,7 @@ These are routing stages, not required folders or five new files. Simple tasks m
 
 Default to no new instruction file or rule unless it prevents a concrete failure, preserves an authorized constraint, or reduces repeated expensive discovery. Check the affected owner first. Replace stale or overlapping wording, link instead of copying, and keep issue history outside active instructions. Do not create mirrors of installed skills, speculative categories, empty directories, or a new rule for each occurrence of the same mistake.
 
-For instruction changes, compare before/after UTF-8 bytes of affected standing instructions and the reachable default read (shared entry + selected domain + required startup routes), plus affected instruction file count. Measure only relevant routes; report justified net growth and the owner. Do not count code, tests, public knowledge datasets or private user records as instruction bloat. Use the actual host's effective combined instruction limit, including global/scoped inputs when accessible. At 75% of a known standing limit, review for safe consolidation; at or above the limit, treat the affected startup route as at risk and prioritize a mapped repair before adding nonessential guidance. This is a review trigger, not a universal size cap. If the limit or effective inputs are unknown, say so. Preserve all mandatory obligations, even if a safe repair requires more text. A full audit is only required for an explicit audit or material routing/size issue; ordinary edits review only their affected owners. No new permanent metrics ledger, scheduled task or enforcement service.
+For instruction changes, compare before/after UTF-8 bytes of affected standing instructions and the reachable default read (shared entry + selected domain + required startup routes), plus affected instruction file count. For mixed-use projects compare each affected route separately, including an ordinary operation and an engineering change. Trace indirect requirements through selectors, bridges, skill bodies, manuals and handoffs. Check for unwanted domain reads even if total bytes fell. Measure only relevant routes; report justified net growth and the owner. Do not count code, tests, public knowledge datasets or private user records as instruction bloat. Use the actual host's effective combined instruction limit, including global/scoped inputs when accessible. At 75% of a known standing limit, review for safe consolidation; at or above the limit, treat the affected startup route as at risk and prioritize a mapped repair before adding nonessential guidance. This is a review trigger, not a universal size cap. If the limit or effective inputs are unknown, say so. Preserve all mandatory obligations, even if a safe repair requires more text. A full audit is only required for an explicit audit or material routing/size issue; ordinary edits review only their affected owners. No new permanent metrics ledger, scheduled task or enforcement service.
 
 ## Add A Module Only With Evidence
 

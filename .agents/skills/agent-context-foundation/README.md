@@ -98,7 +98,7 @@ The skill follows these principles:
 
 When the skill applies, its relevant rules are meant to be executed.
 
-A route is conditional, not optional: once the task or stage matches, read its owner before acting and apply its rules. Re-evaluate at task/scope changes and closeout; do not read unrelated modules. Missing mandatory guidance blocks the affected action. Keep global safety and authorization gates in the standing file, even if skill selection fails.
+A route is conditional, not optional: once the task or stage matches, read its complete required owner or precise section before acting and apply its rules. Never skip a matching read for context pressure; re-read changed governing instructions before affected actions. Honor full-file requirements and authorized read-only domain exclusions. Use the ten-rule standing bridge as a starting point, preserve actual project restrictions, and inspect real read traces in fresh-host evaluations. Re-evaluate at task/scope changes and closeout; do not read unrelated modules. Missing mandatory guidance blocks the affected action. Keep global safety and authorization gates in the standing file, even if skill selection fails.
 
 For compaction, [the migration module](references/modules/migration.md) requires an old-to-new obligation map, preserved conditions/exceptions and mandatory read triggers, verified references and effective host/default-read budget. Do not retire unresolved rules or shrink for a numerical target. Use existing owners, not a fixed folder per stage.
 
@@ -158,7 +158,7 @@ Every code, example and demo must be checked against the requested outcome befor
 
 The desired memory is **stored within each project**, not inside a model's chat. It can be versioned in Git for sharing across models, agents and contributors, or remain local-only through project-controlled `.gitignore` rules. The skill never changes the project's sharing policy on its own.
 
-- **Startup:** root/scoped `AGENTS.md` routes to `Agent/README.md` and `Agent/INDEX.md`; briefly skim the compact error index and routed `pending/INDEX.md` once; read only relevant issue-linked Markdown files. Do not load entire case histories.
+- **Startup:** root/scoped `AGENTS.md` routes to `Agent/README.md` and `Agent/INDEX.md`; briefly skim the applicable compact error index and routed `pending/INDEX.md` once (do not load shared engineering memory for a project domain that explicitly excludes it); read only relevant issue-linked Markdown files. Do not load entire case histories.
 - **During work:** keep planned features, improvements and ordinary unfinished implementation only in their owning issue. For meaningful mistakes (including user corrections) or concrete missing required verification, update the routed `pending/` folder; reuse matching files and group related checks, with one index row per file. Every pending links a verified real owning issue; reuse an existing issue when possible. Skip harmless retries; never publish private details.
 - **Closeout:** review all of this task's pending errors, group duplicates and related checks, remove backlog-only copies once the owning issue preserves the work, verify root causes and repairs, then promote tested reusable prevention into one-line `INDEX.md` pointers with an appropriate issue/task/test anchor. Remove resolved files and index rows after preserving useful evidence; retain only genuinely unresolved checks with status, issue link, owner, last review and next check. Legacy PENDING.md can be a short compatibility pointer after migration. Triage a bounded batch of stale inherited entries when the ledger grows; explicit memory maintenance reconciles the whole ledger. Disclose gaps; no empty verbal promise of memory.
 - **Cross-session:** a new model/agent reads the project's files. Gitignored files persist only in the same workspace; shared memory requires commit/push or equivalent synchronization.
@@ -261,7 +261,7 @@ Those rules belong to the repository or to an evidence-backed project-rules modu
 
 ## Manual invocation
 
-The canonical skill name is `$agent-context-foundation`. Explicit invocation remains available when implicit matching misses; the persistent bridge is the primary way to request it on every repository task.
+The canonical skill name is `$agent-context-foundation`. Explicit invocation remains available when implicit matching misses; the persistent bridge is the primary way to request it on every engineering task. Routine tool use follows the selected operational route, including writes and handoffs.
 
 ## Self-Audit
 

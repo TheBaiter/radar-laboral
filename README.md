@@ -17,20 +17,9 @@ Keep the project as small as possible: reusable job-search knowledge, determinis
 
 **Never add:** an internal job-search engine, provider API clients or scrapers, frontend search triggers, automatic collection/import, AI SDKs, embedded agents, orchestration engines, schedulers, applicant profiles, CV storage, Gmail/Drive integrations or application sending. Apify is a reference for external research only; no Actor execution or spending is authorized by this project. Local filtering of saved offers is allowed.
 
-Read the complete README and [AGENTS.md](AGENTS.md) first, then the complete [Agent/README.md](Agent/README.md) and [Agent/INDEX.md](Agent/INDEX.md), which routes to separate [development](Agent/development/INDEX.md) and [job-search](Agent/job-search/INDEX.md) memory; AGENTS.md is the canonical scope and takes precedence over historical issues and examples. Before adding a feature, check whether it directly supports knowledge, explicit local import/read or catalog presentation. If not, leave it outside Radar.
+## Agent entry
 
-## Required agent reading by task
-
-In Codex, open this repository and invoke `$job-search-operator` for job-search operations or `$agent-context-foundation` for engineering. Check `/skills` and start a fresh session if necessary. The operational manual is the [Job Search Operator skill](.agents/skills/job-search-operator/SKILL.md). An agent operating the client reads that skill and the routed job-search documents, not the entire codebase. A development request instead uses the foundation skill and the development index.
-
-Always read the complete README.md, AGENTS.md, Agent/README.md and Agent/INDEX.md. Then enter exactly one domain for the current action:
-
-| Action | Read next | Skip |
-| --- | --- | --- |
-| Develop or fix the client, CLI, UI, storage or tests | [Development index](Agent/development/INDEX.md) and its relevant memory/docs | Job-search history, interviews and unrelated source knowledge |
-| Search, verify, interview, list stored offers or research public sources | [Job-search index](Agent/job-search/INDEX.md) and its relevant memory/docs | Development history, implementation/design procedures and engineering checks |
-
-The domain index specifies mandatory and conditional documents. Do not recursively read either tree. If the action changes (for example, a search uncovers a real CLI defect that needs a code fix), explicitly switch domains, reading only what that action needs. A specific shared contract may be consulted without opening the other memory. Do not create a second root instruction file. See the binding context selection rule in [AGENTS.md](AGENTS.md).
+Start with [AGENTS.md](AGENTS.md) and [the task router](Agent/INDEX.md). This README is a human reference. Follow the selected domain even on resume or delegation. In Codex use `$job-search-operator` for operations or `$agent-context-foundation` for engineering. Check installed skills in a fresh session if needed.
 
 | Folder | Purpose |
 | --- | --- |
@@ -53,7 +42,7 @@ Run manually with `npm run validate:privacy` after staging and `npm run test:pri
 ## How to use it with an external agent
 
 1. Ask the agent in natural language for the jobs you want.
-2. The agent reads the mandatory entry documents and [operator skill](.agents/skills/job-search-operator/SKILL.md), [interview guidance](Agent/job-search/search-profile-questionnaire.md), [search guide](Agent/job-search/source-discovery-rules.md), [source index](Agent/data/sources/INDEX.md) and [tool index](Agent/job-search/tools.md).
+2. The agent follows the applicable routes for [operator skill](.agents/skills/job-search-operator/SKILL.md), [interview guidance](Agent/job-search/search-profile-questionnaire.md), [live search guide](Agent/job-search/external-job-search-coverage.md), [source rules](Agent/job-search/source-discovery-rules.md), [source index](Agent/data/sources/INDEX.md) and [tool index](Agent/job-search/tools.md).
 3. Recover the authorized prior interview Markdown and CV/confirmed context. Conduct a broad adaptive interview for new or incomplete criteria; a compact interview is allowed if the user prefers. Save and read back the private `usuario/Entrevista-laboral.md` in the ignored local workspace; reuse it on future searches without repeating unchanged questions. Keep incomplete drafts separate.
 4. Define roles, country/province/city or remote eligibility, work conditions and flexible versus hard criteria. Choose actual relevant source/search URLs and discover additional sources on the internet. The agent researches independently, verifies fresh offers and decides which to save. Unknown dates, salaries and eligibility stay unknown.
 5. Stage the selected JSON and execute `npm run --silent radar -- validate FILE` then `npm run --silent radar -- save FILE`. Read the per-row receipt; use `refresh` only for genuinely newer observations, and `get`/`list`/`stats` to inspect stored results.
@@ -78,20 +67,20 @@ Radar manages local data. The agent manages search and relevance. Use list and s
 - [Source index](Agent/data/sources/INDEX.md): small generated pages, at most 25 records each, grouped by category. Read only relevant pages or query the CLI.
 - [Canonical source registry](Agent/data/job-source-catalog.json): full original data, for maintenance only; no need to load it into an agent's context.
 - [Local employers](Agent/data/local-employer-catalog.json): official employer references.
-- [Source discovery rules](Agent/job-search/source-discovery-rules.md): fresh research, permitted access, verification and coverage.
+- [Source discovery rules](Agent/job-search/source-discovery-rules.md): public directory, permitted access and verification. See [live coverage](Agent/job-search/external-job-search-coverage.md) for personalized discovery.
 - [Agent tools](Agent/job-search/tools.md): actual commands and limitations.
 
 Query the public directory without a job catalog or server:
 
 ```bash
-npm run --silent radar -- sources tags
-npm run --silent radar -- sources --tag argentina --tag job-board
-npm run --silent radar -- sources --kind employer --tag cordoba
-npm run --silent radar -- sources --category portal --country Argentina --limit 15
-npm run --silent radar -- sources --id source:remotive
+npm run --silent radar "--" sources tags
+npm run --silent radar "--" sources --tag argentina --tag job-board
+npm run --silent radar "--" sources --kind employer --tag cordoba
+npm run --silent radar "--" sources --category portal --country Argentina --limit 15
+npm run --silent radar "--" sources --id source:remotive
 ```
 
-Tags are exact and multiple tags use AND. Default 25, maximum 100 records, `--offset` and nextOffset for pagination. Source/candidate/employer/ats keys identify records; details preserve original access and verification metadata. Country describes the directory's coverage, not hiring eligibility. Update canonical data only with evidence, run `npm run sources:index` and `npm run sources:index -- --check`. Generated pages are not independently edited. The synchronization test detects missing, stale and orphaned pages.
+Tags are exact and multiple tags use AND. Default 25, maximum 100 records, `--offset` and nextOffset for pagination. Source/candidate/employer/ats keys identify records; details preserve original access and verification metadata. Country describes the directory's coverage, not hiring eligibility. Update canonical data only with evidence, run `npm run sources:index` and `npm run sources:index "--" --check`. Generated pages are not independently edited. The synchronization test detects missing, stale and orphaned pages.
 
 The agent may use relevant official APIs or its own external tools if permitted. Reference examples: [Remotive API](https://remotive.com/remote-jobs/api), [Jobicy API](https://github.com/Jobicy/remote-jobs-api), [Remote OK FAQ](https://remoteok.com/faq), [Himalayas API](https://himalayas.app/docs/remote-jobs-api), [Get on Board API](https://www.getonbrd.com/user-manual/get-on-board-s-api), [Apify Store](https://apify.com/store). These are references, not authorization to automate a site or incur costs. Verify current access terms before use.
 
@@ -146,7 +135,7 @@ The old provider runners, Apify/Supabase SDKs, SQL migrations and obsolete execu
 
 ## Quality and privacy
 
-Work on `main`, following [AGENTS.md](AGENTS.md) and the [Agent Context Foundation](.agents/skills/agent-context-foundation/SKILL.md). No secondary branches or pull requests. GitHub Actions is not part of Radar or its normal test policy; a user-authorized bounded synthetic QA run on main is permitted, not scheduled collection or a replacement for local/real-host checks. Never commit credentials, private CVs, personal profile data or generated staging/catalog files. The existing local data paths remain ignored. No applications are submitted by Radar.
+For engineering work on `main`, follow [AGENTS.md](AGENTS.md) and the [Agent Context Foundation](.agents/skills/agent-context-foundation/SKILL.md). No secondary branches or pull requests. GitHub Actions is not part of Radar or its normal test policy; a user-authorized bounded synthetic QA run on main is permitted, not scheduled collection or a replacement for local/real-host checks. Never commit credentials, private CVs, personal profile data or generated staging/catalog files. The existing local data paths remain ignored. No applications are submitted by Radar.
 
 ```bash
 npm run validate:conventions
