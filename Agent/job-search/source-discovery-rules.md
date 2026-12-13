@@ -47,7 +47,7 @@ Canonical JSON/ATS data is unchanged. For verified public updates edit only the 
 1. Use the source index or targeted CLI results and preserve existing canonical entries. Use it as reusable knowledge, not an exclusive allowlist of search destinations or a ceiling on coverage. Source-specific access restrictions still apply.
 2. Prefer official APIs, feeds, and company ATS boards. Preserve the original offer URL and source URL.
 3. Confirm location, work mode, publication date when available, and hiring eligibility from the published offer. Mark missing evidence unknown. Never infer eligibility from the source brand or the word `remote`.
-4. The agent selects offers; send selected input through the offline ingestion tool. Never edit the persisted catalog directly or fabricate missing fields.
+4. Discovery workers return evidence and stop. Only the lead selects offers and sends selected input through the offline ingestion tool. Never edit the persisted catalog directly or fabricate missing fields.
 5. Treat manual-review and lead-only sources as discovery leads. Verify the original offer before classifying it as current; importing a link alone does not verify availability.
 6. Do not bypass login, CAPTCHA, bot controls, rate limits, robots, or terms. Do not run application endpoints.
 7. Keep CVs, messages, applications, and private identity outside Radar and outside Git.

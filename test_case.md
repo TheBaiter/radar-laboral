@@ -1,5 +1,11 @@
 # Current Test Case Inventory
 
+## 2026-12-13 - #41 operator handoff (base da793e5)
+
+- Owner is the operator skill. Replaced delegated writer guidance with public discovery and independent lead selection, validation and serial writes. No runtime, data contract, UI or dependency changes. This is instruction-level separation.
+- Six core operational files grew from 33796 to 34113 LF bytes for the role and failure gates. Root unchanged. Host context limit unknown.
+- Read-only review caught indirect processing instructions and missing validation-stop coverage. Both fixed and rechecked. Routing tests cover both roles, closed listings, incomplete evidence and mandatory requirements. Privacy checks (8 tests), conventions, lint, typecheck, Vitest (132 tests), configured coverage (100% all metrics) and diff check passed. No visual changes. Wider external acceptance remains under #36.
+
 Current scope: offline CLI, public source reference directory, local JSON catalog, existing catalog metadata and Next.js presentation. No provider execution, remote database, SQL migrations, application workflow or scheduler.
 
 The complete previous inventory and historical test IDs are preserved in [the immutable pre-retirement revision](https://github.com/TheBaiter/radar-laboral/blob/eb71e988798a6f62f6f819a517c196cdcaa1d972/test_case.md). Do not read that history by default; open it only for relevant evidence. Earlier provider/SQL tests are retired, not failed current requirements.

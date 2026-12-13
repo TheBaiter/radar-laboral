@@ -58,7 +58,7 @@ External agent + its own research tools
 
 ## Two ways to search
 
-Before a new search, the lead asks once about individual or external subagent execution unless already selected. It reads the operator skill, authorized CV/interview, local stats and relevant offers, then public source knowledge. It starts with the confirmed local market and expands within authorized scope. In parallel mode, assign distinct source/region/role packages and separate staging files. Same-version local Windows writers passed the concurrency gate. See the operator skill for other environments.
+Before a new search, the lead asks once about individual or external subagent execution unless already selected. It reads the operator skill, authorized CV/interview, local stats and relevant offers, then public source knowledge. It starts with the confirmed local market and expands within authorized scope. Economical discovery workers return public leads only. The lead checks each complete original against the requirements before staging and saving.
 
 Radar manages local data. The agent manages search and relevance. Use list and stats with exact tags and inclusive UTC dates. Date filters use actual first save by default or last verification with --date verified. Archived records are retained. No automatic deletion. See the [operator skill](.agents/skills/job-search-operator/SKILL.md) for examples.
 

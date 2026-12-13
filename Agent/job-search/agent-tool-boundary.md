@@ -26,7 +26,7 @@ specialized agent
 
 ## Individual and delegated operation
 
-Follow the operator skill's mandatory per-run execution-mode question and concurrency gate. The external lead may distribute source research, verification and explicit in-scope selection to lightweight external workers. Workers use separate ignored staging/receipt paths and existing authorized tools; after verified cross-process safety they may write through the same CLI, never directly to the catalog. Until then the lead serializes imports. This is external delegation, not Radar-side orchestration. Workers never delete records. The lead reconciles actual receipts, coverage and final catalog status. See the operator skill for maintenance boundaries and pending commands.
+Follow the operator skill's execution modes and Save and revalidation protocol. Discovery workers return evidence only. The lead independently verifies requirements, selects offers and alone invokes the offline tool for staging, import and readback. Concurrent writer support does not grant workers write permission. The lead reconciles coverage, receipts and final catalog status.
 
 ## App-first delivery contract
 

@@ -78,6 +78,8 @@ Last updated:
 
 ## DOC006 - Oversized standing instructions and duplicate skill
 
+#41: A read-only discovery row linked lead processing and private staging steps. Check every linked section for role conflicts and test the handoff and validation stop together.
+
 Recurrence (#41): a mandatory human README and unconditional Foundation rule in the import boundary leaked engineering guidance into operations. Check indirect owners, writable operations and handoffs with src/lib/agent-routing.test.ts and fresh read traces. Keep untrusted-input safeguards before conditional sections. A fresh public lookup read the whole source guide despite section routing. Keep the personal live procedure in the coverage owner. Initialize trace commands before parallel probes and parse only finished JSONL to avoid missing prefixes and partial records. Compare both skill installations with upstream Git blobs after normalizing CRLF on both sides; raw archive line endings caused a false mismatch.
 
 Symptoms: AGENTS.md reached 44,049 UTF-8 bytes and Foundation had two identical installed/compatibility packages. The operator name repeated the project name.

@@ -145,7 +145,7 @@ S = single choice; M = multiple choices; T = short conditional detail. Offer "Ot
 
 ### F. Search execution preferences
 
-For each new search run ask once whether to operate individually or use external subagents, unless the current request already chooses. This is separate from interview readiness; do not repeat a ready interview. Follow the operator skill for minimized worker context, capability checks and shared CLI concurrency limits.
+For each new search run ask once whether to operate individually or use external subagents, unless the current request already chooses. This is separate from interview readiness; do not repeat a ready interview. Follow the operator skill for minimized worker context, capability checks and lead-only validation and writes.
 
 | ID | Question | Type | Options / follow-up |
 | --- | --- | --- | --- |

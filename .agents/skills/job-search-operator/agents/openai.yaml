@@ -1,6 +1,6 @@
 interface:
   display_name: "Busqueda laboral"
   short_description: "Find, verify and save job opportunities"
-  default_prompt: "Use $job-search-operator to recover confirmed search criteria, research relevant offers, verify evidence and save selected offers through the authorized local Radar CLI. Report coverage and actual readback; do not submit applications."
+  default_prompt: "Use $job-search-operator for your assigned role. Discovery workers only return public leads. The lead independently verifies complete postings and mandatory requirements before saving and checking receipts. Never apply."
 policy:
   allow_implicit_invocation: true

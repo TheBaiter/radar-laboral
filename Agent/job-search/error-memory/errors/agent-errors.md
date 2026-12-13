@@ -30,6 +30,8 @@ Last updated:
 
 ## AG028 - Tool and format fallback rules were implicit
 
+#36: Read command help before assuming flags or receipt fields. Use list all without --limit, check exit status before deduplication, and compare receipt written and rows with get job.lifecycle. Check alternate URLs against title, company and description. Aggregators can omit mandatory language or experience requirements. A worker missed a closure banner and a required skill. Read status and requirements together, even when the description is still visible. Check schema and actual observation time with offset before validation.
+
 Category:
 External operator tooling and delivery-format errors
 
